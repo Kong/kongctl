@@ -1,0 +1,19 @@
+_defaults:
+  kongctl:
+    namespace: portal-customization
+portals:
+  - ref: portal-customization
+    name: portal-customization
+    display_name: Portal Customization
+    description: Portal with customization managed declaratively
+    kongctl:
+      namespace: portal-customization
+    navigations: []
+    ai:
+      enabled: false
+      features:
+        ai_search:
+          enabled: false
+        mcp_server:
+          enabled: false
+          write_operations_enabled: false

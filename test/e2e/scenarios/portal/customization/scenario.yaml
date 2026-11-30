@@ -1,13 +1,10 @@
 baseInputsPath: testdata
-
 env:
   KONGCTL_LOG_LEVEL: info
-
 vars:
   namespace: portal-customization
   portalRef: portal-customization
   customizationRef: portal-customization-settings
-
 defaults:
   mask:
     dropKeys:
@@ -17,13 +14,11 @@ defaults:
       - generated_at
       - created_at
       - updated_at
-
 steps:
   - name: 000-reset-org
     skipInputs: true
     commands:
       - resetOrg: true
-
   - name: 001-plan-apply-customization
     commands:
       - name: 000-plan-customization
@@ -32,7 +27,7 @@ steps:
         run:
           - plan
           - -f
-          - "{{ .workdir }}/config.yaml"
+          - '{{ .workdir }}/config.yaml'
           - --mode
           - apply
         assertions:
@@ -43,41 +38,134 @@ steps:
           - select: summary
             expect:
               fields:
-                total_changes: 2
-                by_action.CREATE: 1
+                total_changes: 3
+                by_action.CREATE: 2
                 by_action.UPDATE: 1
-          - select: >-
-              changes[?resource_type=='portal_customization' &&
-              resource_ref=='{{ .vars.customizationRef }}'] | [0].fields
+          - select: changes[?resource_type=='portal_customization' && resource_ref=='{{
+              .vars.customizationRef }}'] | [0].fields
             expect:
               fields:
-                "theme.mode": light
-                "theme.colors.primary": "#8250FF"
+                theme.mode: light
+                theme.colors.primary: '#8250FF'
                 layout: topnav
-                "spec_renderer.try_it_ui": true
-                "spec_renderer.try_it_insomnia": true
-                "spec_renderer.infinite_scroll": true
-                "spec_renderer.show_schemas": true
-                "spec_renderer.hide_internal": false
-                "spec_renderer.hide_deprecated": false
-                "spec_renderer.allow_custom_server_urls": true
-                robots: "User-agent: *"
-                "length(menu.main)": 3
-                "length(menu.footer_sections)": 1
+                spec_renderer.try_it_ui: true
+                spec_renderer.try_it_insomnia: true
+                spec_renderer.infinite_scroll: true
+                spec_renderer.show_schemas: true
+                spec_renderer.hide_internal: false
+                spec_renderer.hide_deprecated: false
+                spec_renderer.allow_custom_server_urls: true
+                robots: 'User-agent: *'
+                length(menu.main): 3
+                length(menu.footer_sections): 1
+                theme.name: grove
+                theme.border_radius: soft
+                spec_renderer.try_it_ui_audience: authenticated
+          - select: changes[?resource_type=='portal'] | [0].fields.ai
+            expect:
+              fields:
+                enabled: true
+                features.ai_search.enabled: true
+                features.mcp_server.enabled: true
+                features.mcp_server.write_operations_enabled: false
+          - select: changes[?resource_type=='portal_navigation'] | [0].fields
+            expect:
+              fields:
+                name: Guides
+                show_on_path_prefixes:
+                  - /guides
+                length(groups): 1
+                groups[0].header: Getting started
+                length(groups[0].links): 2
+                groups[0].links[0].text: Overview
+                groups[0].links[0].href: /guides/overview
+                groups[0].links[0].visibility: public
+                groups[0].links[0].external: false
+                groups[0].links[0].expanded: true
+                groups[0].links[0].children[0].text: Authentication
+                groups[0].links[0].children[0].visibility: private
+                groups[0].links[0].children[0].children[0].text: API keys
+                groups[0].links[1].external: true
+                groups[0].links[1].text: Support
       - name: 001-apply-customization
         outputFormat: json
         run:
           - apply
           - --plan
-          - "{{ .workdir }}/plan-customization.json"
+          - '{{ .workdir }}/plan-customization.json'
           - --auto-approve
         assertions:
           - select: summary
             expect:
               fields:
-                applied: 2
+                applied: 3
                 failed: 0
-
+      - name: 002-record-portal-id
+        outputFormat: json
+        run:
+          - get
+          - portal
+          - '{{ .vars.portalRef }}'
+        recordVar:
+          name: portalID
+          responsePath: id
+      - name: 003-verify-portal-ai
+        outputFormat: json
+        run:
+          - api
+          - get
+          - /v3/portals/{{ .vars.portalID }}
+        assertions:
+          - select: ai
+            expect:
+              fields:
+                enabled: true
+                features.ai_search.enabled: true
+                features.mcp_server.enabled: true
+                features.mcp_server.write_operations_enabled: false
+      - name: 004-verify-customization
+        outputFormat: json
+        run:
+          - api
+          - get
+          - /v3/portals/{{ .vars.portalID }}/customization
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                theme.name: grove
+                theme.border_radius: soft
+                spec_renderer.try_it_ui_audience: authenticated
+      - name: 005-verify-navigation
+        outputFormat: json
+        run:
+          - api
+          - get
+          - /v3/portals/{{ .vars.portalID }}/customization/navigations
+        assertions:
+          - select: data
+            expect:
+              fields:
+                length(@): 1
+          - select: data[?name=='Guides'] | [0]
+            expect:
+              fields:
+                name: Guides
+                show_on_path_prefixes:
+                  - /guides
+                length(groups): 1
+                groups[0].header: Getting started
+                length(groups[0].links): 2
+                groups[0].links[0].text: Overview
+                groups[0].links[0].href: /guides/overview
+                groups[0].links[0].visibility: public
+                groups[0].links[0].external: false
+                groups[0].links[0].expanded: true
+                groups[0].links[0].children[0].text: Authentication
+                groups[0].links[0].children[0].visibility: private
+                groups[0].links[0].children[0].children[0].text: API keys
+                groups[0].links[1].external: true
+                groups[0].links[1].text: Support
   - name: 002-verify-no-op
     commands:
       - name: 000-plan-no-op
@@ -86,7 +174,7 @@ steps:
         run:
           - plan
           - -f
-          - "{{ .workdir }}/config.yaml"
+          - '{{ .workdir }}/config.yaml'
           - --mode
           - apply
         assertions:
@@ -94,7 +182,6 @@ steps:
             expect:
               fields:
                 total_changes: 0
-
   - name: 003-update-customization
     inputOverlayDirs:
       - overlays/003-update
@@ -105,47 +192,135 @@ steps:
         run:
           - plan
           - -f
-          - "{{ .workdir }}/config.yaml"
+          - '{{ .workdir }}/config.yaml'
           - --mode
           - apply
         assertions:
           - select: summary
             expect:
               fields:
-                total_changes: 1
-                by_action.UPDATE: 1
-          - select: >-
-              changes[?resource_type=='portal_customization' &&
-              resource_ref=='{{ .vars.customizationRef }}'] | [0].fields
+                total_changes: 3
+                by_action.UPDATE: 3
+          - select: changes[?resource_type=='portal_customization' && resource_ref=='{{
+              .vars.customizationRef }}'] | [0].fields
             expect:
               fields:
-                "theme.mode": dark
-                "theme.colors.primary": "#FF5733"
+                theme.mode: dark
+                theme.colors.primary: '#FF5733'
                 layout: sidebar
-                "spec_renderer.try_it_ui": false
-                "spec_renderer.try_it_insomnia": false
-                "spec_renderer.infinite_scroll": false
-                "spec_renderer.show_schemas": false
-                "spec_renderer.hide_internal": true
-                "spec_renderer.hide_deprecated": true
-                "spec_renderer.allow_custom_server_urls": false
-                robots: "User-agent: *\nDisallow: /internal"
-                "length(menu.main)": 2
-                "length(menu.footer_sections)": 1
+                spec_renderer.try_it_ui: false
+                spec_renderer.try_it_insomnia: false
+                spec_renderer.infinite_scroll: false
+                spec_renderer.show_schemas: false
+                spec_renderer.hide_internal: true
+                spec_renderer.hide_deprecated: true
+                spec_renderer.allow_custom_server_urls: false
+                robots: 'User-agent: *
+
+                  Disallow: /internal'
+                length(menu.main): 2
+                length(menu.footer_sections): 1
+                theme.name: pebble
+                theme.border_radius: sharp
+                spec_renderer.try_it_ui_audience: registered
+          - select: changes[?resource_type=='portal'] | [0].fields.ai
+            expect:
+              fields:
+                enabled: true
+                features.ai_search.enabled: false
+                features.mcp_server.enabled: true
+                features.mcp_server.write_operations_enabled: true
+          - select: changes[?resource_type=='portal_navigation'] | [0].fields
+            expect:
+              fields:
+                name: Guides
+                show_on_path_prefixes:
+                  - /guides
+                  - /tutorials
+                length(groups): 1
+                groups[0].header: Developer guides
+                length(groups[0].links): 2
+                groups[0].links[0].text: Start here
+                groups[0].links[0].href: /guides/overview
+                groups[0].links[0].visibility: public
+                groups[0].links[0].external: false
+                groups[0].links[0].expanded: false
+                groups[0].links[0].children[0].text: Authentication
+                groups[0].links[0].children[0].visibility: private
+                groups[0].links[0].children[0].children[0].text: Create an API key
+                groups[0].links[1].external: false
+                groups[0].links[1].href: /guides/support
       - name: 001-apply-customization-update
         outputFormat: json
         run:
           - apply
           - --plan
-          - "{{ .workdir }}/plan-customization-update.json"
+          - '{{ .workdir }}/plan-customization-update.json'
           - --auto-approve
         assertions:
           - select: summary
             expect:
               fields:
-                applied: 1
+                applied: 3
                 failed: 0
-
+      - name: 002-verify-updated-ai
+        outputFormat: json
+        run:
+          - api
+          - get
+          - /v3/portals/{{ .vars.portalID }}
+        assertions:
+          - select: ai
+            expect:
+              fields:
+                enabled: true
+                features.ai_search.enabled: false
+                features.mcp_server.enabled: true
+                features.mcp_server.write_operations_enabled: true
+      - name: 003-verify-updated-customization
+        outputFormat: json
+        run:
+          - api
+          - get
+          - /v3/portals/{{ .vars.portalID }}/customization
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                theme.name: pebble
+                theme.border_radius: sharp
+                spec_renderer.try_it_ui_audience: registered
+      - name: 004-verify-replaced-navigation
+        outputFormat: json
+        run:
+          - api
+          - get
+          - /v3/portals/{{ .vars.portalID }}/customization/navigations
+        assertions:
+          - select: data
+            expect:
+              fields:
+                length(@): 1
+          - select: data[?name=='Guides'] | [0]
+            expect:
+              fields:
+                name: Guides
+                show_on_path_prefixes:
+                  - /guides
+                  - /tutorials
+                length(groups): 1
+                groups[0].header: Developer guides
+                length(groups[0].links): 2
+                groups[0].links[0].text: Start here
+                groups[0].links[0].href: /guides/overview
+                groups[0].links[0].visibility: public
+                groups[0].links[0].external: false
+                groups[0].links[0].expanded: false
+                groups[0].links[0].children[0].text: Authentication
+                groups[0].links[0].children[0].visibility: private
+                groups[0].links[0].children[0].children[0].text: Create an API key
+                groups[0].links[1].external: false
+                groups[0].links[1].href: /guides/support
   - name: 004-verify-after-update
     inputOverlayDirs:
       - overlays/003-update
@@ -156,7 +331,7 @@ steps:
         run:
           - plan
           - -f
-          - "{{ .workdir }}/config.yaml"
+          - '{{ .workdir }}/config.yaml'
           - --mode
           - apply
         assertions:
@@ -164,7 +339,64 @@ steps:
             expect:
               fields:
                 total_changes: 0
-
+      - name: 001-dump-configuration
+        outputFormat: none
+        run:
+          - dump
+          - declarative
+          - --resources=portals
+          - --include-child-resources
+        assertions:
+          - select: portals[?name=='{{ .vars.portalRef }}'] | [0].ai
+            expect:
+              fields:
+                enabled: true
+                features.ai_search.enabled: false
+                features.mcp_server.enabled: true
+                features.mcp_server.write_operations_enabled: true
+          - select: portals[?name=='{{ .vars.portalRef }}'] | [0].customization
+            expect:
+              fields:
+                theme.name: pebble
+                theme.border_radius: sharp
+                spec_renderer.try_it_ui_audience: registered
+          - select: portals[?name=='{{ .vars.portalRef }}'] | [0].navigations[?name=='Guides']
+              | [0]
+            expect:
+              fields:
+                name: Guides
+                show_on_path_prefixes:
+                  - /guides
+                  - /tutorials
+                length(groups): 1
+                groups[0].header: Developer guides
+                length(groups[0].links): 2
+                groups[0].links[0].text: Start here
+                groups[0].links[0].href: /guides/overview
+                groups[0].links[0].visibility: public
+                groups[0].links[0].external: false
+                groups[0].links[0].expanded: false
+                groups[0].links[0].children[0].text: Authentication
+                groups[0].links[0].children[0].visibility: private
+                groups[0].links[0].children[0].children[0].text: Create an API key
+                groups[0].links[1].external: false
+                groups[0].links[1].href: /guides/support
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/dump.yaml"
+      - name: 002-plan-from-dump
+        outputFormat: json
+        run:
+          - plan
+          - -f
+          - '{{ .workdir }}/dump.yaml'
+          - --mode
+          - apply
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+        stdoutFile: "{{ .workdir }}/plan-from-dump.json"
   - name: 005-seed-all-menu-lists
     inputOverlayDirs:
       - overlays/003-update
@@ -174,7 +406,7 @@ steps:
         run:
           - get
           - portal
-          - "{{ .vars.portalRef }}"
+          - '{{ .vars.portalRef }}'
         recordVar:
           name: portalID
           responsePath: id
@@ -183,23 +415,22 @@ steps:
         run:
           - api
           - patch
-          - "/v3/portals/{{ .vars.portalID }}/customization"
+          - /v3/portals/{{ .vars.portalID }}/customization
           - --body-file
-          - "{{ .workdir }}/seed-menu.json"
+          - '{{ .workdir }}/seed-menu.json'
       - name: 002-verify-seeded-menu-lists
         outputFormat: json
         run:
           - api
           - get
-          - "/v3/portals/{{ .vars.portalID }}/customization"
+          - /v3/portals/{{ .vars.portalID }}/customization
         assertions:
           - select: menu
             expect:
               fields:
-                "length(main)": 1
-                "length(footer_sections)": 1
-                "length(footer_bottom)": 1
-
+                length(main): 1
+                length(footer_sections): 1
+                length(footer_bottom): 1
   - name: 006-clear-menu-lists
     inputOverlayDirs:
       - overlays/006-clear-menu
@@ -210,7 +441,7 @@ steps:
         run:
           - plan
           - -f
-          - "{{ .workdir }}/config.yaml"
+          - '{{ .workdir }}/config.yaml'
           - --mode
           - apply
         assertions:
@@ -224,7 +455,7 @@ steps:
         run:
           - apply
           - --plan
-          - "{{ .workdir }}/plan-clear-menu-lists.json"
+          - '{{ .workdir }}/plan-clear-menu-lists.json'
           - --auto-approve
         assertions:
           - select: summary
@@ -237,20 +468,20 @@ steps:
         run:
           - api
           - get
-          - "/v3/portals/{{ .vars.portalID }}/customization"
+          - /v3/portals/{{ .vars.portalID }}/customization
         assertions:
           - select: menu
             expect:
               fields:
-                "length(main)": 0
-                "length(footer_sections)": 0
-                "length(footer_bottom)": 0
+                length(main): 0
+                length(footer_sections): 0
+                length(footer_bottom): 0
       - name: 003-plan-after-clear-no-op
         outputFormat: disable
         run:
           - plan
           - -f
-          - "{{ .workdir }}/config.yaml"
+          - '{{ .workdir }}/config.yaml'
           - --mode
           - apply
         assertions:
@@ -258,17 +489,218 @@ steps:
             expect:
               fields:
                 total_changes: 0
-
-  - name: 007-delete-cleanup
+  - name: 007-sync-omitted-configuration
     inputOverlayDirs:
-      - overlays/006-clear-menu
+      - overlays/007-omit-configuration
+    commands:
+      - name: 000-plan-sync
+        outputFormat: json
+        run:
+          - plan
+          - -f
+          - '{{ .workdir }}/config.yaml'
+          - --mode
+          - sync
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+        stdoutFile: "{{ .workdir }}/plan-sync.json"
+      - name: 001-apply-saved-sync-plan
+        outputFormat: json
+        run:
+          - sync
+          - --plan
+          - '{{ .workdir }}/plan-sync.json'
+          - --auto-approve
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 0
+                failed: 0
+      - name: 002-verify-ai-retained
+        outputFormat: json
+        run:
+          - api
+          - get
+          - /v3/portals/{{ .vars.portalID }}
+        assertions:
+          - select: ai
+            expect:
+              fields:
+                enabled: true
+                features.ai_search.enabled: false
+                features.mcp_server.enabled: true
+                features.mcp_server.write_operations_enabled: true
+      - name: 003-verify-navigation-retained
+        outputFormat: json
+        run:
+          - api
+          - get
+          - /v3/portals/{{ .vars.portalID }}/customization/navigations
+        assertions:
+          - select: data
+            expect:
+              fields:
+                length(@): 1
+          - select: data[?name=='Guides'] | [0]
+            expect:
+              fields:
+                name: Guides
+                show_on_path_prefixes:
+                  - /guides
+                  - /tutorials
+                length(groups): 1
+                groups[0].header: Developer guides
+                length(groups[0].links): 2
+                groups[0].links[0].text: Start here
+                groups[0].links[0].href: /guides/overview
+                groups[0].links[0].visibility: public
+                groups[0].links[0].external: false
+                groups[0].links[0].expanded: false
+                groups[0].links[0].children[0].text: Authentication
+                groups[0].links[0].children[0].visibility: private
+                groups[0].links[0].children[0].children[0].text: Create an API key
+                groups[0].links[1].external: false
+                groups[0].links[1].href: /guides/support
+  - name: 008-sync-clear-navigations
+    inputOverlayDirs:
+      - overlays/008-clear-navigations
+    commands:
+      - name: 000-plan-sync
+        outputFormat: json
+        run:
+          - plan
+          - -f
+          - '{{ .workdir }}/config.yaml'
+          - --mode
+          - sync
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.DELETE: 1
+          - select: changes[?resource_type=='portal_navigation' && action=='DELETE']
+            expect:
+              fields:
+                length(@): 1
+        stdoutFile: "{{ .workdir }}/plan-sync.json"
+      - name: 001-apply-saved-sync-plan
+        outputFormat: json
+        run:
+          - sync
+          - --plan
+          - '{{ .workdir }}/plan-sync.json'
+          - --auto-approve
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+      - name: 002-verify-navigations-cleared
+        outputFormat: json
+        run:
+          - api
+          - get
+          - /v3/portals/{{ .vars.portalID }}/customization/navigations
+        assertions:
+          - select: data
+            expect:
+              fields:
+                length(@): 0
+      - name: 003-plan-after-clear-no-op
+        outputFormat: json
+        run:
+          - plan
+          - -f
+          - '{{ .workdir }}/config.yaml'
+          - --mode
+          - sync
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+  - name: 009-disable-ai
+    inputOverlayDirs:
+      - overlays/009-disable-ai
+    commands:
+      - name: 000-plan-sync
+        outputFormat: json
+        run:
+          - plan
+          - -f
+          - '{{ .workdir }}/config.yaml'
+          - --mode
+          - sync
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.UPDATE: 1
+          - select: changes[?resource_type=='portal'] | [0].fields.ai
+            expect:
+              fields:
+                enabled: false
+                features.ai_search.enabled: false
+                features.mcp_server.enabled: false
+                features.mcp_server.write_operations_enabled: false
+        stdoutFile: "{{ .workdir }}/plan-sync.json"
+      - name: 001-apply-saved-sync-plan
+        outputFormat: json
+        run:
+          - sync
+          - --plan
+          - '{{ .workdir }}/plan-sync.json'
+          - --auto-approve
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+      - name: 002-verify-ai-disabled
+        outputFormat: json
+        run:
+          - api
+          - get
+          - /v3/portals/{{ .vars.portalID }}
+        assertions:
+          - select: ai
+            expect:
+              fields:
+                enabled: false
+                features.ai_search.enabled: false
+                features.mcp_server.enabled: false
+                features.mcp_server.write_operations_enabled: false
+      - name: 003-plan-after-disable-no-op
+        outputFormat: json
+        run:
+          - plan
+          - -f
+          - '{{ .workdir }}/config.yaml'
+          - --mode
+          - sync
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+  - name: 010-delete-cleanup
+    inputOverlayDirs:
+      - overlays/009-disable-ai
     commands:
       - name: 000-delete
         outputFormat: json
         run:
           - delete
           - -f
-          - "{{ .workdir }}/config.yaml"
+          - '{{ .workdir }}/config.yaml'
           - --auto-approve
         assertions:
           - select: plan.metadata
