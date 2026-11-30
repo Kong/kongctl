@@ -1,7 +1,6 @@
 _defaults:
   kongctl:
     namespace: portal-customization
-
 portals:
   - ref: portal-customization
     name: portal-customization
@@ -12,10 +11,12 @@ portals:
     customization:
       ref: portal-customization-settings
       theme:
-        mode: "dark"
+        mode: dark
         colors:
-          primary: "#FF5733"
-      layout: "sidebar"
+          primary: '#FF5733'
+        name: pebble
+        border_radius: sharp
+      layout: sidebar
       spec_renderer:
         try_it_ui: false
         try_it_insomnia: false
@@ -24,21 +25,63 @@ portals:
         hide_internal: true
         hide_deprecated: true
         allow_custom_server_urls: false
-      robots: "User-agent: *\nDisallow: /internal"
+        try_it_ui_audience: registered
+      robots: 'User-agent: *
+
+        Disallow: /internal'
       menu:
         main:
-          - path: "/home"
-            title: "Home"
+          - path: /home
+            title: Home
             external: false
-            visibility: "public"
-          - path: "/docs"
-            title: "Docs"
+            visibility: public
+          - path: /docs
+            title: Docs
             external: false
-            visibility: "public"
+            visibility: public
         footer_sections:
-          - title: "Company"
+          - title: Company
             items:
-              - path: "#"
-                title: "About"
+              - path: '#'
+                title: About
                 external: false
-                visibility: "public"
+                visibility: public
+    ai:
+      enabled: true
+      features:
+        ai_search:
+          enabled: false
+        mcp_server:
+          enabled: true
+          write_operations_enabled: true
+    navigations:
+      - ref: portal-customization-guides
+        name: Guides
+        show_on_path_prefixes:
+          - /guides
+          - /tutorials
+        groups:
+          - header: Developer guides
+            links:
+              - text: Start here
+                href: /guides/overview
+                visibility: public
+                external: false
+                expanded: false
+                children:
+                  - text: Authentication
+                    href: /guides/authentication
+                    visibility: private
+                    external: false
+                    expanded: true
+                    children:
+                      - text: Create an API key
+                        href: /guides/authentication/api-keys
+                        visibility: private
+                        external: false
+                        expanded: false
+              - text: Local support
+                href: /guides/support
+                visibility: private
+                external: false
+                expanded: false
