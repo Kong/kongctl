@@ -51,8 +51,9 @@ test-gh-aw:
 .PHONY: compile-gh-aw test-workflow-security
 GH_AW ?= gh aw
 compile-gh-aw:
+	python3 scripts/workflow_security.py --write --sources-only
 	$(GH_AW) compile
-	python3 scripts/workflow_security.py --write
+	python3 scripts/workflow_security.py --write --generated-only
 
 test-workflow-security:
 	python3 -m unittest discover -s scripts/tests -p 'test_workflow_security.py'

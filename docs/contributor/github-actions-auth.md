@@ -19,13 +19,23 @@ make test-workflow-security
 ```
 
 Commit the generated output after the hardening pass. `make compile-gh-aw`
-runs `gh aw compile` followed by `scripts/workflow_security.py --write`.
+first hardens Markdown custom jobs with `--write --sources-only`, runs
+`gh aw compile`, then hardens compiler output with `--write --generated-only`.
+This order keeps compiled frontmatter hashes consistent with authored sources.
 The compiler does not provide a global first-step hook, so this pass inserts
 the pinned Harden-Runner action first in every generated job, including
 maintenance jobs. It also updates authored job steps without reformatting
 unrelated YAML. After compiling individual workflows directly, run the same
-hardening pass before committing. Checks rejects missing, misplaced, duplicate,
-or outdated monitoring steps across all workflow YAML and authored custom jobs.
+source pass before compilation and the generated pass afterwards. Checks rejects
+missing, misplaced, duplicate, or outdated monitoring steps across all workflow
+YAML and authored custom jobs.
+
+The release pin and audit policy are intentional repository policy. A version
+upgrade must update `ACTION` and `VERSION` in `scripts/workflow_security.py`
+and regenerate the workflows in the same PR. Renovate already excludes generated
+workflow files, so an action bump alone is not a complete regeneration. Moving to
+block mode requires a separately reviewed policy change; the hardening pass
+refuses to overwrite an existing block policy with audit.
 
 All jobs use Harden-Runner v2.22.4 with `egress-policy: audit`. This monitors
 outbound traffic without enabling blocking. Agentic sources set `runs-on-slim`
@@ -35,6 +45,14 @@ increases runner usage compared with slim containers. macOS jobs also use audit
 mode. Job containers are rejected by the coverage check because they cannot be
 monitored by this integration. Reusable-workflow callers have no steps; coverage
 is enforced in the called workflows instead.
+The runner check allows verified hosted VM labels and statically defined matrix
+choices, including `matrix.include`. Self-hosted, unknown, and dynamic runner
+selections fail the check because this integration cannot verify monitoring on
+them. Add new labels only after verifying Harden-Runner compatibility.
+
+The pinned gh-aw maintenance update/upgrade handler stages only known support
+files, excluding `.github/workflows`. Its PRs do not publish the transient raw
+compiler output. Use `make compile-gh-aw` for subsequent local regeneration.
 
 See the pinned release's [compatibility matrix][runner-compatibility] and
 [limitations][runner-limitations].
