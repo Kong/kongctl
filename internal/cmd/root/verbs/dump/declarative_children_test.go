@@ -961,3 +961,13 @@ func TestPopulateOrganizationTeamChildrenHonorsPageSize(t *testing.T) {
 		})
 	}
 }
+
+func (s stubDumpSystemAccountRolesAPI) ListSystemAccountRolesPage(
+	ctx context.Context, accountID string, _, _ int64,
+) (*kkComps.AssignedRoleCollection, error) {
+	response, err := s.ListSystemAccountRoles(ctx, accountID, nil)
+	if err != nil || response == nil {
+		return nil, err
+	}
+	return response.AssignedRoleCollection, nil
+}

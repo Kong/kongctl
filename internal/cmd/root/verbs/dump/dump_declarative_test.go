@@ -171,6 +171,7 @@ func TestRunDeclarativeDumpIncludesSystemAccountAssignments(t *testing.T) {
 				) (*kkOps.GetSystemAccountsAccountIDAssignedRolesResponse, error) {
 					return &kkOps.GetSystemAccountsAccountIDAssignedRolesResponse{
 						AssignedRoleCollection: &kkComps.AssignedRoleCollection{
+							Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
 							Data: []kkComps.AssignedRole{{
 								ID:             &roleID,
 								RoleName:       &roleName,

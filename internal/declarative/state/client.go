@@ -5891,7 +5891,7 @@ func (c *Client) ListOrganizationSystemAccountRoles(
 		return nil, err
 	}
 
-	resp, err := c.systemAccountRolesAPI.ListSystemAccountRoles(ctx, accountID, nil)
+	assignedRoles, err := helpers.ListAllOrganizationSystemAccountRoles(ctx, c.systemAccountRolesAPI, accountID, 100)
 	if err != nil {
 		return nil, WrapAPIError(err, "list organization system account roles", &ErrorWrapperOptions{
 			ResourceType: string(resources.ResourceTypeOrganizationSystemAccountRole),
@@ -5899,11 +5899,8 @@ func (c *Client) ListOrganizationSystemAccountRoles(
 			UseEnhanced:  true,
 		})
 	}
-	if resp == nil || resp.AssignedRoleCollection == nil {
-		return []OrganizationSystemAccountRole{}, nil
-	}
-	roles := make([]OrganizationSystemAccountRole, 0, len(resp.AssignedRoleCollection.Data))
-	for _, r := range resp.AssignedRoleCollection.Data {
+	roles := make([]OrganizationSystemAccountRole, 0, len(assignedRoles))
+	for _, r := range assignedRoles {
 		role := OrganizationSystemAccountRole{
 			ID:              getString(r.ID),
 			RoleName:        getString(r.RoleName),

@@ -11,11 +11,13 @@ import (
 	"strconv"
 	"testing"
 
+	kkSDK "github.com/Kong/sdk-konnect-go"
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	kkOps "github.com/Kong/sdk-konnect-go/models/operations"
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/state"
 	"github.com/kong/kongctl/internal/konnect/helpers"
+
 	"github.com/stretchr/testify/require"
 )
 
@@ -1138,6 +1140,68 @@ func (s *organizationTeamRolesAPIStub) ListUserRolesPage(
 	_, _ int64,
 ) (*kkComps.AssignedRoleCollection, error) {
 	response, err := s.ListUserRoles(ctx, userID, nil)
+	if err != nil || response == nil {
+		return nil, err
+	}
+	return response.AssignedRoleCollection, nil
+}
+
+func TestOrganizationSystemAccountRolePlanRecognizesAllPages(t *testing.T) {
+	for _, mode := range []PlanMode{PlanModeApply, PlanModeSync} {
+		t.Run(string(mode), func(t *testing.T) {
+			var pages []int
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				require.Equal(t, http.MethodGet, r.Method)
+				require.Equal(t, "/v3/system-accounts/account-id/assigned-roles", r.URL.Path)
+				page, err := strconv.Atoi(r.URL.Query().Get("page[number]"))
+				require.NoError(t, err)
+				require.Equal(t, "100", r.URL.Query().Get("page[size]"))
+				pages = append(pages, page)
+				roles := make([]kkComps.AssignedRole, 0)
+				for i := (page - 1) * 10; i < min(page*10, 29); i++ {
+					roles = append(roles, assignedRole(fmt.Sprintf("role-%d", i), "Viewer", fmt.Sprintf("portal-%d", i), "Portals"))
+				}
+				w.Header().Set("Content-Type", "application/json")
+				require.NoError(t, json.NewEncoder(w).Encode(kkComps.AssignedRoleCollection{
+					Data: roles, Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 29}},
+				}))
+			}))
+			defer server.Close()
+			sdk := &helpers.KonnectSDK{
+				SDK:     kkSDK.New(),
+				BaseURL: server.URL, HTTPClient: server.Client(),
+			}
+			client := state.NewClient(state.ClientConfig{SystemAccountRolesAPI: sdk.GetSystemAccountRolesAPI()})
+			p := NewPlanner(client, discardPlannerLogger())
+			account := resources.OrganizationSystemAccountResource{Ref: "automation", Name: "Automation"}
+			account.SetKonnectID("account-id")
+			p.resources = &resources.ResourceSet{Organization: &resources.OrganizationResource{
+				SystemAccounts: []resources.OrganizationSystemAccountResource{account},
+			}}
+			// Existing assignments from the first and last pages must both be recognized.
+			for _, i := range []int{0, 28} {
+				portal := resources.PortalResource{BaseResource: resources.BaseResource{Ref: fmt.Sprintf("portal-%d", i)}}
+				portal.SetKonnectID(fmt.Sprintf("portal-%d", i))
+				p.resources.Portals = append(p.resources.Portals, portal)
+				p.resources.OrganizationSystemAccountRoles = append(p.resources.OrganizationSystemAccountRoles,
+					resources.OrganizationSystemAccountRoleResource{
+						Ref: fmt.Sprintf("role-%d", i), SystemAccount: "automation", RoleName: "Viewer",
+						EntityID: fmt.Sprintf("portal-%d", i), EntityTypeName: "Portals", EntityRegion: "us",
+					})
+			}
+			plan := NewPlan(CurrentPlanVersion, "test", mode)
+			teamPlanner := NewOrganizationTeamPlanner(NewBasePlanner(p)).(*OrganizationTeamPlannerImpl)
+			require.NoError(t, teamPlanner.planOrganizationSystemAccountRoleChanges(t.Context(), "default", plan))
+			require.Empty(t, plan.Changes)
+			require.Equal(t, []int{1, 2, 3}, pages)
+		})
+	}
+}
+
+func (s *systemAccountRolesAPIStub) ListSystemAccountRolesPage(
+	ctx context.Context, accountID string, _, _ int64,
+) (*kkComps.AssignedRoleCollection, error) {
+	response, err := s.ListSystemAccountRoles(ctx, accountID, nil)
 	if err != nil || response == nil {
 		return nil, err
 	}
