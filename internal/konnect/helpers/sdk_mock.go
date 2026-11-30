@@ -1,6 +1,10 @@
 package helpers
 
-import "testing"
+import (
+	"testing"
+
+	kkSDK "github.com/Kong/sdk-konnect-go"
+)
 
 // This is a mock implementation of the SDKAPI interface
 type MockKonnectSDK struct {
@@ -80,6 +84,7 @@ type MockKonnectSDK struct {
 	PortalPageFactory                    func() PortalPageAPI
 	PortalAuthSettingsFactory            func() PortalAuthSettingsAPI
 	PortalIPAllowListFactory             func() PortalIPAllowListAPI
+	PortalNavigationFactory              func() kkSDK.PortalNavigationSDK
 	PortalIntegrationsFactory            func() PortalIntegrationsAPI
 	PortalIdentityProviderFactory        func() PortalIdentityProviderAPI
 	PortalCustomizationFactory           func() PortalCustomizationAPI
@@ -861,6 +866,13 @@ func (m *MockKonnectSDK) GetAIGatewayCustomPoliciesAPI() AIGatewayCustomPolicies
 func (m *MockKonnectSDK) GetIdentityAuthServersAPI() IdentityAuthServersAPI {
 	if m.IdentityAuthServersFactory != nil {
 		return m.IdentityAuthServersFactory()
+	}
+	return nil
+}
+
+func (m *MockKonnectSDK) GetPortalNavigationAPI() kkSDK.PortalNavigationSDK {
+	if m.PortalNavigationFactory != nil {
+		return m.PortalNavigationFactory()
 	}
 	return nil
 }

@@ -45,6 +45,7 @@ type PortalResource struct {
 	IPAllowList       *PortalIPAllowListResource             `yaml:"ip_allow_list,omitempty"      json:"ip_allow_list,omitempty"`      //nolint:lll
 	Integrations      *PortalIntegrationResource             `yaml:"integrations,omitempty"       json:"integrations,omitempty"`       //nolint:lll
 	IdentityProviders []PortalIdentityProviderResource       `yaml:"identity_providers,omitempty" json:"identity_providers,omitempty"` //nolint:lll
+	Navigations       []PortalNavigationResource             `yaml:"navigations,omitempty"        json:"navigations,omitempty"`        //nolint:lll
 	CustomDomain      *PortalCustomDomainResource            `yaml:"custom_domain,omitempty"      json:"custom_domain,omitempty"`      //nolint:lll
 	Pages             []PortalPageResource                   `yaml:"pages,omitempty"              json:"pages,omitempty"`
 	Snippets          []PortalSnippetResource                `yaml:"snippets,omitempty"           json:"snippets,omitempty"` //nolint:lll
@@ -327,6 +328,7 @@ func (p *PortalResource) UnmarshalJSON(data []byte) error {
 		"ip_allow_list",
 		"integrations",
 		"identity_providers",
+		"navigations",
 		"custom_domain",
 		"pages",
 		"snippets",
@@ -389,6 +391,13 @@ func (p *PortalResource) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		delete(raw, "integrations")
+	}
+
+	if v, ok := raw["navigations"]; ok {
+		if err := json.Unmarshal(v, &p.Navigations); err != nil {
+			return err
+		}
+		delete(raw, "navigations")
 	}
 
 	if v, ok := raw["identity_providers"]; ok {
@@ -536,6 +545,7 @@ type portalAlias struct {
 	AuthSettings      *PortalAuthSettingsResource            `json:"auth_settings,omitempty"      yaml:"auth_settings,omitempty"`      //nolint:lll
 	IPAllowList       *PortalIPAllowListResource             `json:"ip_allow_list,omitempty"      yaml:"ip_allow_list,omitempty"`      //nolint:lll
 	Integrations      *PortalIntegrationResource             `json:"integrations,omitempty"       yaml:"integrations,omitempty"`       //nolint:lll
+	Navigations       []PortalNavigationResource             `json:"navigations,omitempty"        yaml:"navigations,omitempty"`        //nolint:lll
 	IdentityProviders []PortalIdentityProviderResource       `json:"identity_providers,omitempty" yaml:"identity_providers,omitempty"` //nolint:lll
 	CustomDomain      *PortalCustomDomainResource            `json:"custom_domain,omitempty"      yaml:"custom_domain,omitempty"`      //nolint:lll
 	Pages             []PortalPageResource                   `json:"pages,omitempty"              yaml:"pages,omitempty"`
@@ -560,6 +570,7 @@ func (p PortalResource) portalAlias() portalAlias {
 		IPAllowList:       p.IPAllowList,
 		Integrations:      p.Integrations,
 		IdentityProviders: p.IdentityProviders,
+		Navigations:       p.Navigations,
 		CustomDomain:      p.CustomDomain,
 		Pages:             p.Pages,
 		Snippets:          p.Snippets,

@@ -46,6 +46,12 @@ func (c PortalCustomizationResource) Validate() error {
 		return fmt.Errorf("invalid customization ref: %w", err)
 	}
 
+	if c.Theme != nil && c.Theme.BorderRadius != nil && !c.Theme.BorderRadius.IsExact() {
+		return fmt.Errorf("theme border_radius must be soft, sharp, or round")
+	}
+	if c.SpecRenderer != nil && c.SpecRenderer.TryItUIAudience != nil && !c.SpecRenderer.TryItUIAudience.IsExact() {
+		return fmt.Errorf("spec_renderer try_it_ui_audience must be all, authenticated, or registered")
+	}
 	// Theme validation
 	if c.Theme != nil {
 		if c.Theme.Colors != nil && c.Theme.Colors.Primary != nil {

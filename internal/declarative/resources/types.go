@@ -68,6 +68,7 @@ const (
 	ResourceTypePortalAuthSettings                      ResourceType = "portal_auth_settings"
 	ResourceTypePortalIPAllowList                       ResourceType = "portal_ip_allow_list"
 	ResourceTypePortalIntegration                       ResourceType = "portal_integration"
+	ResourceTypePortalNavigation                        ResourceType = "portal_navigation"
 	ResourceTypePortalIdentityProvider                  ResourceType = "portal_identity_provider"
 	ResourceTypePortalTeamGroupMapping                  ResourceType = "portal_team_group_mapping"
 	ResourceTypePortalPage                              ResourceType = "portal_page"
@@ -216,6 +217,7 @@ type ResourceSet struct {
 	PortalAuthSettings          []PortalAuthSettingsResource         `yaml:"portal_auth_settings,omitempty"                           json:"portal_auth_settings,omitempty"`           //nolint:lll
 	PortalIPAllowLists          []PortalIPAllowListResource          `yaml:"portal_ip_allow_lists,omitempty"                          json:"portal_ip_allow_lists,omitempty"`          //nolint:lll
 	PortalIntegrations          []PortalIntegrationResource          `yaml:"portal_integrations,omitempty"                            json:"portal_integrations,omitempty"`            //nolint:lll
+	PortalNavigations           []PortalNavigationResource           `yaml:"portal_navigations,omitempty"                             json:"portal_navigations,omitempty"`             //nolint:lll
 	PortalIdentityProviders     []PortalIdentityProviderResource     `yaml:"portal_identity_providers,omitempty"                      json:"portal_identity_providers,omitempty"`      //nolint:lll
 	PortalTeamGroupMappings     []PortalTeamGroupMappingResource     `yaml:"portal_team_group_mappings,omitempty"                     json:"portal_team_group_mappings,omitempty"`     //nolint:lll
 	PortalCustomDomains         []PortalCustomDomainResource         `yaml:"portal_custom_domains,omitempty"                          json:"portal_custom_domains,omitempty"`          //nolint:lll

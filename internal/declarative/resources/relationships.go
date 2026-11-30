@@ -375,6 +375,7 @@ var aiGatewayChildTypes = []ResourceType{
 }
 
 var portalChildTypes = []ResourceType{
+	ResourceTypePortalNavigation,
 	ResourceTypePortalCustomization,
 	ResourceTypePortalCustomDomain,
 	ResourceTypePortalAuthSettings,

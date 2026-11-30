@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 
+	kkSDK "github.com/Kong/sdk-konnect-go"
 	// kk = Kong Konnect
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	kkOps "github.com/Kong/sdk-konnect-go/models/operations"
@@ -77,6 +78,7 @@ type ClientConfig struct {
 	PortalPageAPI             helpers.PortalPageAPI
 	PortalAuthSettingsAPI     helpers.PortalAuthSettingsAPI
 	PortalIPAllowListAPI      helpers.PortalIPAllowListAPI
+	PortalNavigationAPI       kkSDK.PortalNavigationSDK
 	PortalIntegrationsAPI     helpers.PortalIntegrationsAPI
 	PortalIdentityProviderAPI helpers.PortalIdentityProviderAPI
 	PortalCustomizationAPI    helpers.PortalCustomizationAPI
@@ -175,6 +177,7 @@ type Client struct {
 	portalPageAPI             helpers.PortalPageAPI
 	portalAuthSettingsAPI     helpers.PortalAuthSettingsAPI
 	portalIPAllowListAPI      helpers.PortalIPAllowListAPI
+	portalNavigationAPI       kkSDK.PortalNavigationSDK
 	portalIntegrationsAPI     helpers.PortalIntegrationsAPI
 	portalIdentityProviderAPI helpers.PortalIdentityProviderAPI
 	portalCustomizationAPI    helpers.PortalCustomizationAPI
@@ -279,6 +282,7 @@ func NewClient(config ClientConfig) *Client {
 		portalAuthSettingsAPI:     config.PortalAuthSettingsAPI,
 		portalIPAllowListAPI:      config.PortalIPAllowListAPI,
 		portalIntegrationsAPI:     config.PortalIntegrationsAPI,
+		portalNavigationAPI:       config.PortalNavigationAPI,
 		portalIdentityProviderAPI: config.PortalIdentityProviderAPI,
 		portalCustomizationAPI:    config.PortalCustomizationAPI,
 		portalCustomDomainAPI:     config.PortalCustomDomainAPI,

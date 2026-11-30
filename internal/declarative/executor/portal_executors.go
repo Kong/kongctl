@@ -32,6 +32,7 @@ func (e *Executor) registerPortalChildExecutors() {
 		e,
 		NewBaseSingletonExecutor(NewPortalIntegrationAdapter(client), dryRun),
 	))
+	registerChild(crudResourceExecutor(NewBaseExecutor(NewPortalNavigationAdapter(client), client, dryRun)))
 	registerChild(crudResourceExecutor(
 		NewBaseExecutor(NewPortalIdentityProviderAdapter(client), client, dryRun),
 	))
