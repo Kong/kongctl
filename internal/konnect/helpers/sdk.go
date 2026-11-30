@@ -89,6 +89,7 @@ type SDKAPI interface {
 	GetPortalPageAPI() PortalPageAPI
 	GetPortalAuthSettingsAPI() PortalAuthSettingsAPI
 	GetPortalIPAllowListAPI() PortalIPAllowListAPI
+	GetPortalNavigationAPI() kkSDK.PortalNavigationSDK
 	GetPortalIntegrationsAPI() PortalIntegrationsAPI
 	GetPortalIdentityProviderAPI() PortalIdentityProviderAPI
 	GetPortalCustomizationAPI() PortalCustomizationAPI
@@ -969,4 +970,11 @@ func (k *KonnectSDK) GetIdentityAuthServerClientsAPI() IdentityAuthServerClients
 		return nil
 	}
 	return k.SDK.AuthServerClients
+}
+
+func (k *KonnectSDK) GetPortalNavigationAPI() kkSDK.PortalNavigationSDK {
+	if k.SDK == nil || k.SDK.PortalNavigation == nil {
+		return nil
+	}
+	return k.SDK.PortalNavigation
 }

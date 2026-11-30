@@ -51,6 +51,7 @@ func TestCollectionValidationStepOrder(t *testing.T) {
 		ResourceTypePortalIPAllowList,
 		ResourceTypePortalIntegration,
 		ResourceTypePortalIdentityProvider,
+		ResourceTypePortalNavigation,
 		ResourceTypePortalTeamGroupMapping,
 		ResourceTypePortalCustomDomain,
 		ResourceTypePortalEmailConfig,

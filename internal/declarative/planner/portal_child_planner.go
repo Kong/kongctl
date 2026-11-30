@@ -1293,6 +1293,10 @@ func (p *Planner) buildThemeFields(theme *kkComps.Theme) map[string]any {
 		themeFields[FieldName] = *theme.Name
 	}
 
+	if theme.BorderRadius != nil {
+		themeFields[FieldBorderRadius] = string(*theme.BorderRadius)
+	}
+
 	// Add colors if present
 	if theme.Colors != nil {
 		colorsFields := make(map[string]any)
@@ -1358,6 +1362,9 @@ func buildPortalMenuItemFields(item kkComps.PortalMenuItem) map[string]any {
 
 func (p *Planner) buildSpecRendererFields(specRenderer *kkComps.PortalCustomizationSpecRenderer) map[string]any {
 	specRendererFields := make(map[string]any)
+	if specRenderer.TryItUIAudience != nil {
+		specRendererFields[FieldTryItUIAudience] = string(*specRenderer.TryItUIAudience)
+	}
 
 	if specRenderer.TryItUI != nil {
 		specRendererFields[FieldTryItUI] = *specRenderer.TryItUI
@@ -1400,6 +1407,10 @@ func (p *Planner) compareTheme(current, desired *kkComps.Theme) bool {
 
 	// Compare name
 	if !p.compareStringPtr(current.Name, desired.Name) {
+		return false
+	}
+
+	if !reflect.DeepEqual(current.BorderRadius, desired.BorderRadius) {
 		return false
 	}
 
@@ -1473,7 +1484,8 @@ func (p *Planner) compareSpecRenderer(current, desired *kkComps.PortalCustomizat
 		return false
 	}
 
-	return p.compareBoolPtr(current.TryItUI, desired.TryItUI) &&
+	return reflect.DeepEqual(current.TryItUIAudience, desired.TryItUIAudience) &&
+		p.compareBoolPtr(current.TryItUI, desired.TryItUI) &&
 		p.compareBoolPtr(current.TryItInsomnia, desired.TryItInsomnia) &&
 		p.compareBoolPtr(current.InfiniteScroll, desired.InfiniteScroll) &&
 		p.compareBoolPtr(current.ShowSchemas, desired.ShowSchemas) &&
@@ -2754,7 +2766,11 @@ func (p *Planner) planPortalEmailTemplatesChanges(
 						kkComps.EmailTemplateName(current.Name),
 					)
 					if err != nil {
-						return fmt.Errorf("failed to fetch portal email template %s for comparison: %w", current.Name, err)
+						return fmt.Errorf(
+							"failed to fetch portal email template %s for comparison: %w",
+							current.Name,
+							err,
+						)
 					}
 					currentDetails = full
 				}
@@ -3725,7 +3741,11 @@ func (p *Planner) planPortalSnippetsChanges(
 				if portalID != "" && existingSnippet.ID != "" {
 					fullSnippet, err := p.client.GetPortalSnippet(ctx, portalID, existingSnippet.ID)
 					if err != nil {
-						return fmt.Errorf("failed to fetch portal snippet %s for comparison: %w", existingSnippet.ID, err)
+						return fmt.Errorf(
+							"failed to fetch portal snippet %s for comparison: %w",
+							existingSnippet.ID,
+							err,
+						)
 					}
 
 					needsUpdate, updateFields, changedFields := p.shouldUpdatePortalSnippet(fullSnippet, desiredSnippet)

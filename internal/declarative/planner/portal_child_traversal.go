@@ -84,6 +84,14 @@ func (p *portalPlannerImpl) planPortalChildren(
 		}
 	}
 
+	navigations := portalChildrenForRef(planner.desiredPortalNavigations, desired.Ref,
+		func(item *resources.PortalNavigationResource) *string { return &item.Portal })
+	if childInScope(resources.ResourceTypePortalNavigation, len(navigations) > 0) {
+		if err := planner.planPortalNavigations(ctx, parentNamespace, portalID, desired.Ref, navigations, plan); err != nil {
+			return err
+		}
+	}
+
 	// Plan identity providers
 	identityProviders := portalChildrenForRef(planner.desiredPortalIdentityProviders, desired.Ref,
 		func(item *resources.PortalIdentityProviderResource) *string { return &item.Portal })

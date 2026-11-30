@@ -84,6 +84,7 @@ type Planner struct {
 	desiredPortalAuthSettings      []resources.PortalAuthSettingsResource
 	desiredPortalIPAllowLists      []resources.PortalIPAllowListResource
 	desiredPortalIntegrations      []resources.PortalIntegrationResource
+	desiredPortalNavigations       []resources.PortalNavigationResource
 	desiredPortalIdentityProviders []resources.PortalIdentityProviderResource
 	desiredPortalTeamGroupMappings []resources.PortalTeamGroupMappingResource
 	desiredPortalCustomDomains     []resources.PortalCustomDomainResource
@@ -226,6 +227,7 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 		namespacePlanner.desiredPortalIPAllowLists = rs.PortalIPAllowLists
 		namespacePlanner.desiredPortalIntegrations = rs.PortalIntegrations
 		namespacePlanner.desiredPortalIdentityProviders = rs.PortalIdentityProviders
+		namespacePlanner.desiredPortalNavigations = rs.PortalNavigations
 		namespacePlanner.desiredPortalTeamGroupMappings = rs.PortalTeamGroupMappings
 		namespacePlanner.desiredPortalCustomDomains = rs.PortalCustomDomains
 		namespacePlanner.desiredPortalAssetLogos = rs.PortalAssetLogos
