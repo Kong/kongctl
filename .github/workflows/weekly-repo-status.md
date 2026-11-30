@@ -1,4 +1,5 @@
 ---
+runs-on-slim: ubuntu-latest
 description: |
   This workflow creates a weekly repo status report. It gathers recent repository
   activity (issues, PRs, discussions, releases, code changes) and generates
@@ -42,6 +43,7 @@ tools:
 
 safe-outputs:
   github-token: ${{ secrets.GITHUB_TOKEN }}
+  timeout-minutes: 15
   noop:
     report-as-issue: true
   create-discussion:

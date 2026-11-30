@@ -40,6 +40,10 @@ jobs:
         run: make test-e2e-readiness
       - name: Test agentic workflow authentication and publishing hooks
         run: make test-gh-aw
+      - name: Install workflow security check dependency
+        run: python3 -m pip install -r scripts/workflow_security_requirements.txt
+      - name: Check repository-wide runner monitoring
+        run: make test-workflow-security
 
   up-to-date:
     runs-on: ubuntu-latest

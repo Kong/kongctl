@@ -9,15 +9,36 @@ Claude authenticates through GitHub OIDC; it does not need a Copilot token.
 ## Regenerate agentic workflows
 
 The checked-in workflows use gh-aw v1.0.1. Edit the Markdown sources in
-`.github/workflows`, then run the standard compiler and local checks:
+`.github/workflows`, then run the compiler, runner hardening pass, and checks:
 
 ```sh
-gh aw compile
+python3 -m pip install -r scripts/workflow_security_requirements.txt
+make compile-gh-aw
 make test-gh-aw
+make test-workflow-security
 ```
 
-Commit the compiler output unchanged. There are no post-compilation patches,
-custom compilation wrappers, or repository-specific compiler version guards.
+Commit the generated output after the hardening pass. `make compile-gh-aw`
+runs `gh aw compile` followed by `scripts/workflow_security.py --write`.
+The compiler does not provide a global first-step hook, so this pass inserts
+the pinned Harden-Runner action first in every generated job, including
+maintenance jobs. It also updates authored job steps without reformatting
+unrelated YAML. After compiling individual workflows directly, run the same
+hardening pass before committing. Checks rejects missing, misplaced, duplicate,
+or outdated monitoring steps across all workflow YAML and authored custom jobs.
+
+All jobs use Harden-Runner v2.22.4 with `egress-policy: audit`. This monitors
+outbound traffic without enabling blocking. Agentic sources set `runs-on-slim`
+to `ubuntu-latest`, and `aw.json` selects the same runner for maintenance jobs.
+These jobs need VM runners because Harden-Runner skips `ubuntu-slim`; this
+increases runner usage compared with slim containers. macOS jobs also use audit
+mode. Job containers are rejected by the coverage check because they cannot be
+monitored by this integration. Reusable-workflow callers have no steps; coverage
+is enforced in the called workflows instead.
+
+See the pinned release's [compatibility matrix][runner-compatibility] and
+[limitations][runner-limitations].
+
 The Checks workflow tests the selected authentication settings, job permissions,
 and the behavior of the benchmark and feature-user publishing hooks.
 
@@ -83,3 +104,5 @@ Keep `KONGCTL_E2E_KONNECT_PAT`, `KONGCTL_BENCHMARK_KONNECT_PAT`, and
 
 [tokens]: https://github.com/github/gh-aw/blob/v1.0.1/pkg/workflow/github_token.go
 [activation]: https://github.com/github/gh-aw/blob/v1.0.1/pkg/workflow/compiler_activation_steps.go
+[runner-compatibility]: https://github.com/step-security/harden-runner/tree/v2.22.4#environment-compatibility-matrix
+[runner-limitations]: https://github.com/step-security/harden-runner/blob/v2.22.4/docs/limitations.md

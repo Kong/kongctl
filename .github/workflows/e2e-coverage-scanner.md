@@ -1,4 +1,5 @@
 ---
+runs-on-slim: ubuntu-latest
 name: E2E Coverage Scanner
 description: |
   Scans one focused E2E coverage slice at a time, prioritizing recently changed
@@ -36,6 +37,7 @@ tools:
     lockdown: false
 safe-outputs:
   github-token: ${{ secrets.GITHUB_TOKEN }}
+  timeout-minutes: 15
   noop:
     report-as-issue: false
   create-issue:
