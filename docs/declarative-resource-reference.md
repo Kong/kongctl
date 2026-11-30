@@ -1738,3 +1738,10 @@ Portal `ai` settings use the SDK's `AISettings` object, including
 `features.mcp_server.write_operations_enabled`. Omit `ai` to leave these
 settings unmanaged. When `ai.enabled` is false, the API resets feature
 toggles to false; declare those toggles as false as well.
+
+Enabling the Portal MCP server also requires Portal Connected Apps to be
+enabled. For a new Portal, first create it with
+`ai.features.mcp_server.enabled: false`, enable its Connected Apps
+configuration, then apply the desired AI settings with MCP enabled.
+Connected Apps configuration is a separate Kong Identity API operation;
+setting `ai` does not configure that prerequisite automatically.
