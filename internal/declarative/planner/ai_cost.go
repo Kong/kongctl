@@ -212,11 +212,6 @@ func diffAICost(
 		switch key {
 		case FieldAICostBudgetID, FieldAICostGatewayID:
 			continue
-		case FieldAICostInstallVersion:
-			// The request names the version to install; reads return the installed one.
-			if observed[FieldAICostVersion] != value {
-				changes[key] = FieldChange{Old: observed[FieldAICostVersion], New: value}
-			}
 		case FieldManagedBy:
 			if !managedByValuesEqual(current.GetManagedBy(), value) {
 				changes[key] = FieldChange{Old: current.GetManagedBy(), New: value}

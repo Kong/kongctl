@@ -149,12 +149,11 @@ type AICostPrefixMapping struct {
 }
 
 type AICostPluginConfig struct {
-	Integrations   []string              `yaml:"integrations"              json:"integrations"`
-	Headers        []AICostHeaderMapping `yaml:"headers,omitempty"         json:"headers,omitempty"`
-	Prefixes       []AICostPrefixMapping `yaml:"prefixes,omitempty"        json:"prefixes,omitempty"`
-	OperatorTags   map[string]string     `yaml:"operator_tags,omitempty"   json:"operator_tags,omitempty"`
-	GroupPatterns  []string              `yaml:"group_patterns,omitempty"  json:"group_patterns,omitempty"`
-	InstallVersion *string               `yaml:"install_version,omitempty" json:"install_version,omitempty"`
+	Integrations  []string              `yaml:"integrations"             json:"integrations"`
+	Headers       []AICostHeaderMapping `yaml:"headers,omitempty"        json:"headers,omitempty"`
+	Prefixes      []AICostPrefixMapping `yaml:"prefixes,omitempty"       json:"prefixes,omitempty"`
+	OperatorTags  map[string]string     `yaml:"operator_tags,omitempty"  json:"operator_tags,omitempty"`
+	GroupPatterns []string              `yaml:"group_patterns,omitempty" json:"group_patterns,omitempty"`
 }
 
 func (rs *ResourceSet) CostManagement() *AICostManagement {
@@ -687,7 +686,7 @@ func AICostWriteField(kind ResourceType, key string) bool {
 		return slices.Contains([]string{"thresholds", "channels", "message"}, key)
 	case ResourceTypeAICostPlugin:
 		return slices.Contains(
-			[]string{"integrations", "headers", "prefixes", "operator_tags", "group_patterns", "install_version"},
+			[]string{"integrations", "headers", "prefixes", "operator_tags", "group_patterns"},
 			key,
 		)
 	}

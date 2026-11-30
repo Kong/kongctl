@@ -125,17 +125,13 @@ ai:
         headers:
           - {name: x-acme-tier, tag_key: pricing-tier}
         operator_tags: {cost-center: platform}
-        install_version: "1.4.0"
 ```
 
 `integrations` is required; use `[]` for none. Omitted `headers`, `prefixes`,
-`operator_tags`, and `group_patterns` reset to empty. Without
-`install_version`, each write installs the latest plugin version. Set
-`install_version` to the latest version to pin it:
-the plan then upgrades only when you change that value, and an apply fails
-when a newer version was installed outside the manifest until you set it.
-`kongctl get ai cost-management attribution-plugins` shows each installation's
-`version` and `latest_version`.
+`operator_tags`, and `group_patterns` reset to empty. Each write installs the
+latest plugin version, and a release under the same plugin name only adds
+optional fields. `kongctl get ai cost-management attribution-plugins` shows
+each installation's `version` and `latest_version`.
 
 kongctl refuses to take over an installation it doesn't manage, such as one
 made in Konnect. Remove that installation first. Moving a declaration to

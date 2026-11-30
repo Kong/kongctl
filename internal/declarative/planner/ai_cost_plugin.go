@@ -11,11 +11,7 @@ import (
 	"github.com/kong/kongctl/internal/declarative/tags"
 )
 
-const (
-	FieldAICostGatewayID      = "gateway_id"
-	FieldAICostInstallVersion = "install_version"
-	FieldAICostVersion        = "version"
-)
+const FieldAICostGatewayID = "gateway_id"
 
 // aiCostPluginPlanner runs after the AI Gateway planner, so a declared gateway
 // in its namespace has a matched identity or a planned creation to reference.

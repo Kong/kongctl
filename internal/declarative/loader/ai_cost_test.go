@@ -48,14 +48,13 @@ ai:
         ai_gateway: engineering
         integrations: [claude-code, codex]
         operator_tags: {cost-center: platform}
-        install_version: "1.4.0"
 `
 	rs, err := New().LoadFile(writeLoaderTestFile(t, manifest))
 	require.NoError(t, err)
 	plugins := rs.CostManagement().AttributionPlugins
 	require.Len(t, plugins, 1)
 	require.Equal(t, "engineering", plugins[0].AIGateway)
-	require.Equal(t, "1.4.0", *plugins[0].InstallVersion)
+	require.Equal(t, map[string]string{"cost-center": "platform"}, plugins[0].OperatorTags)
 	require.Contains(t, rs.SyncScope.AICostNamespaces[resources.ResourceTypeAICostPlugin], "platform")
 }
 

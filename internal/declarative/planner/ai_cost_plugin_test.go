@@ -28,14 +28,11 @@ func pluginPlanner(plugins []resources.AICostPlugin, installed ...state.AICostOb
 	return p
 }
 
-func declaredPlugin(installVersion *string) resources.AICostPlugin {
+func declaredPlugin(integrations ...string) resources.AICostPlugin {
 	return resources.AICostPlugin{
-		BaseResource: resources.BaseResource{Ref: "engineering-attribution"},
-		AIGateway:    "engineering",
-		AICostPluginConfig: resources.AICostPluginConfig{
-			Integrations:   []string{"codex"},
-			InstallVersion: installVersion,
-		},
+		BaseResource:       resources.BaseResource{Ref: "engineering-attribution"},
+		AIGateway:          "engineering",
+		AICostPluginConfig: resources.AICostPluginConfig{Integrations: integrations},
 	}
 }
 
@@ -63,8 +60,6 @@ func ownedBy(namespace, ref string) map[string]any {
 }
 
 func TestAICostPluginPlanning(t *testing.T) {
-	latest := "1.4.0"
-	installed := "1.3.0"
 	tests := []struct {
 		name      string
 		mode      PlanMode
@@ -76,7 +71,7 @@ func TestAICostPluginPlanning(t *testing.T) {
 	}{
 		{
 			name:    "installs on the gateway's ID",
-			plugins: []resources.AICostPlugin{declaredPlugin(nil)},
+			plugins: []resources.AICostPlugin{declaredPlugin("codex")},
 			want: []PlannedChange{{
 				Action: ActionCreate, ResourceRef: "engineering-attribution",
 				Fields: map[string]any{FieldAICostGatewayID: pluginGatewayID},
@@ -84,27 +79,29 @@ func TestAICostPluginPlanning(t *testing.T) {
 		},
 		{
 			name:      "leaves an unchanged installation alone",
-			plugins:   []resources.AICostPlugin{declaredPlugin(&installed)},
+			plugins:   []resources.AICostPlugin{declaredPlugin("codex")},
 			installed: []state.AICostObject{installation(ownedBy("default", "engineering-attribution"))},
 		},
 		{
-			name:      "updates to the install version it names",
-			plugins:   []resources.AICostPlugin{declaredPlugin(&latest)},
+			name:      "updates a changed configuration",
+			plugins:   []resources.AICostPlugin{declaredPlugin("claude-code", "codex")},
 			installed: []state.AICostObject{installation(ownedBy("default", "engineering-attribution"))},
 			want: []PlannedChange{{
 				Action: ActionUpdate, ResourceRef: "engineering-attribution", ResourceID: pluginGatewayID,
-				ChangedFields: map[string]FieldChange{FieldAICostInstallVersion: {Old: "1.3.0", New: "1.4.0"}},
+				ChangedFields: map[string]FieldChange{
+					"integrations": {Old: []any{"codex"}, New: []any{"claude-code", "codex"}},
+				},
 			}},
 		},
 		{
 			name:      "refuses an installation kongctl doesn't manage",
-			plugins:   []resources.AICostPlugin{declaredPlugin(nil)},
+			plugins:   []resources.AICostPlugin{declaredPlugin("codex")},
 			installed: []state.AICostObject{installation(map[string]any{})},
 			wantErr:   "outside kongctl management",
 		},
 		{
 			name:      "refuses an installation another declaration manages",
-			plugins:   []resources.AICostPlugin{declaredPlugin(nil)},
+			plugins:   []resources.AICostPlugin{declaredPlugin("codex")},
 			installed: []state.AICostObject{installation(ownedBy("platform", "shared"))},
 			wantErr:   `managed as "shared" in namespace "platform"`,
 		},
@@ -159,7 +156,7 @@ func TestAICostPluginPlanning(t *testing.T) {
 }
 
 func TestAICostPluginReferencesAGatewayCreatedInThePlan(t *testing.T) {
-	p := pluginPlanner([]resources.AICostPlugin{declaredPlugin(nil)})
+	p := pluginPlanner([]resources.AICostPlugin{declaredPlugin("codex")})
 	p.matchedIdentities = map[string]matchedResourceIdentity{}
 	plan := &Plan{
 		Metadata: PlanMetadata{Mode: PlanModeApply},
