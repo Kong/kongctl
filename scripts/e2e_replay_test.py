@@ -743,7 +743,7 @@ class ReplayTest(unittest.TestCase):
         self.assertIn("KONGCTL_E2E_MATRIX_ORG: ${{ needs.build.outputs.recording_org }}", workflow)
         for scenario in MODULE.SCENARIOS:
             expected = "kongctl-acceptance" if scenario in MODULE.USER_SCENARIOS else "kongctl-acceptance-3"
-            if scenario == "dump/portal-owned":
+            if scenario in {"dump/portal-owned", "dump/organization-teams"}:
                 expected = "kongctl-acceptance-2"
             self.assertEqual(expected, MODULE.recording_org(scenario))
         self.assertIn("cancel-in-progress: false", workflow)

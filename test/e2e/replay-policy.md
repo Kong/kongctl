@@ -121,10 +121,10 @@ the existing organization lock, and before/after resets. It needs neither a
 local PAT nor a new organization. Recordings of the six organization-user
 scenarios use `kongctl-acceptance`. Live runs can distribute them across all
 acceptance shards, which each have the required users and email variables.
-`dump/portal-owned` records on
-acceptance-2, matching its successful live shard; acceptance-3 supplies a
-default auth-strategy ID that fails reconstruction after this scenario's
-reset. Other recordings use acceptance-3.
+Both dump scenarios record on acceptance-2 with its configured lookup users.
+For `dump/portal-owned`, acceptance-3 supplies a default auth-strategy ID that
+fails reconstruction after the scenario's reset. Other recordings use
+acceptance-3.
 The selected environment, credentials, and lock always refer to the same org.
 The recording proxy spaces POST request starts by at least one second to avoid
 bursts against the shared live write quota. It still captures every response
