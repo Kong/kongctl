@@ -18,7 +18,7 @@ jobs:
 
       - name: Create private SDK read token
         id: sdk-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.API_OPS_APP_CLIENT_ID }}
           private-key: ${{ secrets.API_OPS_APP_SECRET }}
@@ -28,7 +28,7 @@ jobs:
 
       - name: Create dependency PR token
         id: pr-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.API_OPS_APP_CLIENT_ID }}
           private-key: ${{ secrets.API_OPS_APP_SECRET }}
@@ -39,7 +39,7 @@ jobs:
 
       - name: Create installer publication token
         id: installer-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.KONGCTL_RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.KONGCTL_RELEASE_APP_PRIVATE_KEY }}
@@ -50,7 +50,7 @@ jobs:
 
       - name: Create Homebrew publication token
         id: tap-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.KONGCTL_RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.KONGCTL_RELEASE_APP_PRIVATE_KEY }}
