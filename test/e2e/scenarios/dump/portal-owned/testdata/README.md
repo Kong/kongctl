@@ -94,6 +94,9 @@ Creating the Portal before the independent key-auth strategy prevents Konnect
 from assigning that strategy as an implicit default. Otherwise its dumped ID
 can become a stale reference after the round-trip reset. This ordering does
 not fix portability of automatically assigned authentication-strategy IDs.
+Reconstruction uses `--max-concurrency=1` to avoid creating the Portal and
+auth strategy concurrently. The reset, dump, reconstruction and no-op
+assertions still run in full.
 
 To sync this configuration:
 

@@ -173,6 +173,7 @@ steps:
           - sync
           - -f
           - "{{ .workdir }}/dump.yaml"
+          - --max-concurrency=1
           - --auto-approve
         assertions:
           - select: plan.metadata
