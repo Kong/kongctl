@@ -250,9 +250,13 @@ gh workflow run e2e-replay.yaml --repo Kong/kongctl \
 Only candidate JSON is downloaded from the source run; executables are built
 from the selected branch. Optional `replay/parallel-phases.json` annotations
 are bound to the exact source cassette SHA-256. A different recording requires
-new review, not reuse of old positional assumptions. All three isolated
-replays must pass before promoting `validated-cassette.json` from the result
-artifact. Recording never applies annotations from another run.
+new review, not reuse of old positional assumptions. When refreshing an
+annotated cassette, use `replay/candidate-parallel-phases.json` for the new
+candidate; `source_run` prefers that file while the committed cassette and
+its annotations stay together. After validation, promote the cassette and
+annotations together and remove the candidate annotation file. All three
+isolated replays must pass before promoting `validated-cassette.json` from the
+result artifact. Recording never applies annotations from another run.
 
 Large validated v2 cassettes can be stored as ordered JSON chunks, each at
 most 400,000 bytes, below the repository's per-file limit:

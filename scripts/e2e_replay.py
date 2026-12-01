@@ -511,7 +511,7 @@ def validate_cassette(cassette, directory, scenario=SCENARIO, *, allow_stale=Fal
     interactions = cassette["interactions"]
     if not isinstance(interactions, list) or not 0 < len(interactions) <= 10000:
         raise ValueError("cassette requires a bounded, nonempty interaction list")
-    for item in interactions:
+    for number, item in enumerate(interactions, 1):
         if not isinstance(item, dict) or set(item) != {"request", "response"}:
             raise ValueError("invalid interaction fields")
         request, response = item["request"], item["response"]
@@ -543,7 +543,11 @@ def validate_cassette(cassette, directory, scenario=SCENARIO, *, allow_stale=Fal
             if content_type not in CONTENT_TYPES or (response["body"] is not None and content_type is None):
                 raise ValueError("unsupported response content type")
         if not 200 <= response["status"] < 500 or response["status"] == 429 or 300 <= response["status"] < 400:
-            raise ValueError("redirects and transient failures are not supported in cassettes")
+            diagnostic = {"interaction": number, "method": request["method"],
+                          "path": request["path"], "status": response["status"]}
+            check_safe(diagnostic, fixtures)
+            raise ValueError("redirects and transient failures are not supported in cassettes; "
+                             "sanitized exchange: " + canonical(diagnostic))
         check_safe(item, fixtures)
         if scenario in USER_SCENARIOS:
             check_user_profiles(item)
