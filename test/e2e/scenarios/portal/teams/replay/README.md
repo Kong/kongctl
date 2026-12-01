@@ -1,6 +1,49 @@
 # Portal teams replay
 
-## Application ownership refresh
+## Navigation dump refresh
+
+The [live recording][navigation-record]
+passed all scenario assertions and before/after resets under the existing
+acceptance-3 organization lock, from commit `4d33f969`.
+[Three network-isolated replays][navigation-replay]
+each consumed all 108 exchanges and passed every assertion.
+
+This refresh includes 1 navigation collection reads added by the Portal
+dump collector. Scenario inputs, overlays, assertions and replay eligibility
+are unchanged. All previous requests are retained; generated IDs and ordering
+can differ between live recordings.
+
+The annotations were reviewed against this exact raw candidate and bound to
+its SHA-256. They preserve the prior command scopes and strict mutation
+barriers. Every method, path, query and body must still match exactly once;
+generated-ID, repeated-request and read-before-write dependencies remain
+enforced. No phase crosses a command or reset boundary.
+
+| Previous phase | Refreshed phase |
+| --- | --- |
+| 3-5 | 3-5 |
+| 39-41 | 39-41 |
+| 43-45 | 43-45 |
+| 52-54 | 52-54 |
+| 61-63 | 62-64 |
+| 85-87 | 86-88 |
+| 93-95 | 94-96 |
+| 106-107 | 107-108 |
+
+The committed representation preserves the validated requests, responses,
+media types, provenance and input fingerprint exactly. Large recordings use
+lossless hash-addressed chunks. Matching and sanitization are unchanged.
+Committed-representation validation links are included in
+[PR #2887](https://github.com/Kong/kongctl/pull/2887).
+
+[navigation-record]:
+  https://github.com/Kong/kongctl/actions/runs/46733489122
+[navigation-replay]:
+  https://github.com/Kong/kongctl/actions/runs/46736390192
+
+## Earlier recordings (superseded)
+
+### Application ownership refresh
 
 The [fresh live recording][ownership-record] passed the expanded scenario
 and before/after resets under the existing acceptance-3 organization lock.
@@ -24,7 +67,7 @@ The committed cassette is the isolated workflow's validated output. It
 preserves the recording's requests, responses, media types, provenance,
 and input fingerprint. Replay eligibility and matching rules are unchanged.
 
-## Apply child-scope refresh (superseded)
+### Apply child-scope refresh (superseded)
 
 The [fresh live recording][refresh-record] passed all scenario assertions
 and before/after resets under the existing acceptance-3 organization lock.
@@ -58,7 +101,7 @@ media types, provenance, and input fingerprint. Large recordings are packed
 losslessly into hash-addressed chunks. Matcher and sanitizer rules are
 unchanged. The current validation above covers the committed representation.
 
-## Previous recording (superseded)
+### Previous recording (superseded)
 
 The [live recording][record] captured 163 HTTP exchanges under the existing
 acceptance-3 organization lock, with successful before/after resets. Three
@@ -66,7 +109,7 @@ acceptance-3 organization lock, with successful before/after resets. Three
 The only scenario edits remove ten command-local HTTP debug-dump environment
 blocks. Inputs, overlays, commands, and assertions are otherwise unchanged.
 
-### Coverage and ordering
+#### Coverage and ordering
 
 Coverage includes nested and root-level teams, lookup by name, description
 updates, sync deletion, API role assignment and removal, no-op plans, and
@@ -104,7 +147,7 @@ The validated cassette is losslessly packed into hash-addressed chunks to
 keep every file below the repository's size limit. Packing does not change
 interactions or their order.
 
-### Measurements
+#### Measurements
 
 The three loopback-only runs passed all scenario assertions and consumed
 all 163 exchanges. Scenario durations were 3.405, 3.530, and 3.321 seconds;

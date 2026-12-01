@@ -1,6 +1,55 @@
 # Portal visibility replay
 
-## Apply child-scope refresh
+## Navigation dump refresh
+
+The [live recording][navigation-record]
+passed all scenario assertions and before/after resets under the existing
+acceptance-3 organization lock, from commit `4d33f969`.
+[Three network-isolated replays][navigation-replay]
+each consumed all 349 exchanges and passed every assertion.
+
+This refresh includes 1 navigation collection reads added by the Portal
+dump collector. Scenario inputs, overlays, assertions and replay eligibility
+are unchanged. All previous requests are retained; generated IDs and ordering
+can differ between live recordings.
+
+The annotations were reviewed against this exact raw candidate and bound to
+its SHA-256. They preserve the prior command scopes and strict mutation
+barriers. Every method, path, query and body must still match exactly once;
+generated-ID, repeated-request and read-before-write dependencies remain
+enforced. No phase crosses a command or reset boundary.
+
+| Previous phase | Refreshed phase |
+| --- | --- |
+| 1-7 | 1-7 |
+| 8-40 | 8-40 |
+| 43-77 | 43-77 |
+| 78-112 | 78-112 |
+| 116-150 | 116-150 |
+| 151-185 | 151-185 |
+| 192-226 | 192-226 |
+| 233-267 | 233-267 |
+| 268-278 | 268-278 |
+| 279-291 | 279-291 |
+| 292-319 | 292-320 |
+| 320-339 | 321-340 |
+| 340-342 | 341-343 |
+| 343-348 | 344-349 |
+
+The committed representation preserves the validated requests, responses,
+media types, provenance and input fingerprint exactly. Large recordings use
+lossless hash-addressed chunks. Matching and sanitization are unchanged.
+Committed-representation validation links are included in
+[PR #2887](https://github.com/Kong/kongctl/pull/2887).
+
+[navigation-record]:
+  https://github.com/Kong/kongctl/actions/runs/46733494182
+[navigation-replay]:
+  https://github.com/Kong/kongctl/actions/runs/46736393268
+
+## Earlier recordings (superseded)
+
+### Apply child-scope refresh
 
 The [fresh live recording][refresh-record] passed all scenario assertions
 and before/after resets under the existing acceptance-3 organization lock.
@@ -40,7 +89,7 @@ media types, provenance, and input fingerprint. Large recordings are packed
 losslessly into hash-addressed chunks. Matcher and sanitizer rules are
 unchanged. The current validation above covers the committed representation.
 
-## Previous recording (superseded)
+### Previous recording (superseded)
 
 The expanded scenario was recorded against live Konnect in
 [run 39667015919][record] from commit `71fd9e5a`. It passed all assertions and
