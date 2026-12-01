@@ -1453,6 +1453,11 @@ portals:
    default_api_visibility: One of (public | private)
    default_page_visibility: One of (public | private)
    default_application_auth_strategy_id: string (uuid, nullable) # prefer: !ref <app-auth-strategy-ref>
+   ai:
+     enabled: boolean
+     features:
+       ai_search:
+         enabled: boolean
    auto_approve_developers: boolean (default: false)
    auto_approve_applications: boolean (default: false)
    labels: object [string]string
@@ -1460,7 +1465,8 @@ portals:
    customization: # https://developer.konghq.com/api/konnect/portal-management/v3/#/operations/replace-portal-customization
      ref: string
      theme:
-       name: string
+       name: string # mesa, grove, pebble, or ocean
+       border_radius: One of (soft | sharp | round)
        mode: One of (light | dark | system)
        colors:
          primary: string (hex color, e.g. #0055A4)
@@ -1478,7 +1484,21 @@ portals:
        hide_internal: boolean
        hide_deprecated: boolean
        allow_custom_server_urls: boolean
+       try_it_ui_audience: One of (all | authenticated | registered)
      robots: string (nullable)
+   navigations:
+     - ref: string
+       name: string # required, unique within the portal
+       show_on_path_prefixes: array[string] # required, nonempty, unique
+       groups: # required; use [] to clear all groups
+         - header: string # optional
+           links: # required; use [] for no links
+             - text: string # required
+               href: string # required
+               visibility: One of (public | private) # required
+               external: boolean # optional, default false
+               expanded: boolean # optional, default false
+               children: array[NavigationLink] # up to three levels total
    auth_settings: # https://developer.konghq.com/api/konnect/portal-management/v3/#/operations/update-portal-authentication-settings
      ref: string
      # OIDC and SAML provider-specific fields are no longer supported here.
@@ -1697,3 +1717,28 @@ audit-logs:
 
 [identity-behavior]: declarative/resource-behavior.md#kong-identity
 [identity-examples]: examples/declarative/identity/README.md
+
+### Portal navigation lifecycle
+
+Declare sidebar navigations under `portals[].navigations` or at the root as
+`portal_navigations` with a `portal` reference. Navigations match by `name`
+within their parent portal. Required API fields (`name`,
+`show_on_path_prefixes`, and `groups`) must be supplied explicitly.
+Updates replace the full navigation using the SDK's PUT operation.
+`apply` preserves undeclared navigations; `sync` removes undeclared
+navigations only when their collection is in scope. Use `navigations: []`
+to clear a portal's navigation collection during sync. Omit the collection
+to leave it unmanaged. `dump` includes navigation groups and nested links.
+
+Portal `ai` configuration supports `enabled` and
+`features.ai_search.enabled`. Both booleans must be explicitly supplied when
+`ai` is declared. Omit `ai` to leave AI settings unmanaged. AI search cannot
+be enabled when the top-level AI toggle is false.
+
+`ai.features.mcp_server` is rejected, including empty and null blocks.
+Portal MCP depends on Connected Apps configuration and is not managed by
+this declarative interface. Plans and dumps omit the MCP block. Creation
+uses the API's disabled MCP defaults; updates preserve the Portal's current
+MCP settings after a fresh detail read. Disabling top-level AI is rejected
+when it would reset enabled MCP settings, or when current MCP settings
+cannot be verified. This guard is checked both during planning and execution.

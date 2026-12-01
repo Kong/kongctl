@@ -151,6 +151,7 @@ func IsManagedResourceProtected(
 		resources.ResourceTypePortalIPAllowList,
 		resources.ResourceTypePortalIntegration,
 		resources.ResourceTypePortalIdentityProvider,
+		resources.ResourceTypePortalNavigation,
 		resources.ResourceTypePortalTeamGroupMapping,
 		resources.ResourceTypePortalPage,
 		resources.ResourceTypePortalSnippet,

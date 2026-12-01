@@ -579,9 +579,15 @@ func buildAIGatewayModels(
 	}
 	result := make([]declresources.AIGatewayModelResource, 0, len(models))
 	for _, model := range models {
-		owner, err := buildAIGatewayChildOwnership(logger, "AI Gateway Model",
-			declresources.AIGatewayModelID(model.AIGatewayModel), declresources.AIGatewayModelName(model.AIGatewayModel),
-			declresources.AIGatewayModelManagedBy(model.AIGatewayModel))
+		owner, err := buildAIGatewayChildOwnership(
+			logger,
+			"AI Gateway Model",
+			declresources.AIGatewayModelID(
+				model.AIGatewayModel,
+			),
+			declresources.AIGatewayModelName(model.AIGatewayModel),
+			declresources.AIGatewayModelManagedBy(model.AIGatewayModel),
+		)
 		if err != nil {
 			continue
 		}
@@ -2957,4 +2963,27 @@ func buildAIGatewayChildOwnership(logger *slog.Logger, kind, id, name string,
 			"omitting unowned protection metadata from dump", id, name, nil)
 	}
 	return kongctl, nil
+}
+
+func buildPortalNavigations(
+	ctx context.Context,
+	client *declstate.Client,
+	portalID string,
+) ([]declresources.PortalNavigationResource, error) {
+	items, err := client.ListPortalNavigations(ctx, portalID)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]declresources.PortalNavigationResource, 0, len(items))
+	for _, item := range items {
+		result = append(result, declresources.PortalNavigationResource{
+			Ref: buildChildRef("portal-navigation", item.ID),
+			CreatePortalNavigationRequest: kkComps.CreatePortalNavigationRequest{
+				Name:               item.Name,
+				ShowOnPathPrefixes: item.ShowOnPathPrefixes,
+				Groups:             item.Groups,
+			},
+		})
+	}
+	return result, nil
 }

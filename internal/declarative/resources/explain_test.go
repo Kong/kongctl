@@ -9,7 +9,7 @@ import (
 )
 
 type explainInlineUnionResource struct {
-	ExplainInlineUnion `yaml:",inline" json:",inline"`
+	ExplainInlineUnion `       yaml:",inline" json:",inline"`
 	Ref                string `yaml:"ref"     json:"ref"`
 }
 
@@ -495,7 +495,7 @@ func TestRenderExplainText_ResourceSubject(t *testing.T) {
 	assert.Contains(
 		t,
 		text,
-		"CHILD RESOURCES: audit_log_webhook, auth_settings, custom_domain, customization, email_config, identity_providers, integrations, ip_allow_list, pages, snippets, teams", //nolint:lll
+		"CHILD RESOURCES: audit_log_webhook, auth_settings, custom_domain, customization, email_config, identity_providers, integrations, ip_allow_list, navigations, pages, snippets, teams", //nolint:lll
 	)
 	assert.Contains(t, text, "\nFIELD DETAILS: use --extended")
 	assert.NotContains(t, text, "RESOURCE: portal")
@@ -531,7 +531,7 @@ func TestRenderExplainText_FieldSubject(t *testing.T) {
 	assert.Contains(
 		t,
 		text,
-		"CHILD RESOURCES: audit_log_webhook, auth_settings, custom_domain, customization, email_config, identity_providers, integrations, ip_allow_list, pages, snippets, teams", //nolint:lll
+		"CHILD RESOURCES: audit_log_webhook, auth_settings, custom_domain, customization, email_config, identity_providers, integrations, ip_allow_list, navigations, pages, snippets, teams", //nolint:lll
 	)
 	assert.NotContains(t, text, "PLACEMENT")
 	assert.NotContains(t, text, "YAML PATH:")

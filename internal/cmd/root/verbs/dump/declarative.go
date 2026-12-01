@@ -251,6 +251,7 @@ func runDeclarativeDump(helper cmdpkg.Helper, opts declarativeOptions) error {
 			PortalIntegrationsAPI:               sdk.GetPortalIntegrationsAPI(),
 			PortalIdentityProviderAPI:           sdk.GetPortalIdentityProviderAPI(),
 			PortalCustomizationAPI:              sdk.GetPortalCustomizationAPI(),
+			PortalNavigationAPI:                 sdk.GetPortalNavigationAPI(),
 			PortalCustomDomainAPI:               sdk.GetPortalCustomDomainAPI(),
 			PortalSnippetAPI:                    sdk.GetPortalSnippetAPI(),
 			PortalTeamAPI:                       sdk.GetPortalTeamAPI(),

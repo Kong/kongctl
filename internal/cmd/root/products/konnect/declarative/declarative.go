@@ -2813,6 +2813,7 @@ func createStateClient(kkClient helpers.SDKAPI) *state.Client {
 		PortalIntegrationsAPI:     kkClient.GetPortalIntegrationsAPI(),
 		PortalIdentityProviderAPI: kkClient.GetPortalIdentityProviderAPI(),
 		PortalCustomizationAPI:    kkClient.GetPortalCustomizationAPI(),
+		PortalNavigationAPI:       kkClient.GetPortalNavigationAPI(),
 		PortalCustomDomainAPI:     kkClient.GetPortalCustomDomainAPI(),
 		PortalSnippetAPI:          kkClient.GetPortalSnippetAPI(),
 		PortalTeamAPI:             kkClient.GetPortalTeamAPI(),

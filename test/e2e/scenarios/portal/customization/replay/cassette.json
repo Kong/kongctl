@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "scenario": "portal/customization",
-  "inputs_sha256": "sha256:efadb05eb5706eccf14eb998814b000c4392a6f9d480ca252d9143de773d2986",
+  "inputs_sha256": "sha256:04af6b6df5e284e6a4112063a04125a758ae1a3dff646c5e857c1b418ef296e1",
   "source": {
     "kind": "recorded",
-    "commit": "155dfd8599c2d844c707069fc1e662f2d4dc1a14",
-    "run_url": "https://github.com/Kong/kongctl/actions/runs/41902473830"
+    "commit": "63f8785dc9ae4b8a19469967358f90a5a2b0f89d",
+    "run_url": "https://github.com/Kong/kongctl/actions/runs/46576727315"
   },
   "interactions": [
     {
@@ -79,6 +79,18 @@
         "path": "/v3/portals",
         "query": [],
         "body": {
+          "ai": {
+            "enabled": true,
+            "features": {
+              "ai_search": {
+                "enabled": true
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          },
           "authentication_enabled": true,
           "auto_approve_applications": false,
           "auto_approve_developers": false,
@@ -100,7 +112,7 @@
           "name": "portal-customization",
           "display_name": "Portal Customization",
           "description": "Portal with customization managed declaratively",
-          "default_domain": "5403540318f7.us.kongportals.com",
+          "default_domain": "f98b6da2e9a1.us.kongportals.com",
           "authentication_enabled": true,
           "rbac_enabled": false,
           "auto_approve_developers": false,
@@ -111,11 +123,28 @@
           "labels": {
             "KONGCTL-namespace": "portal-customization"
           },
-          "updated_at": "2026-11-04T20:18:36.499Z",
-          "created_at": "2026-11-04T20:18:36.499Z",
-          "canonical_domain": "5403540318f7.us.kongportals.com",
+          "updated_at": "2026-12-01T04:42:09.220Z",
+          "created_at": "2026-12-01T04:42:09.220Z",
+          "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
           "sipr_enabled": false,
-          "notifications_developer_pii_visibility_enabled": false
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": true,
+            "features": {
+              "portal_agent": {
+                "enabled": false,
+                "display_name": "AI",
+                "audience": "all"
+              },
+              "ai_search": {
+                "enabled": true
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          }
         },
         "content_type": "application/json"
       }
@@ -154,8 +183,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": true
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -164,10 +196,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:36.499Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:09.575Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -180,6 +212,111 @@
               "number": 1
             }
           }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "POST",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [],
+        "body": {
+          "groups": [
+            {
+              "header": "Getting started",
+              "links": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "expanded": false,
+                          "external": false,
+                          "href": "/guides/authentication/api-keys",
+                          "text": "API keys",
+                          "visibility": "private"
+                        }
+                      ],
+                      "expanded": true,
+                      "external": false,
+                      "href": "/guides/authentication",
+                      "text": "Authentication",
+                      "visibility": "private"
+                    }
+                  ],
+                  "expanded": true,
+                  "external": false,
+                  "href": "/guides/overview",
+                  "text": "Overview",
+                  "visibility": "public"
+                },
+                {
+                  "expanded": false,
+                  "external": true,
+                  "href": "https://support.example.com",
+                  "text": "Support",
+                  "visibility": "private"
+                }
+              ]
+            }
+          ],
+          "name": "Guides",
+          "show_on_path_prefixes": [
+            "/guides"
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "show_on_path_prefixes": [
+            "/guides"
+          ],
+          "name": "Guides",
+          "groups": [
+            {
+              "header": "Getting started",
+              "links": [
+                {
+                  "text": "Overview",
+                  "href": "/guides/overview",
+                  "visibility": "public",
+                  "external": false,
+                  "expanded": true,
+                  "children": [
+                    {
+                      "text": "Authentication",
+                      "href": "/guides/authentication",
+                      "visibility": "private",
+                      "external": false,
+                      "expanded": true,
+                      "children": [
+                        {
+                          "text": "API keys",
+                          "href": "/guides/authentication/api-keys",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "text": "Support",
+                  "href": "https://support.example.com",
+                  "visibility": "private",
+                  "external": true,
+                  "expanded": false
+                }
+              ]
+            }
+          ],
+          "created_at": "2026-12-01T04:42:10.306Z",
+          "updated_at": "2026-12-01T04:42:10.306Z"
         },
         "content_type": "application/json"
       }
@@ -241,13 +378,16 @@
             "infinite_scroll": true,
             "show_schemas": true,
             "try_it_insomnia": true,
-            "try_it_ui": true
+            "try_it_ui": true,
+            "try_it_ui_audience": "authenticated"
           },
           "theme": {
+            "border_radius": "soft",
             "colors": {
               "primary": "#8250FF"
             },
-            "mode": "light"
+            "mode": "light",
+            "name": "grove"
           }
         }
       },
@@ -305,13 +445,277 @@
             "show_schemas": true,
             "try_it_insomnia": true,
             "try_it_ui": true,
-            "try_it_ui_audience": "all"
+            "try_it_ui_audience": "authenticated"
           },
           "theme": {
+            "border_radius": "soft",
             "colors": {
               "primary": "#8250FF"
             },
-            "mode": "light"
+            "mode": "light",
+            "name": "grove"
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "10"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": true,
+                "features": {
+                  "ai_search": {
+                    "enabled": true
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:10.637Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 10,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "portal-customization",
+          "description": "Portal with customization managed declaratively",
+          "display_name": "Portal Customization",
+          "authentication_enabled": true,
+          "rbac_enabled": false,
+          "sipr_enabled": false,
+          "default_api_visibility": "private",
+          "default_page_visibility": "private",
+          "default_application_auth_strategy_id": null,
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": true,
+            "features": {
+              "ai_search": {
+                "enabled": true
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          },
+          "auto_approve_developers": false,
+          "auto_approve_applications": false,
+          "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+          "default_domain": "f98b6da2e9a1.us.kongportals.com",
+          "created_at": "2026-12-01T04:42:09.220Z",
+          "updated_at": "2026-12-01T04:42:10.637Z",
+          "labels": {
+            "KONGCTL-namespace": "portal-customization"
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "menu": {
+            "main": [
+              {
+                "path": "/getting-started",
+                "title": "Getting Started",
+                "external": false,
+                "visibility": "public"
+              },
+              {
+                "path": "/guides",
+                "title": "Guides",
+                "external": false,
+                "visibility": "public"
+              },
+              {
+                "path": "/apis",
+                "title": "APIs",
+                "external": false,
+                "visibility": "public"
+              }
+            ],
+            "footer_sections": [
+              {
+                "items": [
+                  {
+                    "path": "#",
+                    "title": "Documentation",
+                    "external": false,
+                    "visibility": "public"
+                  },
+                  {
+                    "path": "#",
+                    "title": "Support",
+                    "external": false,
+                    "visibility": "public"
+                  }
+                ],
+                "title": "Resources"
+              }
+            ]
+          },
+          "theme": {
+            "mode": "light",
+            "name": "grove",
+            "colors": {
+              "primary": "#8250FF"
+            },
+            "border_radius": "soft"
+          },
+          "layout": "topnav",
+          "robots": "User-agent: *",
+          "spec_renderer": {
+            "try_it_ui": true,
+            "show_schemas": true,
+            "hide_internal": false,
+            "hide_deprecated": false,
+            "infinite_scroll": true,
+            "try_it_insomnia": true,
+            "try_it_ui_audience": "authenticated",
+            "allow_custom_server_urls": true
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "show_on_path_prefixes": [
+                "/guides"
+              ],
+              "name": "Guides",
+              "groups": [
+                {
+                  "header": "Getting started",
+                  "links": [
+                    {
+                      "text": "Overview",
+                      "href": "/guides/overview",
+                      "visibility": "public",
+                      "external": false,
+                      "expanded": true,
+                      "children": [
+                        {
+                          "text": "Authentication",
+                          "href": "/guides/authentication",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": true,
+                          "children": [
+                            {
+                              "text": "API keys",
+                              "href": "/guides/authentication/api-keys",
+                              "visibility": "private",
+                              "external": false,
+                              "expanded": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "Support",
+                      "href": "https://support.example.com",
+                      "visibility": "private",
+                      "external": true,
+                      "expanded": false
+                    }
+                  ]
+                }
+              ],
+              "created_at": "2026-12-01T04:42:10.306Z",
+              "updated_at": "2026-12-01T04:42:10.306Z"
+            }
+          ],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 1
+            }
           }
         },
         "content_type": "application/json"
@@ -351,8 +755,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": true
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -361,10 +768,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:37.248Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:10.637Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -375,6 +782,91 @@
               "total": 1,
               "size": 100,
               "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "show_on_path_prefixes": [
+                "/guides"
+              ],
+              "name": "Guides",
+              "groups": [
+                {
+                  "header": "Getting started",
+                  "links": [
+                    {
+                      "text": "Overview",
+                      "href": "/guides/overview",
+                      "visibility": "public",
+                      "external": false,
+                      "expanded": true,
+                      "children": [
+                        {
+                          "text": "Authentication",
+                          "href": "/guides/authentication",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": true,
+                          "children": [
+                            {
+                              "text": "API keys",
+                              "href": "/guides/authentication/api-keys",
+                              "visibility": "private",
+                              "external": false,
+                              "expanded": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "Support",
+                      "href": "https://support.example.com",
+                      "visibility": "private",
+                      "external": true,
+                      "expanded": false
+                    }
+                  ]
+                }
+              ],
+              "created_at": "2026-12-01T04:42:10.306Z",
+              "updated_at": "2026-12-01T04:42:10.306Z"
+            }
+          ],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 1
             }
           }
         },
@@ -435,9 +927,11 @@
           },
           "theme": {
             "mode": "light",
+            "name": "grove",
             "colors": {
               "primary": "#8250FF"
-            }
+            },
+            "border_radius": "soft"
           },
           "layout": "topnav",
           "robots": "User-agent: *",
@@ -448,7 +942,7 @@
             "hide_deprecated": false,
             "infinite_scroll": true,
             "try_it_insomnia": true,
-            "try_it_ui_audience": "all",
+            "try_it_ui_audience": "authenticated",
             "allow_custom_server_urls": true
           }
         },
@@ -489,8 +983,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": true
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -499,10 +996,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:37.248Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:10.637Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -513,6 +1010,91 @@
               "total": 1,
               "size": 100,
               "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "show_on_path_prefixes": [
+                "/guides"
+              ],
+              "name": "Guides",
+              "groups": [
+                {
+                  "header": "Getting started",
+                  "links": [
+                    {
+                      "text": "Overview",
+                      "href": "/guides/overview",
+                      "visibility": "public",
+                      "external": false,
+                      "expanded": true,
+                      "children": [
+                        {
+                          "text": "Authentication",
+                          "href": "/guides/authentication",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": true,
+                          "children": [
+                            {
+                              "text": "API keys",
+                              "href": "/guides/authentication/api-keys",
+                              "visibility": "private",
+                              "external": false,
+                              "expanded": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "Support",
+                      "href": "https://support.example.com",
+                      "visibility": "private",
+                      "external": true,
+                      "expanded": false
+                    }
+                  ]
+                }
+              ],
+              "created_at": "2026-12-01T04:42:10.306Z",
+              "updated_at": "2026-12-01T04:42:10.306Z"
+            }
+          ],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 1
             }
           }
         },
@@ -573,9 +1155,11 @@
           },
           "theme": {
             "mode": "light",
+            "name": "grove",
             "colors": {
               "primary": "#8250FF"
-            }
+            },
+            "border_radius": "soft"
           },
           "layout": "topnav",
           "robots": "User-agent: *",
@@ -586,7 +1170,7 @@
             "hide_deprecated": false,
             "infinite_scroll": true,
             "try_it_insomnia": true,
-            "try_it_ui_audience": "all",
+            "try_it_ui_audience": "authenticated",
             "allow_custom_server_urls": true
           }
         },
@@ -627,8 +1211,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": true
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -637,10 +1224,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:37.248Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:10.637Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -691,8 +1278,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": true
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -701,10 +1291,193 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:37.248Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:10.637Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "portal-customization",
+          "description": "Portal with customization managed declaratively",
+          "display_name": "Portal Customization",
+          "authentication_enabled": true,
+          "rbac_enabled": false,
+          "sipr_enabled": false,
+          "default_api_visibility": "private",
+          "default_page_visibility": "private",
+          "default_application_auth_strategy_id": null,
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": true,
+            "features": {
+              "ai_search": {
+                "enabled": true
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          },
+          "auto_approve_developers": false,
+          "auto_approve_applications": false,
+          "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+          "default_domain": "f98b6da2e9a1.us.kongportals.com",
+          "created_at": "2026-12-01T04:42:09.220Z",
+          "updated_at": "2026-12-01T04:42:10.637Z",
+          "labels": {
+            "KONGCTL-namespace": "portal-customization"
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "PATCH",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
+        "query": [],
+        "body": {
+          "ai": {
+            "enabled": true,
+            "features": {
+              "ai_search": {
+                "enabled": false
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          },
+          "labels": {
+            "KONGCTL-namespace": "portal-customization"
+          },
+          "name": "portal-customization"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "portal-customization",
+          "display_name": "Portal Customization",
+          "description": "Portal with customization managed declaratively",
+          "default_domain": "f98b6da2e9a1.us.kongportals.com",
+          "authentication_enabled": true,
+          "rbac_enabled": false,
+          "auto_approve_developers": false,
+          "auto_approve_applications": false,
+          "default_api_visibility": "private",
+          "default_page_visibility": "private",
+          "default_application_auth_strategy_id": null,
+          "labels": {
+            "KONGCTL-namespace": "portal-customization"
+          },
+          "updated_at": "2026-12-01T04:42:16.770Z",
+          "created_at": "2026-12-01T04:42:09.220Z",
+          "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+          "sipr_enabled": false,
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": true,
+            "features": {
+              "portal_agent": {
+                "enabled": false,
+                "display_name": "AI",
+                "audience": "all"
+              },
+              "ai_search": {
+                "enabled": false
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": true,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:16.918Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -755,8 +1528,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -765,10 +1541,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:37.248Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:16.918Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -781,6 +1557,134 @@
               "number": 1
             }
           }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": true,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:16.918Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations/00000000-0000-4000-8000-000000000002",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "show_on_path_prefixes": [
+            "/guides"
+          ],
+          "name": "Guides",
+          "groups": [
+            {
+              "header": "Getting started",
+              "links": [
+                {
+                  "text": "Overview",
+                  "href": "/guides/overview",
+                  "visibility": "public",
+                  "external": false,
+                  "expanded": true,
+                  "children": [
+                    {
+                      "text": "Authentication",
+                      "href": "/guides/authentication",
+                      "visibility": "private",
+                      "external": false,
+                      "expanded": true,
+                      "children": [
+                        {
+                          "text": "API keys",
+                          "href": "/guides/authentication/api-keys",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "text": "Support",
+                  "href": "https://support.example.com",
+                  "visibility": "private",
+                  "external": true,
+                  "expanded": false
+                }
+              ]
+            }
+          ],
+          "created_at": "2026-12-01T04:42:10.306Z",
+          "updated_at": "2026-12-01T04:42:10.306Z"
         },
         "content_type": "application/json"
       }
@@ -830,13 +1734,16 @@
             "infinite_scroll": false,
             "show_schemas": false,
             "try_it_insomnia": false,
-            "try_it_ui": false
+            "try_it_ui": false,
+            "try_it_ui_audience": "registered"
           },
           "theme": {
+            "border_radius": "sharp",
             "colors": {
               "primary": "#FF5733"
             },
-            "mode": "dark"
+            "mode": "dark",
+            "name": "pebble"
           }
         }
       },
@@ -874,9 +1781,11 @@
           },
           "theme": {
             "mode": "dark",
+            "name": "pebble",
             "colors": {
               "primary": "#FF5733"
-            }
+            },
+            "border_radius": "sharp"
           },
           "layout": "sidebar",
           "robots": "User-agent: *\nDisallow: /internal",
@@ -887,8 +1796,299 @@
             "hide_deprecated": true,
             "infinite_scroll": false,
             "try_it_insomnia": false,
-            "try_it_ui_audience": "all",
+            "try_it_ui_audience": "registered",
             "allow_custom_server_urls": false
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "PUT",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations/00000000-0000-4000-8000-000000000002",
+        "query": [],
+        "body": {
+          "groups": [
+            {
+              "header": "Developer guides",
+              "links": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "expanded": false,
+                          "external": false,
+                          "href": "/guides/authentication/api-keys",
+                          "text": "Create an API key",
+                          "visibility": "private"
+                        }
+                      ],
+                      "expanded": true,
+                      "external": false,
+                      "href": "/guides/authentication",
+                      "text": "Authentication",
+                      "visibility": "private"
+                    }
+                  ],
+                  "expanded": false,
+                  "external": false,
+                  "href": "/guides/overview",
+                  "text": "Start here",
+                  "visibility": "public"
+                },
+                {
+                  "expanded": false,
+                  "external": false,
+                  "href": "/guides/support",
+                  "text": "Local support",
+                  "visibility": "private"
+                }
+              ]
+            }
+          ],
+          "name": "Guides",
+          "show_on_path_prefixes": [
+            "/guides",
+            "/tutorials"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "show_on_path_prefixes": [
+            "/guides",
+            "/tutorials"
+          ],
+          "name": "Guides",
+          "groups": [
+            {
+              "header": "Developer guides",
+              "links": [
+                {
+                  "text": "Start here",
+                  "href": "/guides/overview",
+                  "visibility": "public",
+                  "external": false,
+                  "expanded": false,
+                  "children": [
+                    {
+                      "text": "Authentication",
+                      "href": "/guides/authentication",
+                      "visibility": "private",
+                      "external": false,
+                      "expanded": true,
+                      "children": [
+                        {
+                          "text": "Create an API key",
+                          "href": "/guides/authentication/api-keys",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "text": "Local support",
+                  "href": "/guides/support",
+                  "visibility": "private",
+                  "external": false,
+                  "expanded": false
+                }
+              ]
+            }
+          ],
+          "created_at": "2026-12-01T04:42:10.306Z",
+          "updated_at": "2026-12-01T04:42:10.306Z"
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "portal-customization",
+          "description": "Portal with customization managed declaratively",
+          "display_name": "Portal Customization",
+          "authentication_enabled": true,
+          "rbac_enabled": false,
+          "sipr_enabled": false,
+          "default_api_visibility": "private",
+          "default_page_visibility": "private",
+          "default_application_auth_strategy_id": null,
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": true,
+            "features": {
+              "ai_search": {
+                "enabled": false
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          },
+          "auto_approve_developers": false,
+          "auto_approve_applications": false,
+          "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+          "default_domain": "f98b6da2e9a1.us.kongportals.com",
+          "created_at": "2026-12-01T04:42:09.220Z",
+          "updated_at": "2026-12-01T04:42:18.593Z",
+          "labels": {
+            "KONGCTL-namespace": "portal-customization"
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "menu": {
+            "main": [
+              {
+                "path": "/home",
+                "title": "Home",
+                "external": false,
+                "visibility": "public"
+              },
+              {
+                "path": "/docs",
+                "title": "Docs",
+                "external": false,
+                "visibility": "public"
+              }
+            ],
+            "footer_sections": [
+              {
+                "items": [
+                  {
+                    "path": "#",
+                    "title": "About",
+                    "external": false,
+                    "visibility": "public"
+                  }
+                ],
+                "title": "Company"
+              }
+            ]
+          },
+          "theme": {
+            "mode": "dark",
+            "name": "pebble",
+            "colors": {
+              "primary": "#FF5733"
+            },
+            "border_radius": "sharp"
+          },
+          "layout": "sidebar",
+          "robots": "User-agent: *\nDisallow: /internal",
+          "spec_renderer": {
+            "try_it_ui": false,
+            "show_schemas": false,
+            "hide_internal": true,
+            "hide_deprecated": true,
+            "infinite_scroll": false,
+            "try_it_insomnia": false,
+            "try_it_ui_audience": "registered",
+            "allow_custom_server_urls": false
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "show_on_path_prefixes": [
+                "/guides",
+                "/tutorials"
+              ],
+              "name": "Guides",
+              "groups": [
+                {
+                  "header": "Developer guides",
+                  "links": [
+                    {
+                      "text": "Start here",
+                      "href": "/guides/overview",
+                      "visibility": "public",
+                      "external": false,
+                      "expanded": false,
+                      "children": [
+                        {
+                          "text": "Authentication",
+                          "href": "/guides/authentication",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": true,
+                          "children": [
+                            {
+                              "text": "Create an API key",
+                              "href": "/guides/authentication/api-keys",
+                              "visibility": "private",
+                              "external": false,
+                              "expanded": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "Local support",
+                      "href": "/guides/support",
+                      "visibility": "private",
+                      "external": false,
+                      "expanded": false
+                    }
+                  ]
+                }
+              ],
+              "created_at": "2026-12-01T04:42:10.306Z",
+              "updated_at": "2026-12-01T04:42:10.306Z"
+            }
+          ],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 1
+            }
           }
         },
         "content_type": "application/json"
@@ -928,8 +2128,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -938,10 +2141,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:40.548Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:18.593Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -952,6 +2155,92 @@
               "total": 1,
               "size": 100,
               "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "show_on_path_prefixes": [
+                "/guides",
+                "/tutorials"
+              ],
+              "name": "Guides",
+              "groups": [
+                {
+                  "header": "Developer guides",
+                  "links": [
+                    {
+                      "text": "Start here",
+                      "href": "/guides/overview",
+                      "visibility": "public",
+                      "external": false,
+                      "expanded": false,
+                      "children": [
+                        {
+                          "text": "Authentication",
+                          "href": "/guides/authentication",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": true,
+                          "children": [
+                            {
+                              "text": "Create an API key",
+                              "href": "/guides/authentication/api-keys",
+                              "visibility": "private",
+                              "external": false,
+                              "expanded": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "Local support",
+                      "href": "/guides/support",
+                      "visibility": "private",
+                      "external": false,
+                      "expanded": false
+                    }
+                  ]
+                }
+              ],
+              "created_at": "2026-12-01T04:42:10.306Z",
+              "updated_at": "2026-12-01T04:42:10.306Z"
+            }
+          ],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 1
             }
           }
         },
@@ -1000,9 +2289,11 @@
           },
           "theme": {
             "mode": "dark",
+            "name": "pebble",
             "colors": {
               "primary": "#FF5733"
-            }
+            },
+            "border_radius": "sharp"
           },
           "layout": "sidebar",
           "robots": "User-agent: *\nDisallow: /internal",
@@ -1013,7 +2304,7 @@
             "hide_deprecated": true,
             "infinite_scroll": false,
             "try_it_insomnia": false,
-            "try_it_ui_audience": "all",
+            "try_it_ui_audience": "registered",
             "allow_custom_server_urls": false
           }
         },
@@ -1054,8 +2345,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1064,10 +2358,837 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:40.548Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:18.593Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 10,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "portal-customization",
+          "description": "Portal with customization managed declaratively",
+          "display_name": "Portal Customization",
+          "authentication_enabled": true,
+          "rbac_enabled": false,
+          "sipr_enabled": false,
+          "default_api_visibility": "private",
+          "default_page_visibility": "private",
+          "default_application_auth_strategy_id": null,
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": true,
+            "features": {
+              "ai_search": {
+                "enabled": false
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          },
+          "auto_approve_developers": false,
+          "auto_approve_applications": false,
+          "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+          "default_domain": "f98b6da2e9a1.us.kongportals.com",
+          "created_at": "2026-12-01T04:42:09.220Z",
+          "updated_at": "2026-12-01T04:42:18.593Z",
+          "labels": {
+            "KONGCTL-namespace": "portal-customization"
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "2"
+          ],
+          [
+            "page[size]",
+            "10"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 10,
+              "number": 2
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "show_on_path_prefixes": [
+                "/guides",
+                "/tutorials"
+              ],
+              "name": "Guides",
+              "groups": [
+                {
+                  "header": "Developer guides",
+                  "links": [
+                    {
+                      "text": "Start here",
+                      "href": "/guides/overview",
+                      "visibility": "public",
+                      "external": false,
+                      "expanded": false,
+                      "children": [
+                        {
+                          "text": "Authentication",
+                          "href": "/guides/authentication",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": true,
+                          "children": [
+                            {
+                              "text": "Create an API key",
+                              "href": "/guides/authentication/api-keys",
+                              "visibility": "private",
+                              "external": false,
+                              "expanded": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "Local support",
+                      "href": "/guides/support",
+                      "visibility": "private",
+                      "external": false,
+                      "expanded": false
+                    }
+                  ]
+                }
+              ],
+              "created_at": "2026-12-01T04:42:10.306Z",
+              "updated_at": "2026-12-01T04:42:10.306Z"
+            }
+          ],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/pages",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": []
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/snippets",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "page": {
+              "total": 0,
+              "size": 100,
+              "number": 1
+            }
+          },
+          "data": []
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 0
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/identity-providers",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": [],
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/authentication-settings",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "basic_auth_enabled": true,
+          "oidc_auth_enabled": false,
+          "saml_auth_enabled": false,
+          "konnect_mapping_enabled": true,
+          "oidc_team_mapping_enabled": false,
+          "idp_mapping_enabled": false,
+          "oidc_config": null
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/ip-allow-list",
+        "query": [
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [],
+          "meta": {
+            "next": null,
+            "previous": null,
+            "size": 0
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/integrations",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {},
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "menu": {
+            "main": [
+              {
+                "path": "/home",
+                "title": "Home",
+                "external": false,
+                "visibility": "public"
+              },
+              {
+                "path": "/docs",
+                "title": "Docs",
+                "external": false,
+                "visibility": "public"
+              }
+            ],
+            "footer_sections": [
+              {
+                "items": [
+                  {
+                    "path": "#",
+                    "title": "About",
+                    "external": false,
+                    "visibility": "public"
+                  }
+                ],
+                "title": "Company"
+              }
+            ]
+          },
+          "theme": {
+            "mode": "dark",
+            "name": "pebble",
+            "colors": {
+              "primary": "#FF5733"
+            },
+            "border_radius": "sharp"
+          },
+          "layout": "sidebar",
+          "robots": "User-agent: *\nDisallow: /internal",
+          "spec_renderer": {
+            "try_it_ui": false,
+            "show_schemas": false,
+            "hide_internal": true,
+            "hide_deprecated": true,
+            "infinite_scroll": false,
+            "try_it_insomnia": false,
+            "try_it_ui_audience": "registered",
+            "allow_custom_server_urls": false
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/custom-domain",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "instance": "kong:trace:14681116523327727217",
+          "detail": "custom domain not found"
+        },
+        "content_type": "application/problem+json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/email-config",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "instance": "kong:trace:12303050310723039755",
+          "detail": "Portal email config not found"
+        },
+        "content_type": "application/problem+json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/email-templates",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": []
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/audit-log-webhook",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "enabled": false,
+          "audit_log_destination_id": "",
+          "include_principal_name": false
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/assets/logo",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjQuMTMiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMS4yNSAxMDIuNTggMzcuNSIgZmlsbD0ibm9uZSI+CiAgPHRpdGxlPkFjbWU8L3RpdGxlPgogIDxnIGZpbGw9IiM3NjdBODUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yIDgpIj48cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iOSIgaGVpZ2h0PSI5IiByeD0iMiIvPjxwYXRoIGQ9Ik0xMyAyQTkgOSAwIDAgMSAyMiAxMUgxM1oiLz48cGF0aCBkPSJNMiAxM0gxMVYyMkE5IDkgMCAwIDEgMiAxM1oiLz48Y2lyY2xlIGN4PSIxNy41IiBjeT0iMTcuNSIgcj0iNC41Ii8+PC9nPgogIDxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yIDApIiBkPSJNNDYuMSAyMEE2LjEgNi4xIDAgMSAwIDMzLjkgMjBBNi4xIDYuMSAwIDEgMCA0Ni4xIDIwTTQ2LjEgMTMuOVYyNi4xTTYyLjY4IDE1LjQ3QTYuMSA2LjEgMCAxIDAgNjIuNjggMjQuNTNNNjguODggMjYuMVYxMy45TTY4Ljg4IDE3LjdBMy44IDMuOCAwIDAgMSA3Ni40OCAxNy43VjI2LjFNNzYuNDggMTcuN0EzLjggMy44IDAgMCAxIDg0LjA4IDE3LjdWMjYuMU05MC40OCAyMEgxMDIuNjhBNi4xIDYuMSAwIDEgMCAxMDEuMjUgMjMuOTIiIHN0cm9rZT0iIzc2N0E4NSIgc3Ryb2tlLXdpZHRoPSIzLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K"
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/assets/favicon",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": "data:image/ico;base64,AAABAAMAEBAAAAEAIABtAQAANgAAACAgAAABACAAWwIAAKMBAAAwMAAAAQAgABQDAAD+AwAAiVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABIklEQVR4nKSSbW7CMAyG7STHQEKbxjGG2EV2iX0VVlQQHXRfl9hFhtgxhph6jampZ5e0ol1gU3l/pJHtPHFfxwArCBZnFrJT2BEZ+HyJx1/wh/A6nJ2oXG18SY73wGSdPFfvLjR9mt9PajWYQW8fvdkVK7odPVAQzgYVAFqISEdHAmjAnUxaA5yKLpQGs9l7E0/iAADEC5SNTKJppoCTZLguC32AJB4vjWx46fLyXU9nHV7WZaF8b4bzc/k+L0YfZRUKfWfONSmVX8jhq7u4rzW+gVy0VWotXb4+hitV0g+pcVjUdTEoPHAjiXwdWKstIq18YCLsF2OU54mIS2ih6h0g2qmvwBmWelKp5CqAeMGdyC/9AolhDUjqYlsP/ivfGH8AAAD//0aqIOQAAAAGSURBVAMAI4h2DnUe0vEAAAAASUVORK5CYIKJUE5HDQoaCgAAAA1JSERSAAAAIAAAACAIBgAAAHN6evQAAAIQSURBVHicxJa9TsMwEMfPoXRhQeIFmGDjFShbK16AAcTGzAKlaVBSkaa0LMys8AqIbpTXYOIFkBhgKTTmLrIjJ4TEDqX5S5HzcRf/7LvcxYKKVVMvTmz/iAFbz3PgwF+uAudGvXfmXDTC0GrQ+SjoemAgJk9OO8EDMN7U8uJsPBrYrdjX7ns4uCmrng6MJSY/1J6chLa0WwVWLoJxAZcPgC/cBEMVhSoF4kEuwP/LbXeDR6gQADjnjSyIhQFIiHQ4Fgog5FYNAOou1KACMca25XklO0C5QNUzBqDyCoYq45OlCCCq7ZyPtb3QNt0PTCV7R5wDo4HTatv9PQ6wlecYNaNBcnLLCif4QjAR+dDIoGJVkoSqohCo/VxXtIWX/vkk61knCNZmH2ETt3eDrjGsz9Plr/trz3vLBBCTu2AgEfNJ+j4Wme7snfsUXa7cr0+X6ZmD/wh91d6Sq4E5CJP4Fgc/x8QXNkmAeYhWjiveL7IjG7JNAFAssTxOoKSOPW8V8leelk95EgNEZJw/QUnVP2u7YChK0gSA6d+sKpntZXzSOdCDBSsBQLtQJhfoOwdDSZ8fX8Gwb++YQiytWPqNTIgKUyaAhACDcAxs+xUHB/TlyKr4ax0QSakNQRUOE+uuyI5s1GpoFbzUw4PpggyD7gHk74QjbFQgM8kfyrxmRIWJaoPajChPRKjgTwDz1jcAAAD//9/mCoYAAAAGSURBVAMAwk/WgVw9VjEAAAAASUVORK5CYIKJUE5HDQoaCgAAAA1JSERSAAAAMAAAADAIBgAAAFcC+YcAAALJSURBVHic7FpNctMwFP7k5has2HCAwp6wYMcMHIEFXICB0sZh3AxJWn6GC9BDwEx3LBp2LIADsGHFMerHex7bURwlUeynpprpt+h4ZOmrPj/p6XtqE0SOBJGj12x4mY4fJzCPQLgNGPiBpOvfHHT+cTL86upxMJgcG2PuE9H3qu39ND1GRyzM8HU6PeFfcIgOMIZO302GR8125r5g7r5jyEh+tBVTCyi+PJkvUEBu6EkzEmsE2BhtKySZP/CyUUIHroyXGh0O3/Z9B8w3cbHmldCRK8+TC9kzPn2tLOS7YX2gwpX5iLjuaXSjiBjOgbUiYjnIslUbO5qTmGgvc7VHJID6rihE5YVcUYhMwHIUonOjzSj0EBmafsqKAEEPmlzLsJfRXAD7eWhBk8sB9kr96rkWIMUIlKDJ5YIURtVzLUD8uxQj6AjhWFWVhcDCJpZKigubHyFKSikl+ctBA3ZZqumhd4LobyVuBOwa9Sau7m2gANlkvrcLL46md/YMPeQveY9TwS1p4435Lwd+XpL59ulk8Gfd+FpAeenUhwJ8ss2rwWSfU+6I1RY3GPbZLc/M8LRnCAfp+JzIZB+m6W8Xz06WEE/+GU/wF8jj+oX7SF8Z43pdC7Bza0iUk/+MLSFjXCLmF1tJPkNgFMumxeQrlCL27bZawOn4zQyBUax5ZY5k8aWZIRAk23it+U1gjoKrREPAZecvtAqSKqEEm2tBgCyjUFGQPA8l2FxLaTRUFKpDSptrSUDIKISA8yALEQWxB1CCzeUUUKZUVRHibaAEm2ullSjNmJoIMWZQgs211gtpiihcpVEo9pnDdqgbzZymCHGV6Igmh5cbFRHslR6gI8QScwp8jpaQsU1b7W2nZWOzEDH6naLBEzhrI6Kc/Fmzfet6QKJhCWklphRx12tPcB/p65p88RoKsP+GVf07wVWVlDf3QrvGfwAAAP//GBoCGwAAAAZJREFUAwAXpzvvq5xffAAAAABJRU5ErkJggg=="
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": true,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:18.593Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "show_on_path_prefixes": [
+                "/guides",
+                "/tutorials"
+              ],
+              "name": "Guides",
+              "groups": [
+                {
+                  "header": "Developer guides",
+                  "links": [
+                    {
+                      "text": "Start here",
+                      "href": "/guides/overview",
+                      "visibility": "public",
+                      "external": false,
+                      "expanded": false,
+                      "children": [
+                        {
+                          "text": "Authentication",
+                          "href": "/guides/authentication",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": true,
+                          "children": [
+                            {
+                              "text": "Create an API key",
+                              "href": "/guides/authentication/api-keys",
+                              "visibility": "private",
+                              "external": false,
+                              "expanded": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "Local support",
+                      "href": "/guides/support",
+                      "visibility": "private",
+                      "external": false,
+                      "expanded": false
+                    }
+                  ]
+                }
+              ],
+              "created_at": "2026-12-01T04:42:10.306Z",
+              "updated_at": "2026-12-01T04:42:10.306Z"
+            }
+          ],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/authentication-settings",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "basic_auth_enabled": true,
+          "oidc_auth_enabled": false,
+          "saml_auth_enabled": false,
+          "konnect_mapping_enabled": true,
+          "oidc_team_mapping_enabled": false,
+          "idp_mapping_enabled": false,
+          "oidc_config": null
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "menu": {
+            "main": [
+              {
+                "path": "/home",
+                "title": "Home",
+                "external": false,
+                "visibility": "public"
+              },
+              {
+                "path": "/docs",
+                "title": "Docs",
+                "external": false,
+                "visibility": "public"
+              }
+            ],
+            "footer_sections": [
+              {
+                "items": [
+                  {
+                    "path": "#",
+                    "title": "About",
+                    "external": false,
+                    "visibility": "public"
+                  }
+                ],
+                "title": "Company"
+              }
+            ]
+          },
+          "theme": {
+            "mode": "dark",
+            "name": "pebble",
+            "colors": {
+              "primary": "#FF5733"
+            },
+            "border_radius": "sharp"
+          },
+          "layout": "sidebar",
+          "robots": "User-agent: *\nDisallow: /internal",
+          "spec_renderer": {
+            "try_it_ui": false,
+            "show_schemas": false,
+            "hide_internal": true,
+            "hide_deprecated": true,
+            "infinite_scroll": false,
+            "try_it_insomnia": false,
+            "try_it_ui_audience": "registered",
+            "allow_custom_server_urls": false
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/assets/logo",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjQuMTMiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMS4yNSAxMDIuNTggMzcuNSIgZmlsbD0ibm9uZSI+CiAgPHRpdGxlPkFjbWU8L3RpdGxlPgogIDxnIGZpbGw9IiM3NjdBODUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yIDgpIj48cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iOSIgaGVpZ2h0PSI5IiByeD0iMiIvPjxwYXRoIGQ9Ik0xMyAyQTkgOSAwIDAgMSAyMiAxMUgxM1oiLz48cGF0aCBkPSJNMiAxM0gxMVYyMkE5IDkgMCAwIDEgMiAxM1oiLz48Y2lyY2xlIGN4PSIxNy41IiBjeT0iMTcuNSIgcj0iNC41Ii8+PC9nPgogIDxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yIDApIiBkPSJNNDYuMSAyMEE2LjEgNi4xIDAgMSAwIDMzLjkgMjBBNi4xIDYuMSAwIDEgMCA0Ni4xIDIwTTQ2LjEgMTMuOVYyNi4xTTYyLjY4IDE1LjQ3QTYuMSA2LjEgMCAxIDAgNjIuNjggMjQuNTNNNjguODggMjYuMVYxMy45TTY4Ljg4IDE3LjdBMy44IDMuOCAwIDAgMSA3Ni40OCAxNy43VjI2LjFNNzYuNDggMTcuN0EzLjggMy44IDAgMCAxIDg0LjA4IDE3LjdWMjYuMU05MC40OCAyMEgxMDIuNjhBNi4xIDYuMSAwIDEgMCAxMDEuMjUgMjMuOTIiIHN0cm9rZT0iIzc2N0E4NSIgc3Ryb2tlLXdpZHRoPSIzLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K"
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/assets/favicon",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": "data:image/ico;base64,AAABAAMAEBAAAAEAIABtAQAANgAAACAgAAABACAAWwIAAKMBAAAwMAAAAQAgABQDAAD+AwAAiVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABIklEQVR4nKSSbW7CMAyG7STHQEKbxjGG2EV2iX0VVlQQHXRfl9hFhtgxhph6jampZ5e0ol1gU3l/pJHtPHFfxwArCBZnFrJT2BEZ+HyJx1/wh/A6nJ2oXG18SY73wGSdPFfvLjR9mt9PajWYQW8fvdkVK7odPVAQzgYVAFqISEdHAmjAnUxaA5yKLpQGs9l7E0/iAADEC5SNTKJppoCTZLguC32AJB4vjWx46fLyXU9nHV7WZaF8b4bzc/k+L0YfZRUKfWfONSmVX8jhq7u4rzW+gVy0VWotXb4+hitV0g+pcVjUdTEoPHAjiXwdWKstIq18YCLsF2OU54mIS2ih6h0g2qmvwBmWelKp5CqAeMGdyC/9AolhDUjqYlsP/ivfGH8AAAD//0aqIOQAAAAGSURBVAMAI4h2DnUe0vEAAAAASUVORK5CYIKJUE5HDQoaCgAAAA1JSERSAAAAIAAAACAIBgAAAHN6evQAAAIQSURBVHicxJa9TsMwEMfPoXRhQeIFmGDjFShbK16AAcTGzAKlaVBSkaa0LMys8AqIbpTXYOIFkBhgKTTmLrIjJ4TEDqX5S5HzcRf/7LvcxYKKVVMvTmz/iAFbz3PgwF+uAudGvXfmXDTC0GrQ+SjoemAgJk9OO8EDMN7U8uJsPBrYrdjX7ns4uCmrng6MJSY/1J6chLa0WwVWLoJxAZcPgC/cBEMVhSoF4kEuwP/LbXeDR6gQADjnjSyIhQFIiHQ4Fgog5FYNAOou1KACMca25XklO0C5QNUzBqDyCoYq45OlCCCq7ZyPtb3QNt0PTCV7R5wDo4HTatv9PQ6wlecYNaNBcnLLCif4QjAR+dDIoGJVkoSqohCo/VxXtIWX/vkk61knCNZmH2ETt3eDrjGsz9Plr/trz3vLBBCTu2AgEfNJ+j4Wme7snfsUXa7cr0+X6ZmD/wh91d6Sq4E5CJP4Fgc/x8QXNkmAeYhWjiveL7IjG7JNAFAssTxOoKSOPW8V8leelk95EgNEZJw/QUnVP2u7YChK0gSA6d+sKpntZXzSOdCDBSsBQLtQJhfoOwdDSZ8fX8Gwb++YQiytWPqNTIgKUyaAhACDcAxs+xUHB/TlyKr4ax0QSakNQRUOE+uuyI5s1GpoFbzUw4PpggyD7gHk74QjbFQgM8kfyrxmRIWJaoPajChPRKjgTwDz1jcAAAD//9/mCoYAAAAGSURBVAMAwk/WgVw9VjEAAAAASUVORK5CYIKJUE5HDQoaCgAAAA1JSERSAAAAMAAAADAIBgAAAFcC+YcAAALJSURBVHic7FpNctMwFP7k5has2HCAwp6wYMcMHIEFXICB0sZh3AxJWn6GC9BDwEx3LBp2LIADsGHFMerHex7bURwlUeynpprpt+h4ZOmrPj/p6XtqE0SOBJGj12x4mY4fJzCPQLgNGPiBpOvfHHT+cTL86upxMJgcG2PuE9H3qu39ND1GRyzM8HU6PeFfcIgOMIZO302GR8125r5g7r5jyEh+tBVTCyi+PJkvUEBu6EkzEmsE2BhtKySZP/CyUUIHroyXGh0O3/Z9B8w3cbHmldCRK8+TC9kzPn2tLOS7YX2gwpX5iLjuaXSjiBjOgbUiYjnIslUbO5qTmGgvc7VHJID6rihE5YVcUYhMwHIUonOjzSj0EBmafsqKAEEPmlzLsJfRXAD7eWhBk8sB9kr96rkWIMUIlKDJ5YIURtVzLUD8uxQj6AjhWFWVhcDCJpZKigubHyFKSikl+ctBA3ZZqumhd4LobyVuBOwa9Sau7m2gANlkvrcLL46md/YMPeQveY9TwS1p4435Lwd+XpL59ulk8Gfd+FpAeenUhwJ8ss2rwWSfU+6I1RY3GPbZLc/M8LRnCAfp+JzIZB+m6W8Xz06WEE/+GU/wF8jj+oX7SF8Z43pdC7Bza0iUk/+MLSFjXCLmF1tJPkNgFMumxeQrlCL27bZawOn4zQyBUax5ZY5k8aWZIRAk23it+U1gjoKrREPAZecvtAqSKqEEm2tBgCyjUFGQPA8l2FxLaTRUFKpDSptrSUDIKISA8yALEQWxB1CCzeUUUKZUVRHibaAEm2ullSjNmJoIMWZQgs211gtpiihcpVEo9pnDdqgbzZymCHGV6Igmh5cbFRHslR6gI8QScwp8jpaQsU1b7W2nZWOzEDH6naLBEzhrI6Kc/Fmzfet6QKJhCWklphRx12tPcB/p65p88RoKsP+GVf07wVWVlDf3QrvGfwAAAP//GBoCGwAAAAZJREFUAwAXpzvvq5xffAAAAABJRU5ErkJggg=="
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "10"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": true,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:18.593Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -1160,9 +3281,11 @@
           },
           "theme": {
             "mode": "dark",
+            "name": "pebble",
             "colors": {
               "primary": "#FF5733"
-            }
+            },
+            "border_radius": "sharp"
           },
           "layout": "sidebar",
           "robots": "User-agent: *\nDisallow: /internal",
@@ -1173,7 +3296,7 @@
             "hide_deprecated": true,
             "infinite_scroll": false,
             "try_it_insomnia": false,
-            "try_it_ui_audience": "all",
+            "try_it_ui_audience": "registered",
             "allow_custom_server_urls": false
           }
         },
@@ -1224,9 +3347,11 @@
           },
           "theme": {
             "mode": "dark",
+            "name": "pebble",
             "colors": {
               "primary": "#FF5733"
-            }
+            },
+            "border_radius": "sharp"
           },
           "layout": "sidebar",
           "robots": "User-agent: *\nDisallow: /internal",
@@ -1237,7 +3362,7 @@
             "hide_deprecated": true,
             "infinite_scroll": false,
             "try_it_insomnia": false,
-            "try_it_ui_audience": "all",
+            "try_it_ui_audience": "registered",
             "allow_custom_server_urls": false
           }
         },
@@ -1278,8 +3403,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1288,10 +3416,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:42.278Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:30.870Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -1302,6 +3430,92 @@
               "total": 1,
               "size": 100,
               "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "show_on_path_prefixes": [
+                "/guides",
+                "/tutorials"
+              ],
+              "name": "Guides",
+              "groups": [
+                {
+                  "header": "Developer guides",
+                  "links": [
+                    {
+                      "text": "Start here",
+                      "href": "/guides/overview",
+                      "visibility": "public",
+                      "external": false,
+                      "expanded": false,
+                      "children": [
+                        {
+                          "text": "Authentication",
+                          "href": "/guides/authentication",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": true,
+                          "children": [
+                            {
+                              "text": "Create an API key",
+                              "href": "/guides/authentication/api-keys",
+                              "visibility": "private",
+                              "external": false,
+                              "expanded": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "Local support",
+                      "href": "/guides/support",
+                      "visibility": "private",
+                      "external": false,
+                      "expanded": false
+                    }
+                  ]
+                }
+              ],
+              "created_at": "2026-12-01T04:42:10.306Z",
+              "updated_at": "2026-12-01T04:42:10.306Z"
+            }
+          ],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 1
             }
           }
         },
@@ -1352,9 +3566,11 @@
           },
           "theme": {
             "mode": "dark",
+            "name": "pebble",
             "colors": {
               "primary": "#FF5733"
-            }
+            },
+            "border_radius": "sharp"
           },
           "layout": "sidebar",
           "robots": "User-agent: *\nDisallow: /internal",
@@ -1365,7 +3581,7 @@
             "hide_deprecated": true,
             "infinite_scroll": false,
             "try_it_insomnia": false,
-            "try_it_ui_audience": "all",
+            "try_it_ui_audience": "registered",
             "allow_custom_server_urls": false
           }
         },
@@ -1406,8 +3622,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1416,10 +3635,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:42.278Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:30.870Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -1470,8 +3689,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1480,10 +3702,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:42.278Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:30.870Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -1534,8 +3756,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1544,10 +3769,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:42.278Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:30.870Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -1588,9 +3813,11 @@
           },
           "theme": {
             "mode": "dark",
+            "name": "pebble",
             "colors": {
               "primary": "#FF5733"
-            }
+            },
+            "border_radius": "sharp"
           },
           "layout": "sidebar",
           "robots": "User-agent: *\nDisallow: /internal",
@@ -1601,7 +3828,7 @@
             "hide_deprecated": true,
             "infinite_scroll": false,
             "try_it_insomnia": false,
-            "try_it_ui_audience": "all",
+            "try_it_ui_audience": "registered",
             "allow_custom_server_urls": false
           }
         },
@@ -1626,9 +3853,11 @@
           },
           "theme": {
             "mode": "dark",
+            "name": "pebble",
             "colors": {
               "primary": "#FF5733"
-            }
+            },
+            "border_radius": "sharp"
           },
           "layout": "sidebar",
           "robots": "User-agent: *\nDisallow: /internal",
@@ -1639,7 +3868,7 @@
             "hide_deprecated": true,
             "infinite_scroll": false,
             "try_it_insomnia": false,
-            "try_it_ui_audience": "all",
+            "try_it_ui_audience": "registered",
             "allow_custom_server_urls": false
           }
         },
@@ -1680,8 +3909,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1690,10 +3922,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:44.702Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:34.280Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -1704,6 +3936,92 @@
               "total": 1,
               "size": 100,
               "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "show_on_path_prefixes": [
+                "/guides",
+                "/tutorials"
+              ],
+              "name": "Guides",
+              "groups": [
+                {
+                  "header": "Developer guides",
+                  "links": [
+                    {
+                      "text": "Start here",
+                      "href": "/guides/overview",
+                      "visibility": "public",
+                      "external": false,
+                      "expanded": false,
+                      "children": [
+                        {
+                          "text": "Authentication",
+                          "href": "/guides/authentication",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": true,
+                          "children": [
+                            {
+                              "text": "Create an API key",
+                              "href": "/guides/authentication/api-keys",
+                              "visibility": "private",
+                              "external": false,
+                              "expanded": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "Local support",
+                      "href": "/guides/support",
+                      "visibility": "private",
+                      "external": false,
+                      "expanded": false
+                    }
+                  ]
+                }
+              ],
+              "created_at": "2026-12-01T04:42:10.306Z",
+              "updated_at": "2026-12-01T04:42:10.306Z"
+            }
+          ],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 1
             }
           }
         },
@@ -1728,9 +4046,11 @@
           },
           "theme": {
             "mode": "dark",
+            "name": "pebble",
             "colors": {
               "primary": "#FF5733"
-            }
+            },
+            "border_radius": "sharp"
           },
           "layout": "sidebar",
           "robots": "User-agent: *\nDisallow: /internal",
@@ -1741,7 +4061,7 @@
             "hide_deprecated": true,
             "infinite_scroll": false,
             "try_it_insomnia": false,
-            "try_it_ui_audience": "all",
+            "try_it_ui_audience": "registered",
             "allow_custom_server_urls": false
           }
         },
@@ -1782,8 +4102,11 @@
               "default_application_auth_strategy_id": null,
               "notifications_developer_pii_visibility_enabled": false,
               "ai": {
-                "enabled": false,
+                "enabled": true,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1792,10 +4115,1122 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:44.702Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:34.280Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "portal-customization",
+          "description": "Portal with customization managed declaratively",
+          "display_name": "Portal Customization",
+          "authentication_enabled": true,
+          "rbac_enabled": false,
+          "sipr_enabled": false,
+          "default_api_visibility": "private",
+          "default_page_visibility": "private",
+          "default_application_auth_strategy_id": null,
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": true,
+            "features": {
+              "ai_search": {
+                "enabled": false
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          },
+          "auto_approve_developers": false,
+          "auto_approve_applications": false,
+          "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+          "default_domain": "f98b6da2e9a1.us.kongportals.com",
+          "created_at": "2026-12-01T04:42:09.220Z",
+          "updated_at": "2026-12-01T04:42:34.280Z",
+          "labels": {
+            "KONGCTL-namespace": "portal-customization"
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "show_on_path_prefixes": [
+                "/guides",
+                "/tutorials"
+              ],
+              "name": "Guides",
+              "groups": [
+                {
+                  "header": "Developer guides",
+                  "links": [
+                    {
+                      "text": "Start here",
+                      "href": "/guides/overview",
+                      "visibility": "public",
+                      "external": false,
+                      "expanded": false,
+                      "children": [
+                        {
+                          "text": "Authentication",
+                          "href": "/guides/authentication",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": true,
+                          "children": [
+                            {
+                              "text": "Create an API key",
+                              "href": "/guides/authentication/api-keys",
+                              "visibility": "private",
+                              "external": false,
+                              "expanded": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "Local support",
+                      "href": "/guides/support",
+                      "visibility": "private",
+                      "external": false,
+                      "expanded": false
+                    }
+                  ]
+                }
+              ],
+              "created_at": "2026-12-01T04:42:10.306Z",
+              "updated_at": "2026-12-01T04:42:10.306Z"
+            }
+          ],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": true,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:34.280Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "show_on_path_prefixes": [
+                "/guides",
+                "/tutorials"
+              ],
+              "name": "Guides",
+              "groups": [
+                {
+                  "header": "Developer guides",
+                  "links": [
+                    {
+                      "text": "Start here",
+                      "href": "/guides/overview",
+                      "visibility": "public",
+                      "external": false,
+                      "expanded": false,
+                      "children": [
+                        {
+                          "text": "Authentication",
+                          "href": "/guides/authentication",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": true,
+                          "children": [
+                            {
+                              "text": "Create an API key",
+                              "href": "/guides/authentication/api-keys",
+                              "visibility": "private",
+                              "external": false,
+                              "expanded": false
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "text": "Local support",
+                      "href": "/guides/support",
+                      "visibility": "private",
+                      "external": false,
+                      "expanded": false
+                    }
+                  ]
+                }
+              ],
+              "created_at": "2026-12-01T04:42:10.306Z",
+              "updated_at": "2026-12-01T04:42:10.306Z"
+            }
+          ],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": true,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:34.280Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": true,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:34.280Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations/00000000-0000-4000-8000-000000000002",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "show_on_path_prefixes": [
+            "/guides",
+            "/tutorials"
+          ],
+          "name": "Guides",
+          "groups": [
+            {
+              "header": "Developer guides",
+              "links": [
+                {
+                  "text": "Start here",
+                  "href": "/guides/overview",
+                  "visibility": "public",
+                  "external": false,
+                  "expanded": false,
+                  "children": [
+                    {
+                      "text": "Authentication",
+                      "href": "/guides/authentication",
+                      "visibility": "private",
+                      "external": false,
+                      "expanded": true,
+                      "children": [
+                        {
+                          "text": "Create an API key",
+                          "href": "/guides/authentication/api-keys",
+                          "visibility": "private",
+                          "external": false,
+                          "expanded": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "text": "Local support",
+                  "href": "/guides/support",
+                  "visibility": "private",
+                  "external": false,
+                  "expanded": false
+                }
+              ]
+            }
+          ],
+          "created_at": "2026-12-01T04:42:10.306Z",
+          "updated_at": "2026-12-01T04:42:10.306Z"
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "DELETE",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations/00000000-0000-4000-8000-000000000002",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "body": null,
+        "content_type": null
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 0
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": true,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:34.280Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 0
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": true,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:34.280Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 0
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": true,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:34.280Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "portal-customization",
+          "description": "Portal with customization managed declaratively",
+          "display_name": "Portal Customization",
+          "authentication_enabled": true,
+          "rbac_enabled": false,
+          "sipr_enabled": false,
+          "default_api_visibility": "private",
+          "default_page_visibility": "private",
+          "default_application_auth_strategy_id": null,
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": true,
+            "features": {
+              "ai_search": {
+                "enabled": false
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          },
+          "auto_approve_developers": false,
+          "auto_approve_applications": false,
+          "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+          "default_domain": "f98b6da2e9a1.us.kongportals.com",
+          "created_at": "2026-12-01T04:42:09.220Z",
+          "updated_at": "2026-12-01T04:42:34.280Z",
+          "labels": {
+            "KONGCTL-namespace": "portal-customization"
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "PATCH",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
+        "query": [],
+        "body": {
+          "ai": {
+            "enabled": false,
+            "features": {
+              "ai_search": {
+                "enabled": false
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          },
+          "labels": {
+            "KONGCTL-namespace": "portal-customization"
+          },
+          "name": "portal-customization"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "portal-customization",
+          "display_name": "Portal Customization",
+          "description": "Portal with customization managed declaratively",
+          "default_domain": "f98b6da2e9a1.us.kongportals.com",
+          "authentication_enabled": true,
+          "rbac_enabled": false,
+          "auto_approve_developers": false,
+          "auto_approve_applications": false,
+          "default_api_visibility": "private",
+          "default_page_visibility": "private",
+          "default_application_auth_strategy_id": null,
+          "labels": {
+            "KONGCTL-namespace": "portal-customization"
+          },
+          "updated_at": "2026-12-01T04:42:43.638Z",
+          "created_at": "2026-12-01T04:42:09.220Z",
+          "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+          "sipr_enabled": false,
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": false,
+            "features": {
+              "portal_agent": {
+                "enabled": false,
+                "display_name": "AI",
+                "audience": "all"
+              },
+              "ai_search": {
+                "enabled": false
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "portal-customization",
+          "description": "Portal with customization managed declaratively",
+          "display_name": "Portal Customization",
+          "authentication_enabled": true,
+          "rbac_enabled": false,
+          "sipr_enabled": false,
+          "default_api_visibility": "private",
+          "default_page_visibility": "private",
+          "default_application_auth_strategy_id": null,
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": false,
+            "features": {
+              "ai_search": {
+                "enabled": false
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          },
+          "auto_approve_developers": false,
+          "auto_approve_applications": false,
+          "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+          "default_domain": "f98b6da2e9a1.us.kongportals.com",
+          "created_at": "2026-12-01T04:42:09.220Z",
+          "updated_at": "2026-12-01T04:42:43.788Z",
+          "labels": {
+            "KONGCTL-namespace": "portal-customization"
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": false,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:43.788Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-customization"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 0
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "portal-customization",
+              "description": "Portal with customization managed declaratively",
+              "display_name": "Portal Customization",
+              "authentication_enabled": true,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "private",
+              "default_page_visibility": "private",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": false,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:43.788Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -1848,6 +5283,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1856,10 +5294,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:44.702Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:43.788Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -1912,6 +5350,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1920,10 +5361,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "5403540318f7.us.kongportals.com",
-              "default_domain": "5403540318f7.us.kongportals.com",
-              "created_at": "2026-11-04T20:18:36.499Z",
-              "updated_at": "2026-11-04T20:18:44.702Z",
+              "canonical_domain": "f98b6da2e9a1.us.kongportals.com",
+              "default_domain": "f98b6da2e9a1.us.kongportals.com",
+              "created_at": "2026-12-01T04:42:09.220Z",
+              "updated_at": "2026-12-01T04:42:43.788Z",
               "labels": {
                 "KONGCTL-namespace": "portal-customization"
               }
@@ -1958,6 +5399,18 @@
         "body": null,
         "content_type": null
       }
+    }
+  ],
+  "parallel_phases": [
+    {
+      "start": 4,
+      "end": 6,
+      "after": {}
+    },
+    {
+      "start": 21,
+      "end": 26,
+      "after": {}
     }
   ]
 }
