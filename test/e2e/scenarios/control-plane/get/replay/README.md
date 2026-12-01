@@ -1,11 +1,11 @@
-# One-scenario replay experiment
+# Control-plane get replay cassette
 
 Related: [#2058](https://github.com/Kong/kongctl/issues/2058).
 
 This cassette is enabled for ordinary same-repository `.com` PR runs through
 `test/e2e/replay-scenarios.json`. Main remains fully live. See
 [PR replay policy](../../../../replay-policy.md) for routing and force-live rules.
-The separate `E2E replay experiment` workflow records and validates candidates.
+The manual **E2E cassettes** workflow records and validates candidates.
 
 ## Current evidence and limitation
 
