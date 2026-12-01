@@ -1,5 +1,32 @@
 # Portal-owned dump replay
 
+## Missing Portal fields refresh: blocked
+
+The navigation dump collector adds reads absent from this recording. The
+replacement must be recorded and validated before this PR is complete; the
+previous cassette, annotations, chunks and replay eligibility remain intact.
+
+The fixture now creates its Portal before the independent key-auth strategy.
+This avoids an implicit default strategy whose dumped ID becomes stale after
+reset. The revised live scenario passes its dump, reset, reconstruction and
+no-op assertions, but repeated captures contain HTTP 500 responses and are
+rejected by unchanged cassette validation. No candidate is published.
+
+- [Normal reconstruction][blocked-auth] received HTTP 500 from
+  `POST /v2/application-auth-strategies` at interaction 297.
+- [Serialized reconstruction][blocked-portal] also received HTTP 500, from
+  `POST /v3/portals` at interaction 297. Serialization did not resolve the
+  issue and is not retained.
+
+Both failures occurred immediately after the round-trip reset. This identifies
+a backend recording blocker; it does not establish its server-side cause.
+Retry the recording after the backend failure is resolved, then review new
+ordering annotations and complete three isolated replays before promotion.
+Do not reuse the previous fingerprint or remove replay coverage.
+
+[blocked-auth]: https://github.com/Kong/kongctl/actions/runs/46583883891
+[blocked-portal]: https://github.com/Kong/kongctl/actions/runs/46585262864
+
 ## Apply child-scope refresh
 
 The [fresh live recording][refresh-record] passed all scenario assertions
