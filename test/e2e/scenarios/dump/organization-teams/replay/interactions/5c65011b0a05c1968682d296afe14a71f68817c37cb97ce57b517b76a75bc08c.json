@@ -187,6 +187,70 @@
     "request": {
       "endpoint": "regional",
       "method": "GET",
+      "path": "/v3/portals",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "data": [],
+        "meta": {
+          "page": {
+            "total": 0,
+            "size": 100,
+            "number": 1
+          }
+        }
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v3/apis",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "data": [],
+        "meta": {
+          "page": {
+            "total": 0,
+            "size": 100,
+            "number": 1
+          }
+        }
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
       "path": "/v3/portals/email-domains",
       "query": [
         [
@@ -261,70 +325,6 @@
           "number": 1,
           "size": 2,
           "total": 2
-        }
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "regional",
-      "method": "GET",
-      "path": "/v3/apis",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "data": [],
-        "meta": {
-          "page": {
-            "total": 0,
-            "size": 100,
-            "number": 1
-          }
-        }
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "regional",
-      "method": "GET",
-      "path": "/v3/portals",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "data": [],
-        "meta": {
-          "page": {
-            "total": 0,
-            "size": 100,
-            "number": 1
-          }
         }
       },
       "content_type": "application/json"
@@ -746,8 +746,8 @@
         "id": "00000000-0000-4000-8000-000000000019",
         "name": "e2e-dump-org-system-account",
         "description": "System account for organization teams dump E2E coverage",
-        "created_at": "2026-11-13T23:32:09Z",
-        "updated_at": "2026-11-13T23:32:09Z",
+        "created_at": "2026-12-01T00:09:08Z",
+        "updated_at": "2026-12-01T00:09:08Z",
         "konnect_managed": false
       },
       "content_type": "application/json"
@@ -914,8 +914,8 @@
             "id": "00000000-0000-4000-8000-000000000019",
             "name": "e2e-dump-org-system-account",
             "description": "System account for organization teams dump E2E coverage",
-            "created_at": "2026-11-13T23:32:09Z",
-            "updated_at": "2026-11-13T23:32:09Z",
+            "created_at": "2026-12-01T00:09:08Z",
+            "updated_at": "2026-12-01T00:09:08Z",
             "konnect_managed": false
           }
         ]
@@ -1137,7 +1137,16 @@
       "endpoint": "global",
       "method": "GET",
       "path": "/v3/system-accounts/00000000-0000-4000-8000-000000000019/assigned-roles",
-      "query": [],
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
       "body": null
     },
     "response": {
@@ -1146,42 +1155,11 @@
         "meta": {
           "page": {
             "number": 1,
-            "size": 10,
+            "size": 100,
             "total": 0
           }
         },
         "data": []
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "global",
-      "method": "POST",
-      "path": "/v3/teams",
-      "query": [],
-      "body": {
-        "description": "Beta team for filtered organization teams dump E2E coverage",
-        "labels": {
-          "KONGCTL-namespace": "dump-org-teams-e2e"
-        },
-        "name": "e2e-dump-org-team-beta"
-      }
-    },
-    "response": {
-      "status": 201,
-      "body": {
-        "created_at": "2026-11-13T23:32:11.492623336Z",
-        "description": "Beta team for filtered organization teams dump E2E coverage",
-        "id": "00000000-0000-4000-8000-000000000020",
-        "konnect_managed": false,
-        "labels": {
-          "KONGCTL-namespace": "dump-org-teams-e2e"
-        },
-        "name": "e2e-dump-org-team-beta",
-        "system_team": false,
-        "updated_at": "2026-11-13T23:32:11.492623888Z"
       },
       "content_type": "application/json"
     }
@@ -1203,16 +1181,47 @@
     "response": {
       "status": 201,
       "body": {
-        "created_at": "2026-11-13T23:32:11.718007339Z",
+        "created_at": "2026-12-01T00:09:10.662184161Z",
         "description": "Alpha team for filtered organization teams dump E2E coverage",
-        "id": "00000000-0000-4000-8000-000000000021",
+        "id": "00000000-0000-4000-8000-000000000020",
         "konnect_managed": false,
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-e2e"
         },
         "name": "e2e-dump-org-team-alpha",
         "system_team": false,
-        "updated_at": "2026-11-13T23:32:11.71800767Z"
+        "updated_at": "2026-12-01T00:09:10.662184627Z"
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "POST",
+      "path": "/v3/teams",
+      "query": [],
+      "body": {
+        "description": "Beta team for filtered organization teams dump E2E coverage",
+        "labels": {
+          "KONGCTL-namespace": "dump-org-teams-e2e"
+        },
+        "name": "e2e-dump-org-team-beta"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "created_at": "2026-12-01T00:09:10.898958711Z",
+        "description": "Beta team for filtered organization teams dump E2E coverage",
+        "id": "00000000-0000-4000-8000-000000000021",
+        "konnect_managed": false,
+        "labels": {
+          "KONGCTL-namespace": "dump-org-teams-e2e"
+        },
+        "name": "e2e-dump-org-team-beta",
+        "system_team": false,
+        "updated_at": "2026-12-01T00:09:10.89895941Z"
       },
       "content_type": "application/json"
     }
@@ -1227,14 +1236,14 @@
         "entity_id": "*",
         "entity_region": "us",
         "entity_type_name": "APIs",
-        "role_name": "Admin"
+        "role_name": "Viewer"
       }
     },
     "response": {
       "status": 201,
       "body": {
         "id": "00000000-0000-4000-8000-000000000022",
-        "role_name": "Admin",
+        "role_name": "Viewer",
         "entity_id": "*",
         "entity_type_name": "APIs",
         "entity_region": "us",
@@ -1250,7 +1259,23 @@
     "request": {
       "endpoint": "global",
       "method": "POST",
-      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/users",
+      "path": "/v3/teams/00000000-0000-4000-8000-000000000020/system-accounts",
+      "query": [],
+      "body": {
+        "id": "00000000-0000-4000-8000-000000000019"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": null,
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "POST",
+      "path": "/v3/teams/00000000-0000-4000-8000-000000000020/users",
       "query": [],
       "body": {
         "id": "00000000-0000-4000-8000-000000000004"
@@ -1272,14 +1297,14 @@
         "entity_id": "*",
         "entity_region": "us",
         "entity_type_name": "APIs",
-        "role_name": "Viewer"
+        "role_name": "Admin"
       }
     },
     "response": {
       "status": 201,
       "body": {
         "id": "00000000-0000-4000-8000-000000000023",
-        "role_name": "Viewer",
+        "role_name": "Admin",
         "entity_id": "*",
         "entity_type_name": "APIs",
         "entity_region": "us",
@@ -1288,22 +1313,6 @@
         ],
         "konnect_managed": false
       },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "global",
-      "method": "POST",
-      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/system-accounts",
-      "query": [],
-      "body": {
-        "id": "00000000-0000-4000-8000-000000000019"
-      }
-    },
-    "response": {
-      "status": 201,
-      "body": null,
       "content_type": "application/json"
     }
   },
@@ -1328,30 +1337,6 @@
       "status": 200,
       "body": {
         "data": [
-          {
-            "created_at": "2026-11-13T23:32:11.492623Z",
-            "description": "Beta team for filtered organization teams dump E2E coverage",
-            "id": "00000000-0000-4000-8000-000000000020",
-            "konnect_managed": false,
-            "labels": {
-              "KONGCTL-namespace": "dump-org-teams-e2e"
-            },
-            "name": "e2e-dump-org-team-beta",
-            "system_team": false,
-            "updated_at": "2026-11-13T23:32:11.492623Z"
-          },
-          {
-            "created_at": "2026-11-13T23:32:11.718007Z",
-            "description": "Alpha team for filtered organization teams dump E2E coverage",
-            "id": "00000000-0000-4000-8000-000000000021",
-            "konnect_managed": false,
-            "labels": {
-              "KONGCTL-namespace": "dump-org-teams-e2e"
-            },
-            "name": "e2e-dump-org-team-alpha",
-            "system_team": false,
-            "updated_at": "2026-11-13T23:32:11.718007Z"
-          },
           {
             "created_at": "2025-09-02T15:25:34.312498Z",
             "description": "Allow managing all objects, users and roles in the organization.",
@@ -1431,6 +1416,30 @@
             "name": "analytics-admin",
             "system_team": true,
             "updated_at": "2025-09-02T15:25:35.484824Z"
+          },
+          {
+            "created_at": "2026-12-01T00:09:10.662184Z",
+            "description": "Alpha team for filtered organization teams dump E2E coverage",
+            "id": "00000000-0000-4000-8000-000000000020",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "dump-org-teams-e2e"
+            },
+            "name": "e2e-dump-org-team-alpha",
+            "system_team": false,
+            "updated_at": "2026-12-01T00:09:10.662184Z"
+          },
+          {
+            "created_at": "2026-12-01T00:09:10.898958Z",
+            "description": "Beta team for filtered organization teams dump E2E coverage",
+            "id": "00000000-0000-4000-8000-000000000021",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "dump-org-teams-e2e"
+            },
+            "name": "e2e-dump-org-team-beta",
+            "system_team": false,
+            "updated_at": "2026-12-01T00:09:10.898959Z"
           }
         ],
         "meta": {
@@ -1440,50 +1449,6 @@
             "total": 10
           }
         }
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "global",
-      "method": "GET",
-      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "10"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 10,
-            "total": 1
-          }
-        },
-        "data": [
-          {
-            "id": "00000000-0000-4000-8000-000000000023",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "*",
-            "entity_ids": [
-              "*"
-            ],
-            "konnect_managed": false
-          }
-        ]
       },
       "content_type": "application/json"
     }
@@ -1518,6 +1483,50 @@
         "data": [
           {
             "id": "00000000-0000-4000-8000-000000000022",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "*",
+            "entity_ids": [
+              "*"
+            ],
+            "konnect_managed": false
+          }
+        ]
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "GET",
+      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "10"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 10,
+            "total": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000023",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
@@ -1536,7 +1545,7 @@
     "request": {
       "endpoint": "global",
       "method": "GET",
-      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/users",
+      "path": "/v3/teams/00000000-0000-4000-8000-000000000020/users",
       "query": [
         [
           "page[number]",
@@ -1578,7 +1587,7 @@
     "request": {
       "endpoint": "global",
       "method": "GET",
-      "path": "/v3/teams/00000000-0000-4000-8000-000000000020/users",
+      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/users",
       "query": [
         [
           "page[number]",
@@ -1670,8 +1679,8 @@
             "id": "00000000-0000-4000-8000-000000000019",
             "name": "e2e-dump-org-system-account",
             "description": "System account for organization teams dump E2E coverage",
-            "created_at": "2026-11-13T23:32:09Z",
-            "updated_at": "2026-11-13T23:32:09Z",
+            "created_at": "2026-12-01T00:09:08Z",
+            "updated_at": "2026-12-01T00:09:08Z",
             "konnect_managed": false
           }
         ]
@@ -1708,15 +1717,15 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000021",
+            "id": "00000000-0000-4000-8000-000000000020",
             "name": "e2e-dump-org-team-alpha",
             "description": "Alpha team for filtered organization teams dump E2E coverage",
             "system_team": false,
             "labels": {
               "KONGCTL-namespace": "dump-org-teams-e2e"
             },
-            "created_at": "2026-11-13T23:32:11Z",
-            "updated_at": "2026-11-13T23:32:11Z"
+            "created_at": "2026-12-01T00:09:10Z",
+            "updated_at": "2026-12-01T00:09:10Z"
           }
         ]
       },
@@ -1728,7 +1737,16 @@
       "endpoint": "global",
       "method": "GET",
       "path": "/v3/system-accounts/00000000-0000-4000-8000-000000000019/assigned-roles",
-      "query": [],
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
       "body": null
     },
     "response": {
@@ -1737,7 +1755,7 @@
         "meta": {
           "page": {
             "number": 1,
-            "size": 10,
+            "size": 100,
             "total": 0
           }
         },
@@ -1907,8 +1925,8 @@
             "id": "00000000-0000-4000-8000-000000000019",
             "name": "e2e-dump-org-system-account",
             "description": "System account for organization teams dump E2E coverage",
-            "created_at": "2026-11-13T23:32:09Z",
-            "updated_at": "2026-11-13T23:32:09Z",
+            "created_at": "2026-12-01T00:09:08Z",
+            "updated_at": "2026-12-01T00:09:08Z",
             "konnect_managed": false
           }
         ]
@@ -1937,30 +1955,6 @@
       "status": 200,
       "body": {
         "data": [
-          {
-            "created_at": "2026-11-13T23:32:11.492623Z",
-            "description": "Beta team for filtered organization teams dump E2E coverage",
-            "id": "00000000-0000-4000-8000-000000000020",
-            "konnect_managed": false,
-            "labels": {
-              "KONGCTL-namespace": "dump-org-teams-e2e"
-            },
-            "name": "e2e-dump-org-team-beta",
-            "system_team": false,
-            "updated_at": "2026-11-13T23:32:11.492623Z"
-          },
-          {
-            "created_at": "2026-11-13T23:32:11.718007Z",
-            "description": "Alpha team for filtered organization teams dump E2E coverage",
-            "id": "00000000-0000-4000-8000-000000000021",
-            "konnect_managed": false,
-            "labels": {
-              "KONGCTL-namespace": "dump-org-teams-e2e"
-            },
-            "name": "e2e-dump-org-team-alpha",
-            "system_team": false,
-            "updated_at": "2026-11-13T23:32:11.718007Z"
-          },
           {
             "created_at": "2025-09-02T15:25:34.312498Z",
             "description": "Allow managing all objects, users and roles in the organization.",
@@ -2040,6 +2034,30 @@
             "name": "analytics-admin",
             "system_team": true,
             "updated_at": "2025-09-02T15:25:35.484824Z"
+          },
+          {
+            "created_at": "2026-12-01T00:09:10.662184Z",
+            "description": "Alpha team for filtered organization teams dump E2E coverage",
+            "id": "00000000-0000-4000-8000-000000000020",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "dump-org-teams-e2e"
+            },
+            "name": "e2e-dump-org-team-alpha",
+            "system_team": false,
+            "updated_at": "2026-12-01T00:09:10.662184Z"
+          },
+          {
+            "created_at": "2026-12-01T00:09:10.898958Z",
+            "description": "Beta team for filtered organization teams dump E2E coverage",
+            "id": "00000000-0000-4000-8000-000000000021",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "dump-org-teams-e2e"
+            },
+            "name": "e2e-dump-org-team-beta",
+            "system_team": false,
+            "updated_at": "2026-12-01T00:09:10.898959Z"
           }
         ],
         "meta": {
@@ -2049,50 +2067,6 @@
             "total": 10
           }
         }
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "global",
-      "method": "GET",
-      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 1
-          }
-        },
-        "data": [
-          {
-            "id": "00000000-0000-4000-8000-000000000023",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "*",
-            "entity_ids": [
-              "*"
-            ],
-            "konnect_managed": false
-          }
-        ]
       },
       "content_type": "application/json"
     }
@@ -2127,6 +2101,50 @@
         "data": [
           {
             "id": "00000000-0000-4000-8000-000000000022",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "*",
+            "entity_ids": [
+              "*"
+            ],
+            "konnect_managed": false
+          }
+        ]
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "GET",
+      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000023",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
@@ -2170,15 +2188,15 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000021",
+            "id": "00000000-0000-4000-8000-000000000020",
             "name": "e2e-dump-org-team-alpha",
             "description": "Alpha team for filtered organization teams dump E2E coverage",
             "system_team": false,
             "labels": {
               "KONGCTL-namespace": "dump-org-teams-e2e"
             },
-            "created_at": "2026-11-13T23:32:11Z",
-            "updated_at": "2026-11-13T23:32:11Z",
+            "created_at": "2026-12-01T00:09:10Z",
+            "updated_at": "2026-12-01T00:09:10Z",
             "konnect_managed": false
           }
         ]
@@ -2215,15 +2233,15 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000021",
+            "id": "00000000-0000-4000-8000-000000000020",
             "name": "e2e-dump-org-team-alpha",
             "description": "Alpha team for filtered organization teams dump E2E coverage",
             "system_team": false,
             "labels": {
               "KONGCTL-namespace": "dump-org-teams-e2e"
             },
-            "created_at": "2026-11-13T23:32:11Z",
-            "updated_at": "2026-11-13T23:32:11Z"
+            "created_at": "2026-12-01T00:09:10Z",
+            "updated_at": "2026-12-01T00:09:10Z"
           }
         ]
       },
@@ -2388,15 +2406,15 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000021",
+            "id": "00000000-0000-4000-8000-000000000020",
             "name": "e2e-dump-org-team-alpha",
             "description": "Alpha team for filtered organization teams dump E2E coverage",
             "system_team": false,
             "labels": {
               "KONGCTL-namespace": "dump-org-teams-e2e"
             },
-            "created_at": "2026-11-13T23:32:11Z",
-            "updated_at": "2026-11-13T23:32:11Z",
+            "created_at": "2026-12-01T00:09:10Z",
+            "updated_at": "2026-12-01T00:09:10Z",
             "konnect_managed": false
           }
         ]
@@ -2408,7 +2426,7 @@
     "request": {
       "endpoint": "global",
       "method": "DELETE",
-      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/users/00000000-0000-4000-8000-000000000004",
+      "path": "/v3/teams/00000000-0000-4000-8000-000000000020/users/00000000-0000-4000-8000-000000000004",
       "query": [],
       "body": null
     },
@@ -2650,8 +2668,8 @@
             "id": "00000000-0000-4000-8000-000000000019",
             "name": "e2e-dump-org-system-account",
             "description": "System account for organization teams dump E2E coverage",
-            "created_at": "2026-11-13T23:32:09Z",
-            "updated_at": "2026-11-13T23:32:09Z",
+            "created_at": "2026-12-01T00:09:08Z",
+            "updated_at": "2026-12-01T00:09:08Z",
             "konnect_managed": false
           }
         ]
@@ -2680,30 +2698,6 @@
       "status": 200,
       "body": {
         "data": [
-          {
-            "created_at": "2026-11-13T23:32:11.492623Z",
-            "description": "Beta team for filtered organization teams dump E2E coverage",
-            "id": "00000000-0000-4000-8000-000000000020",
-            "konnect_managed": false,
-            "labels": {
-              "KONGCTL-namespace": "dump-org-teams-e2e"
-            },
-            "name": "e2e-dump-org-team-beta",
-            "system_team": false,
-            "updated_at": "2026-11-13T23:32:11.492623Z"
-          },
-          {
-            "created_at": "2026-11-13T23:32:11.718007Z",
-            "description": "Alpha team for filtered organization teams dump E2E coverage",
-            "id": "00000000-0000-4000-8000-000000000021",
-            "konnect_managed": false,
-            "labels": {
-              "KONGCTL-namespace": "dump-org-teams-e2e"
-            },
-            "name": "e2e-dump-org-team-alpha",
-            "system_team": false,
-            "updated_at": "2026-11-13T23:32:11.718007Z"
-          },
           {
             "created_at": "2025-09-02T15:25:34.312498Z",
             "description": "Allow managing all objects, users and roles in the organization.",
@@ -2783,6 +2777,30 @@
             "name": "analytics-admin",
             "system_team": true,
             "updated_at": "2025-09-02T15:25:35.484824Z"
+          },
+          {
+            "created_at": "2026-12-01T00:09:10.662184Z",
+            "description": "Alpha team for filtered organization teams dump E2E coverage",
+            "id": "00000000-0000-4000-8000-000000000020",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "dump-org-teams-e2e"
+            },
+            "name": "e2e-dump-org-team-alpha",
+            "system_team": false,
+            "updated_at": "2026-12-01T00:09:10.662184Z"
+          },
+          {
+            "created_at": "2026-12-01T00:09:10.898958Z",
+            "description": "Beta team for filtered organization teams dump E2E coverage",
+            "id": "00000000-0000-4000-8000-000000000021",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "dump-org-teams-e2e"
+            },
+            "name": "e2e-dump-org-team-beta",
+            "system_team": false,
+            "updated_at": "2026-12-01T00:09:10.898959Z"
           }
         ],
         "meta": {
@@ -3079,8 +3097,8 @@
         "id": "00000000-0000-4000-8000-000000000024",
         "name": "e2e-dump-org-system-account",
         "description": "System account for organization teams dump E2E coverage",
-        "created_at": "2026-11-13T23:32:21Z",
-        "updated_at": "2026-11-13T23:32:21Z",
+        "created_at": "2026-12-01T00:09:20Z",
+        "updated_at": "2026-12-01T00:09:20Z",
         "konnect_managed": false
       },
       "content_type": "application/json"
@@ -3247,8 +3265,8 @@
             "id": "00000000-0000-4000-8000-000000000024",
             "name": "e2e-dump-org-system-account",
             "description": "System account for organization teams dump E2E coverage",
-            "created_at": "2026-11-13T23:32:21Z",
-            "updated_at": "2026-11-13T23:32:21Z",
+            "created_at": "2026-12-01T00:09:20Z",
+            "updated_at": "2026-12-01T00:09:20Z",
             "konnect_managed": false
           }
         ]
@@ -3470,7 +3488,16 @@
       "endpoint": "global",
       "method": "GET",
       "path": "/v3/system-accounts/00000000-0000-4000-8000-000000000024/assigned-roles",
-      "query": [],
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
       "body": null
     },
     "response": {
@@ -3479,7 +3506,7 @@
         "meta": {
           "page": {
             "number": 1,
-            "size": 10,
+            "size": 100,
             "total": 0
           }
         },
@@ -3569,7 +3596,7 @@
     "response": {
       "status": 201,
       "body": {
-        "created_at": "2026-11-13T23:32:23.783795869Z",
+        "created_at": "2026-12-01T00:09:22.5493066Z",
         "description": "Alpha team for filtered organization teams dump E2E coverage",
         "id": "00000000-0000-4000-8000-000000000025",
         "konnect_managed": false,
@@ -3578,7 +3605,7 @@
         },
         "name": "e2e-dump-org-team-alpha",
         "system_team": false,
-        "updated_at": "2026-11-13T23:32:23.783796228Z"
+        "updated_at": "2026-12-01T00:09:22.549307285Z"
       },
       "content_type": "application/json"
     }
@@ -3600,7 +3627,7 @@
     "response": {
       "status": 201,
       "body": {
-        "created_at": "2026-11-13T23:32:24.018630641Z",
+        "created_at": "2026-12-01T00:09:22.787748689Z",
         "description": "Beta team for filtered organization teams dump E2E coverage",
         "id": "00000000-0000-4000-8000-000000000026",
         "konnect_managed": false,
@@ -3609,7 +3636,65 @@
         },
         "name": "e2e-dump-org-team-beta",
         "system_team": false,
-        "updated_at": "2026-11-13T23:32:24.018631023Z"
+        "updated_at": "2026-12-01T00:09:22.787749167Z"
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "POST",
+      "path": "/v3/teams/00000000-0000-4000-8000-000000000026/assigned-roles",
+      "query": [],
+      "body": {
+        "entity_id": "*",
+        "entity_region": "us",
+        "entity_type_name": "APIs",
+        "role_name": "Admin"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "id": "00000000-0000-4000-8000-000000000027",
+        "role_name": "Admin",
+        "entity_id": "*",
+        "entity_type_name": "APIs",
+        "entity_region": "us",
+        "entity_ids": [
+          "*"
+        ],
+        "konnect_managed": false
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "POST",
+      "path": "/v3/teams/00000000-0000-4000-8000-000000000025/assigned-roles",
+      "query": [],
+      "body": {
+        "entity_id": "*",
+        "entity_region": "us",
+        "entity_type_name": "APIs",
+        "role_name": "Viewer"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "id": "00000000-0000-4000-8000-000000000028",
+        "role_name": "Viewer",
+        "entity_id": "*",
+        "entity_type_name": "APIs",
+        "entity_region": "us",
+        "entity_ids": [
+          "*"
+        ],
+        "konnect_managed": false
       },
       "content_type": "application/json"
     }
@@ -3649,64 +3734,6 @@
   {
     "request": {
       "endpoint": "global",
-      "method": "POST",
-      "path": "/v3/teams/00000000-0000-4000-8000-000000000025/assigned-roles",
-      "query": [],
-      "body": {
-        "entity_id": "*",
-        "entity_region": "us",
-        "entity_type_name": "APIs",
-        "role_name": "Viewer"
-      }
-    },
-    "response": {
-      "status": 201,
-      "body": {
-        "id": "00000000-0000-4000-8000-000000000027",
-        "role_name": "Viewer",
-        "entity_id": "*",
-        "entity_type_name": "APIs",
-        "entity_region": "us",
-        "entity_ids": [
-          "*"
-        ],
-        "konnect_managed": false
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "global",
-      "method": "POST",
-      "path": "/v3/teams/00000000-0000-4000-8000-000000000026/assigned-roles",
-      "query": [],
-      "body": {
-        "entity_id": "*",
-        "entity_region": "us",
-        "entity_type_name": "APIs",
-        "role_name": "Admin"
-      }
-    },
-    "response": {
-      "status": 201,
-      "body": {
-        "id": "00000000-0000-4000-8000-000000000028",
-        "role_name": "Admin",
-        "entity_id": "*",
-        "entity_type_name": "APIs",
-        "entity_region": "us",
-        "entity_ids": [
-          "*"
-        ],
-        "konnect_managed": false
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "global",
       "method": "GET",
       "path": "/v3/teams",
       "query": [
@@ -3725,30 +3752,6 @@
       "status": 200,
       "body": {
         "data": [
-          {
-            "created_at": "2026-11-13T23:32:23.783795Z",
-            "description": "Alpha team for filtered organization teams dump E2E coverage",
-            "id": "00000000-0000-4000-8000-000000000025",
-            "konnect_managed": false,
-            "labels": {
-              "KONGCTL-namespace": "dump-org-teams-e2e"
-            },
-            "name": "e2e-dump-org-team-alpha",
-            "system_team": false,
-            "updated_at": "2026-11-13T23:32:23.783796Z"
-          },
-          {
-            "created_at": "2026-11-13T23:32:24.01863Z",
-            "description": "Beta team for filtered organization teams dump E2E coverage",
-            "id": "00000000-0000-4000-8000-000000000026",
-            "konnect_managed": false,
-            "labels": {
-              "KONGCTL-namespace": "dump-org-teams-e2e"
-            },
-            "name": "e2e-dump-org-team-beta",
-            "system_team": false,
-            "updated_at": "2026-11-13T23:32:24.018631Z"
-          },
           {
             "created_at": "2025-09-02T15:25:34.312498Z",
             "description": "Allow managing all objects, users and roles in the organization.",
@@ -3828,6 +3831,30 @@
             "name": "analytics-admin",
             "system_team": true,
             "updated_at": "2025-09-02T15:25:35.484824Z"
+          },
+          {
+            "created_at": "2026-12-01T00:09:22.549306Z",
+            "description": "Alpha team for filtered organization teams dump E2E coverage",
+            "id": "00000000-0000-4000-8000-000000000025",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "dump-org-teams-e2e"
+            },
+            "name": "e2e-dump-org-team-alpha",
+            "system_team": false,
+            "updated_at": "2026-12-01T00:09:22.549307Z"
+          },
+          {
+            "created_at": "2026-12-01T00:09:22.787748Z",
+            "description": "Beta team for filtered organization teams dump E2E coverage",
+            "id": "00000000-0000-4000-8000-000000000026",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "dump-org-teams-e2e"
+            },
+            "name": "e2e-dump-org-team-beta",
+            "system_team": false,
+            "updated_at": "2026-12-01T00:09:22.787749Z"
           }
         ],
         "meta": {
@@ -3867,7 +3894,7 @@
       "body": {
         "data": [
           {
-            "created_at": "2026-11-13T23:32:23.783795Z",
+            "created_at": "2026-12-01T00:09:22.549306Z",
             "description": "Alpha team for filtered organization teams dump E2E coverage",
             "id": "00000000-0000-4000-8000-000000000025",
             "konnect_managed": false,
@@ -3876,7 +3903,7 @@
             },
             "name": "e2e-dump-org-team-alpha",
             "system_team": false,
-            "updated_at": "2026-11-13T23:32:23.783796Z"
+            "updated_at": "2026-12-01T00:09:22.549307Z"
           }
         ],
         "meta": {
@@ -3919,7 +3946,7 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000027",
+            "id": "00000000-0000-4000-8000-000000000028",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
@@ -3955,30 +3982,6 @@
       "status": 200,
       "body": {
         "data": [
-          {
-            "created_at": "2026-11-13T23:32:23.783795Z",
-            "description": "Alpha team for filtered organization teams dump E2E coverage",
-            "id": "00000000-0000-4000-8000-000000000025",
-            "konnect_managed": false,
-            "labels": {
-              "KONGCTL-namespace": "dump-org-teams-e2e"
-            },
-            "name": "e2e-dump-org-team-alpha",
-            "system_team": false,
-            "updated_at": "2026-11-13T23:32:23.783796Z"
-          },
-          {
-            "created_at": "2026-11-13T23:32:24.01863Z",
-            "description": "Beta team for filtered organization teams dump E2E coverage",
-            "id": "00000000-0000-4000-8000-000000000026",
-            "konnect_managed": false,
-            "labels": {
-              "KONGCTL-namespace": "dump-org-teams-e2e"
-            },
-            "name": "e2e-dump-org-team-beta",
-            "system_team": false,
-            "updated_at": "2026-11-13T23:32:24.018631Z"
-          },
           {
             "created_at": "2025-09-02T15:25:34.312498Z",
             "description": "Allow managing all objects, users and roles in the organization.",
@@ -4058,6 +4061,30 @@
             "name": "analytics-admin",
             "system_team": true,
             "updated_at": "2025-09-02T15:25:35.484824Z"
+          },
+          {
+            "created_at": "2026-12-01T00:09:22.549306Z",
+            "description": "Alpha team for filtered organization teams dump E2E coverage",
+            "id": "00000000-0000-4000-8000-000000000025",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "dump-org-teams-e2e"
+            },
+            "name": "e2e-dump-org-team-alpha",
+            "system_team": false,
+            "updated_at": "2026-12-01T00:09:22.549307Z"
+          },
+          {
+            "created_at": "2026-12-01T00:09:22.787748Z",
+            "description": "Beta team for filtered organization teams dump E2E coverage",
+            "id": "00000000-0000-4000-8000-000000000026",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "dump-org-teams-e2e"
+            },
+            "name": "e2e-dump-org-team-beta",
+            "system_team": false,
+            "updated_at": "2026-12-01T00:09:22.787749Z"
           }
         ],
         "meta": {
@@ -4100,7 +4127,7 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000027",
+            "id": "00000000-0000-4000-8000-000000000028",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
@@ -4144,7 +4171,7 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000028",
+            "id": "00000000-0000-4000-8000-000000000027",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
@@ -4297,8 +4324,8 @@
             "id": "00000000-0000-4000-8000-000000000024",
             "name": "e2e-dump-org-system-account",
             "description": "System account for organization teams dump E2E coverage",
-            "created_at": "2026-11-13T23:32:21Z",
-            "updated_at": "2026-11-13T23:32:21Z",
+            "created_at": "2026-12-01T00:09:20Z",
+            "updated_at": "2026-12-01T00:09:20Z",
             "konnect_managed": false
           }
         ]
@@ -4342,8 +4369,8 @@
             "labels": {
               "KONGCTL-namespace": "dump-org-teams-e2e"
             },
-            "created_at": "2026-11-13T23:32:23Z",
-            "updated_at": "2026-11-13T23:32:23Z"
+            "created_at": "2026-12-01T00:09:22Z",
+            "updated_at": "2026-12-01T00:09:22Z"
           }
         ]
       },
@@ -4355,7 +4382,16 @@
       "endpoint": "global",
       "method": "GET",
       "path": "/v3/system-accounts/00000000-0000-4000-8000-000000000024/assigned-roles",
-      "query": [],
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
       "body": null
     },
     "response": {
@@ -4364,7 +4400,7 @@
         "meta": {
           "page": {
             "number": 1,
-            "size": 10,
+            "size": 100,
             "total": 0
           }
         },
@@ -4426,30 +4462,6 @@
       "status": 200,
       "body": {
         "data": [
-          {
-            "created_at": "2026-11-13T23:32:23.783795Z",
-            "description": "Alpha team for filtered organization teams dump E2E coverage",
-            "id": "00000000-0000-4000-8000-000000000025",
-            "konnect_managed": false,
-            "labels": {
-              "KONGCTL-namespace": "dump-org-teams-e2e"
-            },
-            "name": "e2e-dump-org-team-alpha",
-            "system_team": false,
-            "updated_at": "2026-11-13T23:32:23.783796Z"
-          },
-          {
-            "created_at": "2026-11-13T23:32:24.01863Z",
-            "description": "Beta team for filtered organization teams dump E2E coverage",
-            "id": "00000000-0000-4000-8000-000000000026",
-            "konnect_managed": false,
-            "labels": {
-              "KONGCTL-namespace": "dump-org-teams-e2e"
-            },
-            "name": "e2e-dump-org-team-beta",
-            "system_team": false,
-            "updated_at": "2026-11-13T23:32:24.018631Z"
-          },
           {
             "created_at": "2025-09-02T15:25:34.312498Z",
             "description": "Allow managing all objects, users and roles in the organization.",
@@ -4529,6 +4541,30 @@
             "name": "analytics-admin",
             "system_team": true,
             "updated_at": "2025-09-02T15:25:35.484824Z"
+          },
+          {
+            "created_at": "2026-12-01T00:09:22.549306Z",
+            "description": "Alpha team for filtered organization teams dump E2E coverage",
+            "id": "00000000-0000-4000-8000-000000000025",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "dump-org-teams-e2e"
+            },
+            "name": "e2e-dump-org-team-alpha",
+            "system_team": false,
+            "updated_at": "2026-12-01T00:09:22.549307Z"
+          },
+          {
+            "created_at": "2026-12-01T00:09:22.787748Z",
+            "description": "Beta team for filtered organization teams dump E2E coverage",
+            "id": "00000000-0000-4000-8000-000000000026",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "dump-org-teams-e2e"
+            },
+            "name": "e2e-dump-org-team-beta",
+            "system_team": false,
+            "updated_at": "2026-12-01T00:09:22.787749Z"
           }
         ],
         "meta": {
@@ -4565,8 +4601,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:28.542Z",
-        "updated_at": "2026-11-13T23:32:28.542Z",
+        "created_at": "2026-12-01T00:09:27.386Z",
+        "updated_at": "2026-12-01T00:09:27.386Z",
         "slug": "e2e-dump-pagination-api-10",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4601,8 +4637,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:28.848Z",
-        "updated_at": "2026-11-13T23:32:28.848Z",
+        "created_at": "2026-12-01T00:09:27.722Z",
+        "updated_at": "2026-12-01T00:09:27.722Z",
         "slug": "e2e-dump-pagination-api-11",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4637,8 +4673,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:29.165Z",
-        "updated_at": "2026-11-13T23:32:29.165Z",
+        "created_at": "2026-12-01T00:09:28.042Z",
+        "updated_at": "2026-12-01T00:09:28.042Z",
         "slug": "e2e-dump-pagination-api-12",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4673,8 +4709,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:31.072Z",
-        "updated_at": "2026-11-13T23:32:31.072Z",
+        "created_at": "2026-12-01T00:09:30.404Z",
+        "updated_at": "2026-12-01T00:09:30.404Z",
         "slug": "e2e-dump-pagination-api-13",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4709,8 +4745,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:31.418Z",
-        "updated_at": "2026-11-13T23:32:31.418Z",
+        "created_at": "2026-12-01T00:09:30.724Z",
+        "updated_at": "2026-12-01T00:09:30.724Z",
         "slug": "e2e-dump-pagination-api-14",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4745,8 +4781,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:31.717Z",
-        "updated_at": "2026-11-13T23:32:31.717Z",
+        "created_at": "2026-12-01T00:09:31.070Z",
+        "updated_at": "2026-12-01T00:09:31.070Z",
         "slug": "e2e-dump-pagination-api-15",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4781,8 +4817,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:31.999Z",
-        "updated_at": "2026-11-13T23:32:31.999Z",
+        "created_at": "2026-12-01T00:09:31.386Z",
+        "updated_at": "2026-12-01T00:09:31.386Z",
         "slug": "e2e-dump-pagination-api-16",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4817,8 +4853,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:32.309Z",
-        "updated_at": "2026-11-13T23:32:32.309Z",
+        "created_at": "2026-12-01T00:09:31.698Z",
+        "updated_at": "2026-12-01T00:09:31.698Z",
         "slug": "e2e-dump-pagination-api-17",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4853,8 +4889,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:34.146Z",
-        "updated_at": "2026-11-13T23:32:34.146Z",
+        "created_at": "2026-12-01T00:09:33.540Z",
+        "updated_at": "2026-12-01T00:09:33.540Z",
         "slug": "e2e-dump-pagination-api-18",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4889,8 +4925,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:34.950Z",
-        "updated_at": "2026-11-13T23:32:34.950Z",
+        "created_at": "2026-12-01T00:09:34.876Z",
+        "updated_at": "2026-12-01T00:09:34.876Z",
         "slug": "e2e-dump-pagination-api-19",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4925,8 +4961,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:35.279Z",
-        "updated_at": "2026-11-13T23:32:35.279Z",
+        "created_at": "2026-12-01T00:09:35.195Z",
+        "updated_at": "2026-12-01T00:09:35.195Z",
         "slug": "e2e-dump-pagination-api-01",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4961,8 +4997,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:35.582Z",
-        "updated_at": "2026-11-13T23:32:35.582Z",
+        "created_at": "2026-12-01T00:09:35.515Z",
+        "updated_at": "2026-12-01T00:09:35.515Z",
         "slug": "e2e-dump-pagination-api-20",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4997,8 +5033,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:35.863Z",
-        "updated_at": "2026-11-13T23:32:35.863Z",
+        "created_at": "2026-12-01T00:09:35.816Z",
+        "updated_at": "2026-12-01T00:09:35.816Z",
         "slug": "e2e-dump-pagination-api-21",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5033,8 +5069,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:36.167Z",
-        "updated_at": "2026-11-13T23:32:36.167Z",
+        "created_at": "2026-12-01T00:09:36.143Z",
+        "updated_at": "2026-12-01T00:09:36.143Z",
         "slug": "e2e-dump-pagination-api-22",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5069,8 +5105,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:36.487Z",
-        "updated_at": "2026-11-13T23:32:36.487Z",
+        "created_at": "2026-12-01T00:09:36.478Z",
+        "updated_at": "2026-12-01T00:09:36.478Z",
         "slug": "e2e-dump-pagination-api-23",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5105,8 +5141,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:36.785Z",
-        "updated_at": "2026-11-13T23:32:36.785Z",
+        "created_at": "2026-12-01T00:09:36.831Z",
+        "updated_at": "2026-12-01T00:09:36.831Z",
         "slug": "e2e-dump-pagination-api-24",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5141,8 +5177,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:37.106Z",
-        "updated_at": "2026-11-13T23:32:37.106Z",
+        "created_at": "2026-12-01T00:09:37.160Z",
+        "updated_at": "2026-12-01T00:09:37.160Z",
         "slug": "e2e-dump-pagination-api-25",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5177,8 +5213,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:37.453Z",
-        "updated_at": "2026-11-13T23:32:37.453Z",
+        "created_at": "2026-12-01T00:09:37.509Z",
+        "updated_at": "2026-12-01T00:09:37.509Z",
         "slug": "e2e-dump-pagination-api-26",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5213,8 +5249,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:37.729Z",
-        "updated_at": "2026-11-13T23:32:37.729Z",
+        "created_at": "2026-12-01T00:09:37.832Z",
+        "updated_at": "2026-12-01T00:09:37.832Z",
         "slug": "e2e-dump-pagination-api-27",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5249,8 +5285,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:38.055Z",
-        "updated_at": "2026-11-13T23:32:38.055Z",
+        "created_at": "2026-12-01T00:09:38.172Z",
+        "updated_at": "2026-12-01T00:09:38.172Z",
         "slug": "e2e-dump-pagination-api-28",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5285,8 +5321,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:38.412Z",
-        "updated_at": "2026-11-13T23:32:38.412Z",
+        "created_at": "2026-12-01T00:09:38.481Z",
+        "updated_at": "2026-12-01T00:09:38.481Z",
         "slug": "e2e-dump-pagination-api-29",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5321,8 +5357,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:38.741Z",
-        "updated_at": "2026-11-13T23:32:38.741Z",
+        "created_at": "2026-12-01T00:09:38.808Z",
+        "updated_at": "2026-12-01T00:09:38.808Z",
         "slug": "e2e-dump-pagination-api-02",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5357,8 +5393,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:39.033Z",
-        "updated_at": "2026-11-13T23:32:39.033Z",
+        "created_at": "2026-12-01T00:09:39.136Z",
+        "updated_at": "2026-12-01T00:09:39.136Z",
         "slug": "e2e-dump-pagination-api-30",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5393,8 +5429,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:39.393Z",
-        "updated_at": "2026-11-13T23:32:39.393Z",
+        "created_at": "2026-12-01T00:09:39.465Z",
+        "updated_at": "2026-12-01T00:09:39.465Z",
         "slug": "e2e-dump-pagination-api-31",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5429,8 +5465,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:39.693Z",
-        "updated_at": "2026-11-13T23:32:39.693Z",
+        "created_at": "2026-12-01T00:09:39.786Z",
+        "updated_at": "2026-12-01T00:09:39.786Z",
         "slug": "e2e-dump-pagination-api-32",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5465,8 +5501,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:39.979Z",
-        "updated_at": "2026-11-13T23:32:39.979Z",
+        "created_at": "2026-12-01T00:09:40.103Z",
+        "updated_at": "2026-12-01T00:09:40.103Z",
         "slug": "e2e-dump-pagination-api-33",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5501,8 +5537,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:40.249Z",
-        "updated_at": "2026-11-13T23:32:40.249Z",
+        "created_at": "2026-12-01T00:09:40.555Z",
+        "updated_at": "2026-12-01T00:09:40.555Z",
         "slug": "e2e-dump-pagination-api-34",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5537,8 +5573,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:40.545Z",
-        "updated_at": "2026-11-13T23:32:40.545Z",
+        "created_at": "2026-12-01T00:09:40.881Z",
+        "updated_at": "2026-12-01T00:09:40.881Z",
         "slug": "e2e-dump-pagination-api-35",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5573,8 +5609,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:40.853Z",
-        "updated_at": "2026-11-13T23:32:40.853Z",
+        "created_at": "2026-12-01T00:09:41.216Z",
+        "updated_at": "2026-12-01T00:09:41.216Z",
         "slug": "e2e-dump-pagination-api-36",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5609,8 +5645,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:41.135Z",
-        "updated_at": "2026-11-13T23:32:41.135Z",
+        "created_at": "2026-12-01T00:09:41.543Z",
+        "updated_at": "2026-12-01T00:09:41.543Z",
         "slug": "e2e-dump-pagination-api-37",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5645,8 +5681,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:41.444Z",
-        "updated_at": "2026-11-13T23:32:41.444Z",
+        "created_at": "2026-12-01T00:09:43.420Z",
+        "updated_at": "2026-12-01T00:09:43.420Z",
         "slug": "e2e-dump-pagination-api-38",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5681,8 +5717,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:41.753Z",
-        "updated_at": "2026-11-13T23:32:41.753Z",
+        "created_at": "2026-12-01T00:09:43.751Z",
+        "updated_at": "2026-12-01T00:09:43.751Z",
         "slug": "e2e-dump-pagination-api-39",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5717,8 +5753,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:42.057Z",
-        "updated_at": "2026-11-13T23:32:42.057Z",
+        "created_at": "2026-12-01T00:09:44.049Z",
+        "updated_at": "2026-12-01T00:09:44.049Z",
         "slug": "e2e-dump-pagination-api-03",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5753,8 +5789,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:42.376Z",
-        "updated_at": "2026-11-13T23:32:42.376Z",
+        "created_at": "2026-12-01T00:09:44.357Z",
+        "updated_at": "2026-12-01T00:09:44.357Z",
         "slug": "e2e-dump-pagination-api-40",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5789,8 +5825,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:42.650Z",
-        "updated_at": "2026-11-13T23:32:42.650Z",
+        "created_at": "2026-12-01T00:09:44.667Z",
+        "updated_at": "2026-12-01T00:09:44.667Z",
         "slug": "e2e-dump-pagination-api-41",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5825,8 +5861,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:42.954Z",
-        "updated_at": "2026-11-13T23:32:42.954Z",
+        "created_at": "2026-12-01T00:09:44.978Z",
+        "updated_at": "2026-12-01T00:09:44.978Z",
         "slug": "e2e-dump-pagination-api-42",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5861,8 +5897,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:43.247Z",
-        "updated_at": "2026-11-13T23:32:43.247Z",
+        "created_at": "2026-12-01T00:09:45.288Z",
+        "updated_at": "2026-12-01T00:09:45.288Z",
         "slug": "e2e-dump-pagination-api-43",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5897,8 +5933,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:43.563Z",
-        "updated_at": "2026-11-13T23:32:43.563Z",
+        "created_at": "2026-12-01T00:09:47.150Z",
+        "updated_at": "2026-12-01T00:09:47.150Z",
         "slug": "e2e-dump-pagination-api-44",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5933,8 +5969,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:43.850Z",
-        "updated_at": "2026-11-13T23:32:43.850Z",
+        "created_at": "2026-12-01T00:09:47.469Z",
+        "updated_at": "2026-12-01T00:09:47.469Z",
         "slug": "e2e-dump-pagination-api-45",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5969,8 +6005,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:44.166Z",
-        "updated_at": "2026-11-13T23:32:44.166Z",
+        "created_at": "2026-12-01T00:09:49.817Z",
+        "updated_at": "2026-12-01T00:09:49.817Z",
         "slug": "e2e-dump-pagination-api-46",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -6005,8 +6041,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:44.486Z",
-        "updated_at": "2026-11-13T23:32:44.486Z",
+        "created_at": "2026-12-01T00:09:50.135Z",
+        "updated_at": "2026-12-01T00:09:50.135Z",
         "slug": "e2e-dump-pagination-api-47",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -6041,8 +6077,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:46.366Z",
-        "updated_at": "2026-11-13T23:32:46.366Z",
+        "created_at": "2026-12-01T00:09:50.456Z",
+        "updated_at": "2026-12-01T00:09:50.456Z",
         "slug": "e2e-dump-pagination-api-48",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -6077,8 +6113,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:46.652Z",
-        "updated_at": "2026-11-13T23:32:46.652Z",
+        "created_at": "2026-12-01T00:09:50.805Z",
+        "updated_at": "2026-12-01T00:09:50.805Z",
         "slug": "e2e-dump-pagination-api-49",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -6113,8 +6149,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:46.982Z",
-        "updated_at": "2026-11-13T23:32:46.982Z",
+        "created_at": "2026-12-01T00:09:51.132Z",
+        "updated_at": "2026-12-01T00:09:51.132Z",
         "slug": "e2e-dump-pagination-api-04",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -6149,8 +6185,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:48.877Z",
-        "updated_at": "2026-11-13T23:32:48.877Z",
+        "created_at": "2026-12-01T00:09:52.993Z",
+        "updated_at": "2026-12-01T00:09:52.993Z",
         "slug": "e2e-dump-pagination-api-50",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -6185,8 +6221,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:49.166Z",
-        "updated_at": "2026-11-13T23:32:49.166Z",
+        "created_at": "2026-12-01T00:09:53.345Z",
+        "updated_at": "2026-12-01T00:09:53.345Z",
         "slug": "e2e-dump-pagination-api-51",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -6215,7 +6251,7 @@
     "response": {
       "status": 201,
       "body": {
-        "created_at": "2026-11-13T23:32:49.510174122Z",
+        "created_at": "2026-12-01T00:09:53.680851735Z",
         "description": "Team with more than one page of assigned roles",
         "id": "00000000-0000-4000-8000-000000000075",
         "konnect_managed": false,
@@ -6224,7 +6260,7 @@
         },
         "name": "e2e-dump-org-team-pagination",
         "system_team": false,
-        "updated_at": "2026-11-13T23:32:49.510174421Z"
+        "updated_at": "2026-12-01T00:09:53.68085222Z"
       },
       "content_type": "application/json"
     }
@@ -6252,8 +6288,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:49.716Z",
-        "updated_at": "2026-11-13T23:32:49.716Z",
+        "created_at": "2026-12-01T00:09:53.938Z",
+        "updated_at": "2026-12-01T00:09:53.938Z",
         "slug": "e2e-dump-pagination-api-05",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -6288,8 +6324,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:49.995Z",
-        "updated_at": "2026-11-13T23:32:49.995Z",
+        "created_at": "2026-12-01T00:09:54.253Z",
+        "updated_at": "2026-12-01T00:09:54.253Z",
         "slug": "e2e-dump-pagination-api-06",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -6324,8 +6360,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:50.282Z",
-        "updated_at": "2026-11-13T23:32:50.282Z",
+        "created_at": "2026-12-01T00:09:54.588Z",
+        "updated_at": "2026-12-01T00:09:54.588Z",
         "slug": "e2e-dump-pagination-api-07",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -6360,8 +6396,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:50.586Z",
-        "updated_at": "2026-11-13T23:32:50.586Z",
+        "created_at": "2026-12-01T00:09:54.910Z",
+        "updated_at": "2026-12-01T00:09:54.910Z",
         "slug": "e2e-dump-pagination-api-08",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -6396,8 +6432,8 @@
         "labels": {
           "KONGCTL-namespace": "dump-org-teams-pagination-e2e"
         },
-        "created_at": "2026-11-13T23:32:50.885Z",
-        "updated_at": "2026-11-13T23:32:50.885Z",
+        "created_at": "2026-12-01T00:09:55.262Z",
+        "updated_at": "2026-12-01T00:09:55.262Z",
         "slug": "e2e-dump-pagination-api-09",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -9364,7 +9400,7 @@
       "body": {
         "data": [
           {
-            "created_at": "2026-11-13T23:32:49.510174Z",
+            "created_at": "2026-12-01T00:09:53.680851Z",
             "description": "Team with more than one page of assigned roles",
             "id": "00000000-0000-4000-8000-000000000075",
             "konnect_managed": false,
@@ -9373,7 +9409,7 @@
             },
             "name": "e2e-dump-org-team-pagination",
             "system_team": false,
-            "updated_at": "2026-11-13T23:32:49.510174Z"
+            "updated_at": "2026-12-01T00:09:53.680852Z"
           }
         ],
         "meta": {
@@ -9416,13 +9452,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000101",
+            "id": "00000000-0000-4000-8000-000000000172",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000054",
+            "entity_id": "00000000-0000-4000-8000-000000000037",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000054"
+              "00000000-0000-4000-8000-000000000037"
             ],
             "konnect_managed": false
           }
@@ -9460,13 +9496,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000112",
+            "id": "00000000-0000-4000-8000-000000000173",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000060",
+            "entity_id": "00000000-0000-4000-8000-000000000038",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000060"
+              "00000000-0000-4000-8000-000000000038"
             ],
             "konnect_managed": false
           }
@@ -9504,13 +9540,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000088",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000133",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000047",
+            "entity_id": "00000000-0000-4000-8000-000000000071",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000047"
+              "00000000-0000-4000-8000-000000000071"
             ],
             "konnect_managed": false
           }
@@ -9548,13 +9584,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000107",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000145",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000057",
+            "entity_id": "00000000-0000-4000-8000-000000000076",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000057"
+              "00000000-0000-4000-8000-000000000076"
             ],
             "konnect_managed": false
           }
@@ -9592,13 +9628,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000175",
+            "id": "00000000-0000-4000-8000-000000000112",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000040",
+            "entity_id": "00000000-0000-4000-8000-000000000060",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000040"
+              "00000000-0000-4000-8000-000000000060"
             ],
             "konnect_managed": false
           }
@@ -9636,13 +9672,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000142",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000092",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000061",
+            "entity_id": "00000000-0000-4000-8000-000000000049",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000061"
+              "00000000-0000-4000-8000-000000000049"
             ],
             "konnect_managed": false
           }
@@ -9680,13 +9716,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000089",
+            "id": "00000000-0000-4000-8000-000000000150",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000047",
+            "entity_id": "00000000-0000-4000-8000-000000000078",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000047"
+              "00000000-0000-4000-8000-000000000078"
             ],
             "konnect_managed": false
           }
@@ -9724,13 +9760,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000170",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000161",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000036",
+            "entity_id": "00000000-0000-4000-8000-000000000032",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000036"
+              "00000000-0000-4000-8000-000000000032"
             ],
             "konnect_managed": false
           }
@@ -9768,13 +9804,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000180",
+            "id": "00000000-0000-4000-8000-000000000138",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000042",
+            "entity_id": "00000000-0000-4000-8000-000000000039",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000042"
+              "00000000-0000-4000-8000-000000000039"
             ],
             "konnect_managed": false
           }
@@ -9812,13 +9848,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000097",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000153",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000052",
+            "entity_id": "00000000-0000-4000-8000-000000000080",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000052"
+              "00000000-0000-4000-8000-000000000080"
             ],
             "konnect_managed": false
           }
@@ -9856,13 +9892,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000091",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000177",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000048",
+            "entity_id": "00000000-0000-4000-8000-000000000041",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000048"
+              "00000000-0000-4000-8000-000000000041"
             ],
             "konnect_managed": false
           }
@@ -9900,13 +9936,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000115",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000169",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000062",
+            "entity_id": "00000000-0000-4000-8000-000000000036",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000062"
+              "00000000-0000-4000-8000-000000000036"
             ],
             "konnect_managed": false
           }
@@ -9944,13 +9980,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000143",
+            "id": "00000000-0000-4000-8000-000000000082",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000072",
+            "entity_id": "00000000-0000-4000-8000-000000000044",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000072"
+              "00000000-0000-4000-8000-000000000044"
             ],
             "konnect_managed": false
           }
@@ -9988,13 +10024,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000116",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000101",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000063",
+            "entity_id": "00000000-0000-4000-8000-000000000054",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000063"
+              "00000000-0000-4000-8000-000000000054"
             ],
             "konnect_managed": false
           }
@@ -10032,13 +10068,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000110",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000085",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000059",
+            "entity_id": "00000000-0000-4000-8000-000000000045",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000059"
+              "00000000-0000-4000-8000-000000000045"
             ],
             "konnect_managed": false
           }
@@ -10076,13 +10112,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000150",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000137",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000078",
+            "entity_id": "00000000-0000-4000-8000-000000000039",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000078"
+              "00000000-0000-4000-8000-000000000039"
             ],
             "konnect_managed": false
           }
@@ -10120,13 +10156,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000171",
+            "id": "00000000-0000-4000-8000-000000000167",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000037",
+            "entity_id": "00000000-0000-4000-8000-000000000035",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000037"
+              "00000000-0000-4000-8000-000000000035"
             ],
             "konnect_managed": false
           }
@@ -10164,13 +10200,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000134",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000168",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000073",
+            "entity_id": "00000000-0000-4000-8000-000000000035",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000073"
+              "00000000-0000-4000-8000-000000000035"
             ],
             "konnect_managed": false
           }
@@ -10208,13 +10244,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000085",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000102",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000045",
+            "entity_id": "00000000-0000-4000-8000-000000000055",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000045"
+              "00000000-0000-4000-8000-000000000055"
             ],
             "konnect_managed": false
           }
@@ -10252,13 +10288,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000083",
+            "id": "00000000-0000-4000-8000-000000000081",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000044",
+            "entity_id": "00000000-0000-4000-8000-000000000043",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000044"
+              "00000000-0000-4000-8000-000000000043"
             ],
             "konnect_managed": false
           }
@@ -10296,13 +10332,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000106",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000117",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000057",
+            "entity_id": "00000000-0000-4000-8000-000000000063",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000057"
+              "00000000-0000-4000-8000-000000000063"
             ],
             "konnect_managed": false
           }
@@ -10340,13 +10376,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000163",
+            "id": "00000000-0000-4000-8000-000000000126",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000033",
+            "entity_id": "00000000-0000-4000-8000-000000000068",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000033"
+              "00000000-0000-4000-8000-000000000068"
             ],
             "konnect_managed": false
           }
@@ -10384,13 +10420,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000108",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000176",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000058",
+            "entity_id": "00000000-0000-4000-8000-000000000040",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000058"
+              "00000000-0000-4000-8000-000000000040"
             ],
             "konnect_managed": false
           }
@@ -10428,13 +10464,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000103",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000141",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000055",
+            "entity_id": "00000000-0000-4000-8000-000000000061",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000055"
+              "00000000-0000-4000-8000-000000000061"
             ],
             "konnect_managed": false
           }
@@ -10472,13 +10508,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000144",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000147",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000072",
+            "entity_id": "00000000-0000-4000-8000-000000000077",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000072"
+              "00000000-0000-4000-8000-000000000077"
             ],
             "konnect_managed": false
           }
@@ -10516,13 +10552,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000096",
+            "id": "00000000-0000-4000-8000-000000000136",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000052",
+            "entity_id": "00000000-0000-4000-8000-000000000074",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000052"
+              "00000000-0000-4000-8000-000000000074"
             ],
             "konnect_managed": false
           }
@@ -10560,13 +10596,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000100",
+            "id": "00000000-0000-4000-8000-000000000084",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000054",
+            "entity_id": "00000000-0000-4000-8000-000000000045",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000054"
+              "00000000-0000-4000-8000-000000000045"
             ],
             "konnect_managed": false
           }
@@ -10604,13 +10640,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000093",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000149",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000049",
+            "entity_id": "00000000-0000-4000-8000-000000000078",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000049"
+              "00000000-0000-4000-8000-000000000078"
             ],
             "konnect_managed": false
           }
@@ -10648,13 +10684,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000124",
+            "id": "00000000-0000-4000-8000-000000000181",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000067",
+            "entity_id": "00000000-0000-4000-8000-000000000043",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000067"
+              "00000000-0000-4000-8000-000000000043"
             ],
             "konnect_managed": false
           }
@@ -10692,13 +10728,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000086",
+            "id": "00000000-0000-4000-8000-000000000163",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000046",
+            "entity_id": "00000000-0000-4000-8000-000000000033",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000046"
+              "00000000-0000-4000-8000-000000000033"
             ],
             "konnect_managed": false
           }
@@ -10736,13 +10772,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000140",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000175",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000050",
+            "entity_id": "00000000-0000-4000-8000-000000000040",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000050"
+              "00000000-0000-4000-8000-000000000040"
             ],
             "konnect_managed": false
           }
@@ -10780,13 +10816,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000158",
+            "id": "00000000-0000-4000-8000-000000000109",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000030",
+            "entity_id": "00000000-0000-4000-8000-000000000058",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000030"
+              "00000000-0000-4000-8000-000000000058"
             ],
             "konnect_managed": false
           }
@@ -10824,13 +10860,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000135",
+            "id": "00000000-0000-4000-8000-000000000162",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000073",
+            "entity_id": "00000000-0000-4000-8000-000000000032",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000073"
+              "00000000-0000-4000-8000-000000000032"
             ],
             "konnect_managed": false
           }
@@ -10868,13 +10904,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000138",
+            "id": "00000000-0000-4000-8000-000000000148",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000039",
+            "entity_id": "00000000-0000-4000-8000-000000000077",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000039"
+              "00000000-0000-4000-8000-000000000077"
             ],
             "konnect_managed": false
           }
@@ -10912,13 +10948,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000161",
+            "id": "00000000-0000-4000-8000-000000000114",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000032",
+            "entity_id": "00000000-0000-4000-8000-000000000062",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000032"
+              "00000000-0000-4000-8000-000000000062"
             ],
             "konnect_managed": false
           }
@@ -10956,13 +10992,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000130",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000180",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000070",
+            "entity_id": "00000000-0000-4000-8000-000000000042",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000070"
+              "00000000-0000-4000-8000-000000000042"
             ],
             "konnect_managed": false
           }
@@ -11000,13 +11036,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000153",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000158",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000080",
+            "entity_id": "00000000-0000-4000-8000-000000000030",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000080"
+              "00000000-0000-4000-8000-000000000030"
             ],
             "konnect_managed": false
           }
@@ -11044,13 +11080,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000092",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000154",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000049",
+            "entity_id": "00000000-0000-4000-8000-000000000080",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000049"
+              "00000000-0000-4000-8000-000000000080"
             ],
             "konnect_managed": false
           }
@@ -11088,13 +11124,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000118",
+            "id": "00000000-0000-4000-8000-000000000157",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000064",
+            "entity_id": "00000000-0000-4000-8000-000000000030",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000064"
+              "00000000-0000-4000-8000-000000000030"
             ],
             "konnect_managed": false
           }
@@ -11132,13 +11168,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000145",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000156",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000076",
+            "entity_id": "00000000-0000-4000-8000-000000000029",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000076"
+              "00000000-0000-4000-8000-000000000029"
             ],
             "konnect_managed": false
           }
@@ -11176,13 +11212,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000114",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000166",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000062",
+            "entity_id": "00000000-0000-4000-8000-000000000034",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000062"
+              "00000000-0000-4000-8000-000000000034"
             ],
             "konnect_managed": false
           }
@@ -11220,13 +11256,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000168",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000124",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000035",
+            "entity_id": "00000000-0000-4000-8000-000000000067",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000035"
+              "00000000-0000-4000-8000-000000000067"
             ],
             "konnect_managed": false
           }
@@ -11264,13 +11300,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000113",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000132",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000060",
+            "entity_id": "00000000-0000-4000-8000-000000000071",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000060"
+              "00000000-0000-4000-8000-000000000071"
             ],
             "konnect_managed": false
           }
@@ -11308,13 +11344,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000166",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000151",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000034",
+            "entity_id": "00000000-0000-4000-8000-000000000079",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000034"
+              "00000000-0000-4000-8000-000000000079"
             ],
             "konnect_managed": false
           }
@@ -11352,13 +11388,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000109",
+            "id": "00000000-0000-4000-8000-000000000146",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000058",
+            "entity_id": "00000000-0000-4000-8000-000000000076",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000058"
+              "00000000-0000-4000-8000-000000000076"
             ],
             "konnect_managed": false
           }
@@ -11396,13 +11432,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000121",
+            "id": "00000000-0000-4000-8000-000000000123",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000065",
+            "entity_id": "00000000-0000-4000-8000-000000000066",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000065"
+              "00000000-0000-4000-8000-000000000066"
             ],
             "konnect_managed": false
           }
@@ -11440,13 +11476,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000133",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000165",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000071",
+            "entity_id": "00000000-0000-4000-8000-000000000034",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000071"
+              "00000000-0000-4000-8000-000000000034"
             ],
             "konnect_managed": false
           }
@@ -11484,13 +11520,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000154",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000159",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000080",
+            "entity_id": "00000000-0000-4000-8000-000000000031",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000080"
+              "00000000-0000-4000-8000-000000000031"
             ],
             "konnect_managed": false
           }
@@ -11528,13 +11564,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000177",
+            "id": "00000000-0000-4000-8000-000000000096",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000041",
+            "entity_id": "00000000-0000-4000-8000-000000000052",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000041"
+              "00000000-0000-4000-8000-000000000052"
             ],
             "konnect_managed": false
           }
@@ -11572,13 +11608,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000173",
+            "id": "00000000-0000-4000-8000-000000000118",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000038",
+            "entity_id": "00000000-0000-4000-8000-000000000064",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000038"
+              "00000000-0000-4000-8000-000000000064"
             ],
             "konnect_managed": false
           }
@@ -11616,13 +11652,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000119",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000110",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000064",
+            "entity_id": "00000000-0000-4000-8000-000000000059",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000064"
+              "00000000-0000-4000-8000-000000000059"
             ],
             "konnect_managed": false
           }
@@ -11660,13 +11696,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000152",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000104",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000079",
+            "entity_id": "00000000-0000-4000-8000-000000000056",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000079"
+              "00000000-0000-4000-8000-000000000056"
             ],
             "konnect_managed": false
           }
@@ -11704,13 +11740,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000131",
+            "id": "00000000-0000-4000-8000-000000000125",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000070",
+            "entity_id": "00000000-0000-4000-8000-000000000067",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000070"
+              "00000000-0000-4000-8000-000000000067"
             ],
             "konnect_managed": false
           }
@@ -11748,13 +11784,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000117",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000088",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000063",
+            "entity_id": "00000000-0000-4000-8000-000000000047",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000063"
+              "00000000-0000-4000-8000-000000000047"
             ],
             "konnect_managed": false
           }
@@ -11792,13 +11828,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000105",
+            "id": "00000000-0000-4000-8000-000000000142",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000056",
+            "entity_id": "00000000-0000-4000-8000-000000000061",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000056"
+              "00000000-0000-4000-8000-000000000061"
             ],
             "konnect_managed": false
           }
@@ -11836,13 +11872,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000179",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000164",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000042",
+            "entity_id": "00000000-0000-4000-8000-000000000033",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000042"
+              "00000000-0000-4000-8000-000000000033"
             ],
             "konnect_managed": false
           }
@@ -11880,13 +11916,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000129",
+            "id": "00000000-0000-4000-8000-000000000087",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000069",
+            "entity_id": "00000000-0000-4000-8000-000000000046",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000069"
+              "00000000-0000-4000-8000-000000000046"
             ],
             "konnect_managed": false
           }
@@ -11924,13 +11960,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000167",
+            "id": "00000000-0000-4000-8000-000000000086",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000035",
+            "entity_id": "00000000-0000-4000-8000-000000000046",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000035"
+              "00000000-0000-4000-8000-000000000046"
             ],
             "konnect_managed": false
           }
@@ -11968,13 +12004,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000162",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000128",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000032",
+            "entity_id": "00000000-0000-4000-8000-000000000069",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000032"
+              "00000000-0000-4000-8000-000000000069"
             ],
             "konnect_managed": false
           }
@@ -12012,13 +12048,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000104",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000174",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000056",
+            "entity_id": "00000000-0000-4000-8000-000000000038",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000056"
+              "00000000-0000-4000-8000-000000000038"
             ],
             "konnect_managed": false
           }
@@ -12056,13 +12092,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000157",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000135",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000030",
+            "entity_id": "00000000-0000-4000-8000-000000000073",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000030"
+              "00000000-0000-4000-8000-000000000073"
             ],
             "konnect_managed": false
           }
@@ -12100,13 +12136,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000181",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000127",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000043",
+            "entity_id": "00000000-0000-4000-8000-000000000068",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000043"
+              "00000000-0000-4000-8000-000000000068"
             ],
             "konnect_managed": false
           }
@@ -12144,13 +12180,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000098",
+            "id": "00000000-0000-4000-8000-000000000179",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000053",
+            "entity_id": "00000000-0000-4000-8000-000000000042",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000053"
+              "00000000-0000-4000-8000-000000000042"
             ],
             "konnect_managed": false
           }
@@ -12188,13 +12224,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000094",
+            "id": "00000000-0000-4000-8000-000000000143",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000051",
+            "entity_id": "00000000-0000-4000-8000-000000000072",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000051"
+              "00000000-0000-4000-8000-000000000072"
             ],
             "konnect_managed": false
           }
@@ -12232,13 +12268,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000141",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000099",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000061",
+            "entity_id": "00000000-0000-4000-8000-000000000053",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000061"
+              "00000000-0000-4000-8000-000000000053"
             ],
             "konnect_managed": false
           }
@@ -12276,13 +12312,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000102",
+            "id": "00000000-0000-4000-8000-000000000120",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000055",
+            "entity_id": "00000000-0000-4000-8000-000000000065",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000055"
+              "00000000-0000-4000-8000-000000000065"
             ],
             "konnect_managed": false
           }
@@ -12320,13 +12356,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000095",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000098",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000051",
+            "entity_id": "00000000-0000-4000-8000-000000000053",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000051"
+              "00000000-0000-4000-8000-000000000053"
             ],
             "konnect_managed": false
           }
@@ -12364,13 +12400,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000148",
+            "id": "00000000-0000-4000-8000-000000000160",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000077",
+            "entity_id": "00000000-0000-4000-8000-000000000031",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000077"
+              "00000000-0000-4000-8000-000000000031"
             ],
             "konnect_managed": false
           }
@@ -12408,13 +12444,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000125",
+            "id": "00000000-0000-4000-8000-000000000178",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000067",
+            "entity_id": "00000000-0000-4000-8000-000000000041",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000067"
+              "00000000-0000-4000-8000-000000000041"
             ],
             "konnect_managed": false
           }
@@ -12452,13 +12488,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000123",
+            "id": "00000000-0000-4000-8000-000000000129",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000066",
+            "entity_id": "00000000-0000-4000-8000-000000000069",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000066"
+              "00000000-0000-4000-8000-000000000069"
             ],
             "konnect_managed": false
           }
@@ -12496,13 +12532,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000151",
+            "id": "00000000-0000-4000-8000-000000000108",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000079",
+            "entity_id": "00000000-0000-4000-8000-000000000058",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000079"
+              "00000000-0000-4000-8000-000000000058"
             ],
             "konnect_managed": false
           }
@@ -12540,13 +12576,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000111",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000094",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000059",
+            "entity_id": "00000000-0000-4000-8000-000000000051",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000059"
+              "00000000-0000-4000-8000-000000000051"
             ],
             "konnect_managed": false
           }
@@ -12584,13 +12620,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000169",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000105",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000036",
+            "entity_id": "00000000-0000-4000-8000-000000000056",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000036"
+              "00000000-0000-4000-8000-000000000056"
             ],
             "konnect_managed": false
           }
@@ -12628,13 +12664,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000176",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000116",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000040",
+            "entity_id": "00000000-0000-4000-8000-000000000063",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000040"
+              "00000000-0000-4000-8000-000000000063"
             ],
             "konnect_managed": false
           }
@@ -12672,13 +12708,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000178",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000171",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000041",
+            "entity_id": "00000000-0000-4000-8000-000000000037",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000041"
+              "00000000-0000-4000-8000-000000000037"
             ],
             "konnect_managed": false
           }
@@ -12716,13 +12752,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000165",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000152",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000034",
+            "entity_id": "00000000-0000-4000-8000-000000000079",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000034"
+              "00000000-0000-4000-8000-000000000079"
             ],
             "konnect_managed": false
           }
@@ -12760,13 +12796,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000122",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000140",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000066",
+            "entity_id": "00000000-0000-4000-8000-000000000050",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000066"
+              "00000000-0000-4000-8000-000000000050"
             ],
             "konnect_managed": false
           }
@@ -12804,13 +12840,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000087",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000155",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000046",
+            "entity_id": "00000000-0000-4000-8000-000000000029",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000046"
+              "00000000-0000-4000-8000-000000000029"
             ],
             "konnect_managed": false
           }
@@ -12848,13 +12884,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000132",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000089",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000071",
+            "entity_id": "00000000-0000-4000-8000-000000000047",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000071"
+              "00000000-0000-4000-8000-000000000047"
             ],
             "konnect_managed": false
           }
@@ -12892,13 +12928,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000120",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000113",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000065",
+            "entity_id": "00000000-0000-4000-8000-000000000060",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000065"
+              "00000000-0000-4000-8000-000000000060"
             ],
             "konnect_managed": false
           }
@@ -12936,13 +12972,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000164",
+            "id": "00000000-0000-4000-8000-000000000144",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000033",
+            "entity_id": "00000000-0000-4000-8000-000000000072",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000033"
+              "00000000-0000-4000-8000-000000000072"
             ],
             "konnect_managed": false
           }
@@ -12980,13 +13016,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000172",
+            "id": "00000000-0000-4000-8000-000000000093",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000037",
+            "entity_id": "00000000-0000-4000-8000-000000000049",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000037"
+              "00000000-0000-4000-8000-000000000049"
             ],
             "konnect_managed": false
           }
@@ -13024,13 +13060,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000127",
+            "id": "00000000-0000-4000-8000-000000000097",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000068",
+            "entity_id": "00000000-0000-4000-8000-000000000052",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000068"
+              "00000000-0000-4000-8000-000000000052"
             ],
             "konnect_managed": false
           }
@@ -13068,13 +13104,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000099",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000100",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000053",
+            "entity_id": "00000000-0000-4000-8000-000000000054",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000053"
+              "00000000-0000-4000-8000-000000000054"
             ],
             "konnect_managed": false
           }
@@ -13112,13 +13148,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000160",
+            "id": "00000000-0000-4000-8000-000000000103",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000031",
+            "entity_id": "00000000-0000-4000-8000-000000000055",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000031"
+              "00000000-0000-4000-8000-000000000055"
             ],
             "konnect_managed": false
           }
@@ -13156,13 +13192,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000139",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000121",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000050",
+            "entity_id": "00000000-0000-4000-8000-000000000065",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000050"
+              "00000000-0000-4000-8000-000000000065"
             ],
             "konnect_managed": false
           }
@@ -13200,13 +13236,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000147",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000170",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000077",
+            "entity_id": "00000000-0000-4000-8000-000000000036",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000077"
+              "00000000-0000-4000-8000-000000000036"
             ],
             "konnect_managed": false
           }
@@ -13244,13 +13280,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000156",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000130",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000029",
+            "entity_id": "00000000-0000-4000-8000-000000000070",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000029"
+              "00000000-0000-4000-8000-000000000070"
             ],
             "konnect_managed": false
           }
@@ -13288,13 +13324,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000159",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000107",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000031",
+            "entity_id": "00000000-0000-4000-8000-000000000057",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000031"
+              "00000000-0000-4000-8000-000000000057"
             ],
             "konnect_managed": false
           }
@@ -13332,13 +13368,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000155",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000095",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000029",
+            "entity_id": "00000000-0000-4000-8000-000000000051",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000029"
+              "00000000-0000-4000-8000-000000000051"
             ],
             "konnect_managed": false
           }
@@ -13376,13 +13412,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000128",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000119",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000069",
+            "entity_id": "00000000-0000-4000-8000-000000000064",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000069"
+              "00000000-0000-4000-8000-000000000064"
             ],
             "konnect_managed": false
           }
@@ -13420,13 +13456,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000174",
+            "id": "00000000-0000-4000-8000-000000000111",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000038",
+            "entity_id": "00000000-0000-4000-8000-000000000059",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000038"
+              "00000000-0000-4000-8000-000000000059"
             ],
             "konnect_managed": false
           }
@@ -13464,13 +13500,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000136",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000091",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000074",
+            "entity_id": "00000000-0000-4000-8000-000000000048",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000074"
+              "00000000-0000-4000-8000-000000000048"
             ],
             "konnect_managed": false
           }
@@ -13508,13 +13544,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000090",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000115",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000048",
+            "entity_id": "00000000-0000-4000-8000-000000000062",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000048"
+              "00000000-0000-4000-8000-000000000062"
             ],
             "konnect_managed": false
           }
@@ -13552,13 +13588,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000082",
+            "id": "00000000-0000-4000-8000-000000000139",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000044",
+            "entity_id": "00000000-0000-4000-8000-000000000050",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000044"
+              "00000000-0000-4000-8000-000000000050"
             ],
             "konnect_managed": false
           }
@@ -13596,13 +13632,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000137",
+            "id": "00000000-0000-4000-8000-000000000134",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000039",
+            "entity_id": "00000000-0000-4000-8000-000000000073",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000039"
+              "00000000-0000-4000-8000-000000000073"
             ],
             "konnect_managed": false
           }
@@ -13640,13 +13676,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000126",
+            "id": "00000000-0000-4000-8000-000000000122",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000068",
+            "entity_id": "00000000-0000-4000-8000-000000000066",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000068"
+              "00000000-0000-4000-8000-000000000066"
             ],
             "konnect_managed": false
           }
@@ -13684,13 +13720,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000081",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000106",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000043",
+            "entity_id": "00000000-0000-4000-8000-000000000057",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000043"
+              "00000000-0000-4000-8000-000000000057"
             ],
             "konnect_managed": false
           }
@@ -13728,13 +13764,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000084",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000131",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000045",
+            "entity_id": "00000000-0000-4000-8000-000000000070",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000045"
+              "00000000-0000-4000-8000-000000000070"
             ],
             "konnect_managed": false
           }
@@ -13772,13 +13808,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000146",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000090",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000076",
+            "entity_id": "00000000-0000-4000-8000-000000000048",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000076"
+              "00000000-0000-4000-8000-000000000048"
             ],
             "konnect_managed": false
           }
@@ -13816,13 +13852,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000149",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000083",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000078",
+            "entity_id": "00000000-0000-4000-8000-000000000044",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000078"
+              "00000000-0000-4000-8000-000000000044"
             ],
             "konnect_managed": false
           }
@@ -13895,8 +13931,8 @@
             "id": "00000000-0000-4000-8000-000000000024",
             "name": "e2e-dump-org-system-account",
             "description": "System account for organization teams dump E2E coverage",
-            "created_at": "2026-11-13T23:32:21Z",
-            "updated_at": "2026-11-13T23:32:21Z",
+            "created_at": "2026-12-01T00:09:20Z",
+            "updated_at": "2026-12-01T00:09:20Z",
             "konnect_managed": false
           }
         ]
@@ -13940,8 +13976,8 @@
             "labels": {
               "KONGCTL-namespace": "dump-org-teams-e2e"
             },
-            "created_at": "2026-11-13T23:32:23Z",
-            "updated_at": "2026-11-13T23:32:23Z"
+            "created_at": "2026-12-01T00:09:22Z",
+            "updated_at": "2026-12-01T00:09:22Z"
           }
         ]
       },
@@ -13974,7 +14010,7 @@
       "body": {
         "data": [
           {
-            "created_at": "2026-11-13T23:32:49.510174Z",
+            "created_at": "2026-12-01T00:09:53.680851Z",
             "description": "Team with more than one page of assigned roles",
             "id": "00000000-0000-4000-8000-000000000075",
             "konnect_managed": false,
@@ -13983,7 +14019,7 @@
             },
             "name": "e2e-dump-org-team-pagination",
             "system_team": false,
-            "updated_at": "2026-11-13T23:32:49.510174Z"
+            "updated_at": "2026-12-01T00:09:53.680852Z"
           }
         ],
         "meta": {
@@ -14026,13 +14062,46 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000101",
+            "id": "00000000-0000-4000-8000-000000000172",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000054",
+            "entity_id": "00000000-0000-4000-8000-000000000037",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000054"
+              "00000000-0000-4000-8000-000000000037"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000173",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000038",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000038"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000133",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000071",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000071"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000145",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000076",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000076"
             ],
             "konnect_managed": false
           },
@@ -14048,90 +14117,57 @@
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000088",
+            "id": "00000000-0000-4000-8000-000000000092",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000047",
+            "entity_id": "00000000-0000-4000-8000-000000000049",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000047"
+              "00000000-0000-4000-8000-000000000049"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000107",
+            "id": "00000000-0000-4000-8000-000000000150",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000057",
+            "entity_id": "00000000-0000-4000-8000-000000000078",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000057"
+              "00000000-0000-4000-8000-000000000078"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000175",
+            "id": "00000000-0000-4000-8000-000000000161",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000040",
+            "entity_id": "00000000-0000-4000-8000-000000000032",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000040"
+              "00000000-0000-4000-8000-000000000032"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000142",
+            "id": "00000000-0000-4000-8000-000000000138",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000061",
+            "entity_id": "00000000-0000-4000-8000-000000000039",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000061"
+              "00000000-0000-4000-8000-000000000039"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000089",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000153",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000047",
+            "entity_id": "00000000-0000-4000-8000-000000000080",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000047"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000170",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000036",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000036"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000180",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000042",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000042"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000097",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000052",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000052"
+              "00000000-0000-4000-8000-000000000080"
             ],
             "konnect_managed": false
           }
@@ -14169,90 +14205,46 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000091",
+            "id": "00000000-0000-4000-8000-000000000177",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000041",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000041"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000169",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000036",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000036"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000082",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000044",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000044"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000101",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000048",
+            "entity_id": "00000000-0000-4000-8000-000000000054",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000048"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000115",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000062",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000062"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000143",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000072",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000072"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000116",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000063",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000063"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000110",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000059",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000059"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000150",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000078",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000078"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000171",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000037",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000037"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000134",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000073",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000073"
+              "00000000-0000-4000-8000-000000000054"
             ],
             "konnect_managed": false
           },
@@ -14268,13 +14260,57 @@
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000083",
+            "id": "00000000-0000-4000-8000-000000000137",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000039",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000039"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000167",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000035",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000035"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000168",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000044",
+            "entity_id": "00000000-0000-4000-8000-000000000035",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000044"
+              "00000000-0000-4000-8000-000000000035"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000102",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000055",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000055"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000081",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000043",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000043"
             ],
             "konnect_managed": false
           }
@@ -14312,13 +14348,101 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000106",
+            "id": "00000000-0000-4000-8000-000000000117",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000063",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000063"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000126",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000057",
+            "entity_id": "00000000-0000-4000-8000-000000000068",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000057"
+              "00000000-0000-4000-8000-000000000068"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000176",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000040",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000040"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000141",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000061",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000061"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000147",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000077",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000077"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000136",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000074",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000074"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000084",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000045",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000045"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000149",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000078",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000078"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000181",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000043",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000043"
             ],
             "konnect_managed": false
           },
@@ -14330,94 +14454,6 @@
             "entity_id": "00000000-0000-4000-8000-000000000033",
             "entity_ids": [
               "00000000-0000-4000-8000-000000000033"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000108",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000058",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000058"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000103",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000055",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000055"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000144",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000072",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000072"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000096",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000052",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000052"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000100",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000054",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000054"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000093",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000049",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000049"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000124",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000067",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000067"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000086",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000046",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000046"
             ],
             "konnect_managed": false
           }
@@ -14455,13 +14491,68 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000140",
+            "id": "00000000-0000-4000-8000-000000000175",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000040",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000040"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000109",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000050",
+            "entity_id": "00000000-0000-4000-8000-000000000058",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000050"
+              "00000000-0000-4000-8000-000000000058"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000162",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000032",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000032"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000148",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000077",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000077"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000114",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000062",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000062"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000180",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000042",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000042"
             ],
             "konnect_managed": false
           },
@@ -14477,52 +14568,8 @@
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000135",
+            "id": "00000000-0000-4000-8000-000000000154",
             "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000073",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000073"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000138",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000039",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000039"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000161",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000032",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000032"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000130",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000070",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000070"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000153",
-            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
             "entity_id": "00000000-0000-4000-8000-000000000080",
@@ -14532,35 +14579,24 @@
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000092",
+            "id": "00000000-0000-4000-8000-000000000157",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000049",
+            "entity_id": "00000000-0000-4000-8000-000000000030",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000049"
+              "00000000-0000-4000-8000-000000000030"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000118",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000156",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000064",
+            "entity_id": "00000000-0000-4000-8000-000000000029",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000064"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000145",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000076",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000076"
+              "00000000-0000-4000-8000-000000000029"
             ],
             "konnect_managed": false
           }
@@ -14598,39 +14634,6 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000114",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000062",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000062"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000168",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000035",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000035"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000113",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000060",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000060"
-            ],
-            "konnect_managed": false
-          },
-          {
             "id": "00000000-0000-4000-8000-000000000166",
             "role_name": "Viewer",
             "entity_region": "us",
@@ -14642,30 +14645,19 @@
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000109",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000124",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000058",
+            "entity_id": "00000000-0000-4000-8000-000000000067",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000058"
+              "00000000-0000-4000-8000-000000000067"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000121",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000065",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000065"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000133",
-            "role_name": "Viewer",
+            "id": "00000000-0000-4000-8000-000000000132",
+            "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
             "entity_id": "00000000-0000-4000-8000-000000000071",
@@ -14675,35 +14667,79 @@
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000154",
+            "id": "00000000-0000-4000-8000-000000000151",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000079",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000079"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000146",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000080",
+            "entity_id": "00000000-0000-4000-8000-000000000076",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000080"
+              "00000000-0000-4000-8000-000000000076"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000177",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000123",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000041",
+            "entity_id": "00000000-0000-4000-8000-000000000066",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000041"
+              "00000000-0000-4000-8000-000000000066"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000173",
+            "id": "00000000-0000-4000-8000-000000000165",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000038",
+            "entity_id": "00000000-0000-4000-8000-000000000034",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000038"
+              "00000000-0000-4000-8000-000000000034"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000159",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000031",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000031"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000096",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000052",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000052"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000118",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000064",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000064"
             ],
             "konnect_managed": false
           }
@@ -14741,101 +14777,13 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000119",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000064",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000064"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000152",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000079",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000079"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000131",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000070",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000070"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000117",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000063",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000063"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000105",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000056",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000056"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000179",
+            "id": "00000000-0000-4000-8000-000000000110",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000042",
+            "entity_id": "00000000-0000-4000-8000-000000000059",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000042"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000129",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000069",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000069"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000167",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000035",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000035"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000162",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000032",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000032"
+              "00000000-0000-4000-8000-000000000059"
             ],
             "konnect_managed": false
           },
@@ -14847,6 +14795,94 @@
             "entity_id": "00000000-0000-4000-8000-000000000056",
             "entity_ids": [
               "00000000-0000-4000-8000-000000000056"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000125",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000067",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000067"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000088",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000047",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000047"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000142",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000061",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000061"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000164",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000033",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000033"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000087",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000046",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000046"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000086",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000046",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000046"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000128",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000069",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000069"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000174",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000038",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000038"
             ],
             "konnect_managed": false
           }
@@ -14884,24 +14920,68 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000157",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000135",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000030",
+            "entity_id": "00000000-0000-4000-8000-000000000073",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000030"
+              "00000000-0000-4000-8000-000000000073"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000181",
+            "id": "00000000-0000-4000-8000-000000000127",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000068",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000068"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000179",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000043",
+            "entity_id": "00000000-0000-4000-8000-000000000042",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000043"
+              "00000000-0000-4000-8000-000000000042"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000143",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000072",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000072"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000099",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000053",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000053"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000120",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000065",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000065"
             ],
             "konnect_managed": false
           },
@@ -14917,79 +14997,35 @@
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000094",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000051",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000051"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000141",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000061",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000061"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000102",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000055",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000055"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000095",
+            "id": "00000000-0000-4000-8000-000000000160",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000051",
+            "entity_id": "00000000-0000-4000-8000-000000000031",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000051"
+              "00000000-0000-4000-8000-000000000031"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000148",
+            "id": "00000000-0000-4000-8000-000000000178",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000077",
+            "entity_id": "00000000-0000-4000-8000-000000000041",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000077"
+              "00000000-0000-4000-8000-000000000041"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000125",
+            "id": "00000000-0000-4000-8000-000000000129",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000067",
+            "entity_id": "00000000-0000-4000-8000-000000000069",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000067"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000123",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000066",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000066"
+              "00000000-0000-4000-8000-000000000069"
             ],
             "konnect_managed": false
           }
@@ -15027,8 +15063,63 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000151",
+            "id": "00000000-0000-4000-8000-000000000108",
             "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000058",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000058"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000094",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000051",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000051"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000105",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000056",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000056"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000116",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000063",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000063"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000171",
+            "role_name": "Admin",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000037",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000037"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000152",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
             "entity_id": "00000000-0000-4000-8000-000000000079",
@@ -15038,101 +15129,46 @@
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000111",
+            "id": "00000000-0000-4000-8000-000000000140",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000059",
+            "entity_id": "00000000-0000-4000-8000-000000000050",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000059"
+              "00000000-0000-4000-8000-000000000050"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000169",
+            "id": "00000000-0000-4000-8000-000000000155",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000036",
+            "entity_id": "00000000-0000-4000-8000-000000000029",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000036"
+              "00000000-0000-4000-8000-000000000029"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000176",
+            "id": "00000000-0000-4000-8000-000000000089",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000040",
+            "entity_id": "00000000-0000-4000-8000-000000000047",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000040"
+              "00000000-0000-4000-8000-000000000047"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000178",
+            "id": "00000000-0000-4000-8000-000000000113",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000041",
+            "entity_id": "00000000-0000-4000-8000-000000000060",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000041"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000165",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000034",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000034"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000122",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000066",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000066"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000087",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000046",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000046"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000132",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000071",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000071"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000120",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000065",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000065"
+              "00000000-0000-4000-8000-000000000060"
             ],
             "konnect_managed": false
           }
@@ -15170,112 +15206,112 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000164",
+            "id": "00000000-0000-4000-8000-000000000144",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000033",
+            "entity_id": "00000000-0000-4000-8000-000000000072",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000033"
+              "00000000-0000-4000-8000-000000000072"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000172",
+            "id": "00000000-0000-4000-8000-000000000093",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000037",
+            "entity_id": "00000000-0000-4000-8000-000000000049",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000037"
+              "00000000-0000-4000-8000-000000000049"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000127",
+            "id": "00000000-0000-4000-8000-000000000097",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000068",
+            "entity_id": "00000000-0000-4000-8000-000000000052",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000068"
+              "00000000-0000-4000-8000-000000000052"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000099",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000053",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000053"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000160",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000031",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000031"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000139",
+            "id": "00000000-0000-4000-8000-000000000100",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000050",
+            "entity_id": "00000000-0000-4000-8000-000000000054",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000050"
+              "00000000-0000-4000-8000-000000000054"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000147",
-            "role_name": "Admin",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000077",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000077"
-            ],
-            "konnect_managed": false
-          },
-          {
-            "id": "00000000-0000-4000-8000-000000000156",
+            "id": "00000000-0000-4000-8000-000000000103",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000029",
+            "entity_id": "00000000-0000-4000-8000-000000000055",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000029"
+              "00000000-0000-4000-8000-000000000055"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000159",
-            "role_name": "Admin",
+            "id": "00000000-0000-4000-8000-000000000121",
+            "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000031",
+            "entity_id": "00000000-0000-4000-8000-000000000065",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000031"
+              "00000000-0000-4000-8000-000000000065"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000155",
+            "id": "00000000-0000-4000-8000-000000000170",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000036",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000036"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000130",
             "role_name": "Admin",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000029",
+            "entity_id": "00000000-0000-4000-8000-000000000070",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000029"
+              "00000000-0000-4000-8000-000000000070"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000107",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000057",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000057"
+            ],
+            "konnect_managed": false
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000095",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000051",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000051"
             ],
             "konnect_managed": false
           }

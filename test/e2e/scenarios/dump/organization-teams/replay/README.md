@@ -2,7 +2,7 @@
 
 The [live recording][record] captured 504 exchanges under the primary
 acceptance organization lock with successful before/after resets. Its
-scenario passed in 135.877 seconds. Selected users are existing lookup
+scenario passed in 145.409 seconds. Selected users are existing lookup
 subjects, not created users. Live runs still require their email inputs;
 replay uses reserved synthetic identities without Konnect credentials.
 
@@ -40,6 +40,13 @@ Deletion lookup stops on the page containing the target, while planning
 reads every page. Unit tests additionally cover empty collections, 1-item
 pages, boundaries around 10 and 200, capped responses, larger configured
 page sizes, and later-page failures.
+
+The refreshed recording includes all four system-account assigned-role
+observations with explicit `page[size]=100` and `page[number]=1` queries.
+Those collections are empty in this dump scenario. The dedicated
+`org/system-accounts/role-pagination` live scenario covers 101 direct account
+assignments across two pages and no-op apply/sync plans at 99, 100 and 101
+roles. Its checks use the complete original manifests.
 
 ## Command boundaries and ordering
 
@@ -98,5 +105,5 @@ Only eligible PRs replay this scenario. Main and force-live runs remain
 live and require the registered users. Input, command or assertion changes
 require a new recording in the same PR; replay eligibility is unchanged.
 
-[record]: https://github.com/Kong/kongctl/actions/runs/43527056354
-[replay]: https://github.com/Kong/kongctl/actions/runs/43528255273
+[record]: https://github.com/Kong/kongctl/actions/runs/46541687900
+[replay]: https://github.com/Kong/kongctl/actions/runs/46543327979
