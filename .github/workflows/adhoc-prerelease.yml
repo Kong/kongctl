@@ -1,4 +1,4 @@
-name: Ad-hoc prerelease
+name: Release / Ad Hoc Prerelease
 
 on:
   workflow_dispatch:
@@ -32,7 +32,7 @@ concurrency:
   group: adhoc-prerelease-${{ github.event.inputs.stable_release_tag || github.event.inputs.source_ref }}
   cancel-in-progress: false
 
-run-name: Ad-hoc prerelease ${{ inputs.source_ref }}
+run-name: Release / Ad Hoc Prerelease ${{ inputs.source_ref }}
 
 jobs:
   prerelease:

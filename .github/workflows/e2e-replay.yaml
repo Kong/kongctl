@@ -1,4 +1,4 @@
-name: E2E cassettes
+name: E2E / Cassettes
 
 on:
   workflow_dispatch:

@@ -1,4 +1,4 @@
-name: Homebrew packaging validation
+name: Homebrew / Packaging Validation
 
 on:
   workflow_dispatch:
@@ -58,7 +58,7 @@ jobs:
             echo "Reusing signed executables from $sha, run $run; Go source/build recipe unchanged"
             exit 0
           done
-          echo '::error::Run Apple signing validation first; no matching verified artifacts remain'
+          echo '::error::Run Apple / Signing Validation first; no matching verified artifacts remain'
           exit 1
 
   package:

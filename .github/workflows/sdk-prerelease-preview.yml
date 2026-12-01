@@ -1,4 +1,4 @@
-name: sdk-konnect-go pre-release
+name: Release / Konnect SDK Prerelease Preview
 
 on:
   #schedule:

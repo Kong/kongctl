@@ -20,7 +20,7 @@ SPEC = importlib.util.spec_from_file_location("e2e_replay", Path(__file__).with_
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
-CASSETTE_WORKFLOW_NAME = "E2E cassettes"
+CASSETTE_WORKFLOW_NAME = "E2E / Cassettes"
 
 
 def interaction(method="GET", body=None):

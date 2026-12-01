@@ -116,7 +116,7 @@ its environment queue slot.
 ## Recording and expansion
 
 Use this shared procedure for new replay coverage and cassette refreshes.
-The manual **E2E cassettes** workflow (`e2e-replay.yaml`) uses CI credentials,
+The manual **E2E / Cassettes** workflow (`e2e-replay.yaml`) uses CI credentials,
 the existing organization lock, and before/after resets. It needs neither a
 local PAT nor a new organization. Recordings of the six organization-user
 scenarios use `kongctl-acceptance`. Live runs can distribute them across all

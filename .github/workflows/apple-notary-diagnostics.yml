@@ -1,4 +1,4 @@
-name: Apple notarization diagnostics
+name: Apple / Notarization Diagnostics
 
 on:
   workflow_dispatch:
