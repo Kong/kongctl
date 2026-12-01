@@ -7,12 +7,9 @@ Coverage includes:
 
 - Theme name and border radius, all eight spec renderer properties, robots,
   and menu lists, including explicitly empty menu lists.
-- Portal creation with MCP disabled, followed by enabling Connected Apps
-  through the documented Kong Identity API and enabling MCP declaratively.
-  Connected Apps uses the newly created Portal's default domain as its URL.
 - Portal AI settings on create and update: AI search switches from true to
-  false, MCP remains enabled, and MCP write operations switch from false to
-  true. A final update disables AI and all feature toggles.
+  false. A final update disables top-level AI. Explicit MCP declarations
+  are rejected before any remote mutation; Connected Apps is not provisioned.
 - Navigation creation and full replacement, multiple path prefixes, ordered
   groups, three levels of links, visibility, and boolean flags in both states.
 - Saved-plan execution, direct API readbacks, and no-op planning after apply,
@@ -30,7 +27,7 @@ make test-e2e-scenarios SCENARIO=portal/customization
 
 Use the existing E2E profile/PAT setup described in the
 [E2E guide](../../../README.md). The scenario intentionally asserts that the
-AI feature toggles are accepted and retained by the backend; entitlement or
+supported AI toggles are accepted and retained by the backend; entitlement or
 rollout restrictions should fail these assertions rather than skip them.
 
 ## Replay refresh required

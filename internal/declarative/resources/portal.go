@@ -7,13 +7,14 @@ import (
 	"strings"
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
+	"github.com/kong/kongctl/internal/declarative/fieldcontracts"
 )
 
 func init() {
 	registerExternalResourceType(
 		ResourceTypePortal,
 		func(rs *ResourceSet) *[]PortalResource { return &rs.Portals },
-		AutoExplain[PortalResource](),
+		AutoExplain[PortalResource](WithExplainSchemaBuilder(portalExplainNode)),
 		ExternalResolutionRegistration{Selectors: []string{SchemaFieldName}},
 		WithNamespace(10, func(r *PortalResource) NamespaceParticipant {
 			return NamespaceParticipant{
@@ -26,6 +27,8 @@ func init() {
 		}),
 		withReferenceValidation(10),
 		WithRootSyncScope(),
+		WithDumpDefaultExclusion("ai.enabled", "Required AI fields must remain explicit in dumps"),
+		WithDumpDefaultExclusion("ai.features.ai_search.enabled", "Required AI fields must remain explicit in dumps"),
 		withCollectionValidation(10, namedCollectionValidation(func(r *PortalResource) string { return r.Name })),
 		withChildValidationPhase(140),
 		WithNestedSyncScopeCapture(capturePortalNestedSyncScope),
@@ -128,6 +131,10 @@ func (p PortalResource) GetReferenceFieldMappings() map[string]string {
 func (p PortalResource) Validate() error {
 	if err := ValidateRef(p.Ref); err != nil {
 		return fmt.Errorf("invalid portal ref: %w", err)
+	}
+
+	if err := fieldcontracts.ValidatePortalAIDeclaration(p.Ai); err != nil {
+		return err
 	}
 
 	// Validate child resources
@@ -496,6 +503,15 @@ func (p *PortalResource) UnmarshalJSON(data []byte) error {
 		}
 	}
 
+	var declaredAI *kkComps.AISettings
+	if rawAI, present := sdkPayload[fieldcontracts.FieldAI]; present {
+		var err error
+		declaredAI, err = fieldcontracts.DecodePortalAI(rawAI)
+		if err != nil {
+			return err
+		}
+		delete(sdkPayload, fieldcontracts.FieldAI)
+	}
 	// Marshal back and unmarshal into the embedded CreatePortal struct.
 	if len(sdkPayload) > 0 {
 		encoded, err := json.Marshal(sdkPayload)
@@ -515,6 +531,7 @@ func (p *PortalResource) UnmarshalJSON(data []byte) error {
 		p.CreatePortal = kkComps.CreatePortal{}
 	}
 
+	p.Ai = declaredAI
 	return nil
 }
 
@@ -528,13 +545,36 @@ func isEmptyJSONObject(raw json.RawMessage) bool {
 
 // MarshalJSON ensures the embedded SDK model and Kongctl fields are preserved when serializing.
 func (p PortalResource) MarshalJSON() ([]byte, error) {
-	alias := p.portalAlias()
-	return json.Marshal(alias)
+	data, err := json.Marshal(p.portalAlias())
+	if err != nil || p.Ai == nil {
+		return data, err
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return nil, err
+	}
+	ai, err := json.Marshal(fieldcontracts.PortalAIFields(p.Ai))
+	if err != nil {
+		return nil, err
+	}
+	fields[fieldcontracts.FieldAI] = ai
+	return json.Marshal(fields)
 }
 
-// MarshalYAML ensures YAML output mirrors the custom JSON encoding.
+// MarshalYAML shares the restricted AI representation with JSON serialization.
 func (p PortalResource) MarshalYAML() (any, error) {
-	return p.portalAlias(), nil
+	if p.Ai == nil {
+		return p.portalAlias(), nil
+	}
+	data, err := p.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	var fields map[string]any
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return nil, err
+	}
+	return fields, nil
 }
 
 type portalAlias struct {

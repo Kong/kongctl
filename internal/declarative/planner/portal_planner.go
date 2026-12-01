@@ -117,6 +117,11 @@ func (p *portalPlannerImpl) PlanChanges(ctx context.Context, plannerCtx *Config,
 		}
 
 		current := findManagedRoot(currentByName, desiredPortal.Name)
+		if current != nil {
+			if err := fieldcontracts.ValidatePortalAITransition(desiredPortal.Ai, current.resource.Ai); err != nil {
+				return fmt.Errorf("portal %q: %w", desiredPortal.Ref, err)
+			}
+		}
 		portalChangeID := reconciler.reconcile(managedRoot[resources.PortalResource]{
 			resource: desiredPortal, name: desiredPortal.Name,
 			protected: desiredPortal.Kongctl.IsProtected(),

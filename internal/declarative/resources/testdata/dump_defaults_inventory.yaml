@@ -2147,14 +2147,6 @@ resources:
     exclusions: []
   - resource_type: portal
     defaults:
-      - path: ai.enabled
-        type: boolean
-        value: false
-        source: sdk
-      - path: ai.features.ai_search.enabled
-        type: boolean
-        value: false
-        source: sdk
       - path: ai.features.mcp_server.enabled
         type: boolean
         value: false
@@ -2260,7 +2252,11 @@ resources:
         value: false
         source: sdk
     overrides: []
-    exclusions: []
+    exclusions:
+      - path: ai.enabled
+        reason: Required AI fields must remain explicit in dumps
+      - path: ai.features.ai_search.enabled
+        reason: Required AI fields must remain explicit in dumps
   - resource_type: portal_asset_favicon
     defaults: []
     overrides: []

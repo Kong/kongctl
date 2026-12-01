@@ -14,7 +14,7 @@ func ExtractPortalFields(desired kkComps.CreatePortal, fields map[string]any) {
 	extractPortalBooleans(desired, fields)
 	extractPortalText(desired, fields)
 	if desired.Ai != nil {
-		fields[FieldAI] = desired.Ai
+		fields[FieldAI] = PortalAIFields(desired.Ai)
 	}
 }
 
@@ -32,8 +32,8 @@ func ComparePortalFields(
 		}
 		changes[name] = FieldChange{Old: old, New: change.New}
 	}
-	if desired.Ai != nil && !reflect.DeepEqual(*desired.Ai, current.Ai) {
-		changes[FieldAI] = FieldChange{Old: current.Ai, New: desired.Ai}
+	if desired.Ai != nil && !reflect.DeepEqual(PortalAIFields(desired.Ai), PortalAIFields(&current.Ai)) {
+		changes[FieldAI] = FieldChange{Old: PortalAIFields(&current.Ai), New: PortalAIFields(desired.Ai)}
 	}
 	return changes
 }
@@ -53,13 +53,13 @@ func MapPortalUpdateField(name string, value any, target *kkComps.UpdatePortal) 
 // ExportPortalFields projects ordinary fields from a Portal list response.
 func ExportPortalFields(current kkComps.ListPortalsResponsePortal, target *kkComps.CreatePortal) {
 	exportPortalFields(portalListObservation{&current}, target)
-	target.Ai = &current.Ai
+	target.Ai = supportedPortalAI(current.Ai)
 }
 
 // ExportPortalResponseFields projects the same fields from a detail response.
 func ExportPortalResponseFields(current kkComps.PortalResponse, target *kkComps.CreatePortal) {
 	exportPortalFields(portalDetailObservation{&current}, target)
-	target.Ai = &current.Ai
+	target.Ai = supportedPortalAI(current.Ai)
 }
 
 type portalObservation interface {
