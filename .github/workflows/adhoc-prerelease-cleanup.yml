@@ -1,4 +1,4 @@
-name: Ad-hoc prerelease cleanup
+name: Release / Ad Hoc Prerelease Cleanup
 
 on:
   schedule:

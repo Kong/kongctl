@@ -1,4 +1,4 @@
-name: Deploy Learn kongctl
+name: Learn Site / Deploy
 
 on:
   push:

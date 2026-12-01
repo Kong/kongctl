@@ -116,11 +116,11 @@ its environment queue slot.
 ## Recording and expansion
 
 Use this shared procedure for new replay coverage and cassette refreshes.
-The manual `e2e-replay.yaml` workflow uses CI credentials and the existing
-organization lock and before/after resets; no local PAT or new organization
-is needed. Recordings of the six organization-user scenarios use
-`kongctl-acceptance`. Live runs can distribute them across all acceptance
-shards, which each have the required users and email variables configured.
+The manual **E2E / Cassettes** workflow (`e2e-replay.yaml`) uses CI credentials,
+the existing organization lock, and before/after resets. It needs neither a
+local PAT nor a new organization. Recordings of the six organization-user
+scenarios use `kongctl-acceptance`. Live runs can distribute them across all
+acceptance shards, which each have the required users and email variables.
 `dump/portal-owned` records on
 acceptance-2, matching its successful live shard; acceptance-3 supplies a
 default auth-strategy ID that fails reconstruction after this scenario's

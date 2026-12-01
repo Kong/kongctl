@@ -1,4 +1,4 @@
-name: Apple signing validation
+name: Apple / Signing Validation
 
 on:
   workflow_dispatch:

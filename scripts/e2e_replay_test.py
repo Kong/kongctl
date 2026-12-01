@@ -20,6 +20,8 @@ SPEC = importlib.util.spec_from_file_location("e2e_replay", Path(__file__).with_
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
+CASSETTE_WORKFLOW_NAME = "E2E / Cassettes"
+
 
 def interaction(method="GET", body=None):
     return {"request": MODULE.request_key("regional", method, "/v2/control-planes?a=1&b=2", body),
@@ -33,7 +35,7 @@ def cassette_refresh_scenario(env):
         return None
     mode, source = env.get("REPLAY_MODE"), env.get("SOURCE_RUN", "")
     if (env.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
-            or env.get("GITHUB_WORKFLOW") != "E2E replay experiment"
+            or env.get("GITHUB_WORKFLOW") != CASSETTE_WORKFLOW_NAME
             or scenario not in MODULE.SCENARIOS
             or scenario != env.get("REPLAY_SCENARIO")
             or not (mode == "record" and not source
@@ -411,7 +413,7 @@ class ReplayTest(unittest.TestCase):
         engine.verify()
 
     def test_cassette_refresh_is_scoped_to_manual_candidate_workflow(self):
-        env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_WORKFLOW": "E2E replay experiment",
+        env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_WORKFLOW": CASSETTE_WORKFLOW_NAME,
                "REPLAY_MODE": "record", "REPLAY_SCENARIO": MODULE.SCENARIO,
                "KONGCTL_REPLAY_REFRESH_SCENARIO": MODULE.SCENARIO}
         self.assertIsNone(cassette_refresh_scenario({}))
@@ -711,18 +713,19 @@ class ReplayTest(unittest.TestCase):
 
     def test_recording_workflow_shares_live_org_lock(self):
         live = (MODULE.ROOT / ".github/workflows/e2e.yaml").read_text()
-        experiment = (MODULE.ROOT / ".github/workflows/e2e-replay.yaml").read_text()
+        workflow = (MODULE.ROOT / ".github/workflows/e2e-replay.yaml").read_text()
+        self.assertIn(f"name: {CASSETTE_WORKFLOW_NAME}", workflow.splitlines())
         self.assertIn("group: konnect-e2e-${{ matrix.org_name }}", live)
-        self.assertIn("group: konnect-e2e-${{ needs.build.outputs.recording_org }}", experiment)
-        self.assertIn("environment: ${{ needs.build.outputs.recording_org }}", experiment)
-        self.assertIn("KONGCTL_E2E_MATRIX_ORG: ${{ needs.build.outputs.recording_org }}", experiment)
+        self.assertIn("group: konnect-e2e-${{ needs.build.outputs.recording_org }}", workflow)
+        self.assertIn("environment: ${{ needs.build.outputs.recording_org }}", workflow)
+        self.assertIn("KONGCTL_E2E_MATRIX_ORG: ${{ needs.build.outputs.recording_org }}", workflow)
         for scenario in MODULE.SCENARIOS:
             expected = "kongctl-acceptance" if scenario in MODULE.USER_SCENARIOS else "kongctl-acceptance-3"
             if scenario == "dump/portal-owned":
                 expected = "kongctl-acceptance-2"
             self.assertEqual(expected, MODULE.recording_org(scenario))
-        self.assertIn("cancel-in-progress: false", experiment)
-        self.assertIn("queue: max", experiment)
+        self.assertIn("cancel-in-progress: false", workflow)
+        self.assertIn("queue: max", workflow)
 
     def test_user_replay_inputs_are_synthetic_and_do_not_inherit_identity(self):
         with patch.dict(os.environ, {"KONGCTL_E2E_ORG_USER_EMAIL_1": "private@example.test"}):

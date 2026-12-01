@@ -1,4 +1,4 @@
-name: E2E / Authorize PR commit
+name: E2E / Authorize PR Commit
 run-name: 'authorize-e2e:${{ inputs.pr_number }}/${{ inputs.head_sha }}'
 
 on:

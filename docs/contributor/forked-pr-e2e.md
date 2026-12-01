@@ -95,7 +95,7 @@ The workflow also verifies that `trusted_pr_number` is a fork PR and that
 running the fork code. This protects against stale or mismatched inputs, but it
 does not replace maintainer review.
 
-The `/e2e` Comment review and **E2E / Authorize PR commit** action described in
+The `/e2e` Comment review and **E2E / Authorize PR Commit** action described in
 `test/e2e/README.md` replace positive review for same-repository readiness.
 Neither path dispatches fork E2E, approves pending fork workflows, or grants
 fork code secrets. The manual action rejects fork requests without posting

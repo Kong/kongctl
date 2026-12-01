@@ -690,7 +690,7 @@ changes. A concurrent push causes exact-SHA validation to reject the stale
 request. For retrying a failed validation, use a new `/e2e` review or the
 controller retry command below.
 
-The Actions form remains available under **Actions → E2E / Authorize PR commit
+The Actions form remains available under **Actions → E2E / Authorize PR Commit
 → Run workflow**. Select `main` and enter the PR number and full, lowercase,
 40-character head SHA. Its CLI equivalent:
 
