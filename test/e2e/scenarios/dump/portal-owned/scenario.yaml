@@ -8,7 +8,19 @@ steps:
 
   - name: 001-apply-portal
     commands:
-      - name: 000-apply
+      # Avoid Konnect assigning a concurrently created strategy as the default.
+      - name: 000-bootstrap-portal
+        run:
+          - apply
+          - -f
+          - "{{ .workdir }}/bootstrap-portal.yaml"
+          - --auto-approve
+        assertions:
+          - select: plan.metadata
+            expect:
+              fields:
+                mode: apply
+      - name: 001-apply
         run:
           - apply
           - -f
@@ -41,6 +53,7 @@ steps:
             expect:
               fields:
                 display_name: "A Getting Started Portal"
+                default_application_auth_strategy_id: null
           - select: "portals[?name=='My First Portal'] | [0].teams[?name=='Platform Team'] | [0]"
             expect:
               fields:
