@@ -1,4 +1,5 @@
 ---
+runs-on-slim: ubuntu-latest
 name: Benchmark Regression Analysis
 description: |
   Analyzes declarative benchmark regression data and adds a human-readable

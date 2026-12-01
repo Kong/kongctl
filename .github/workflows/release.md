@@ -1,4 +1,5 @@
 ---
+runs-on-slim: ubuntu-latest
 name: Release
 description: Build and release kongctl, then prepend agent-generated release highlights
 on:
@@ -67,6 +68,7 @@ tools:
   edit:
 safe-outputs:
   github-token: ${{ secrets.GITHUB_TOKEN }}
+  timeout-minutes: 15
   update-release:
 jobs:
   config:
@@ -85,7 +87,7 @@ jobs:
       release_commit: ${{ github.sha }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@6c3c2f2c1c457b00c10c4848d6f5491db3b629df # v2.18.0
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
       - name: Checkout repository
@@ -369,7 +371,7 @@ jobs:
       RELEASE_BUILD_MODE: ${{ needs.config.outputs.build_mode }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@6c3c2f2c1c457b00c10c4848d6f5491db3b629df # v2.18.0
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
       - name: Checkout repository
@@ -420,7 +422,7 @@ jobs:
       RELEASE_BUILD_MODE: ${{ needs.config.outputs.build_mode }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@6c3c2f2c1c457b00c10c4848d6f5491db3b629df # v2.18.0
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
       - name: Checkout exact release source
@@ -565,7 +567,7 @@ jobs:
       RELEASE_BUILD_MODE: ${{ needs.config.outputs.build_mode }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@6c3c2f2c1c457b00c10c4848d6f5491db3b629df # v2.18.0
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
       - name: Checkout trusted packaging source
@@ -653,7 +655,7 @@ jobs:
       DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@6c3c2f2c1c457b00c10c4848d6f5491db3b629df # v2.18.0
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
       - name: Checkout trusted publication source
@@ -764,6 +766,10 @@ jobs:
       # No Apple private credentials or persisted checkout credentials are exposed.
       contents: write
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
       - name: Checkout trusted verification scripts
         if: needs.config.outputs.artifact_mode == 'full'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -795,6 +801,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
       - name: Checkout trusted publication scripts
         if: needs.config.outputs.artifact_mode == 'full'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -821,6 +831,10 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: needs.config.outputs.build_mode == 'full' || needs.config.outputs.build_mode == 'draft-recovery'
         with:
@@ -875,6 +889,10 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: needs.config.outputs.build_mode == 'full' || needs.config.outputs.build_mode == 'draft-recovery'
         with:
@@ -916,6 +934,10 @@ jobs:
       attestations: write
       id-token: write
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: needs.config.outputs.build_mode == 'full' || needs.config.outputs.build_mode == 'draft-recovery'
         with:
@@ -974,6 +996,10 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: needs.config.outputs.build_mode == 'full' || needs.config.outputs.build_mode == 'draft-recovery'
         with:
@@ -999,6 +1025,10 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: needs.config.outputs.build_mode == 'full' || needs.config.outputs.build_mode == 'draft-recovery'
         with:
@@ -1044,7 +1074,7 @@ jobs:
       RELEASE_BUILD_MODE: ${{ needs.config.outputs.build_mode }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@6c3c2f2c1c457b00c10c4848d6f5491db3b629df # v2.18.0
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
       - name: Checkout repository

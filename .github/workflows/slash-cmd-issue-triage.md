@@ -1,4 +1,5 @@
 ---
+runs-on-slim: ubuntu-latest
 on:
   slash_command:
     name: triage
@@ -43,6 +44,7 @@ network: defaults
 
 safe-outputs:
   github-token: ${{ secrets.GITHUB_TOKEN }}
+  timeout-minutes: 15
   add-labels:
     max: 5
   add-comment:

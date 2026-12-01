@@ -1,4 +1,5 @@
 ---
+runs-on-slim: ubuntu-latest
 on:
   schedule: daily
 permissions:
@@ -14,6 +15,7 @@ tools:
     toolsets: [default]
 safe-outputs:
   github-token: ${{ secrets.GITHUB_TOKEN }}
+  timeout-minutes: 15
   noop:
     report-as-issue: false
   create-issue:

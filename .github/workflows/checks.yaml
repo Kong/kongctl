@@ -40,6 +40,10 @@ jobs:
         run: make test-e2e-readiness
       - name: Test agentic workflow authentication and publishing hooks
         run: make test-gh-aw
+      - name: Install workflow security check dependency
+        run: python3 -m pip install -r scripts/workflow_security_requirements.txt
+      - name: Check repository-wide runner monitoring
+        run: make test-workflow-security
 
   up-to-date:
     runs-on: ubuntu-latest
@@ -57,7 +61,7 @@ jobs:
       - name: Check if PR is up to date, if it is skip workflows for this ref
         id: 'up-to-date'
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')
-        uses: Kong/public-shared-actions/pr-previews/up-to-date@11e80bb231ae182696a52f7ec7b0b9fae53303bf # v4.0.0
+        uses: Kong/public-shared-actions/pr-previews/up-to-date@60b0425598dba3a0db3d9c5792f0542d907e8035 # v5.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
