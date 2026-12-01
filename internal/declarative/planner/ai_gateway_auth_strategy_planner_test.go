@@ -533,6 +533,106 @@ func TestOIDCDisplayNameUpdatePreservesStoredHeader(t *testing.T) {
 	}
 }
 
+func TestOIDCServerMaterializedHeaderDoesNotDriftAndSurvivesConfigUpdate(t *testing.T) {
+	for _, header := range []string{"authorization:bearer", "x-custom-token:bearer"} {
+		t.Run(header, func(t *testing.T) {
+			// Decode an actual response shape rather than supplying a normalized map.
+			raw, err := json.Marshal(map[string]any{
+				"id": "probe-id", "name": "probe", "type": "openid-connect", "display_name": "Probe",
+				"config": map[string]any{
+					"issuer": "https://example.com", "cache_tokens_salt": "salt",
+					"upstream_access_token_header": header, "hide_credentials": true, "cache_ttl": 120,
+					"consumer_groups_claim": []string{"groups"}, "consumer_groups_optional": false,
+					"principals": map[string]any{"enabled": true, "error_on_miss": false},
+				},
+				"created_at": "2026-11-30T00:00:00Z", "updated_at": "2026-11-30T00:00:00Z",
+			})
+			require.NoError(t, err)
+			var response kkComps.AIGatewayAuthStrategy
+			require.NoError(t, json.Unmarshal(raw, &response))
+			current, err := state.NormalizeAIGatewayAuthStrategy(response)
+			require.NoError(t, err)
+			require.Equal(t, header, current.Config["upstream_access_token_header"])
+			desired := resources.AIGatewayAuthStrategyResource{
+				Name: "probe", Type: "openid-connect", DisplayName: "Probe",
+				Config: map[string]any{
+					"issuer": "https://example.com", "cache_tokens_salt": "salt", "hide_credentials": true,
+					"principals": map[string]any{"enabled": true},
+				},
+			}
+			changed, _, _, err := shouldUpdateAIGatewayAuthStrategy(current, desired)
+			require.NoError(t, err)
+			require.False(t, changed)
+			require.NotContains(t, desired.Config, "upstream_access_token_header")
+
+			desired.Config["cache_ttl"] = 240
+			changed, fields, changes, err := shouldUpdateAIGatewayAuthStrategy(current, desired)
+			require.NoError(t, err)
+			require.True(t, changed)
+			require.Contains(t, changes, FieldConfig)
+			merged := fields[FieldConfig].(map[string]any)
+			require.Equal(t, header, merged["upstream_access_token_header"])
+			require.Equal(t, true, merged["hide_credentials"])
+			require.Equal(t, []any{"groups"}, merged["consumer_groups_claim"])
+			require.Equal(t, false, merged["consumer_groups_optional"])
+			require.Equal(t, false, merged["principals"].(map[string]any)["error_on_miss"])
+			require.Equal(t, float64(120), current.Config["cache_ttl"])
+			current.Config = merged
+			changed, _, _, err = shouldUpdateAIGatewayAuthStrategy(current, desired)
+			require.NoError(t, err)
+			require.False(t, changed)
+		})
+	}
+}
+
+func TestOIDCExplicitHeaderRemainsManagedAgainstServerDefault(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		header  any
+		changed bool
+	}{
+		{name: "null-is-not-equivalent-to-default", header: nil, changed: true},
+		{name: "custom-string", header: "x-custom-token:bearer", changed: true},
+		{name: "matching-string", header: "authorization:bearer"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			current := state.AIGatewayAuthStrategy{
+				Name: "probe", Type: "openid-connect", DisplayName: "Probe",
+				Config: map[string]any{
+					"issuer": "https://example.com", "cache_tokens_salt": "salt",
+					"upstream_access_token_header": "authorization:bearer", "hide_credentials": true,
+					"cache_ttl": 120,
+				},
+			}
+			desired := resources.AIGatewayAuthStrategyResource{
+				Name: "probe", Type: "openid-connect", DisplayName: "Probe",
+				Config: map[string]any{
+					"issuer": "https://example.com", "cache_tokens_salt": "salt",
+					"upstream_access_token_header": tc.header, "hide_credentials": true,
+				},
+			}
+			changed, fields, changes, err := shouldUpdateAIGatewayAuthStrategy(current, desired)
+			require.NoError(t, err)
+			require.Equal(t, tc.changed, changed)
+			if !tc.changed {
+				require.Empty(t, fields)
+				require.Empty(t, changes)
+				return
+			}
+			require.Equal(t, "authorization:bearer",
+				changes[FieldConfig].Old.(map[string]any)["upstream_access_token_header"])
+			require.Contains(t, changes[FieldConfig].New, "upstream_access_token_header")
+			require.Equal(t, tc.header, changes[FieldConfig].New.(map[string]any)["upstream_access_token_header"])
+			payload := fields[FieldConfig].(map[string]any)
+			require.Contains(t, payload, "upstream_access_token_header")
+			require.Equal(t, tc.header, payload["upstream_access_token_header"])
+			require.Equal(t, float64(120), payload["cache_ttl"])
+			require.Equal(t, true, payload["hide_credentials"])
+			require.Equal(t, "authorization:bearer", current.Config["upstream_access_token_header"])
+		})
+	}
+}
+
 func TestOIDCExplicitHeaderPlansUpdateFromUnconfiguredObservedState(t *testing.T) {
 	for _, stateName := range []string{"omitted", "null"} {
 		t.Run(stateName, func(t *testing.T) {

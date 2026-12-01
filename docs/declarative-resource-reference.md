@@ -753,15 +753,16 @@ an unrelated update from removing existing access-control configuration.
 For OpenID Connect, `config.upstream_access_token_header` preserves omission,
 explicit `null`, and explicit strings without inserting the SDK's
 `authorization:bearer` default. Other config fields retain their existing SDK
-serialization and defaults. To clear a previously stored header value, declare
+serialization and defaults. To request clearing a stored header value, declare
 `upstream_access_token_header: null`; omitting it from an update preserves the
 observed value.
 
 This is a behavior change for newly created or recreated strategies. Older
 versions injected `authorization:bearer` even when the manifest omitted this
-field. With `hide_credentials: true`, leaving it unconfigured now allows the
-KOKO-4858 credential-hiding behavior. If your upstream relies on access-token
-forwarding, explicitly declare
+field. The original fix was validated with `hide_credentials: true` and an
+unconfigured header allowing KOKO-4858 credential hiding. Current control-plane
+responses differ from that verified behavior; see the limitation below. To
+request access-token forwarding, explicitly declare
 `upstream_access_token_header: authorization:bearer`.
 
 Older `dump` and `get` output could also report `authorization:bearer` when
@@ -769,9 +770,17 @@ Konnect actually had the field absent or null. Review manifests saved from
 that output before applying them after upgrading: an explicit header now
 produces a real change and can enable token forwarding. Re-dump with the
 updated client, or remove an unintentionally injected header from the manifest
-to preserve the observed setting. Use explicit `null` to clear a stored header.
+to preserve the observed setting. Use explicit `null` to request clearing.
 An omitted header is unmanaged during comparison, so zero planned changes do
 not mean that two environments have the same header configuration.
+
+**Current API limitation:** on December 1, 2026, direct create and update
+requests to Konnect `.com` (US) returned `authorization:bearer` for omission
+and explicit null. A desired null therefore continues to plan a change against
+that response. Kongctl preserves the difference; it does not infer successful
+clearing or credential hiding. `get` and `dump` continue to expose the observed
+field. See [issue #2893](https://github.com/Kong/kongctl/issues/2893) and the
+[contract investigation](contributor/ai-gateway-oidc-header-contract.md).
 
 ```yaml
 ai_gateway_auth_strategies:
