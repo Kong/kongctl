@@ -59,8 +59,8 @@ The enabled subset is `control-plane/get`, `control-plane/apply`,
 [teams-replay]: https://github.com/Kong/kongctl/actions/runs/43497341414
 [email-record]: https://github.com/Kong/kongctl/actions/runs/41902479438
 [email-replay]: https://github.com/Kong/kongctl/actions/runs/41906254635
-[org-dump-record]: https://github.com/Kong/kongctl/actions/runs/46541687900
-[org-dump-replay]: https://github.com/Kong/kongctl/actions/runs/46543327979
+[org-dump-record]: https://github.com/Kong/kongctl/actions/runs/46579960130
+[org-dump-replay]: https://github.com/Kong/kongctl/actions/runs/46580772116
 [portal-dump-record]: https://github.com/Kong/kongctl/actions/runs/41902154025
 [portal-dump-replay]: https://github.com/Kong/kongctl/actions/runs/41906245119
 [user-assign-record]: https://github.com/Kong/kongctl/actions/runs/43512577589
