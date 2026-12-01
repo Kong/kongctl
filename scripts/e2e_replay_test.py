@@ -420,7 +420,7 @@ class ReplayTest(unittest.TestCase):
         self.assertEqual(MODULE.SCENARIO, cassette_refresh_scenario(env))
         self.assertEqual(MODULE.SCENARIO, cassette_refresh_scenario(
             {**env, "REPLAY_MODE": "replay", "SOURCE_RUN": "123"}))
-        for changes in [{"GITHUB_EVENT_NAME": "pull_request"}, {"GITHUB_WORKFLOW": "CI Test"},
+        for changes in [{"GITHUB_EVENT_NAME": "pull_request"}, {"GITHUB_WORKFLOW": "CI / Tests"},
                         {"REPLAY_SCENARIO": "portal/sync"}, {"KONGCTL_REPLAY_REFRESH_SCENARIO": "unknown"},
                         {"REPLAY_MODE": "replay"}, {"SOURCE_RUN": "123"},
                         {"REPLAY_MODE": "replay", "SOURCE_RUN": "not-a-run"}]:

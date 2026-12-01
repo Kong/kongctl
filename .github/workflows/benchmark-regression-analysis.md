@@ -1,6 +1,6 @@
 ---
 runs-on-slim: ubuntu-latest
-name: Benchmark Regression Analysis
+name: Benchmark / Regression Analysis
 description: |
   Analyzes declarative benchmark regression data and adds a human-readable
   explanation with action items to the rolling benchmark regression issue.
@@ -302,7 +302,7 @@ steps:
 tracker-id: benchmark-regression-analysis
 ---
 
-# Benchmark Regression Analysis
+# Benchmark / Regression Analysis
 
 You are a performance regression analyst for `kongctl` declarative benchmark
 runs. Your job is to explain benchmark regression issues in plain language for

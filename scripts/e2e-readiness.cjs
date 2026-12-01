@@ -1,7 +1,7 @@
 // Load this module from the same trusted revision as the workflow definition.
 const PREREQUISITES = [
-  {name: 'CI Test', path: '.github/workflows/test.yaml'},
-  {name: 'Checks', path: '.github/workflows/checks.yaml'},
+  {name: 'CI / Tests', path: '.github/workflows/test.yaml'},
+  {name: 'CI / Checks', path: '.github/workflows/checks.yaml'},
 ];
 const REQUIRED = new RegExp(
   '^(go\\.mod|go\\.sum|[^/]+\\.go|internal/.*|test/e2e/.*|Makefile|' +

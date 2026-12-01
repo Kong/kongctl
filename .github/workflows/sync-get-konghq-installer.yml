@@ -1,4 +1,4 @@
-name: Sync get.konghq.com installer
+name: Release / Installer Sync
 
 on:
   push:

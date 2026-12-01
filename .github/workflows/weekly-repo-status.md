@@ -55,7 +55,7 @@ safe-outputs:
 source: githubnext/agentics/workflows/daily-repo-status.md@69b5e3ae5fa7f35fa555b0a22aee14c36ab57ebb
 ---
 
-# Weekly Repo Status
+# Maintenance / Weekly Repo Status
 
 Create an upbeat weekly status report for the repo as a GitHub Discussion.
 

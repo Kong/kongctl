@@ -9,8 +9,8 @@ function fixture() {
     base: {repo: {full_name: 'Kong/kongctl'}}};
   const approval = {state: 'APPROVED', commit_id: pr.head.sha, user: {login: 'human', type: 'User'},
     author_association: 'MEMBER'};
-  const ci = ['CI Test', 'Checks'].map((name, id) => ({name, id,
-    path: `.github/workflows/${name === 'Checks' ? 'checks' : 'test'}.yaml`, head_sha: pr.head.sha,
+  const ci = ['CI / Tests', 'CI / Checks'].map((name, id) => ({name, id,
+    path: `.github/workflows/${name === 'CI / Checks' ? 'checks' : 'test'}.yaml`, head_sha: pr.head.sha,
     pull_requests: [{number: pr.number}], event: 'pull_request', status: 'completed', conclusion: 'success'}));
   return {pr, approval, ci};
 }
@@ -256,7 +256,7 @@ test('stale evaluation cannot publish or dispatch after the requirement changes'
 
 test('workflow completion targets its PR and manual/main completion relies on reconciliation', async () => {
   for (const run of [
-    {pull_requests: [{number: 12}], display_title: 'CI Test'},
+    {pull_requests: [{number: 12}], display_title: 'CI / Tests'},
     {pull_requests: [], display_title: `readiness:12/${'a'.repeat(40)}/com/pr/100`},
     {pull_requests: [], display_title: `PR #12 · trusted scenarios · ${'a'.repeat(40)}`},
   ]) {
@@ -1190,7 +1190,7 @@ test('CI matches immutable workflow paths rather than dynamic run display names'
   blocked.state.ci[1].path = '.github/workflows/forged-checks.yaml';
   await reconcile(blocked);
   assert.equal(blocked.state.dispatches.length, 0);
-  assert.equal(gate(blocked).description, 'Awaiting prerequisite CI: Checks.');
+  assert.equal(gate(blocked).description, 'Awaiting prerequisite CI: CI / Checks.');
 });
 
 for (const [name, mutate] of Object.entries({
