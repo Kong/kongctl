@@ -126,6 +126,9 @@ acceptance-2, matching its successful live shard; acceptance-3 supplies a
 default auth-strategy ID that fails reconstruction after this scenario's
 reset. Other recordings use acceptance-3.
 The selected environment, credentials, and lock always refer to the same org.
+The recording proxy spaces POST request starts by at least one second to avoid
+bursts against the shared live write quota. It still captures every response
+and rejects redirects, rate limits and transient failures; replay is unpaced.
 After pushing the scenario changes, record the complete scenario
 and replay it three times in the separate network-isolated job (replace
 both placeholders):

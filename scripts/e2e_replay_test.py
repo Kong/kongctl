@@ -903,6 +903,38 @@ class ReplayTest(unittest.TestCase):
         request = MODULE.request_key("global", "GET", "/v3/users?email=fixture%40example.test", b"")
         self.assertEqual([["email", "fixture@example.test"]], request["query"])
 
+    def test_recording_paces_posts_without_delaying_reads_or_replay(self):
+        response = MagicMock(status=200)
+        response.getheader.return_value = "application/json"
+        response.read.return_value = b'{"data":[]}'
+        connection = MagicMock()
+        connection.getresponse.return_value = response
+        engine = MODULE.Replay(token="private-credential")
+        clock = [10.0]
+        def sleep(delay):
+            clock[0] += delay
+        with (patch.object(MODULE.http.client, "HTTPSConnection", return_value=connection),
+              patch.object(MODULE.time, "monotonic", side_effect=lambda: clock[0]),
+              patch.object(MODULE.time, "sleep", side_effect=sleep) as waiting):
+            engine.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            waiting.assert_not_called()
+            engine.exchange("us.api.konghq.com", "GET", "/v3/apis", b"")
+            waiting.assert_not_called()
+            clock[0] += 0.25
+            engine.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            waiting.assert_called_once_with(0.75)
+            clock[0] += 2.0
+            engine.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            self.assertEqual(1, waiting.call_count)
+        replay = MODULE.Replay({"interactions": engine.interactions})
+        with patch.object(MODULE.time, "sleep") as waiting:
+            replay.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            replay.exchange("us.api.konghq.com", "GET", "/v3/apis", b"")
+            replay.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            replay.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            waiting.assert_not_called()
+        replay.verify()
+
     def test_recording_forwards_with_private_pat_but_only_saves_sanitized_data(self):
         response = MagicMock(status=201)
         response.getheader.return_value = "application/json"

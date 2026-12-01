@@ -47,6 +47,7 @@ DUMMY_PAT = "replay-dummy"
 LIMIT = 8 * 1024 * 1024
 # Below the CLI request deadline; a missing dependency must still fail replay.
 DEPENDENCY_WAIT_SECONDS = 5.0
+RECORDING_POST_INTERVAL_SECONDS = 1.0
 UUID = re.compile(r"\b[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\b")
 SENSITIVE_KEY = re.compile(r"password|secret|token|authorization|cookie|private.?key", re.I)
 SENSITIVE_VALUE = re.compile(r"kpat_|spat_|Bearer\s|-----BEGIN|[\w.+-]+@[\w.-]+\.[a-z]{2,}", re.I)
@@ -697,6 +698,7 @@ class Replay:
     def __init__(self, cassette=None, token=None, fixtures=frozenset(), user_inputs=None):
         self.interactions = cassette["interactions"] if cassette else []
         self.token = token
+        self.last_recording_post = None
         self.position = 0
         self.completed = set()
         self.phases = parallel_phases(cassette) if cassette else {}
@@ -768,6 +770,15 @@ class Replay:
             request = request_key(HOSTS[host], method, target, data)
             if self.token is None:
                 return self._replay(request)
+
+            if method == "POST":
+                # Recording bursts must not exhaust the shared live write quota.
+                now = time.monotonic()
+                if self.last_recording_post is not None:
+                    delay = RECORDING_POST_INTERVAL_SECONDS - (now - self.last_recording_post)
+                    if delay > 0:
+                        time.sleep(delay)
+                self.last_recording_post = time.monotonic()
 
             # HTTPSConnection never uses proxy environment variables. The host
             # is from the fixed CONNECT allowlist, not from a cassette or URL.
