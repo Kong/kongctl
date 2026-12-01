@@ -1002,6 +1002,14 @@ def failure_summary(engine, output, directory):
     return canonical(summary)
 
 
+def validate_recorded_candidate(candidate, directory, scenario, engine, output):
+    try:
+        validate_cassette(candidate, directory, scenario)
+    except ValueError as error:
+        raise ValueError("candidate not published: " + str(error) + "; sanitized diagnostics: "
+                         + failure_summary(engine, output, directory)) from None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("check", "replay", "record", "pack"))
@@ -1099,7 +1107,7 @@ def main():
                      "source": {"kind": "recorded", "commit": os.environ.get("GITHUB_SHA", ""),
                                 "run_url": "https://github.com/Kong/kongctl/actions/runs/" + os.environ.get("GITHUB_RUN_ID", "")},
                      "interactions": engine.interactions}
-        validate_cassette(candidate, directory, args.scenario)
+        validate_recorded_candidate(candidate, directory, args.scenario, engine, output)
         # Never overwrite the reviewed cassette, even when recording succeeded.
         write_json(args.output_dir / "candidate-cassette.json", candidate)
     summary = {"mode": args.mode, "scenario": args.scenario, "interactions": engine.position,

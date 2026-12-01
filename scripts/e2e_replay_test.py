@@ -705,6 +705,28 @@ class ReplayTest(unittest.TestCase):
         self.assertNotIn("PRIVATE", summary)
         self.assertEqual([{"name": "000-sync", "exit": 1}], json.loads(summary)["commands"])
 
+    def test_rejected_recording_reports_sanitized_http_errors_after_passing_cli(self):
+        directory = MODULE.ROOT / "test/e2e/scenarios/control-plane/get"
+        item = interaction()
+        item["response"].update(status=429, content_type="application/json")
+        candidate = {"schema_version": 2, "scenario": "control-plane/get",
+                     "inputs_sha256": MODULE.scenario_digest(directory),
+                     "source": {"kind": "recorded", "commit": "a" * 40,
+                                "run_url": "https://github.com/Kong/kongctl/actions/runs/123"},
+                     "interactions": [item]}
+        engine = MODULE.Replay(candidate)
+        output = "--- PASS: Test_Scenarios; raw kpat_PRIVATE"
+        with self.assertRaisesRegex(ValueError, "candidate not published") as rejected:
+            MODULE.validate_recorded_candidate(candidate, directory, "control-plane/get", engine, output)
+        message = str(rejected.exception)
+        self.assertIn('"status":429', message)
+        self.assertIn("/v2/control-planes", message)
+        self.assertNotIn("PRIVATE", message)
+        item["response"]["body"] = {"message": "kpat_PRIVATE"}
+        with self.assertRaises(ValueError) as unsafe:
+            MODULE.validate_recorded_candidate(candidate, directory, "control-plane/get", engine, output)
+        self.assertNotIn("PRIVATE", str(unsafe.exception))
+
     def test_supported_scenarios_have_local_dependencies(self):
         for scenario in MODULE.SCENARIOS:
             with self.subTest(scenario=scenario):
