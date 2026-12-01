@@ -48,6 +48,17 @@ test-gh-aw:
 	python3 scripts/tests/test-gh-aw-auth.py
 	node --test scripts/tests/test-gh-aw-migrations.mjs
 
+.PHONY: compile-gh-aw test-workflow-security
+GH_AW ?= gh aw
+compile-gh-aw:
+	python3 scripts/workflow_security.py --write --sources-only
+	$(GH_AW) compile
+	python3 scripts/workflow_security.py --write --generated-only
+
+test-workflow-security:
+	python3 -m unittest discover -s scripts/tests -p 'test_workflow_security.py'
+	python3 scripts/workflow_security.py
+
 .PHONY: milestone-pulse
 milestone-pulse:
 	bash scripts/milestone-pulse.sh
