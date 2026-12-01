@@ -10,8 +10,8 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ACTION = "step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a"
-VERSION = "v2.22.4"
+ACTION = "step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c"
+VERSION = "v2.23.0"
 STEP = {"name": "Harden Runner", "uses": ACTION, "with": {"egress-policy": "audit"}}
 SUPPORTED_RUNNERS = {
     "ubuntu-latest", "ubuntu-22.04", "ubuntu-24.04", "ubuntu-26.04",
