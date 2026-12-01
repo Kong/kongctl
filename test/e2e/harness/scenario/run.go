@@ -661,7 +661,9 @@ func executeScenario(
 				diagnostics.current.RetryStop = "expected_failure"
 			} else {
 				retryCfg := effectiveRetry(s.Defaults.Retry, st.Retry, cmd.Retry, Retry{})
-				res, err = runCLIWithRetry(cli, cmdName, retryCfg, args, envOverrides, timeout, diagnostics, retryPlan)
+				res, err = runCLIWithRetry(
+					cli, cmdName, cmd.OutputFormat, retryCfg, args, envOverrides, timeout, diagnostics, retryPlan,
+				)
 			}
 			if cmd.ExpectFail != nil {
 				diagnostics.phase = "expected_failure"
@@ -998,6 +1000,7 @@ func executeAssertions(
 func runCLIWithRetry(
 	cli *harness.CLI,
 	cmdName string,
+	outputFormat string,
 	retryCfg Retry,
 	args []string,
 	env map[string]string,
@@ -1027,10 +1030,9 @@ func runCLIWithRetry(
 			}
 		}
 		if err == nil {
-			if plan != nil {
-				if err := configureCommandOutput(cli, plan.outputFormat); err != nil {
-					return res, err
-				}
+			// CLI output overrides are consumed by each invocation, including replanning.
+			if err := configureCommandOutput(cli, outputFormat); err != nil {
+				return res, err
 			}
 			res, err = cli.RunWithEnvTimeout(context.Background(), env, timeout, args...)
 		}

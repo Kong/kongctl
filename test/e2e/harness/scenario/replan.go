@@ -8,8 +8,7 @@ import (
 )
 
 type retryPlan struct {
-	args         []string
-	outputFormat string
+	args []string
 }
 
 // commandRetryPlan limits recovery to read-only planning for an explicit saved
@@ -40,5 +39,5 @@ func commandRetryPlan(cmd Command, args []string, tmplCtx map[string]any) (*retr
 		}
 		planArgs = append(planArgs, "-f", input)
 	}
-	return &retryPlan{args: planArgs, outputFormat: cmd.OutputFormat}, nil
+	return &retryPlan{args: planArgs}, nil
 }
