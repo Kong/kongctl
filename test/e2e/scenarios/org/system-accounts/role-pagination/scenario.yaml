@@ -7,8 +7,9 @@ test:
   assignedEnvironment: kongctl-acceptance
   info: >-
     Create 101 direct system account role assignments across 51 APIs, exceeding
-    the assigned-role reader's 100-item page size. Apply and sync plans must
-    recognize every assignment using the original complete manifests. Repeat
+    the assigned-role endpoint's 100-item maximum page size. Get and list use
+    page sizes 1, 10 and 101 (capped at 100). Apply and sync plans use configured
+    sizes 3 and 1000, and must recognize every original assignment. Repeat
     at exactly 100 and 99 assignments to cover both sides of the boundary.
     Provisioning and cleanup use declarative commands; no proposed duplicate
     assignments are executed.
@@ -67,12 +68,71 @@ steps:
                 failed: 0
                 status: success
 
+  - name: 002b-get-all-role-pages
+    skipInputs: true
+    commands:
+      - name: 000-get-roles-page-size-1
+        outputFormat: json
+        run:
+          - get
+          - org
+          - system-account
+          - roles
+          - --system-account-id
+          - "{{ .vars.system_account_id }}"
+          - --page-size=1
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                "length(@)": 101
+                "length([?role_name=='Admin'])": 51
+                "length([?role_name=='Viewer'])": 50
+
+      - name: 001-list-roles-page-size-10
+        outputFormat: json
+        run:
+          - list
+          - org
+          - system-account
+          - roles
+          - --system-account-id
+          - "{{ .vars.system_account_id }}"
+          - --page-size=10
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                "length(@)": 101
+                "length([?role_name=='Admin'])": 51
+                "length([?role_name=='Viewer'])": 50
+
+      - name: 002-get-roles-page-size-101
+        outputFormat: json
+        run:
+          - get
+          - org
+          - system-account
+          - roles
+          - --system-account-id
+          - "{{ .vars.system_account_id }}"
+          - --page-size=101
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                "length(@)": 101
+                "length([?role_name=='Admin'])": 51
+                "length([?role_name=='Viewer'])": 50
+
   - name: 003-verify-101-role-boundary
     inputOverlayDirs:
       - overlays/001-config
     commands:
       - name: 000-plan-apply-original-101-role-manifest
         outputFormat: json
+        env:
+          KONGCTL_E2E_KONNECT_PAGE_SIZE: "3"
         run:
           - plan
           - -f
@@ -100,6 +160,8 @@ steps:
 
       - name: 001-plan-sync-original-101-role-manifest
         outputFormat: json
+        env:
+          KONGCTL_E2E_KONNECT_PAGE_SIZE: "1000"
         run:
           - plan
           - -f
@@ -164,6 +226,8 @@ steps:
     commands:
       - name: 000-plan-apply-original-100-role-manifest
         outputFormat: json
+        env:
+          KONGCTL_E2E_KONNECT_PAGE_SIZE: "3"
         run:
           - plan
           - -f
@@ -189,6 +253,8 @@ steps:
 
       - name: 001-plan-sync-original-100-role-manifest
         outputFormat: json
+        env:
+          KONGCTL_E2E_KONNECT_PAGE_SIZE: "1000"
         run:
           - plan
           - -f
@@ -249,6 +315,8 @@ steps:
     commands:
       - name: 000-plan-apply-original-99-role-manifest
         outputFormat: json
+        env:
+          KONGCTL_E2E_KONNECT_PAGE_SIZE: "3"
         run:
           - plan
           - -f
@@ -272,6 +340,8 @@ steps:
 
       - name: 001-plan-sync-original-99-role-manifest
         outputFormat: json
+        env:
+          KONGCTL_E2E_KONNECT_PAGE_SIZE: "1000"
         run:
           - plan
           - -f

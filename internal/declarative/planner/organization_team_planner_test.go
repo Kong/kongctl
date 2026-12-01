@@ -1110,7 +1110,10 @@ func TestOrganizationTeamRolePlanRecognizesAllPages(t *testing.T) {
 	}))
 	defer server.Close()
 	client := state.NewClient(state.ClientConfig{OrganizationTeamRolesAPI: &helpers.OrganizationTeamRolesAPIImpl{
-		BaseURL: server.URL, HTTPClient: server.Client(),
+		OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
+			BaseURL:    server.URL,
+			HTTPClient: server.Client(),
+		},
 	}})
 	for _, mode := range []PlanMode{PlanModeApply, PlanModeSync} {
 		t.Run(string(mode), func(t *testing.T) {
@@ -1199,11 +1202,17 @@ func TestOrganizationSystemAccountRolePlanRecognizesAllPages(t *testing.T) {
 }
 
 func (s *systemAccountRolesAPIStub) ListSystemAccountRolesPage(
-	ctx context.Context, accountID string, _, _ int64,
+	ctx context.Context, accountID string, pageSize, pageNumber int64,
 ) (*kkComps.AssignedRoleCollection, error) {
 	response, err := s.ListSystemAccountRoles(ctx, accountID, nil)
 	if err != nil || response == nil {
 		return nil, err
 	}
-	return response.AssignedRoleCollection, nil
+	collection := response.AssignedRoleCollection
+	if collection == nil {
+		return nil, nil
+	}
+	start := min((pageNumber-1)*pageSize, int64(len(collection.Data)))
+	end := min(start+pageSize, int64(len(collection.Data)))
+	return &kkComps.AssignedRoleCollection{Meta: collection.Meta, Data: collection.Data[start:end]}, nil
 }

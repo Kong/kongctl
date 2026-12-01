@@ -1,12 +1,15 @@
 package state
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
 	"testing"
+
+	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 
 	"github.com/kong/kongctl/internal/konnect/helpers"
 	"github.com/stretchr/testify/require"
@@ -53,7 +56,10 @@ func TestListOrganizationSystemAccountRolesPaginates(t *testing.T) {
 			}))
 			defer server.Close()
 			client := NewClient(ClientConfig{SystemAccountRolesAPI: &helpers.SystemAccountRolesAPIImpl{
-				BaseURL: server.URL, HTTPClient: server.Client(),
+				OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
+					BaseURL:    server.URL,
+					HTTPClient: server.Client(),
+				},
 			}})
 			roles, err := client.ListOrganizationSystemAccountRoles(t.Context(), "account-1")
 			require.NoError(t, err)
@@ -95,7 +101,10 @@ func TestListOrganizationSystemAccountRolesRejectsPartialResults(t *testing.T) {
 			}))
 			defer server.Close()
 			client := NewClient(ClientConfig{SystemAccountRolesAPI: &helpers.SystemAccountRolesAPIImpl{
-				BaseURL: server.URL, HTTPClient: server.Client(),
+				OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
+					BaseURL:    server.URL,
+					HTTPClient: server.Client(),
+				},
 			}})
 			roles, err := client.ListOrganizationSystemAccountRoles(t.Context(), "account-1")
 			require.Error(t, err)
@@ -104,4 +113,80 @@ func TestListOrganizationSystemAccountRolesRejectsPartialResults(t *testing.T) {
 			require.Equal(t, 2, calls)
 		})
 	}
+}
+
+func TestGetOrganizationSystemAccountRoleStopsAtMatch(t *testing.T) {
+	for _, tc := range []struct {
+		id    string
+		pages int
+		found bool
+	}{
+		{"role-0", 1, true}, {"role-100", 2, true}, {"absent", 2, false},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			calls := 0
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				page, err := strconv.Atoi(r.URL.Query().Get("page[number]"))
+				require.NoError(t, err)
+				require.Equal(t, "100", r.URL.Query().Get("page[size]"))
+				data := make([]kkComps.AssignedRole, 0)
+				for i := (page - 1) * 100; i < min(page*100, 101); i++ {
+					data = append(data, kkComps.AssignedRole{ID: new(fmt.Sprintf("role-%d", i))})
+				}
+				w.Header().Set("Content-Type", "application/json")
+				require.NoError(t, json.NewEncoder(w).Encode(kkComps.AssignedRoleCollection{
+					Data: data, Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 101}},
+				}))
+			}))
+			defer server.Close()
+			client := NewClient(ClientConfig{SystemAccountRolesAPI: &helpers.SystemAccountRolesAPIImpl{
+				OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
+					BaseURL: server.URL, HTTPClient: server.Client(),
+				},
+			}})
+			role, err := client.GetOrganizationSystemAccountRole(t.Context(), "account-1", tc.id)
+			require.NoError(t, err)
+			require.Equal(t, tc.pages, calls)
+			if tc.found {
+				require.NotNil(t, role)
+				require.Equal(t, tc.id, role.ID)
+				require.Equal(t, "account-1", role.SystemAccountID)
+			} else {
+				require.Nil(t, role)
+			}
+		})
+	}
+}
+
+type systemAccountRolePageFunc struct {
+	helpers.SystemAccountRolesAPI
+	fetch func(context.Context, string, int64, int64) (*kkComps.AssignedRoleCollection, error)
+}
+
+func (f systemAccountRolePageFunc) ListSystemAccountRolesPage(
+	ctx context.Context, id string, size, page int64,
+) (*kkComps.AssignedRoleCollection, error) {
+	return f.fetch(ctx, id, size, page)
+}
+
+func TestSystemAccountRoleLookupDoesNotReadFailedLaterPage(t *testing.T) {
+	client := NewClient(ClientConfig{SystemAccountRolePageSize: 1, SystemAccountRolesAPI: &systemAccountRolePageFunc{
+		fetch: func(_ context.Context, _ string, size, page int64) (*kkComps.AssignedRoleCollection, error) {
+			require.EqualValues(t, 1, size)
+			if page > 1 {
+				return nil, fmt.Errorf("later page unavailable")
+			}
+			return &kkComps.AssignedRoleCollection{
+				Data: []kkComps.AssignedRole{{ID: new("first")}},
+				Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 2}},
+			}, nil
+		},
+	}})
+	role, err := client.GetOrganizationSystemAccountRole(t.Context(), "account", "first")
+	require.NoError(t, err)
+	require.NotNil(t, role)
+	role, err = client.GetOrganizationSystemAccountRole(t.Context(), "account", "later")
+	require.ErrorContains(t, err, "later page unavailable")
+	require.Nil(t, role)
 }

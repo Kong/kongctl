@@ -797,7 +797,9 @@ func TestCollectOrganizationSystemAccountsFromTeamMemberships(t *testing.T) {
 
 	client := declstate.NewClient(declstate.ClientConfig{
 		SystemAccountAPI: &stubDumpSystemAccountAPI{
-			list: func(context.Context, kkOps.GetSystemAccountsRequest) (*kkOps.GetSystemAccountsResponse, error) {
+			list: func(
+				context.Context, kkOps.GetSystemAccountsRequest,
+			) (*kkOps.GetSystemAccountsResponse, error) {
 				return &kkOps.GetSystemAccountsResponse{
 					SystemAccountCollection: &kkComps.SystemAccountCollection{
 						Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
@@ -846,13 +848,11 @@ func TestCollectOrganizationSystemAccountsFromTeamMemberships(t *testing.T) {
 		},
 	})
 
-	got := collectOrganizationSystemAccountsFromTeamMemberships(
-		t.Context(),
-		nil,
-		client,
-		[]declresources.OrganizationTeamResource{{BaseResource: declresources.BaseResource{Ref: teamID}}},
+	got, err := collectOrganizationSystemAccountsFromTeamMemberships(
+		t.Context(), client,
+		[]declresources.OrganizationTeamResource{{BaseResource: declresources.BaseResource{Ref: teamID}}}, 100,
 	)
-
+	require.NoError(t, err)
 	require.Len(t, got, 1)
 	require.Equal(t, accountName, got[0].Ref)
 	require.Equal(t, accountName, got[0].Name)
@@ -890,7 +890,10 @@ func TestPopulateOrganizationTeamChildrenIncludesEveryRolePage(t *testing.T) {
 	defer server.Close()
 	client := declstate.NewClient(
 		declstate.ClientConfig{OrganizationTeamRolesAPI: &helpers.OrganizationTeamRolesAPIImpl{
-			BaseURL: server.URL, HTTPClient: server.Client(),
+			OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
+				BaseURL:    server.URL,
+				HTTPClient: server.Client(),
+			},
 		}},
 	)
 	teams := []declresources.OrganizationTeamResource{
@@ -944,8 +947,10 @@ func TestPopulateOrganizationTeamChildrenHonorsPageSize(t *testing.T) {
 			client := declstate.NewClient(
 				declstate.ClientConfig{
 					OrganizationTeamRolesAPI: &helpers.OrganizationTeamRolesAPIImpl{
-						BaseURL:    server.URL,
-						HTTPClient: server.Client(),
+						OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
+							BaseURL:    server.URL,
+							HTTPClient: server.Client(),
+						},
 					},
 				},
 			)
@@ -963,11 +968,73 @@ func TestPopulateOrganizationTeamChildrenHonorsPageSize(t *testing.T) {
 }
 
 func (s stubDumpSystemAccountRolesAPI) ListSystemAccountRolesPage(
-	ctx context.Context, accountID string, _, _ int64,
+	ctx context.Context, accountID string, pageSize, pageNumber int64,
 ) (*kkComps.AssignedRoleCollection, error) {
 	response, err := s.ListSystemAccountRoles(ctx, accountID, nil)
 	if err != nil || response == nil {
 		return nil, err
 	}
-	return response.AssignedRoleCollection, nil
+	collection := response.AssignedRoleCollection
+	if collection == nil {
+		return nil, nil
+	}
+	start := min((pageNumber-1)*pageSize, int64(len(collection.Data)))
+	end := min(start+pageSize, int64(len(collection.Data)))
+	return &kkComps.AssignedRoleCollection{Meta: collection.Meta, Data: collection.Data[start:end]}, nil
+}
+
+func TestSystemAccountDumpHonorsPageSizeAndReadsEveryRole(t *testing.T) {
+	for _, size := range []int{1, 10, 99, 100, 101, 1000} {
+		t.Run(strconv.Itoa(size), func(t *testing.T) {
+			requestSize := min(size, 100)
+			calls := 0
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				require.Equal(t, strconv.Itoa(requestSize), r.URL.Query().Get("page[size]"))
+				page, err := strconv.Atoi(r.URL.Query().Get("page[number]"))
+				require.NoError(t, err)
+				data := make([]kkComps.AssignedRole, 0)
+				for i := (page - 1) * requestSize; i < min(page*requestSize, 101); i++ {
+					data = append(data, kkComps.AssignedRole{ID: new(fmt.Sprintf("role-%d", i))})
+				}
+				w.Header().Set("Content-Type", "application/json")
+				require.NoError(t, json.NewEncoder(w).Encode(kkComps.AssignedRoleCollection{
+					Data: data,
+					Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 101}},
+				}))
+			}))
+			defer server.Close()
+			client := declstate.NewClient(declstate.ClientConfig{
+				SystemAccountAPI: &stubDumpSystemAccountAPI{list: func(
+					context.Context, kkOps.GetSystemAccountsRequest,
+				) (*kkOps.GetSystemAccountsResponse, error) {
+					return &kkOps.GetSystemAccountsResponse{SystemAccountCollection: &kkComps.SystemAccountCollection{
+						Data: []kkComps.SystemAccount{{ID: new("account-1"), Name: new("automation")}},
+						Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
+					}}, nil
+				}},
+				SystemAccountMembershipAPI: &stubDumpSystemAccountMembershipAPI{list: func(
+					context.Context, kkOps.GetSystemAccountsAccountIDTeamsRequest, ...kkOps.Option,
+				) (*kkOps.GetSystemAccountsAccountIDTeamsResponse, error) {
+					return &kkOps.GetSystemAccountsAccountIDTeamsResponse{TeamCollection: &kkComps.TeamCollection{
+						Data: []kkComps.Team{{ID: new("team-1")}}, Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
+					}}, nil
+				}},
+				SystemAccountRolesAPI: &helpers.SystemAccountRolesAPIImpl{
+					OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
+						BaseURL: server.URL, HTTPClient: server.Client(),
+					},
+				},
+			})
+			accounts, err := collectOrganizationSystemAccountsFromTeamMemberships(
+				t.Context(), client,
+				[]declresources.OrganizationTeamResource{{BaseResource: declresources.BaseResource{Ref: "team-1"}}},
+				int64(size),
+			)
+			require.NoError(t, err)
+			require.Len(t, accounts, 1)
+			require.Len(t, accounts[0].Roles, 101)
+			require.Equal(t, (101+requestSize-1)/requestSize, calls)
+		})
+	}
 }

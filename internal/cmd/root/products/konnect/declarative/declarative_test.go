@@ -3,6 +3,7 @@ package declarative
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -160,7 +161,7 @@ func TestCreateStateClientWiresAIGatewayConsumerGroupsAPI(t *testing.T) {
 		AIGatewayConsumerGroupsFactory: func() helpers.AIGatewayConsumerGroupsAPI {
 			return groupAPI
 		},
-	})
+	}, testDeclarativeConfig())
 
 	groups, err := client.ListAIGatewayConsumerGroups(context.Background(), "gateway-id")
 
@@ -1201,4 +1202,42 @@ func TestDisplayTextDiff_ShowsUnknownReferencesAsPending(t *testing.T) {
 
 	assert.Contains(t, out.String(), "default_application_auth_strategy_id: basic-auth (to be resolved)")
 	assert.NotContains(t, out.String(), "basic-auth → [unknown]")
+}
+
+func TestCreateStateClientHonorsSystemAccountRolePageSize(t *testing.T) {
+	for _, tc := range []struct {
+		name                          string
+		configured, environment, want int
+	}{
+		{"default", 0, 0, 10}, {"profile", 3, 0, 3}, {"environment", 0, 7, 7}, {"API cap", 1000, 0, 100},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.environment > 0 {
+				t.Setenv("KONGCTL_DEFAULT_KONNECT_PAGE_SIZE", fmt.Sprint(tc.environment))
+			}
+			cfg := testDeclarativeConfig()
+			if tc.configured > 0 {
+				cfg.Set(konnectcommon.RequestPageSizeConfigPath, tc.configured)
+			}
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				require.Equal(t, fmt.Sprint(tc.want), r.URL.Query().Get("page[size]"))
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(`{"data":[{"id":"role-1"}],"meta":{"page":{"total":1}}}`))
+			}))
+			defer server.Close()
+			client := createStateClient(&helpers.MockKonnectSDK{
+				CPAPIFactory: func() helpers.ControlPlaneAPI { return nil },
+				SystemAccountRolesFactory: func() helpers.SystemAccountRolesAPI {
+					return &helpers.SystemAccountRolesAPIImpl{
+						OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
+							BaseURL: server.URL, HTTPClient: server.Client(),
+						},
+					}
+				},
+			}, cfg)
+			roles, err := client.ListOrganizationSystemAccountRoles(t.Context(), "account-1")
+			require.NoError(t, err)
+			require.Len(t, roles, 1)
+		})
+	}
 }
