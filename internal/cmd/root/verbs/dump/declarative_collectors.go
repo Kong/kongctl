@@ -305,15 +305,11 @@ func collectOrganizationForDump(
 			return err
 		}
 		rs.Organization.Users = append(rs.Organization.Users, users...)
-		rs.Organization.SystemAccounts = append(
-			rs.Organization.SystemAccounts,
-			collectOrganizationSystemAccountsFromTeamMemberships(
-				ctx,
-				d.logger,
-				d.stateClient,
-				teams,
-			)...,
-		)
+		accounts, err := collectOrganizationSystemAccountsFromTeamMemberships(ctx, d.stateClient, teams, d.pageSize)
+		if err != nil {
+			return err
+		}
+		rs.Organization.SystemAccounts = append(rs.Organization.SystemAccounts, accounts...)
 	}
 	return nil
 }

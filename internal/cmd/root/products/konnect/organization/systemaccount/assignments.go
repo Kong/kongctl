@@ -151,7 +151,7 @@ func (h systemAccountAssignmentsHandler) run(args []string) error {
 
 	switch h.kind {
 	case systemAccountRolesCommandName:
-		roles, err := fetchSystemAccountRoles(helper, sdk.GetSystemAccountRolesAPI(), accountID)
+		roles, err := fetchSystemAccountRoles(helper, sdk.GetSystemAccountRolesAPI(), accountID, cfg)
 		if err != nil {
 			return err
 		}
@@ -190,20 +190,23 @@ func fetchSystemAccountRoles(
 	helper cmd.Helper,
 	roleAPI helpers.SystemAccountRolesAPI,
 	accountID string,
+	cfg config.Hook,
 ) ([]kkComps.AssignedRole, error) {
 	if roleAPI == nil {
 		return nil, fmt.Errorf("system account roles client is not available")
 	}
 
-	res, err := roleAPI.ListSystemAccountRoles(helper.GetContext(), accountID, nil)
+	roles, err := helpers.ListAllOrganizationSystemAccountRoles(
+		helper.GetContext(), roleAPI, accountID, common.ResolveRequestPageSize(cfg),
+	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
 		return nil, cmd.PrepareExecutionError("Failed to list system account roles", err, helper.GetCmd(), attrs...)
 	}
-	if res == nil || res.AssignedRoleCollection == nil {
-		return []kkComps.AssignedRole{}, nil
+	if roles == nil {
+		roles = []kkComps.AssignedRole{}
 	}
-	return res.AssignedRoleCollection.Data, nil
+	return roles, nil
 }
 
 func fetchSystemAccountTeams(

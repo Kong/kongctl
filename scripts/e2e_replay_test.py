@@ -705,6 +705,28 @@ class ReplayTest(unittest.TestCase):
         self.assertNotIn("PRIVATE", summary)
         self.assertEqual([{"name": "000-sync", "exit": 1}], json.loads(summary)["commands"])
 
+    def test_rejected_recording_reports_sanitized_http_errors_after_passing_cli(self):
+        directory = MODULE.ROOT / "test/e2e/scenarios/control-plane/get"
+        item = interaction()
+        item["response"].update(status=429, content_type="application/json")
+        candidate = {"schema_version": 2, "scenario": "control-plane/get",
+                     "inputs_sha256": MODULE.scenario_digest(directory),
+                     "source": {"kind": "recorded", "commit": "a" * 40,
+                                "run_url": "https://github.com/Kong/kongctl/actions/runs/123"},
+                     "interactions": [item]}
+        engine = MODULE.Replay(candidate)
+        output = "--- PASS: Test_Scenarios; raw kpat_PRIVATE"
+        with self.assertRaisesRegex(ValueError, "candidate not published") as rejected:
+            MODULE.validate_recorded_candidate(candidate, directory, "control-plane/get", engine, output)
+        message = str(rejected.exception)
+        self.assertIn('"status":429', message)
+        self.assertIn("/v2/control-planes", message)
+        self.assertNotIn("PRIVATE", message)
+        item["response"]["body"] = {"message": "kpat_PRIVATE"}
+        with self.assertRaises(ValueError) as unsafe:
+            MODULE.validate_recorded_candidate(candidate, directory, "control-plane/get", engine, output)
+        self.assertNotIn("PRIVATE", str(unsafe.exception))
+
     def test_supported_scenarios_have_local_dependencies(self):
         for scenario in MODULE.SCENARIOS:
             with self.subTest(scenario=scenario):
@@ -721,7 +743,7 @@ class ReplayTest(unittest.TestCase):
         self.assertIn("KONGCTL_E2E_MATRIX_ORG: ${{ needs.build.outputs.recording_org }}", workflow)
         for scenario in MODULE.SCENARIOS:
             expected = "kongctl-acceptance" if scenario in MODULE.USER_SCENARIOS else "kongctl-acceptance-3"
-            if scenario == "dump/portal-owned":
+            if scenario in {"dump/portal-owned", "dump/organization-teams"}:
                 expected = "kongctl-acceptance-2"
             self.assertEqual(expected, MODULE.recording_org(scenario))
         self.assertIn("cancel-in-progress: false", workflow)
@@ -880,6 +902,38 @@ class ReplayTest(unittest.TestCase):
                 self.assertEqual(path, request["path"])
         request = MODULE.request_key("global", "GET", "/v3/users?email=fixture%40example.test", b"")
         self.assertEqual([["email", "fixture@example.test"]], request["query"])
+
+    def test_recording_paces_posts_without_delaying_reads_or_replay(self):
+        response = MagicMock(status=200)
+        response.getheader.return_value = "application/json"
+        response.read.return_value = b'{"data":[]}'
+        connection = MagicMock()
+        connection.getresponse.return_value = response
+        engine = MODULE.Replay(token="private-credential")
+        clock = [10.0]
+        def sleep(delay):
+            clock[0] += delay
+        with (patch.object(MODULE.http.client, "HTTPSConnection", return_value=connection),
+              patch.object(MODULE.time, "monotonic", side_effect=lambda: clock[0]),
+              patch.object(MODULE.time, "sleep", side_effect=sleep) as waiting):
+            engine.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            waiting.assert_not_called()
+            engine.exchange("us.api.konghq.com", "GET", "/v3/apis", b"")
+            waiting.assert_not_called()
+            clock[0] += 0.25
+            engine.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            waiting.assert_called_once_with(0.75)
+            clock[0] += 2.0
+            engine.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            self.assertEqual(1, waiting.call_count)
+        replay = MODULE.Replay({"interactions": engine.interactions})
+        with patch.object(MODULE.time, "sleep") as waiting:
+            replay.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            replay.exchange("us.api.konghq.com", "GET", "/v3/apis", b"")
+            replay.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            replay.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            waiting.assert_not_called()
+        replay.verify()
 
     def test_recording_forwards_with_private_pat_but_only_saves_sanitized_data(self):
         response = MagicMock(status=201)

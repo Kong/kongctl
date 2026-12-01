@@ -1,0 +1,410 @@
+baseInputsPath: testdata
+
+env:
+  KONGCTL_LOG_LEVEL: info
+
+test:
+  assignedEnvironment: kongctl-acceptance
+  info: >-
+    Create 101 direct system account role assignments across 51 APIs, exceeding
+    the assigned-role endpoint's 100-item maximum page size. Get and list use
+    page sizes 1, 10 and 101 (capped at 100). Apply and sync plans use configured
+    sizes 3 and 1000, and must recognize every original assignment. Repeat
+    at exactly 100 and 99 assignments to cover both sides of the boundary.
+    Provisioning and cleanup use declarative commands; no proposed duplicate
+    assignments are executed.
+
+vars:
+  systemAccountName: e2e-sa-role-pagination
+
+steps:
+  - name: 000-reset-org
+    skipInputs: true
+    commands:
+      - resetOrg: true
+
+  - name: 001-create-system-account
+    skipInputs: true
+    commands:
+      - name: 000-create-system-account
+        create:
+          resource: system-account
+          payload:
+            inline:
+              name: "{{ .vars.systemAccountName }}"
+              description: System account for assigned-role pagination E2E
+          recordVar:
+            name: system_account_id
+            responsePath: id
+
+  - name: 002-apply-101-roles
+    inputOverlayDirs:
+      - overlays/001-config
+    commands:
+      - name: 000-apply
+        timeout: 3m
+        maxConcurrency: 1
+        outputFormat: json
+        run:
+          - apply
+          - -f
+          - "{{ .workdir }}"
+          - --auto-approve
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 152
+                by_action.CREATE: 152
+          - select: >-
+              plan.changes[?resource_type=='organization_system_account_role']
+            expect:
+              fields:
+                "length(@)": 101
+          - select: summary
+            expect:
+              fields:
+                applied: 152
+                failed: 0
+                status: success
+
+  - name: 002b-get-all-role-pages
+    skipInputs: true
+    commands:
+      - name: 000-get-roles-page-size-1
+        outputFormat: json
+        run:
+          - get
+          - org
+          - system-account
+          - roles
+          - --system-account-id
+          - "{{ .vars.system_account_id }}"
+          - --page-size=1
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                "length(@)": 101
+                "length([?role_name=='Admin'])": 51
+                "length([?role_name=='Viewer'])": 50
+
+      - name: 001-list-roles-page-size-10
+        outputFormat: json
+        run:
+          - list
+          - org
+          - system-account
+          - roles
+          - --system-account-id
+          - "{{ .vars.system_account_id }}"
+          - --page-size=10
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                "length(@)": 101
+                "length([?role_name=='Admin'])": 51
+                "length([?role_name=='Viewer'])": 50
+
+      - name: 002-get-roles-page-size-101
+        outputFormat: json
+        run:
+          - get
+          - org
+          - system-account
+          - roles
+          - --system-account-id
+          - "{{ .vars.system_account_id }}"
+          - --page-size=101
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                "length(@)": 101
+                "length([?role_name=='Admin'])": 51
+                "length([?role_name=='Viewer'])": 50
+
+  - name: 003-verify-101-role-boundary
+    inputOverlayDirs:
+      - overlays/001-config
+    commands:
+      - name: 000-plan-apply-original-101-role-manifest
+        outputFormat: json
+        env:
+          KONGCTL_E2E_KONNECT_PAGE_SIZE: "3"
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - -f
+          - "{{ .workdir }}/roles-99.yaml"
+          - -f
+          - "{{ .workdir }}/role-100.yaml"
+          - -f
+          - "{{ .workdir }}/role-101.yaml"
+          - --mode=apply
+        assertions:
+          - select: metadata
+            expect:
+              fields:
+                mode: apply
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+          - select: changes
+            expect:
+              fields:
+                "length(@)": 0
+
+      - name: 001-plan-sync-original-101-role-manifest
+        outputFormat: json
+        env:
+          KONGCTL_E2E_KONNECT_PAGE_SIZE: "1000"
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - -f
+          - "{{ .workdir }}/roles-99.yaml"
+          - -f
+          - "{{ .workdir }}/role-100.yaml"
+          - -f
+          - "{{ .workdir }}/role-101.yaml"
+          - --mode=sync
+        assertions:
+          - select: metadata
+            expect:
+              fields:
+                mode: sync
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+          - select: changes
+            expect:
+              fields:
+                "length(@)": 0
+
+  - name: 004-sync-100-roles
+    inputOverlayDirs:
+      - overlays/001-config
+    commands:
+      - name: 000-remove-one-role
+        outputFormat: json
+        run:
+          - sync
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - -f
+          - "{{ .workdir }}/roles-99.yaml"
+          - -f
+          - "{{ .workdir }}/role-100.yaml"
+          - --auto-approve
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.DELETE: 1
+          - select: >-
+              plan.changes[?resource_type=='organization_system_account_role']
+            expect:
+              fields:
+                "length(@)": 1
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+                status: success
+
+  - name: 005-verify-100-role-boundary
+    inputOverlayDirs:
+      - overlays/001-config
+    commands:
+      - name: 000-plan-apply-original-100-role-manifest
+        outputFormat: json
+        env:
+          KONGCTL_E2E_KONNECT_PAGE_SIZE: "3"
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - -f
+          - "{{ .workdir }}/roles-99.yaml"
+          - -f
+          - "{{ .workdir }}/role-100.yaml"
+          - --mode=apply
+        assertions:
+          - select: metadata
+            expect:
+              fields:
+                mode: apply
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+          - select: changes
+            expect:
+              fields:
+                "length(@)": 0
+
+      - name: 001-plan-sync-original-100-role-manifest
+        outputFormat: json
+        env:
+          KONGCTL_E2E_KONNECT_PAGE_SIZE: "1000"
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - -f
+          - "{{ .workdir }}/roles-99.yaml"
+          - -f
+          - "{{ .workdir }}/role-100.yaml"
+          - --mode=sync
+        assertions:
+          - select: metadata
+            expect:
+              fields:
+                mode: sync
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+          - select: changes
+            expect:
+              fields:
+                "length(@)": 0
+
+  - name: 006-sync-99-roles
+    inputOverlayDirs:
+      - overlays/001-config
+    commands:
+      - name: 000-remove-one-role
+        outputFormat: json
+        run:
+          - sync
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - -f
+          - "{{ .workdir }}/roles-99.yaml"
+          - --auto-approve
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.DELETE: 1
+          - select: >-
+              plan.changes[?resource_type=='organization_system_account_role']
+            expect:
+              fields:
+                "length(@)": 1
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+                status: success
+
+  - name: 007-verify-99-role-boundary
+    inputOverlayDirs:
+      - overlays/001-config
+    commands:
+      - name: 000-plan-apply-original-99-role-manifest
+        outputFormat: json
+        env:
+          KONGCTL_E2E_KONNECT_PAGE_SIZE: "3"
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - -f
+          - "{{ .workdir }}/roles-99.yaml"
+          - --mode=apply
+        assertions:
+          - select: metadata
+            expect:
+              fields:
+                mode: apply
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+          - select: changes
+            expect:
+              fields:
+                "length(@)": 0
+
+      - name: 001-plan-sync-original-99-role-manifest
+        outputFormat: json
+        env:
+          KONGCTL_E2E_KONNECT_PAGE_SIZE: "1000"
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - -f
+          - "{{ .workdir }}/roles-99.yaml"
+          - --mode=sync
+        assertions:
+          - select: metadata
+            expect:
+              fields:
+                mode: sync
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+          - select: changes
+            expect:
+              fields:
+                "length(@)": 0
+
+  - name: 008-delete-cleanup
+    inputOverlayDirs:
+      - overlays/001-config
+    commands:
+      - name: 000-remove-remaining-roles
+        timeout: 3m
+        maxConcurrency: 1
+        outputFormat: json
+        run:
+          - sync
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - --auto-approve
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 99
+                by_action.DELETE: 99
+          - select: summary
+            expect:
+              fields:
+                applied: 99
+                failed: 0
+                status: success
+
+      - name: 001-delete-managed-apis
+        outputFormat: json
+        run:
+          - delete
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - --auto-approve
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 51
+                by_action.DELETE: 51
+          - select: summary
+            expect:
+              fields:
+                applied: 51
+                failed: 0
+                status: success

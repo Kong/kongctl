@@ -26,6 +26,8 @@ import (
 
 // ClientConfig contains all the API interfaces needed by the state client
 type ClientConfig struct {
+	// SystemAccountRolePageSize controls assigned-role reads; nonpositive values use the internal pagination default.
+	SystemAccountRolePageSize         int64
 	AICostAPI                         *AICostAPI
 	IdentityPrincipalKeysAPI          helpers.IdentityPrincipalKeysAPI
 	IdentityGroupKeysAPI              helpers.IdentityGroupKeysAPI
@@ -125,6 +127,7 @@ type ClientConfig struct {
 
 // Client wraps Konnect SDK for state management
 type Client struct {
+	systemAccountRolePageSize         int64
 	Cost                              *AICostAPI
 	identityPrincipalKeysAPI          helpers.IdentityPrincipalKeysAPI
 	identityGroupKeysAPI              helpers.IdentityGroupKeysAPI
@@ -224,10 +227,16 @@ type Client struct {
 
 // NewClient creates a new state client with the provided configuration
 func NewClient(config ClientConfig) *Client {
+	const defaultSystemAccountRolePageSize int64 = 100
+	rolePageSize := config.SystemAccountRolePageSize
+	if rolePageSize <= 0 {
+		rolePageSize = defaultSystemAccountRolePageSize
+	}
 	if config.IdentityAuthServerClientsAPI == nil && config.IdentityAuthServerClientAPI != nil {
 		config.IdentityAuthServerClientsAPI = config.IdentityAuthServerClientAPI
 	}
 	return &Client{
+		systemAccountRolePageSize:         rolePageSize,
 		Cost:                              config.AICostAPI,
 		identityStaticVaultCredentialsAPI: config.IdentityStaticVaultCredentialsAPI,
 
@@ -5891,11 +5900,18 @@ func (c *Client) ListOrganizationSystemAccountRoles(
 	ctx context.Context,
 	accountID string,
 ) ([]OrganizationSystemAccountRole, error) {
+	return c.ListOrganizationSystemAccountRolesWithPageSize(ctx, accountID, c.systemAccountRolePageSize)
+}
+
+// ListOrganizationSystemAccountRolesWithPageSize honors the requested page size.
+func (c *Client) ListOrganizationSystemAccountRolesWithPageSize(
+	ctx context.Context, accountID string, pageSize int64,
+) ([]OrganizationSystemAccountRole, error) {
 	if err := ValidateAPIClient(c.systemAccountRolesAPI, "system account roles API"); err != nil {
 		return nil, err
 	}
 
-	resp, err := c.systemAccountRolesAPI.ListSystemAccountRoles(ctx, accountID, nil)
+	assignedRoles, err := helpers.ListAllOrganizationSystemAccountRoles(ctx, c.systemAccountRolesAPI, accountID, pageSize)
 	if err != nil {
 		return nil, WrapAPIError(err, "list organization system account roles", &ErrorWrapperOptions{
 			ResourceType: string(resources.ResourceTypeOrganizationSystemAccountRole),
@@ -5903,24 +5919,45 @@ func (c *Client) ListOrganizationSystemAccountRoles(
 			UseEnhanced:  true,
 		})
 	}
-	if resp == nil || resp.AssignedRoleCollection == nil {
-		return []OrganizationSystemAccountRole{}, nil
-	}
-	roles := make([]OrganizationSystemAccountRole, 0, len(resp.AssignedRoleCollection.Data))
-	for _, r := range resp.AssignedRoleCollection.Data {
-		role := OrganizationSystemAccountRole{
-			ID:              getString(r.ID),
-			RoleName:        getString(r.RoleName),
-			EntityID:        getString(r.EntityID),
-			EntityTypeName:  getString(r.EntityTypeName),
-			SystemAccountID: accountID,
-		}
-		if r.EntityRegion != nil {
-			role.EntityRegion = string(*r.EntityRegion)
-		}
-		roles = append(roles, role)
+	roles := make([]OrganizationSystemAccountRole, 0, len(assignedRoles))
+	for _, r := range assignedRoles {
+		roles = append(roles, organizationSystemAccountRoleFromSDK(accountID, r))
 	}
 	return roles, nil
+}
+
+func organizationSystemAccountRoleFromSDK(accountID string, r kkComps.AssignedRole) OrganizationSystemAccountRole {
+	role := OrganizationSystemAccountRole{
+		ID:              getString(r.ID),
+		RoleName:        getString(r.RoleName),
+		EntityID:        getString(r.EntityID),
+		EntityTypeName:  getString(r.EntityTypeName),
+		SystemAccountID: accountID,
+	}
+	if r.EntityRegion != nil {
+		role.EntityRegion = string(*r.EntityRegion)
+	}
+	return role
+}
+
+// GetOrganizationSystemAccountRole stops reading once the assignment is found.
+func (c *Client) GetOrganizationSystemAccountRole(
+	ctx context.Context, accountID, roleID string,
+) (*OrganizationSystemAccountRole, error) {
+	if err := ValidateAPIClient(c.systemAccountRolesAPI, "system account roles API"); err != nil {
+		return nil, err
+	}
+	role, err := helpers.FindOrganizationSystemAccountRole(
+		ctx, c.systemAccountRolesAPI, accountID, roleID, c.systemAccountRolePageSize,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("find organization system account role: %w", err)
+	}
+	if role == nil {
+		return nil, nil
+	}
+	result := organizationSystemAccountRoleFromSDK(accountID, *role)
+	return &result, nil
 }
 
 // AssignOrganizationSystemAccountRole assigns a role to an organization system account.

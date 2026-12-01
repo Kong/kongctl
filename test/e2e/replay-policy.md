@@ -59,8 +59,8 @@ The enabled subset is `control-plane/get`, `control-plane/apply`,
 [teams-replay]: https://github.com/Kong/kongctl/actions/runs/43497341414
 [email-record]: https://github.com/Kong/kongctl/actions/runs/41902479438
 [email-replay]: https://github.com/Kong/kongctl/actions/runs/41906254635
-[org-dump-record]: https://github.com/Kong/kongctl/actions/runs/43527056354
-[org-dump-replay]: https://github.com/Kong/kongctl/actions/runs/43528255273
+[org-dump-record]: https://github.com/Kong/kongctl/actions/runs/46579960130
+[org-dump-replay]: https://github.com/Kong/kongctl/actions/runs/46580772116
 [portal-dump-record]: https://github.com/Kong/kongctl/actions/runs/41902154025
 [portal-dump-replay]: https://github.com/Kong/kongctl/actions/runs/41906245119
 [user-assign-record]: https://github.com/Kong/kongctl/actions/runs/43512577589
@@ -121,11 +121,14 @@ the existing organization lock, and before/after resets. It needs neither a
 local PAT nor a new organization. Recordings of the six organization-user
 scenarios use `kongctl-acceptance`. Live runs can distribute them across all
 acceptance shards, which each have the required users and email variables.
-`dump/portal-owned` records on
-acceptance-2, matching its successful live shard; acceptance-3 supplies a
-default auth-strategy ID that fails reconstruction after this scenario's
-reset. Other recordings use acceptance-3.
+Both dump scenarios record on acceptance-2 with its configured lookup users.
+For `dump/portal-owned`, acceptance-3 supplies a default auth-strategy ID that
+fails reconstruction after the scenario's reset. Other recordings use
+acceptance-3.
 The selected environment, credentials, and lock always refer to the same org.
+The recording proxy spaces POST request starts by at least one second to avoid
+bursts against the shared live write quota. It still captures every response
+and rejects redirects, rate limits and transient failures; replay is unpaced.
 After pushing the scenario changes, record the complete scenario
 and replay it three times in the separate network-isolated job (replace
 both placeholders):
