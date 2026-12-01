@@ -36,12 +36,15 @@ for that run to finish; active environments are never preempted.
 
 ## Run now and recover
 
-A human with repository Maintain or Admin access can request pending main
-validation immediately:
+With repository Maintain or Admin access and an authenticated GitHub CLI,
+you can request pending main validation from a local checkout:
 
 ```sh
-gh workflow run e2e-main-debounce.yaml --repo Kong/kongctl --ref main
+make run-e2e-main
 ```
+
+Use `make status-e2e-main` to see recent scheduler runs. Open a run's URL to
+see the scheduler decision and any deferral reason in its job summary.
 
 Run-now respects PR priority, existing reservations and already validated
 revisions. A deferred manual request remains eligible for 15-minute retries.
