@@ -90,7 +90,8 @@ Reviewed phases are bound to the exact candidate SHA-256:
 | 437-449 | Final reset resource inventory |
 
 The bulk pagination bootstrap uses `maxConcurrency: 1` to keep its creation
-order deterministic. Its 153 writes have a three-minute command budget.
+order deterministic. Its 153 writes have a five-minute command budget to allow recording-only
+POST pacing.
 Those requests, all pagination reads and both single-assignment deletions
 remain strictly ordered. Every phase is bounded to one command; parent
 creation, repeated-target order and read-before-delete dependencies remain
