@@ -1,4 +1,4 @@
-name: Release / Konnect SDK Prerelease Preview
+name: Release / Konnect SDK Prerelease
 
 on:
   #schedule:
