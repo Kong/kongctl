@@ -80,7 +80,7 @@ func TestObservedCLITimeoutKeepsRetryPolicy(t *testing.T) {
 	d := newScenarioDiagnostics(filepath.Join(t.TempDir(), "scenario-diagnostics.json"), "all/scenario.yaml")
 	d.begin("sync", "sync-all")
 	cli := &harness.CLI{BinPath: "/bin/sh", Env: os.Environ()}
-	res, err := runCLIWithRetry(cli, "sync-all", Retry{}, []string{"-c", "exec sleep 10"}, nil,
+	res, err := runCLIWithRetry(cli, "sync-all", "", Retry{}, []string{"-c", "exec sleep 10"}, nil,
 		20*time.Millisecond, d, nil)
 	if err == nil || !res.TimedOut {
 		t.Fatalf("expected timeout, got %+v, %v", res, err)
@@ -129,7 +129,7 @@ func TestObservedCLIRetryPreservesBothAttempts(t *testing.T) {
 		"-c", `if [ -e "$1" ]; then exit 0; fi; touch "$1"; echo transient >&2; exit 1`,
 		"retry-test", filepath.Join(dir, "attempted"),
 	}
-	res, err := runCLIWithRetry(cli, "read-resource", Retry{
+	res, err := runCLIWithRetry(cli, "read-resource", "", Retry{
 		Attempts: 2, Interval: "1ms", MaxInterval: "1ms", Only: []string{"transient"},
 	}, args, nil, time.Second, d, nil)
 	if err != nil || res.ExitCode != 0 {
