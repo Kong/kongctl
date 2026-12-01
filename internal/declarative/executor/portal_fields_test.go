@@ -33,10 +33,6 @@ func TestPortalMissingFieldsSavedPlanMapping(t *testing.T) {
     "features": {
       "ai_search": {
         "enabled": false
-      },
-      "mcp_server": {
-        "enabled": true,
-        "write_operations_enabled": false
       }
     }
   }
@@ -49,8 +45,8 @@ func TestPortalMissingFieldsSavedPlanMapping(t *testing.T) {
 	require.Equal(t, create.Ai, update.Ai)
 	require.True(t, *update.Ai.Enabled)
 	require.False(t, *update.Ai.Features.AiSearch.Enabled)
-	require.True(t, *update.Ai.Features.McpServer.Enabled)
-	require.False(t, *update.Ai.Features.McpServer.WriteOperationsEnabled)
+	require.Nil(t, update.Ai.Features.McpServer.Enabled)
+	require.Nil(t, update.Ai.Features.McpServer.WriteOperationsEnabled)
 }
 
 func TestNavigationSavedPlanReplacement(t *testing.T) {

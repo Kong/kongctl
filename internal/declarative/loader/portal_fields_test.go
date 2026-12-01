@@ -21,9 +21,6 @@ func TestPortalNewFieldsRoundTrip(t *testing.T) {
     features:
       ai_search:
         enabled: false
-      mcp_server:
-        enabled: true
-        write_operations_enabled: false
   customization:
     ref: appearance
     theme:
@@ -58,7 +55,7 @@ func TestPortalNewFieldsRoundTrip(t *testing.T) {
 	require.True(t, *nav.Groups[0].Links[0].Expanded)
 	require.True(t, *rs.Portals[0].Ai.Enabled)
 	require.False(t, *rs.Portals[0].Ai.Features.AiSearch.Enabled)
-	require.False(t, *rs.Portals[0].Ai.Features.McpServer.WriteOperationsEnabled)
+	require.Nil(t, rs.Portals[0].Ai.Features.McpServer.Enabled)
 	require.Equal(t, kkComps.BorderRadiusSharp, *rs.PortalCustomizations[0].Theme.BorderRadius)
 	require.Equal(
 		t,
@@ -81,5 +78,20 @@ func TestNavigationCollectionScope(t *testing.T) {
 			collection != "",
 			rs.SyncScope.ChildInScope(resources.ResourceTypePortal, "portal", resources.ResourceTypePortalNavigation),
 		)
+	}
+}
+
+func TestLoaderRejectsPortalMCPBlock(t *testing.T) {
+	for _, block := range []string{"{}", "null", "{enabled: false}", "{write_operations_enabled: false}"} {
+		input := `portals:
+- ref: portal
+  name: Portal
+  ai:
+    enabled: true
+    features:
+      ai_search: {enabled: false}
+      mcp_server: ` + block + "\n"
+		_, err := New().LoadFile(writeLoaderTestFile(t, input))
+		require.ErrorContains(t, err, "ai.features.mcp_server is not supported declaratively")
 	}
 }

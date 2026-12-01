@@ -57,9 +57,6 @@ portals:
       features:
         ai_search:
           enabled: true
-        mcp_server:
-          enabled: true
-          write_operations_enabled: false
     navigations:
       - ref: portal-customization-guides
         name: Guides

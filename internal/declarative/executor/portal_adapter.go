@@ -123,6 +123,20 @@ func (p *PortalAdapter) Create(ctx context.Context, req kkComps.CreatePortal,
 func (p *PortalAdapter) Update(ctx context.Context, id string, req kkComps.UpdatePortal,
 	namespace string, _ *ExecutionContext,
 ) (string, error) {
+	if req.Ai != nil {
+		current, err := p.client.GetPortalAI(ctx, id)
+		if err != nil {
+			return "", err
+		}
+		if err := fieldcontracts.ValidatePortalAITransition(req.Ai, *current); err != nil {
+			return "", err
+		}
+		mcp := current.Features.McpServer
+		if mcp.Enabled == nil || mcp.WriteOperationsEnabled == nil {
+			return "", fmt.Errorf("cannot update ai: current MCP settings are unknown")
+		}
+		req.Ai.Features.McpServer = mcp
+	}
 	resp, err := p.client.UpdatePortal(ctx, id, req, namespace)
 	if err != nil {
 		return "", err
@@ -196,9 +210,5 @@ func mapPortalAI(value any) (*kkComps.AISettings, error) {
 	if err != nil {
 		return nil, fmt.Errorf("encode portal ai: %w", err)
 	}
-	var ai kkComps.AISettings
-	if err := json.Unmarshal(data, &ai); err != nil {
-		return nil, fmt.Errorf("decode portal ai: %w", err)
-	}
-	return &ai, nil
+	return fieldcontracts.DecodePortalAI(data)
 }

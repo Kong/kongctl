@@ -1458,9 +1458,6 @@ portals:
      features:
        ai_search:
          enabled: boolean
-       mcp_server:
-         enabled: boolean
-         write_operations_enabled: boolean
    auto_approve_developers: boolean (default: false)
    auto_approve_applications: boolean (default: false)
    labels: object [string]string
@@ -1733,15 +1730,15 @@ navigations only when their collection is in scope. Use `navigations: []`
 to clear a portal's navigation collection during sync. Omit the collection
 to leave it unmanaged. `dump` includes navigation groups and nested links.
 
-Portal `ai` settings use the SDK's `AISettings` object, including
-`features.ai_search.enabled`, `features.mcp_server.enabled`, and
-`features.mcp_server.write_operations_enabled`. Omit `ai` to leave these
-settings unmanaged. When `ai.enabled` is false, the API resets feature
-toggles to false; declare those toggles as false as well.
+Portal `ai` configuration supports `enabled` and
+`features.ai_search.enabled`. Both booleans must be explicitly supplied when
+`ai` is declared. Omit `ai` to leave AI settings unmanaged. AI search cannot
+be enabled when the top-level AI toggle is false.
 
-Enabling the Portal MCP server also requires Portal Connected Apps to be
-enabled. For a new Portal, first create it with
-`ai.features.mcp_server.enabled: false`, enable its Connected Apps
-configuration, then apply the desired AI settings with MCP enabled.
-Connected Apps configuration is a separate Kong Identity API operation;
-setting `ai` does not configure that prerequisite automatically.
+`ai.features.mcp_server` is rejected, including empty and null blocks.
+Portal MCP depends on Connected Apps configuration and is not managed by
+this declarative interface. Plans and dumps omit the MCP block. Creation
+uses the API's disabled MCP defaults; updates preserve the Portal's current
+MCP settings after a fresh detail read. Disabling top-level AI is rejected
+when it would reset enabled MCP settings, or when current MCP settings
+cannot be verified. This guard is checked both during planning and execution.

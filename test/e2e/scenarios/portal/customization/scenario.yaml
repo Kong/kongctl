@@ -66,8 +66,7 @@ steps:
               fields:
                 enabled: true
                 features.ai_search.enabled: true
-                features.mcp_server.enabled: false
-                features.mcp_server.write_operations_enabled: false
+                contains(keys(features), 'mcp_server'): false
           - select: changes[?resource_type=='portal_navigation'] | [0].fields
             expect:
               fields:
@@ -106,11 +105,9 @@ steps:
           - get
           - portal
           - '{{ .vars.portalRef }}'
-        recordVars:
-          - name: portalID
-            responsePath: id
-          - name: portalURL
-            responsePath: join('://', ['https', default_domain])
+        recordVar:
+          name: portalID
+          responsePath: id
       - name: 003-verify-portal-ai
         outputFormat: json
         run:
@@ -123,8 +120,6 @@ steps:
               fields:
                 enabled: true
                 features.ai_search.enabled: true
-                features.mcp_server.enabled: false
-                features.mcp_server.write_operations_enabled: false
       - name: 004-verify-customization
         outputFormat: json
         run:
@@ -168,75 +163,6 @@ steps:
                 groups[0].links[0].children[0].children[0].text: API keys
                 groups[0].links[1].external: true
                 groups[0].links[1].text: Support
-    inputOverlayDirs:
-      - overlays/001-bootstrap-without-mcp
-  - name: 001-enable-mcp-after-connected-apps
-    commands:
-      - name: 000-enable-connected-apps
-        outputFormat: json
-        run:
-          - api
-          - patch
-          - /v1/connected-apps/portals/{{ .vars.portalID }}
-          - enabled:=true
-          - default_url={{ .vars.portalURL }}
-        assertions:
-          - expect:
-              fields:
-                domain: portal
-          - select: portal.id
-            expect:
-              fields:
-                '@': '{{ .vars.portalID }}'
-      - name: 001-plan-enable-mcp
-        outputFormat: disable
-        stdoutFile: "{{ .workdir }}/plan-enable-mcp.json"
-        run:
-          - plan
-          - -f
-          - '{{ .workdir }}/config.yaml'
-          - --mode
-          - apply
-        assertions:
-          - select: summary
-            expect:
-              fields:
-                total_changes: 1
-                by_action.UPDATE: 1
-          - select: changes[?resource_type=='portal'] | [0].fields.ai
-            expect:
-              fields:
-                enabled: true
-                features.ai_search.enabled: true
-                features.mcp_server.enabled: true
-                features.mcp_server.write_operations_enabled: false
-      - name: 002-apply-enable-mcp
-        outputFormat: json
-        run:
-          - apply
-          - --plan
-          - '{{ .workdir }}/plan-enable-mcp.json'
-          - --auto-approve
-        assertions:
-          - select: summary
-            expect:
-              fields:
-                applied: 1
-                failed: 0
-      - name: 003-verify-enabled-mcp
-        outputFormat: json
-        run:
-          - api
-          - get
-          - /v3/portals/{{ .vars.portalID }}
-        assertions:
-          - select: ai
-            expect:
-              fields:
-                enabled: true
-                features.ai_search.enabled: true
-                features.mcp_server.enabled: true
-                features.mcp_server.write_operations_enabled: false
   - name: 002-verify-no-op
     commands:
       - name: 000-plan-no-op
@@ -299,8 +225,7 @@ steps:
               fields:
                 enabled: true
                 features.ai_search.enabled: false
-                features.mcp_server.enabled: true
-                features.mcp_server.write_operations_enabled: true
+                contains(keys(features), 'mcp_server'): false
           - select: changes[?resource_type=='portal_navigation'] | [0].fields
             expect:
               fields:
@@ -346,8 +271,6 @@ steps:
               fields:
                 enabled: true
                 features.ai_search.enabled: false
-                features.mcp_server.enabled: true
-                features.mcp_server.write_operations_enabled: true
       - name: 003-verify-updated-customization
         outputFormat: json
         run:
@@ -423,8 +346,7 @@ steps:
               fields:
                 enabled: true
                 features.ai_search.enabled: false
-                features.mcp_server.enabled: true
-                features.mcp_server.write_operations_enabled: true
+                contains(keys(features), 'mcp_server'): false
           - select: portals[?name=='{{ .vars.portalRef }}'] | [0].customization
             expect:
               fields:
@@ -603,8 +525,6 @@ steps:
               fields:
                 enabled: true
                 features.ai_search.enabled: false
-                features.mcp_server.enabled: true
-                features.mcp_server.write_operations_enabled: true
       - name: 003-verify-navigation-retained
         outputFormat: json
         run:
@@ -719,8 +639,7 @@ steps:
               fields:
                 enabled: false
                 features.ai_search.enabled: false
-                features.mcp_server.enabled: false
-                features.mcp_server.write_operations_enabled: false
+                contains(keys(features), 'mcp_server'): false
         stdoutFile: "{{ .workdir }}/plan-sync.json"
       - name: 001-apply-saved-sync-plan
         outputFormat: json
@@ -747,8 +666,6 @@ steps:
               fields:
                 enabled: false
                 features.ai_search.enabled: false
-                features.mcp_server.enabled: false
-                features.mcp_server.write_operations_enabled: false
       - name: 003-plan-after-disable-no-op
         outputFormat: json
         run:
@@ -762,6 +679,19 @@ steps:
             expect:
               fields:
                 total_changes: 0
+  - name: 009-reject-mcp-configuration
+    inputOverlayDirs:
+      - overlays/009-reject-mcp
+    commands:
+      - name: 000-reject-explicit-mcp-block
+        run:
+          - plan
+          - -f
+          - '{{ .workdir }}/config.yaml'
+          - --mode
+          - apply
+        expectFailure:
+          contains: ai.features.mcp_server is not supported declaratively
   - name: 010-delete-cleanup
     inputOverlayDirs:
       - overlays/009-disable-ai
