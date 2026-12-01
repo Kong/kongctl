@@ -169,4 +169,5 @@ replay match failures and cassette maintenance effort as well as speed.
 Do not add unordered interaction groups until an actual eligible scenario
 needs them. Do not add resource-specific emulation handlers. Do not change
 main's full live validation or refresh weighted-sharding data with replay
-timings. The experiment deliberately publishes no `e2e-metrics-*` artifacts.
+timings. The **E2E cassettes** workflow deliberately publishes no
+`e2e-metrics-*` artifacts.
