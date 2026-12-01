@@ -197,7 +197,10 @@ jobs:
           esac
           if [ -n "$SOURCE_RUN" ]; then
             args=(--cassette .e2e-artifacts/replay-candidate/candidate-cassette.json)
-            ordering="test/e2e/scenarios/$REPLAY_SCENARIO/replay/parallel-phases.json"
+            ordering="test/e2e/scenarios/$REPLAY_SCENARIO/replay/candidate-parallel-phases.json"
+            if [ ! -f "$ordering" ]; then
+              ordering="test/e2e/scenarios/$REPLAY_SCENARIO/replay/parallel-phases.json"
+            fi
             if [ -f "$ordering" ]; then args+=(--parallel-phases "$ordering"); fi
           fi
           for attempt in 1 2 3; do

@@ -1259,8 +1259,17 @@ class ReplayTest(unittest.TestCase):
             for status in [301, 429, 500]:
                 invalid = copy.deepcopy(cassette)
                 invalid["interactions"][0]["response"]["status"] = status
-                with self.subTest(status=status), self.assertRaises(ValueError):
+                invalid["interactions"][0]["response"]["body"] = {"token": "PRIVATE"}
+                with self.subTest(status=status), self.assertRaises(ValueError) as failure:
                     MODULE.validate_cassette(invalid, root)
+                diagnostic = json.loads(str(failure.exception).split("sanitized exchange: ")[1])
+                self.assertEqual({"interaction": 1, "method": "GET", "path": "/v2/control-planes",
+                                  "status": status}, diagnostic)
+                self.assertNotIn("PRIVATE", str(failure.exception))
+                invalid["interactions"][0]["request"]["path"] = "/v3/portals/kpat_PRIVATE"
+                with self.assertRaisesRegex(ValueError, "sensitive value") as failure:
+                    MODULE.validate_cassette(invalid, root)
+                self.assertNotIn("PRIVATE", str(failure.exception))
             (root / "scenario.yaml").write_text("baseInputsPath: testdata\nsteps: [{name: changed}]")
             with self.assertRaisesRegex(ValueError, "stale cassette"):
                 MODULE.validate_cassette(cassette, root)
