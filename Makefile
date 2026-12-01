@@ -354,6 +354,15 @@ reset-org:
 test-e2e-readiness:
 	node --test scripts/tests/test-e2e-readiness.cjs scripts/tests/test-e2e-main.cjs
 
+.PHONY: run-e2e-main status-e2e-main
+run-e2e-main:
+	gh workflow run e2e-main-debounce.yaml --repo Kong/kongctl --ref main
+
+status-e2e-main:
+	gh run list --repo Kong/kongctl --workflow e2e-main-debounce.yaml --branch main \
+		--limit 10 --json createdAt,displayTitle,status,conclusion,url \
+		--jq '.[] | [.createdAt, .displayTitle, .status, .conclusion, .url] | @tsv'
+
 .PHONY: authorize-e2e
 authorize-e2e:
 	@set -eu; \
