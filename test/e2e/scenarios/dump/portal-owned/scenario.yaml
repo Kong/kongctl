@@ -21,6 +21,7 @@ steps:
               fields:
                 mode: apply
       - name: 001-apply
+        # Keep parent-reference lookup counts deterministic for exact replay.
         run:
           - apply
           - -f
@@ -29,6 +30,7 @@ steps:
           - "{{ .workdir }}/apis.yaml"
           - -f
           - "{{ .workdir }}/auth-strategies.yaml"
+          - --max-concurrency=1
           - --auto-approve
         assertions:
           - select: plan.metadata
@@ -173,6 +175,7 @@ steps:
           - sync
           - -f
           - "{{ .workdir }}/dump.yaml"
+          - --max-concurrency=1
           - --auto-approve
         assertions:
           - select: plan.metadata
