@@ -1,4 +1,4 @@
-name: CI Test
+name: CI / Tests
 
 concurrency:
   # Run only for most recent commit in PRs but for all tags and commits on main

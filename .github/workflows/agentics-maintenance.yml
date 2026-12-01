@@ -35,7 +35,7 @@
 # Agentic maintenance docs:
 # https://github.github.com/gh-aw/reference/ephemerals/#manual-maintenance-operations
 #
-name: Agentic Maintenance
+name: Maintenance / Agentic Workflows
 
 on:
   schedule:

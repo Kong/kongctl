@@ -13,8 +13,8 @@ after the PR is out of draft and review comments are resolved.
 
 2. Approve the pending fork workflows in the PR.
 
-   This lets the normal unprivileged `Checks` and `CI Test` workflows run. The
-   readiness controller never automatically dispatches secret-backed E2E
+   This lets the unprivileged `CI / Checks` and `CI / Tests` workflows run.
+   The readiness controller never automatically dispatches secret-backed E2E
    for forks. Human readiness approval does not grant secrets to fork code.
 
 3. Confirm the exact PR head SHA that was reviewed.

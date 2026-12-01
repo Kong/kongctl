@@ -607,10 +607,10 @@ draft, has current-revision human approval or manual authorization, has no
 active changes requests or unresolved review threads, and its ordinary CI
 passes.
 
-`PREREQUISITES` in `scripts/e2e-readiness.cjs` explicitly selects the `CI Test`
-and `Checks` workflows. The latest PR run of each must succeed for the current
-head SHA. Add prerequisites there deliberately; never include `E2E Required` or
-the scenario suite, which would create a circular gate. The review-based path
+`PREREQUISITES` in `scripts/e2e-readiness.cjs` explicitly selects the `CI / Tests`
+and `CI / Checks` workflows. The latest PR run of each must succeed for the
+current head SHA. Adding `E2E Required` or the scenario suite as a
+prerequisite would create a circular gate. The review-based path
 respects GitHub's `reviewDecision` and requires at least one human with
 repository Maintain or Admin access to approve the current revision even when
 branch protection does not require reviews. Bot findings can block readiness
@@ -813,7 +813,7 @@ Returning to a previously validated equivalent requirement reuses its result.
 The controller alone writes the aggregate `E2E Required` PR merge gate.
 
 Readiness E2E validates the approved head SHA, not GitHub's synthetic merge
-commit. The ordinary `CI Test` workflow tests the PR merge snapshot, including
+commit. The ordinary `CI / Tests` workflow tests the PR merge snapshot, including
 the branch's controller/replay unit tests. Neither result guarantees E2E
 compatibility with later changes to the base branch. Update/rebase the PR
 for a new head revision or use merge-group validation when that integration

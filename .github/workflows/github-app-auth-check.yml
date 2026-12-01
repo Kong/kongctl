@@ -1,4 +1,4 @@
-name: Verify GitHub App authentication
+name: CI / GitHub App Auth
 
 on:
   workflow_dispatch: {}

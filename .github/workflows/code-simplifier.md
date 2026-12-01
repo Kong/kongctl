@@ -36,7 +36,7 @@ engine:
     service-account-id: svac_017oc62PsXm82aqHWzHYgjfM
     workspace-id: wrkspc_01G7dX83HGYMZDwLuJNPnA5T
 model: claude-opus-4-6
-name: Code Simplifier
+name: Maintenance / Code Simplifier
 source: githubnext/agentics/workflows/code-simplifier.md@eb7950f37d350af6fa09d19827c4883e72947221
 strict: true
 timeout-minutes: 30
