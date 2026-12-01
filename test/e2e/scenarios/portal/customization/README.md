@@ -30,12 +30,12 @@ Use the existing E2E profile/PAT setup described in the
 supported AI toggles are accepted and retained by the backend; entitlement or
 rollout restrictions should fail these assertions rather than skip them.
 
-## Replay refresh required
+## Refreshing replay coverage
 
-This scenario remains enabled in `test/e2e/replay-scenarios.json`. Its previous
-cassette is retained while the expanded scenario awaits a fresh recording.
-Normal replay checks will reject that stale cassette until it is replaced.
-Do not remove replay eligibility or edit its fingerprint manually.
+This scenario is enabled in `test/e2e/replay-scenarios.json`. When changing
+its inputs or assertions, retain the previous cassette while preparing a
+fresh recording. Normal replay checks reject stale cassettes until they are
+replaced. Do not remove replay eligibility or edit fingerprints manually.
 
 After pushing the scenario changes, run the existing recording workflow:
 
@@ -51,4 +51,4 @@ three isolated replays. Review and promote the sanitized candidate into
 `replay/cassette.json`, update the replay provenance notes, and include the
 run links in the PR. Follow the
 [refresh procedure](../../../replay-policy.md#refresh-existing-replay-coverage).
-The PR is incomplete until that refresh and validation pass.
+Scenario changes are incomplete until their refresh and validation pass.
