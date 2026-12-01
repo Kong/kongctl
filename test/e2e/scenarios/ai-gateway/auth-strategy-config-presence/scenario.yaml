@@ -1,5 +1,11 @@
 baseInputsPath: testdata
 
+test:
+  enabledByEnvVar: KONGCTL_E2E_RUN_OIDC_CONFIG_PRESENCE
+  info: >-
+    Temporarily opt-in while the OIDC upstream header server contract is
+    unresolved; see https://github.com/Kong/kongctl/issues/2893.
+
 env:
   KONGCTL_LOG_LEVEL: info
 
