@@ -58,7 +58,7 @@ func (p *Planner) planPortalCustomizationsChanges(
 			current, err := p.client.GetPortalCustomization(ctx, portalID)
 			if err != nil {
 				// If portal customization API is not configured, skip processing
-				if strings.Contains(err.Error(), "portal customization API not configured") {
+				if state.IsAPIClientError(err) {
 					continue
 				}
 				// If we can't fetch current state, plan the update anyway
@@ -2729,7 +2729,7 @@ func (p *Planner) planPortalEmailTemplatesChanges(
 	if portalID != "" {
 		templates, err := p.client.ListPortalCustomEmailTemplates(ctx, portalID)
 		if err != nil {
-			if strings.Contains(err.Error(), "portal emails API") && strings.Contains(err.Error(), "not configured") {
+			if state.IsAPIClientError(err) {
 				return nil
 			}
 			if !strings.Contains(err.Error(), "not found") {
@@ -3173,7 +3173,7 @@ func (p *Planner) planPortalPagesChanges(
 		if err != nil {
 			// If portal page API is not configured, skip processing
 			// This happens in tests or when portal pages feature is not available
-			if strings.Contains(err.Error(), "portal page API not configured") {
+			if state.IsAPIClientError(err) {
 				// In sync mode with no desired pages, this is OK - nothing to delete
 				if plan.Metadata.Mode == PlanModeSync && len(desired) == 0 {
 					return nil
@@ -3704,7 +3704,7 @@ func (p *Planner) planPortalSnippetsChanges(
 		snippets, err := p.client.ListPortalSnippets(ctx, portalID)
 		if err != nil {
 			// If portal snippet API is not configured, skip processing
-			if strings.Contains(err.Error(), "portal snippet API not configured") {
+			if state.IsAPIClientError(err) {
 				// In sync mode with no desired snippets, this is OK - nothing to delete
 				if plan.Metadata.Mode == PlanModeSync && len(desired) == 0 {
 					return nil
@@ -4039,7 +4039,7 @@ func (p *Planner) planPortalTeamsChanges(
 		teams, err := p.listPortalTeams(ctx, portalID)
 		if err != nil {
 			// If portal team API is not configured, skip processing
-			if strings.Contains(err.Error(), "portal team API not configured") {
+			if state.IsAPIClientError(err) {
 				return nil
 			}
 			return fmt.Errorf("failed to list existing portal teams for portal %s: %w", portalID, err)
@@ -4694,7 +4694,7 @@ func (p *Planner) planPortalTeamRolesChanges(
 		teams, err := p.listPortalTeams(ctx, portalID)
 		if err != nil {
 			// If portal team API is not configured, skip processing
-			if strings.Contains(err.Error(), "portal team API not configured") {
+			if state.IsAPIClientError(err) {
 				return nil
 			}
 			return fmt.Errorf("failed to list existing portal teams for portal %s: %w", portalID, err)

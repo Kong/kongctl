@@ -48,7 +48,7 @@ func (p *authStrategyPlannerImpl) PlanChanges(ctx context.Context, plannerCtx *C
 	currentStrategies, err := p.planner.listManagedAuthStrategies(ctx, namespaceFilter)
 	if err != nil {
 		// If app auth client is not configured, skip auth strategy planning
-		if err.Error() == "AppAuth client not configured" {
+		if state.IsAPIClientError(err) {
 			return nil
 		}
 		return fmt.Errorf("failed to list current auth strategies: %w", err)

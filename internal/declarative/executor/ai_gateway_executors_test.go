@@ -164,7 +164,7 @@ func TestExecutorAIGatewayConsumerGroupDispatch(t *testing.T) {
 			switch {
 			case tc.unresolvedGateway:
 				assert.ErrorContains(t, err, "failed to resolve AI Gateway reference")
-				assert.ErrorContains(t, err, "AI Gateway API not configured")
+				assert.ErrorContains(t, err, "AI Gateway API client not configured")
 				assert.Empty(t, id)
 				assert.Equal(t, resources.UnknownReferenceID, change.References[planner.FieldAIGatewayID].ID)
 			case tc.failAt != "":

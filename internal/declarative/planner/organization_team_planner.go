@@ -51,7 +51,7 @@ func (t *OrganizationTeamPlannerImpl) PlanChanges(ctx context.Context, plannerCt
 		currentTeams, err = t.planner.listManagedOrganizationTeams(ctx, namespaceFilter)
 		if err != nil {
 			// If team client is not configured, skip team planning
-			if err.Error() == "organization team API client not configured" {
+			if state.IsAPIClientError(err) {
 				return nil
 			}
 			return fmt.Errorf("failed to list current organization teams in namespace %s: %w", namespace, err)

@@ -54,7 +54,7 @@ func (p *portalPlannerImpl) PlanChanges(ctx context.Context, plannerCtx *Config,
 		currentPortals, err = p.planner.listManagedPortals(ctx, namespaceFilter)
 		if err != nil {
 			// If portal client is not configured, skip portal planning
-			if err.Error() == "Portal client not configured" {
+			if state.IsAPIClientError(err) {
 				return nil
 			}
 			return fmt.Errorf("failed to list current portals in namespace %s: %w", namespace, err)
@@ -181,7 +181,7 @@ func (p *portalPlannerImpl) planPortalDeletes(
 		var err error
 		currentPortals, err = p.GetClient().ListManagedPortals(ctx, namespaceFilter)
 		if err != nil {
-			if err.Error() == "Portal client not configured" {
+			if state.IsAPIClientError(err) {
 				return nil
 			}
 			return fmt.Errorf("failed to list current portals in namespace %s: %w", namespace, err)
