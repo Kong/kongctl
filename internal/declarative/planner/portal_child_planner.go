@@ -2729,7 +2729,7 @@ func (p *Planner) planPortalEmailTemplatesChanges(
 	if portalID != "" {
 		templates, err := p.client.ListPortalCustomEmailTemplates(ctx, portalID)
 		if err != nil {
-			if state.IsAPIClientError(err) {
+			if state.IsAPIClientError(err) && len(desired) == 0 {
 				return nil
 			}
 			if !strings.Contains(err.Error(), "not found") {
@@ -4038,8 +4038,8 @@ func (p *Planner) planPortalTeamsChanges(
 	if portalID != "" {
 		teams, err := p.listPortalTeams(ctx, portalID)
 		if err != nil {
-			// If portal team API is not configured, skip processing
-			if state.IsAPIClientError(err) {
+			// Skip an unconfigured client only when no teams are declared.
+			if state.IsAPIClientError(err) && len(desired) == 0 {
 				return nil
 			}
 			return fmt.Errorf("failed to list existing portal teams for portal %s: %w", portalID, err)
@@ -4693,10 +4693,6 @@ func (p *Planner) planPortalTeamRolesChanges(
 	if portalID != "" {
 		teams, err := p.listPortalTeams(ctx, portalID)
 		if err != nil {
-			// If portal team API is not configured, skip processing
-			if state.IsAPIClientError(err) {
-				return nil
-			}
 			return fmt.Errorf("failed to list existing portal teams for portal %s: %w", portalID, err)
 		}
 		for _, team := range teams {
