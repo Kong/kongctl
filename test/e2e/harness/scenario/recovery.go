@@ -91,6 +91,22 @@ func recoverScenario(mode RecoveryMode, run func(int) error, reset func() error)
 func RunWithRecovery(t *testing.T, path string, beta BetaMode, mode RecoveryMode) (Maturity, error) {
 	t.Helper()
 	var maturity Maturity
+	if os.Getenv("KONGCTL_E2E_NATIVE_RERUN") == "1" {
+		s, err := Load(path)
+		if err != nil {
+			return "", err
+		}
+		preflight, err := preflightScenario(s, beta)
+		if err != nil {
+			return "", err
+		}
+		if preflight.SkipReason != "" {
+			t.Skip(preflight.SkipReason)
+		}
+		if err := resetForRecovery(t, path); err != nil {
+			return preflight.Maturity, &RecoveryBlockedError{Cause: fmt.Errorf("native rerun reset failed: %w", err)}
+		}
+	}
 	r, runErr := recoverScenario(mode, func(attempt int) error {
 		var err error
 		skipped := false

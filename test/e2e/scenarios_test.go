@@ -3,9 +3,11 @@
 package e2e
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -99,6 +101,26 @@ func Test_Scenarios(t *testing.T) {
 	}
 	if err := writeWeightedScenarioReport(os.Getenv("KONGCTL_E2E_ARTIFACTS_DIR"), scenarios, selectionConfig); err != nil {
 		t.Logf("WARNING: sharding comparison unavailable (allocation %s): %v", allocation.ID, err)
+	}
+
+	// Allocation is always computed before applying native-rerun evidence.
+	if os.Getenv("KONGCTL_E2E_ALLOCATION_ONLY") == "1" {
+		return
+	}
+	if retainedPath := os.Getenv("KONGCTL_E2E_RETAINED"); retainedPath != "" {
+		data, err := os.ReadFile(retainedPath)
+		if err != nil {
+			t.Fatalf("read retained scenario evidence: %v", err)
+		}
+		var retained map[string]json.RawMessage
+		if err := json.Unmarshal(data, &retained); err != nil {
+			t.Fatalf("parse retained scenario evidence: %v", err)
+		}
+		selected, err = outstandingScenarios(selected, retained)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("Retained %d terminal scenario results from prior workflow attempts", len(retained))
 	}
 
 	// Lets a compact-mode caller (test/e2e/cmd/scenariorunner) learn the selected
@@ -203,4 +225,16 @@ func loadScenarioShard() (scenarioShard, error) {
 		Index:   index,
 		Total:   total,
 	}, nil
+}
+
+func outstandingScenarios(selected []string, retained map[string]json.RawMessage) ([]string, error) {
+	for path := range retained {
+		if !slices.ContainsFunc(selected, func(p string) bool { return normalizeScenarioPath(p) == path }) {
+			return nil, fmt.Errorf("retained scenario %q is outside original assignment", path)
+		}
+	}
+	return slices.DeleteFunc(slices.Clone(selected), func(p string) bool {
+		_, found := retained[normalizeScenarioPath(p)]
+		return found
+	}), nil
 }

@@ -1444,3 +1444,25 @@ trace IDs. Summaries distinguish first-pass success, recovered scenarios,
 exhausted retries, and reset failures. A recovered scenario continues to all
 unstarted scenarios; a final failure retains fail-fast behavior. Beta
 advisory behavior is retained, except recovery cleanup failure is blocking.
+
+### Native failed-job reruns
+
+Authorized GitHub failed-job reruns compute the original routed shard assignment
+before selecting outstanding scenarios. Compatible terminal passes, authorized
+skips, and advisory beta failures are retained from earlier attempts of the same
+run. Failed and never-started scenarios execute again with a fresh organization
+reset, including the scenario's configured reset regions. The local
+`KONGCTL_E2E_SCENARIO` filter is independent of this mechanism.
+
+Reuse requires matching checkout SHA, run, environment, organization, feature
+and beta policy, routing, allocation, and full shard assignment. Missing or
+incompatible evidence causes full-shard execution. Interrupted attempts may
+contribute completed top-level scenario results from their raw logs; incomplete
+scenario or nested attempt events cannot authorize reuse.
+
+Each attempt preserves the full `assigned-scenarios.txt`, `resume-context.json`,
+and `retained-results.json` with source attempt numbers. `scenario-results.txt`
+contains the effective union of retained and executed results in their original
+categories, so the existing coverage verifier checks the full assignment.
+`run.log` and duration fields describe work executed in the current attempt;
+prior artifacts remain available to inspect original failures.

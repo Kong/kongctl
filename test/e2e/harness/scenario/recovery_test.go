@@ -232,3 +232,16 @@ steps:
 		})
 	}
 }
+
+func TestNativeRerunRequiresCleanState(t *testing.T) {
+	t.Setenv("KONGCTL_E2E_NATIVE_RERUN", "1")
+	t.Setenv("KONGCTL_E2E_RESET", "0")
+	path := filepath.Join(t.TempDir(), "scenario.yaml")
+	if err := os.WriteFile(path, []byte("test:\n  maturity: beta\nsteps: []\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, err := RunWithRecovery(t, path, BetaModeWarn, RecoveryOff)
+	if !IsRecoveryBlocked(err) || !strings.Contains(err.Error(), "native rerun reset failed") {
+		t.Fatalf("unclean native rerun must block even advisory beta scenarios: %v", err)
+	}
+}
