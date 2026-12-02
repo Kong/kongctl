@@ -1,40 +1,15 @@
 #!/usr/bin/env bash
 
 e2e_extract_go_results() {
-  local run_log="$1"
-  local status="$2"
-  local output_file="$3"
-
-  sed -n "s/^[[:space:]]*--- ${status}: Test_Scenarios\/\(.*\/scenario\.yaml\) (.*/\1/p" "${run_log}" |
-    sed 's#^test/e2e/scenarios/##' |
-    sed 's#^scenarios/##' |
-    sort -u >"${output_file}"
+  local parser
+  parser="$(dirname "${BASH_SOURCE[0]}")/../../../../scripts/e2e_terminal_results.py"
+  python3 "${parser}" go-results "$1" "$2" >"$3"
 }
 
 e2e_extract_beta_failures() {
-  local artifacts_dir="$1"
-  local output_file="$2"
-  local failures_dir="${artifacts_dir}/beta-failures"
-  local record
-
-  : >"${output_file}"
-  if [ ! -d "${failures_dir}" ]; then
-    return 0
-  fi
-
-  while IFS= read -r record; do
-    jq -er '
-      select(
-        (.scenario | type == "string" and length > 0) and
-        .maturity == "beta" and
-        .mode == "warn" and
-        (.error | type == "string" and length > 0)
-      ) |
-      .scenario
-    ' "${record}" >>"${output_file}"
-  done < <(find "${failures_dir}" -name failure.json -type f | sort)
-
-  sort -u "${output_file}" -o "${output_file}"
+  local parser
+  parser="$(dirname "${BASH_SOURCE[0]}")/../../../../scripts/e2e_terminal_results.py"
+  python3 "${parser}" beta-failures "$1" >"$2"
 }
 
 e2e_subtract_results() {

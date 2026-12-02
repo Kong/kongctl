@@ -1,10 +1,13 @@
 """Native reruns retain only compatible terminal results and verify the union."""
+import contextlib
+import io
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import e2e_resume as resume
 
@@ -43,8 +46,52 @@ class ResumeTests(unittest.TestCase):
         return root
 
     def prepare(self):
-        resume.prepare(self.current, self.previous, self.routing, self.env)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            resume.prepare(self.current, self.previous, self.routing, self.env)
+        self.last_output = output.getvalue()
         return json.loads((self.current / "retained-results.json").read_text())
+
+    def test_optional_endpoint_overrides_allow_initial_and_native_attempts(self):
+        for key in ("KONGCTL_E2E_KONNECT_BASE_URL", "KONGCTL_E2E_KONNECT_BASE_AUTH_URL"):
+            self.env.pop(key)
+        self.env["KONGCTL_E2E_KONNECT_ENV"] = "tech"
+        self.env["GITHUB_RUN_ATTEMPT"] = "1"
+        self.assertEqual({}, self.prepare())
+        self.assertTrue((self.current / "resume-context.json").exists())
+        self.prior()
+        self.env["GITHUB_RUN_ATTEMPT"] = "2"
+        self.assertEqual([self.paths[0]], list(self.prepare()))
+
+    def test_unusable_current_identity_assignment_or_routing_falls_back(self):
+        self.prior()
+        for key in (*resume.REQUIRED_CONTEXT_ENV, "GITHUB_RUN_ATTEMPT"):
+            with self.subTest(key=key):
+                saved = self.env.pop(key)
+                self.assertEqual({}, self.prepare())
+                self.assertIn("[current shard identity and allocation]", self.last_output)
+                self.env[key] = saved
+        self.env["GITHUB_RUN_ATTEMPT"] = "not-numeric"
+        self.assertEqual({}, self.prepare())
+        self.env["GITHUB_RUN_ATTEMPT"] = "2"
+        for path in (self.routing, self.current / "assigned-scenarios.txt"):
+            saved = path.read_bytes()
+            path.unlink()
+            self.assertEqual({}, self.prepare())
+            self.assertIn("FileNotFoundError", self.last_output)
+            path.write_bytes(saved)
+
+    def test_fallback_diagnostics_identify_artifact_and_validation(self):
+        prior = self.prior()
+        context = json.loads((prior / "resume-context.json").read_text())
+        context["routing"] = "different"
+        resume.write(prior / "resume-context.json", context)
+        self.assertEqual({}, self.prepare())
+        self.assertIn(str(prior), self.last_output)
+        self.assertIn("prior context mismatch: routing", self.last_output)
+        with patch.object(resume, "read_prior_attempt", side_effect=RuntimeError("unexpected bug")):
+            with self.assertRaisesRegex(RuntimeError, "unexpected bug"):
+                self.prepare()
 
     def test_early_failfast_keeps_pass_and_runs_failure_and_unstarted(self):
         self.prior()

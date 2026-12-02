@@ -6,14 +6,17 @@ import argparse
 import hashlib
 import json
 import os
-import re
 from pathlib import Path
+
+from e2e_terminal_results import terminal_events, beta_failure_scenarios
 
 CATEGORIES = ("passed", "failed", "skipped", "beta_failed")
 # Include policy and feature gates so an authorized skip cannot hide newly enabled work.
-CONTEXT_ENV = (
+REQUIRED_CONTEXT_ENV = (
     "GITHUB_RUN_ID", "KONGCTL_E2E_CHECKOUT_SHA", "KONGCTL_E2E_KONNECT_ENV",
     "KONGCTL_E2E_MATRIX_ORG", "KONGCTL_E2E_SHARD_INDEX", "KONGCTL_E2E_SHARD_TOTAL",
+)
+CONTEXT_ENV = REQUIRED_CONTEXT_ENV + (
     "KONGCTL_E2E_KONNECT_BASE_URL", "KONGCTL_E2E_KONNECT_BASE_AUTH_URL",
     "KONGCTL_E2E_BETA_MODE", "KONGCTL_E2E_ORGS_JSON", "KONGCTL_E2E_SCENARIO_RETRY",
     "KONGCTL_E2E_RUN_PORTAL_APPLICATIONS", "KONGCTL_E2E_RUN_PORTAL_IDENTITY_PROVIDERS",
@@ -29,7 +32,7 @@ def digest(path):
 
 
 def context(root, routing, environ):
-    if any(not environ.get(key) for key in CONTEXT_ENV[:7]):
+    if any(not environ.get(key) for key in REQUIRED_CONTEXT_ENV):
         raise ValueError("missing workflow identity")
     return {"schema_version": 1, "environment": {key: environ.get(key, "") for key in CONTEXT_ENV},
             "files": {name: digest(root / name) for name in
@@ -83,62 +86,70 @@ def interrupted_results(root, assigned):
     # top-level scenario subtests are terminal; attempt/step events are ignored.
     groups = {key: [] for key in CATEGORIES}
     categories = {"PASS": "passed", "FAIL": "failed", "SKIP": "skipped"}
-    for line in (root / "run.log").read_text().splitlines():
-        match = re.fullmatch(r"\s*--- (PASS|FAIL|SKIP): Test_Scenarios/(.+/scenario\.yaml) \(.*\)", line)
-        if match:
-            path = match[2].removeprefix("test/e2e/scenarios/").removeprefix("scenarios/")
-            if path not in assigned or any(path in paths for paths in groups.values()):
-                raise ValueError("ambiguous interrupted terminal results")
-            groups[categories[match[1]]].append(path)
-    for path in (root / "beta-failures").rglob("failure.json"):
-        record = json.loads(path.read_text())
-        scenario = record["scenario"]
-        if record["maturity"] != "beta" or record["mode"] != "warn" or not record["error"]:
-            raise ValueError("invalid beta evidence")
+    for status, path in terminal_events(root / "run.log"):
+        if path not in assigned or any(path in paths for paths in groups.values()):
+            raise ValueError("ambiguous interrupted terminal results")
+        groups[categories[status]].append(path)
+    for scenario in beta_failure_scenarios(root):
         if scenario in groups["passed"]:
             groups["passed"].remove(scenario)
             groups["beta_failed"].append(scenario)
     return groups
 
 
+def read_prior_attempt(prior, current, routing, environ, assigned, attempt):
+    """Validate one artifact's identity, terminal results, and provenance."""
+    stored = json.loads((prior / "resume-context.json").read_text())
+    actual = context(prior, routing, environ)
+    for component, expected in current.items():
+        if not isinstance(stored, dict) or stored.get(component) != expected:
+            raise ValueError(f"prior context mismatch: {component}")
+        if actual[component] != expected:
+            raise ValueError(f"prior artifact content mismatch: {component}")
+    artifact = next(part for part in prior.parts if part.startswith("e2e-artifacts-"))
+    number = int(artifact.removeprefix(f"e2e-artifacts-{environ['GITHUB_RUN_ID']}-")
+                 .removesuffix(f"-{environ['KONGCTL_E2E_MATRIX_ORG']}"))
+    if (prior / "scenario-results.txt").exists():
+        headers, groups = results(prior / "scenario-results.txt", assigned)
+        if int(headers["run_attempt"]) != number or headers["org_name"] != environ["KONGCTL_E2E_MATRIX_ORG"]:
+            raise ValueError("result identity mismatch")
+    else:
+        groups = interrupted_results(prior, assigned)
+    expected_name = (f"e2e-artifacts-{environ['GITHUB_RUN_ID']}-{number}-"
+                     f"{environ['KONGCTL_E2E_MATRIX_ORG']}")
+    if not 0 < number < attempt or expected_name not in prior.parts:
+        raise ValueError("incompatible prior attempt identity")
+    provenance = {}
+    if (prior / "retained-results.json").exists():
+        provenance = json.loads((prior / "retained-results.json").read_text())
+        if not isinstance(provenance, dict):
+            raise ValueError("invalid retained provenance map")
+        for scenario, record in provenance.items():
+            if (not isinstance(record, dict) or type(record.get("source_attempt")) is not int or
+                    record["category"] not in ("passed", "skipped", "beta_failed") or
+                    scenario not in assigned or not 0 < record["source_attempt"] < number):
+                raise ValueError("invalid retained provenance")
+            # An interrupted step has no effective result file yet.
+            if (prior / "scenario-results.txt").exists() and scenario not in groups[record["category"]]:
+                raise ValueError("retained provenance disagrees with effective results")
+    return number, groups, provenance
+
+
 def prepare(root, previous, routing, environ):
-    current = context(root, routing, environ)
-    write(root / "resume-context.json", current)
-    assigned, retained = assignment(root), {}
-    attempt = int(environ["GITHUB_RUN_ATTEMPT"])
+    retained, assigned = {}, None
+    stage = "current shard identity and allocation"
     try:
+        current = context(root, routing, environ)
+        assigned = assignment(root)
+        attempt = int(environ["GITHUB_RUN_ATTEMPT"])
+        if attempt < 1:
+            raise ValueError("invalid workflow attempt")
+        write(root / "resume-context.json", current)
         records = []
         for path in previous.rglob("resume-context.json"):
-            prior = path.parent
-            if json.loads(path.read_text()) != current or context(prior, routing, environ) != current:
-                raise ValueError("incompatible prior shard context")
-            artifact = next(part for part in prior.parts if part.startswith("e2e-artifacts-"))
-            number = int(artifact.removeprefix(f"e2e-artifacts-{environ['GITHUB_RUN_ID']}-")
-                         .removesuffix(f"-{environ['KONGCTL_E2E_MATRIX_ORG']}"))
-            if (prior / "scenario-results.txt").exists():
-                headers, groups = results(prior / "scenario-results.txt", assigned)
-                if int(headers["run_attempt"]) != number or headers["org_name"] != environ["KONGCTL_E2E_MATRIX_ORG"]:
-                    raise ValueError("result identity mismatch")
-            else:
-                groups = interrupted_results(prior, assigned)
-            expected_name = (f"e2e-artifacts-{environ['GITHUB_RUN_ID']}-{number}-"
-                             f"{environ['KONGCTL_E2E_MATRIX_ORG']}")
-            if not 0 < number < attempt or expected_name not in prior.parts:
-                raise ValueError("incompatible prior attempt identity")
-            provenance = {}
-            if (prior / "retained-results.json").exists():
-                provenance = json.loads((prior / "retained-results.json").read_text())
-                if not isinstance(provenance, dict):
-                    raise ValueError("invalid retained provenance map")
-                for scenario, record in provenance.items():
-                    if (not isinstance(record, dict) or type(record.get("source_attempt")) is not int or
-                            record["category"] not in ("passed", "skipped", "beta_failed") or
-                            scenario not in assigned or not 0 < record["source_attempt"] < number):
-                        raise ValueError("invalid retained provenance")
-                    # An interrupted step has no effective result file yet.
-                    if (prior / "scenario-results.txt").exists() and scenario not in groups[record["category"]]:
-                        raise ValueError("retained provenance disagrees with effective results")
-            records.append((number, groups, provenance))
+            stage = f"prior artifact {path.parent}"
+            records.append(read_prior_attempt(path.parent, current, routing, environ, assigned, attempt))
+        stage = "cross-attempt coverage and provenance"
         if len({number for number, _, _ in records}) != len(records):
             raise ValueError("ambiguous prior attempt")
         # Newer terminal failures supersede older successes. Absent paths may
@@ -149,15 +160,15 @@ def prepare(root, previous, routing, environ):
                     retained.pop(scenario, None)
                     if category != "failed":
                         retained[scenario] = provenance.get(scenario, {"category": category, "source_attempt": number})
-        # Artifacts without identity evidence are deliberately unusable.
-        if any(not (p.parent / "resume-context.json").exists()
-               for p in previous.rglob("assigned-scenarios.txt")):
-            raise ValueError("prior artifact lacks identity evidence")
+        for path in previous.rglob("assigned-scenarios.txt"):
+            if not (path.parent / "resume-context.json").exists():
+                raise ValueError(f"prior artifact lacks identity evidence: {path.parent}")
     except (OSError, ValueError, KeyError, TypeError, StopIteration) as error:
-        print(f"Full-shard fallback: {error}")
+        print(f"Full-shard fallback [{stage}]: {type(error).__name__}: {error}")
         retained = {}
     write(root / "retained-results.json", retained)
-    print(f"Retained {len(retained)} of {len(assigned)} assigned scenarios")
+    count = len(assigned) if assigned is not None else "unknown"
+    print(f"Retained {len(retained)} of {count} assigned scenarios")
 
 
 def merge(root, files, exit_code):

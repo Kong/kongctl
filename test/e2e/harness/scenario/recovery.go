@@ -59,8 +59,23 @@ func IsRecoveryBlocked(err error) bool {
 	return errors.As(err, &blocked)
 }
 
-func recoverScenario(mode RecoveryMode, run func(int) error, reset func() error) (recoveryResult, error) {
-	r := recoveryResult{Mode: mode, Outcome: "first_pass"}
+// Mode governs automatic retry after a failure. Native reruns require a clean
+// organization before execution in every mode, including report and off.
+type scenarioRunPolicy struct {
+	Mode        RecoveryMode
+	NativeRerun bool
+}
+
+func recoverScenario(
+	policy scenarioRunPolicy, run func(int) error, reset func(string) error,
+) (recoveryResult, error) {
+	r := recoveryResult{Mode: policy.Mode, Outcome: "first_pass"}
+	if policy.NativeRerun {
+		if err := reset("native_rerun"); err != nil {
+			r.Outcome, r.ResetError = "reset_failed", err.Error()
+			return r, &RecoveryBlockedError{Cause: fmt.Errorf("native rerun reset failed: %w", err)}
+		}
+	}
 	first := run(1)
 	if first == nil {
 		return r, nil
@@ -70,10 +85,10 @@ func recoverScenario(mode RecoveryMode, run func(int) error, reset func() error)
 	if !IsRecoveryBlocked(first) && errors.As(first, &failure) {
 		r.Eligible, r.Class = true, failure.Class
 	}
-	if !r.Eligible || mode != RecoveryActive {
+	if !r.Eligible || policy.Mode != RecoveryActive {
 		return r, first
 	}
-	if err := reset(); err != nil {
+	if err := reset("scenario_recovery"); err != nil {
 		r.Outcome, r.ResetError = "reset_failed", err.Error()
 		return r, &RecoveryBlockedError{Cause: fmt.Errorf("recovery reset failed: %w (first failure: %w)", err, first)}
 	}
@@ -87,32 +102,28 @@ func recoverScenario(mode RecoveryMode, run func(int) error, reset func() error)
 
 // RunWithRecovery keeps attempt errors out of testing.T until recovery finishes.
 // Each attempt has separate artifacts and completes its registered cleanups
-// before another reset or attempt is allowed to start.
+// before another reset or attempt is allowed to start. Mode controls automatic
+// retries; KONGCTL_E2E_NATIVE_RERUN additionally requires a pre-attempt reset.
 func RunWithRecovery(t *testing.T, path string, beta BetaMode, mode RecoveryMode) (Maturity, error) {
 	t.Helper()
-	var maturity Maturity
-	if os.Getenv("KONGCTL_E2E_NATIVE_RERUN") == "1" {
-		s, err := Load(path)
-		if err != nil {
-			return "", err
-		}
-		preflight, err := preflightScenario(s, beta)
-		if err != nil {
-			return "", err
-		}
-		if preflight.SkipReason != "" {
-			t.Skip(preflight.SkipReason)
-		}
-		if err := resetForRecovery(t, path); err != nil {
-			return preflight.Maturity, &RecoveryBlockedError{Cause: fmt.Errorf("native rerun reset failed: %w", err)}
-		}
+	s, maturity, err := loadForRun(t, path, beta)
+	if err != nil {
+		return maturity, err
 	}
-	r, runErr := recoverScenario(mode, func(attempt int) error {
-		var err error
+	policy := scenarioRunPolicy{Mode: mode, NativeRerun: os.Getenv("KONGCTL_E2E_NATIVE_RERUN") == "1"}
+	r, runErr := recoverScenario(policy, func(attempt int) error {
+		// Retry from a fresh parsed value so attempt-1 template variables and
+		// command state cannot leak into the next execution.
+		if attempt > 1 {
+			s, maturity, err = loadForRun(t, path, beta)
+			if err != nil {
+				return err
+			}
+		}
 		skipped := false
 		ok := t.Run(fmt.Sprintf("attempt-%d", attempt), func(t *testing.T) {
 			defer func() { skipped = t.Skipped() }()
-			maturity, err = Run(t, path, beta)
+			err = runScenario(t, path, s)
 		})
 		if !ok {
 			return &RecoveryBlockedError{Cause: errors.Join(
@@ -123,7 +134,7 @@ func RunWithRecovery(t *testing.T, path string, beta BetaMode, mode RecoveryMode
 			t.Skip("scenario attempt skipped")
 		}
 		return err
-	}, func() error { return resetForRecovery(t, path) })
+	}, func(stage string) error { return resetForRecovery(t, s, stage) })
 	r.Scenario = filepath.ToSlash(path)
 	cli, err := harness.NewCLIT(t)
 	if err != nil {
@@ -143,7 +154,7 @@ func RunWithRecovery(t *testing.T, path string, beta BetaMode, mode RecoveryMode
 	return maturity, runErr
 }
 
-func resetForRecovery(t *testing.T, path string) error {
+func resetForRecovery(t *testing.T, s Scenario, stage string) error {
 	// A skipped reset is not a fresh org and cannot authorize recovery.
 	if value := strings.ToLower(strings.TrimSpace(os.Getenv("KONGCTL_E2E_RESET"))); value != "" &&
 		!slices.Contains([]string{"1", "true", "yes", "on", "y"}, value) {
@@ -151,10 +162,6 @@ func resetForRecovery(t *testing.T, path string) error {
 	}
 	if os.Getenv("KONGCTL_E2E_KONNECT_PAT") == "" {
 		return fmt.Errorf("scenario recovery requires KONGCTL_E2E_KONNECT_PAT for resetOrg")
-	}
-	s, err := Load(path)
-	if err != nil {
-		return err
 	}
 	var regions []string
 	// Reset every region in the scenario's resetOrg contract. Include the
@@ -174,7 +181,11 @@ func resetForRecovery(t *testing.T, path string) error {
 	defaultRegion = defaultRegion || !hasReset
 	slices.Sort(regions)
 	regions = slices.Compact(regions)
-	cli, err := harness.NewCLIForArtifacts(t.Name()+"/recovery-reset", "tests")
+	resetName := "recovery-reset"
+	if stage == "native_rerun" {
+		resetName = "native-rerun-reset"
+	}
+	cli, err := harness.NewCLIForArtifacts(t.Name()+"/"+resetName, "tests")
 	if err != nil {
 		return err
 	}
@@ -183,12 +194,12 @@ func resetForRecovery(t *testing.T, path string) error {
 		return err
 	}
 	if defaultRegion {
-		if err := step.ResetOrg("scenario_recovery"); err != nil {
+		if err := step.ResetOrg(stage); err != nil {
 			return err
 		}
 	}
 	if len(regions) > 0 {
-		return step.ResetOrgForRegions("scenario_recovery", regions)
+		return step.ResetOrgForRegions(stage, regions)
 	}
 	return nil
 }

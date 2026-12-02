@@ -1426,8 +1426,8 @@ retains its own monitoring and summaries, which may appear before this report.
 
 `KONGCTL_E2E_SCENARIO_RETRY=report` (the default) records eligibility without
 retrying. Set it to `active` to restart an eligible scenario once after its
-`resetOrg` cleanup succeeds, or `off` to disable recovery. CI reads the same
-repository variable, defaulting to `report` for classification validation
+`resetOrg` cleanup succeeds, or `off` to disable automatic recovery. CI reads
+the same repository variable, defaulting to `report` for classification validation
 before activation. The existing org reservation is retained throughout.
 
 Unexpected HTTP 5xx responses, request timeouts, and connection resets are
@@ -1453,6 +1453,12 @@ skips, and advisory beta failures are retained from earlier attempts of the same
 run. Failed and never-started scenarios execute again with a fresh organization
 reset, including the scenario's configured reset regions. The local
 `KONGCTL_E2E_SCENARIO` filter is independent of this mechanism.
+
+The pre-attempt reset on a native rerun is required even when
+`KONGCTL_E2E_SCENARIO_RETRY` is `off` or `report`; that setting controls automatic
+retries after a scenario fails within the current job. Both reset phases use the
+same execution policy and have separate `native-rerun-reset` and
+`recovery-reset` artifact directories.
 
 Reuse requires matching checkout SHA, run, environment, organization, feature
 and beta policy, routing, allocation, and full shard assignment. Missing or
