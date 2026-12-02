@@ -19,6 +19,21 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
+type emptyOrganizationTeamAPI struct {
+	helpers.OrganizationTeamAPI
+}
+
+func (*emptyOrganizationTeamAPI) ListOrganizationTeams(
+	context.Context, kkOps.ListTeamsRequest,
+) (*kkOps.ListTeamsResponse, error) {
+	return &kkOps.ListTeamsResponse{
+		StatusCode: 200,
+		TeamCollectionResponse: &kkComps.TeamCollectionResponse{
+			Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 0}},
+		},
+	}, nil
+}
+
 // GetSDKFactory returns either a real or mock SDK factory based on environment
 func GetSDKFactory(t *testing.T) helpers.SDKAPIFactory {
 	if token := os.Getenv("KONNECT_INTEGRATION_TOKEN"); token != "" {
@@ -68,6 +83,9 @@ func GetSDKFactory(t *testing.T) helpers.SDKAPIFactory {
 			},
 			APIFactory: func() helpers.APIFullAPI {
 				return apiAPI
+			},
+			OrganizationTeamFactory: func() helpers.OrganizationTeamAPI {
+				return &emptyOrganizationTeamAPI{}
 			},
 			// Note: APIVersionFactory and APIPublicationFactory are left nil
 			// The test expects to see errors for these child resources

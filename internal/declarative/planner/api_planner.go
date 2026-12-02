@@ -89,7 +89,7 @@ func (p *Planner) planAPIChanges(
 	}
 	if err != nil {
 		// If API client is not configured, skip API planning
-		if err.Error() == "API client not configured" {
+		if state.IsAPIClientError(err) {
 			return nil
 		}
 		return fmt.Errorf("failed to list current APIs: %w", err)
