@@ -3,11 +3,11 @@ package resources
 import "reflect"
 
 var aiCostExplainCollections = map[ResourceType]string{
-	ResourceTypeAICostBudget:            "budgets",
-	ResourceTypeAICostChannel:           "notification_channels",
-	ResourceTypeAICostSchedule:          "export_schedules",
-	ResourceTypeAICostRule:              "notification_rules",
-	ResourceTypeAICostAttributionPolicy: "attribution_policies",
+	ResourceTypeAICostBudget:   "budgets",
+	ResourceTypeAICostChannel:  "notification_channels",
+	ResourceTypeAICostSchedule: "export_schedules",
+	ResourceTypeAICostRule:     "notification_rules",
+	ResourceTypeAICostPolicy:   "attribution_policies",
 }
 
 func aiCostExplainCollection(kind ResourceType) string { return aiCostExplainCollections[kind] }

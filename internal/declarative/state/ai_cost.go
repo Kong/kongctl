@@ -127,7 +127,7 @@ func (a *AICostAPI) List(ctx context.Context, kind resources.ResourceType, size 
 				),
 			)
 		})
-	case resources.ResourceTypeAICostAttributionPolicy:
+	case resources.ResourceTypeAICostPolicy:
 		return costPages(size, func(size *int64, after *string) ([]c.AICostAttributionPlugin, c.CursorMeta, error) {
 			return costPage(
 				a.sdk.AttributionPlugins.ListCostAttributionPlugins(
@@ -182,7 +182,7 @@ func (a *AICostAPI) Get(ctx context.Context, kind resources.ResourceType, id str
 	case resources.ResourceTypeAICostRule:
 		response, readErr := a.sdk.Budgets.GetCostNotificationRule(ctx, id)
 		value, err = costResult(response.GetAICostNotificationRule(), readErr)
-	case resources.ResourceTypeAICostAttributionPolicy:
+	case resources.ResourceTypeAICostPolicy:
 		response, readErr := a.sdk.AttributionPlugins.GetCostAttributionPlugin(ctx, id)
 		value, err = costResult(response.GetAICostAttributionPlugin(), readErr)
 	default:
@@ -276,7 +276,7 @@ func (a *AICostAPI) Write(
 		}
 		response, err := a.sdk.Budgets.UpsertCostNotificationRule(ctx, id, request)
 		return costResult(response.GetAICostNotificationRule(), err)
-	case resources.ResourceTypeAICostAttributionPolicy:
+	case resources.ResourceTypeAICostPolicy:
 		request, err := costRequest[c.AICostAttributionPluginConfiguration](fields)
 		if err != nil {
 			return nil, err
@@ -302,7 +302,7 @@ func (a *AICostAPI) Delete(ctx context.Context, kind resources.ResourceType, id 
 		_, err = a.sdk.Exports.DeleteCostExportSchedule(ctx, id)
 	case resources.ResourceTypeAICostRule:
 		_, err = a.sdk.Budgets.DeleteCostNotificationRule(ctx, id)
-	case resources.ResourceTypeAICostAttributionPolicy:
+	case resources.ResourceTypeAICostPolicy:
 		_, err = a.sdk.AttributionPlugins.DeleteCostAttributionPlugin(ctx, id)
 	default:
 		return fmt.Errorf("unsupported AI Cost Management resource %q", kind)

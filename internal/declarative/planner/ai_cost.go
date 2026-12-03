@@ -130,7 +130,7 @@ func AICostParentField(kind resources.ResourceType) string {
 	switch kind {
 	case resources.ResourceTypeAICostRule:
 		return FieldAICostBudgetID
-	case resources.ResourceTypeAICostAttributionPolicy:
+	case resources.ResourceTypeAICostPolicy:
 		return FieldAICostGatewayID
 	}
 	return ""

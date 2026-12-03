@@ -34,7 +34,7 @@ ai:
 	require.Empty(t, rs.SyncScope.AICostNamespaces[resources.ResourceTypeAICostSchedule])
 }
 
-func TestAICostAttributionPolicyLoads(t *testing.T) {
+func TestAICostPolicyLoads(t *testing.T) {
 	const manifest = `
 _defaults:
   kongctl: {namespace: platform}
@@ -51,11 +51,11 @@ ai:
 `
 	rs, err := New().LoadFile(writeLoaderTestFile(t, manifest))
 	require.NoError(t, err)
-	plugins := rs.CostManagement().AttributionPlugins
-	require.Len(t, plugins, 1)
-	require.Equal(t, "engineering", plugins[0].AIGateway)
-	require.Equal(t, map[string]string{"cost-center": "platform"}, plugins[0].OperatorTags)
-	require.Contains(t, rs.SyncScope.AICostNamespaces[resources.ResourceTypeAICostAttributionPolicy], "platform")
+	policies := rs.CostManagement().AttributionPolicies
+	require.Len(t, policies, 1)
+	require.Equal(t, "engineering", policies[0].AIGateway)
+	require.Equal(t, map[string]string{"cost-center": "platform"}, policies[0].OperatorTags)
+	require.Contains(t, rs.SyncScope.AICostNamespaces[resources.ResourceTypeAICostPolicy], "platform")
 }
 
 func TestAICostSlackRequiresDeferredSecret(t *testing.T) {

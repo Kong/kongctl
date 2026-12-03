@@ -12,11 +12,11 @@ import (
 
 const policyGatewayID = "0198c5b6-3333-7000-8000-000000000003"
 
-func policyPlanner(policies []resources.AICostAttributionPolicy, installed ...state.AICostObject) *Planner {
+func policyPlanner(policies []resources.AICostPolicy, installed ...state.AICostObject) *Planner {
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{BaseResource: resources.BaseResource{Ref: "engineering"}}},
 	}
-	rs.EnsureCostManagement().AttributionPlugins = policies
+	rs.EnsureCostManagement().AttributionPolicies = policies
 	p := &Planner{resources: rs, resourceCache: newPlanningResourceCache()}
 	p.matchedIdentities = map[string]matchedResourceIdentity{
 		"engineering": {
@@ -24,15 +24,15 @@ func policyPlanner(policies []resources.AICostAttributionPolicy, installed ...st
 			observation:  state.AIGateway{AIGateway: kkComps.AIGateway{ID: policyGatewayID}},
 		},
 	}
-	p.resourceCache.aiCost[resources.ResourceTypeAICostAttributionPolicy] = installed
+	p.resourceCache.aiCost[resources.ResourceTypeAICostPolicy] = installed
 	return p
 }
 
-func declaredPolicy(integrations ...string) resources.AICostAttributionPolicy {
-	return resources.AICostAttributionPolicy{
-		BaseResource:                  resources.BaseResource{Ref: "engineering-attribution"},
-		AIGateway:                     "engineering",
-		AICostAttributionPolicyConfig: resources.AICostAttributionPolicyConfig{Integrations: integrations},
+func declaredPolicy(integrations ...string) resources.AICostPolicy {
+	return resources.AICostPolicy{
+		BaseResource:       resources.BaseResource{Ref: "engineering-attribution"},
+		AIGateway:          "engineering",
+		AICostPolicyConfig: resources.AICostPolicyConfig{Integrations: integrations},
 	}
 }
 
@@ -59,19 +59,19 @@ func ownedBy(namespace, ref string) map[string]any {
 	}
 }
 
-func TestAICostAttributionPolicyPlanning(t *testing.T) {
+func TestAICostPolicyPlanning(t *testing.T) {
 	tests := []struct {
 		name      string
 		mode      PlanMode
 		pruned    bool
-		policies  []resources.AICostAttributionPolicy
+		policies  []resources.AICostPolicy
 		installed []state.AICostObject
 		want      []PlannedChange
 		wantErr   string
 	}{
 		{
 			name:     "installs on the gateway's ID",
-			policies: []resources.AICostAttributionPolicy{declaredPolicy("codex")},
+			policies: []resources.AICostPolicy{declaredPolicy("codex")},
 			want: []PlannedChange{{
 				Action: ActionCreate, ResourceRef: "engineering-attribution",
 				Fields: map[string]any{FieldAICostGatewayID: policyGatewayID},
@@ -79,12 +79,12 @@ func TestAICostAttributionPolicyPlanning(t *testing.T) {
 		},
 		{
 			name:      "leaves an unchanged installation alone",
-			policies:  []resources.AICostAttributionPolicy{declaredPolicy("codex")},
+			policies:  []resources.AICostPolicy{declaredPolicy("codex")},
 			installed: []state.AICostObject{installation(ownedBy("default", "engineering-attribution"))},
 		},
 		{
 			name:      "updates a changed configuration",
-			policies:  []resources.AICostAttributionPolicy{declaredPolicy("claude-code", "codex")},
+			policies:  []resources.AICostPolicy{declaredPolicy("claude-code", "codex")},
 			installed: []state.AICostObject{installation(ownedBy("default", "engineering-attribution"))},
 			want: []PlannedChange{{
 				Action: ActionUpdate, ResourceRef: "engineering-attribution", ResourceID: policyGatewayID,
@@ -95,13 +95,13 @@ func TestAICostAttributionPolicyPlanning(t *testing.T) {
 		},
 		{
 			name:      "refuses an installation kongctl doesn't manage",
-			policies:  []resources.AICostAttributionPolicy{declaredPolicy("codex")},
+			policies:  []resources.AICostPolicy{declaredPolicy("codex")},
 			installed: []state.AICostObject{installation(map[string]any{})},
 			wantErr:   "outside kongctl management",
 		},
 		{
 			name:      "refuses an installation another declaration manages",
-			policies:  []resources.AICostAttributionPolicy{declaredPolicy("codex")},
+			policies:  []resources.AICostPolicy{declaredPolicy("codex")},
 			installed: []state.AICostObject{installation(ownedBy("platform", "shared"))},
 			wantErr:   `managed as "shared" in namespace "platform"`,
 		},
@@ -121,7 +121,7 @@ func TestAICostAttributionPolicyPlanning(t *testing.T) {
 			if tt.pruned {
 				scope := p.resources.EnsureSyncScope()
 				scope.AICostNamespaces = map[resources.ResourceType]map[string]struct{}{
-					resources.ResourceTypeAICostAttributionPolicy: {"default": {}},
+					resources.ResourceTypeAICostPolicy: {"default": {}},
 				}
 			}
 			mode := tt.mode
@@ -130,7 +130,7 @@ func TestAICostAttributionPolicyPlanning(t *testing.T) {
 			}
 			plan := &Plan{Metadata: PlanMetadata{Mode: mode}}
 
-			err := p.planAICostAttributionPolicies(t.Context(), "default", plan)
+			err := p.planAICostPolicies(t.Context(), "default", plan)
 
 			if tt.wantErr != "" {
 				require.ErrorContains(t, err, tt.wantErr)
@@ -155,8 +155,8 @@ func TestAICostAttributionPolicyPlanning(t *testing.T) {
 	}
 }
 
-func TestAICostAttributionPolicyReferencesAGatewayCreatedInThePlan(t *testing.T) {
-	p := policyPlanner([]resources.AICostAttributionPolicy{declaredPolicy("codex")})
+func TestAICostPolicyReferencesAGatewayCreatedInThePlan(t *testing.T) {
+	p := policyPlanner([]resources.AICostPolicy{declaredPolicy("codex")})
 	p.matchedIdentities = map[string]matchedResourceIdentity{}
 	plan := &Plan{
 		Metadata: PlanMetadata{Mode: PlanModeApply},
@@ -165,7 +165,7 @@ func TestAICostAttributionPolicyReferencesAGatewayCreatedInThePlan(t *testing.T)
 		},
 	}
 
-	require.NoError(t, p.planAICostAttributionPolicies(t.Context(), "default", plan))
+	require.NoError(t, p.planAICostPolicies(t.Context(), "default", plan))
 
 	require.Len(t, plan.Changes, 2)
 	require.Equal(t, tags.RefPlaceholderPrefix+"engineering#id", plan.Changes[1].Fields[FieldAICostGatewayID])

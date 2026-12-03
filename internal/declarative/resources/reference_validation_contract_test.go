@@ -40,7 +40,7 @@ func TestReferenceValidationEnrollment(t *testing.T) {
 		{ResourceTypeIdentityGroupAPIKey, ""},
 		{ResourceTypeIdentityAuthServerClaim, ""},
 		{ResourceTypeIdentityAuthServerClient, ""},
-		{ResourceTypeAICostAttributionPolicy, ""},
+		{ResourceTypeAICostPolicy, ""},
 	}, got)
 
 	// These mapping implementations were not enrolled in the loader's reference

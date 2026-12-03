@@ -20,40 +20,40 @@ type aiCostPolicyPlanner struct {
 }
 
 func (p *aiCostPolicyPlanner) PlannerComponent() string {
-	return string(resources.ResourceTypeAICostAttributionPolicy)
+	return string(resources.ResourceTypeAICostPolicy)
 }
 
 func (p *aiCostPolicyPlanner) PlanChanges(ctx context.Context, config *Config, plan *Plan) error {
-	return p.planner.planAICostAttributionPolicies(ctx, config.Namespace, plan)
+	return p.planner.planAICostPolicies(ctx, config.Namespace, plan)
 }
 
-func (p *Planner) planAICostAttributionPolicies(ctx context.Context, namespace string, plan *Plan) error {
-	var desired []*resources.AICostAttributionPolicy
+func (p *Planner) planAICostPolicies(ctx context.Context, namespace string, plan *Plan) error {
+	var desired []*resources.AICostPolicy
 	if cost := p.resources.CostManagement(); cost != nil {
-		for i := range cost.AttributionPlugins {
-			if policy := &cost.AttributionPlugins[i]; resources.GetNamespace(policy.Kongctl) == namespace {
+		for i := range cost.AttributionPolicies {
+			if policy := &cost.AttributionPolicies[i]; resources.GetNamespace(policy.Kongctl) == namespace {
 				desired = append(desired, policy)
 			}
 		}
 	}
 	prune := false
 	if scope := p.resources.SyncScope; scope != nil && plan.Metadata.Mode == PlanModeSync {
-		_, prune = scope.AICostNamespaces[resources.ResourceTypeAICostAttributionPolicy][namespace]
+		_, prune = scope.AICostNamespaces[resources.ResourceTypeAICostPolicy][namespace]
 	}
 	if len(desired) == 0 && !prune {
 		return nil
 	}
-	observed, err := p.listAICost(ctx, resources.ResourceTypeAICostAttributionPolicy)
+	observed, err := p.listAICost(ctx, resources.ResourceTypeAICostPolicy)
 	if err != nil {
 		return err
 	}
-	return p.planAICostAttributionPolicyNamespace(plan, namespace, desired, observed, prune)
+	return p.planAICostPolicyNamespace(plan, namespace, desired, observed, prune)
 }
 
-func (p *Planner) planAICostAttributionPolicyNamespace(
+func (p *Planner) planAICostPolicyNamespace(
 	plan *Plan,
 	namespace string,
-	desired []*resources.AICostAttributionPolicy,
+	desired []*resources.AICostPolicy,
 	observed []state.AICostObject,
 	prune bool,
 ) error {
@@ -104,7 +104,7 @@ func (p *Planner) planAICostAttributionPolicyNamespace(
 		return nil
 	}
 	for _, ref := range slices.Sorted(maps.Keys(byRef)) {
-		if err := p.planAICostDelete(plan, resources.ResourceTypeAICostAttributionPolicy, namespace, ref, byRef[ref],
+		if err := p.planAICostDelete(plan, resources.ResourceTypeAICostPolicy, namespace, ref, byRef[ref],
 			""); err != nil {
 			return err
 		}
@@ -115,7 +115,7 @@ func (p *Planner) planAICostAttributionPolicyNamespace(
 // A gateway's installation that this declaration doesn't own must not be
 // overwritten: one made in Konnect has no kongctl ownership, and one in
 // another namespace or under another ref belongs to that declaration.
-func aiCostPolicyUnclaimed(policy *resources.AICostAttributionPolicy, installed state.AICostObject) error {
+func aiCostPolicyUnclaimed(policy *resources.AICostPolicy, installed state.AICostObject) error {
 	if installed == nil {
 		return nil
 	}
@@ -130,7 +130,7 @@ func aiCostPolicyUnclaimed(policy *resources.AICostAttributionPolicy, installed 
 
 // aiCostPolicyGateway returns the gateway's ID, a reference to the gateway this
 // plan creates, or "" when neither exists.
-func (p *Planner) aiCostPolicyGateway(policy *resources.AICostAttributionPolicy, plan *Plan) (string, error) {
+func (p *Planner) aiCostPolicyGateway(policy *resources.AICostPolicy, plan *Plan) (string, error) {
 	ref := resources.NormalizeResourceRef(policy.AIGateway)
 	target, ok := p.resources.GetResourceByRef(ref)
 	gateway, isGateway := target.(*resources.AIGatewayResource)
@@ -155,10 +155,10 @@ func (p *Planner) aiCostPolicyGateway(policy *resources.AICostAttributionPolicy,
 }
 
 // A gateway removed in the same plan goes after its policy's removal.
-func orderAICostAttributionPolicyDeletes(plan *Plan) {
+func orderAICostPolicyDeletes(plan *Plan) {
 	policyDeletes := make(map[string]string)
 	for _, change := range plan.Changes {
-		if change.Action == ActionDelete && change.ResourceType == string(resources.ResourceTypeAICostAttributionPolicy) {
+		if change.Action == ActionDelete && change.ResourceType == string(resources.ResourceTypeAICostPolicy) {
 			policyDeletes[change.ResourceID] = change.ID
 		}
 	}

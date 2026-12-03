@@ -84,7 +84,7 @@ func TestCollectionValidationStepOrder(t *testing.T) {
 		ResourceTypeAICostChannel,
 		ResourceTypeAICostSchedule,
 		ResourceTypeAICostRule,
-		ResourceTypeAICostAttributionPolicy,
+		ResourceTypeAICostPolicy,
 	}
 	var got []ResourceType
 	for _, step := range buildCollectionValidationSteps() {

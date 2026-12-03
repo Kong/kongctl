@@ -15,7 +15,7 @@ const (
 	ResourceTypeAICostChannel                           ResourceType = "ai_cost_notification_channel"
 	ResourceTypeAICostSchedule                          ResourceType = "ai_cost_export_schedule"
 	ResourceTypeAICostRule                              ResourceType = "ai_cost_notification_rule"
-	ResourceTypeAICostAttributionPolicy                 ResourceType = "ai_cost_attribution_policy"
+	ResourceTypeAICostPolicy                            ResourceType = "ai_cost_attribution_policy"
 	ResourceTypeIdentityAuthServer                      ResourceType = "identity_auth_server"
 	ResourceTypeIdentityAuthServerScope                 ResourceType = "identity_auth_server_scope"
 	ResourceTypeIdentityAuthServerClaim                 ResourceType = "identity_auth_server_claim"

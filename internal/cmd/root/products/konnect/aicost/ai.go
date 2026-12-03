@@ -105,7 +105,7 @@ func NewCmd(verb verbs.VerbValue, flags func(verbs.VerbValue, *cobra.Command),
 		},
 		{
 			name: "attribution-policies", description: "List attribution policies or get one by AI Gateway ID",
-			kind: resources.ResourceTypeAICostAttributionPolicy, detail: true,
+			kind: resources.ResourceTypeAICostPolicy, detail: true,
 		},
 		{name: "exports", description: "List or get usage export jobs", detail: true},
 		{name: "usage-events", description: "List AI usage events"},
