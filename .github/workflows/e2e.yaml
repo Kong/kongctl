@@ -1130,10 +1130,21 @@ jobs:
               }));
             }
 
+      - name: Download prior shard evidence
+        id: prior-shard
+        if: github.run_attempt > 1 && steps.revision.outputs.accepted != 'false'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: e2e-artifacts-${{ github.run_id }}-*-${{ matrix.org_name }}
+          path: ${{ runner.temp }}/e2e-prior-shard
+
       - name: Run assigned Konnect scenarios
         if: steps.revision.outputs.accepted != 'false'
         id: scenarios
         env:
+          PRIOR_SHARD_OUTCOME: ${{ steps.prior-shard.outcome }}
+          KONGCTL_E2E_NATIVE_RERUN: ${{ github.run_attempt > 1 && '1' || '' }}
           KONGCTL_E2E_REPLAY_PLAN: ${{ github.workspace }}/e2e-routing.json
           KONGCTL_E2E_SCENARIO_RETRY: ${{ vars.KONGCTL_E2E_SCENARIO_RETRY || 'report' }}
         run: |
@@ -1147,6 +1158,17 @@ jobs:
           export KONGCTL_E2E_CHECKOUT_SHA
 
           source "${GITHUB_WORKSPACE}/test/e2e/harness/ci/results.sh"
+
+          # Compute the original routed assignment without running or resetting scenarios.
+          KONGCTL_E2E_ALLOCATION_ONLY=1 "${KONGCTL_E2E_TEST_BIN}" -test.v -test.run '^Test_Scenarios$'
+          prior_dir="${RUNNER_TEMP}/e2e-prior-shard"
+          if [ "${PRIOR_SHARD_OUTCOME}" != success ]; then
+            # A partial artifact download cannot authorize selective execution.
+            prior_dir="${RUNNER_TEMP}/e2e-no-prior-shard"
+          fi
+          python3 scripts/e2e_resume.py prepare --root "${ART_DIR}" \
+            --previous "${prior_dir}" --routing "${KONGCTL_E2E_REPLAY_PLAN}"
+          export KONGCTL_E2E_RETAINED="${ART_DIR}/retained-results.json"
 
           run_started_at="$(date +%s)"
           set +e
@@ -1171,6 +1193,9 @@ jobs:
           e2e_extract_beta_failures "${ART_DIR}" "${beta_failed_file}"
           e2e_subtract_results "${passed_raw_file}" "${beta_failed_file}" "${passed_file}"
           e2e_emit_beta_annotations "${ART_DIR}"
+
+          python3 scripts/e2e_resume.py merge --root "${ART_DIR}" --exit-code "${code}" \
+            "${passed_file}" "${failed_file}" "${skipped_file}" "${beta_failed_file}"
 
           passed_count="$(wc -l < "${passed_file}" | tr -d ' ')"
           failed_count="$(wc -l < "${failed_file}" | tr -d ' ')"

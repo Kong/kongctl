@@ -45,21 +45,27 @@ func checkAndStopAfter(stepName, cmdName, stopAfterSpec string, isLastCmdInStep 
 // Run executes the scenario using the e2e harness.
 func Run(t *testing.T, scenarioPath string, betaMode BetaMode) (Maturity, error) {
 	t.Helper()
-	s, err := Load(scenarioPath)
+	s, maturity, err := loadForRun(t, scenarioPath, betaMode)
 	if err != nil {
-		return "", err
+		return maturity, err
 	}
+	return maturity, runScenario(t, scenarioPath, s)
+}
 
-	preflight, err := preflightScenario(s, betaMode)
+func loadForRun(t *testing.T, path string, beta BetaMode) (Scenario, Maturity, error) {
+	t.Helper()
+	s, err := Load(path)
 	if err != nil {
-		return "", err
+		return s, "", err
+	}
+	preflight, err := preflightScenario(s, beta)
+	if err != nil {
+		return s, "", err
 	}
 	if preflight.SkipReason != "" {
 		t.Skip(preflight.SkipReason)
-		return preflight.Maturity, nil
 	}
-
-	return preflight.Maturity, runScenario(t, scenarioPath, s)
+	return s, preflight.Maturity, nil
 }
 
 func runScenario(t *testing.T, scenarioPath string, s Scenario) (runErr error) {

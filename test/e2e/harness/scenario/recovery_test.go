@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -30,10 +31,10 @@ func TestRecoveryModesAndCleanupFailure(t *testing.T) {
 	for _, mode := range []RecoveryMode{RecoveryReport, RecoveryOff, RecoveryActive} {
 		calls := 0
 		first := &harness.ScenarioFailure{Cause: errors.New("original"), Class: "http_5xx"}
-		r, err := recoverScenario(mode, func(int) error {
+		r, err := recoverScenario(scenarioRunPolicy{Mode: mode}, func(int) error {
 			calls++
 			return &RecoveryBlockedError{Cause: first}
-		}, func() error {
+		}, func(string) error {
 			t.Fatal("cleanup failure must never authorize reset or retry")
 			return nil
 		})
@@ -47,7 +48,7 @@ func TestRecoveryModesAndCleanupFailure(t *testing.T) {
 // failures are observable without marking this parent test failed.
 func TestScenarioRecoveryShard(t *testing.T) {
 	for _, name := range []string{
-		"first", "middle", "last", "exhausted", "assertion", "reset", "report", "disabled", "unparsable",
+		"first", "middle", "last", "exhausted", "assertion", "reset", "report", "disabled", "unparsable", "native",
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -57,9 +58,24 @@ func TestScenarioRecoveryShard(t *testing.T) {
 			cmd.Env = append(os.Environ(), "KONGCTL_RECOVERY_FIXTURE="+name,
 				"KONGCTL_E2E_ARTIFACTS_DIR="+dir, "KONGCTL_E2E_BIN=/bin/true")
 			out, err := cmd.CombinedOutput()
-			green := name == "first" || name == "middle" || name == "last"
+			green := name == "first" || name == "middle" || name == "last" || name == "native"
 			if (err == nil) != green {
 				t.Fatalf("unexpected fixture result: %v\n%s", err, out)
+			}
+			if name == "native" {
+				for resetName, count := range map[string]int{"native-rerun-reset": 3, "recovery-reset": 1} {
+					pattern := filepath.Join(dir, "tests", "*"+resetName, "steps", "reset", "commands", "*", "observation.json")
+					observations, err := filepath.Glob(pattern)
+					if err != nil || len(observations) != count {
+						t.Fatalf("%s reset evidence: got %v, want %d: %v\n%s", resetName, observations, count, err, out)
+					}
+					for _, observation := range observations {
+						data, err := os.ReadFile(observation)
+						if err != nil || !strings.Contains(string(data), `"executed": true`) {
+							t.Fatalf("missing executed reset evidence in %s: %v", observation, err)
+						}
+					}
+				}
 			}
 			files, err := filepath.Glob(filepath.Join(dir, "tests", "*", "scenario-recovery.json"))
 			if err != nil {
@@ -185,6 +201,9 @@ func TestScenarioRecoveryFixture(t *testing.T) {
 	t.Setenv("KONGCTL_E2E_KONNECT_BASE_URL", server.URL)
 	t.Setenv("KONGCTL_E2E_KONNECT_BASE_AUTH_URL", server.URL)
 	t.Setenv("KONGCTL_E2E_KONNECT_PAT", "fixture-token")
+	if name == "native" {
+		t.Setenv("KONGCTL_E2E_NATIVE_RERUN", "1")
+	}
 	t.Setenv("KONGCTL_E2E_RESET", "1")
 	t.Setenv("KONGCTL_E2E_RESET_IDENTITY", "0")
 	t.Setenv("KONGCTL_E2E_RESET_RETRY_ATTEMPTS", "1")
@@ -230,5 +249,52 @@ steps:
 				t.Fatalf("scenario failed: %v", err)
 			}
 		})
+	}
+}
+
+func TestNativeRerunRequiresCleanState(t *testing.T) {
+	t.Setenv("KONGCTL_E2E_BIN", "/bin/true")
+	t.Setenv("KONGCTL_E2E_ARTIFACTS_DIR", t.TempDir())
+	t.Setenv("KONGCTL_E2E_NATIVE_RERUN", "1")
+	t.Setenv("KONGCTL_E2E_RESET", "0")
+	path := filepath.Join(t.TempDir(), "scenario.yaml")
+	if err := os.WriteFile(path, []byte("test:\n  maturity: beta\nsteps: []\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, err := RunWithRecovery(t, path, BetaModeWarn, RecoveryOff)
+	if !IsRecoveryBlocked(err) || !strings.Contains(err.Error(), "native rerun reset failed") {
+		t.Fatalf("unclean native rerun must block even advisory beta scenarios: %v", err)
+	}
+}
+
+func TestNativeRerunAndAutomaticRetryPolicy(t *testing.T) {
+	for _, native := range []bool{false, true} {
+		for _, mode := range []RecoveryMode{RecoveryOff, RecoveryReport, RecoveryActive} {
+			t.Run(fmt.Sprintf("native=%t/mode=%s", native, mode), func(t *testing.T) {
+				var events []string
+				policy := scenarioRunPolicy{Mode: mode, NativeRerun: native}
+				_, err := recoverScenario(policy, func(attempt int) error {
+					events = append(events, fmt.Sprintf("attempt-%d", attempt))
+					if attempt == 1 {
+						return &harness.ScenarioFailure{Cause: errors.New("transient"), Class: "http_5xx"}
+					}
+					return nil
+				}, func(stage string) error {
+					events = append(events, stage)
+					return nil
+				})
+				want := []string{}
+				if native {
+					want = append(want, "native_rerun")
+				}
+				want = append(want, "attempt-1")
+				if mode == RecoveryActive {
+					want = append(want, "scenario_recovery", "attempt-2")
+				}
+				if !slices.Equal(events, want) || (err == nil) != (mode == RecoveryActive) {
+					t.Fatalf("events=%v want=%v error=%v", events, want, err)
+				}
+			})
+		}
 	}
 }

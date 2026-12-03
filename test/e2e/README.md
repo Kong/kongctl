@@ -1426,8 +1426,8 @@ retains its own monitoring and summaries, which may appear before this report.
 
 `KONGCTL_E2E_SCENARIO_RETRY=report` (the default) records eligibility without
 retrying. Set it to `active` to restart an eligible scenario once after its
-`resetOrg` cleanup succeeds, or `off` to disable recovery. CI reads the same
-repository variable, defaulting to `report` for classification validation
+`resetOrg` cleanup succeeds, or `off` to disable automatic recovery. CI reads
+the same repository variable, defaulting to `report` for classification validation
 before activation. The existing org reservation is retained throughout.
 
 Unexpected HTTP 5xx responses, request timeouts, and connection resets are
@@ -1444,3 +1444,31 @@ trace IDs. Summaries distinguish first-pass success, recovered scenarios,
 exhausted retries, and reset failures. A recovered scenario continues to all
 unstarted scenarios; a final failure retains fail-fast behavior. Beta
 advisory behavior is retained, except recovery cleanup failure is blocking.
+
+### Native failed-job reruns
+
+Authorized GitHub failed-job reruns compute the original routed shard assignment
+before selecting outstanding scenarios. Compatible terminal passes, authorized
+skips, and advisory beta failures are retained from earlier attempts of the same
+run. Failed and never-started scenarios execute again with a fresh organization
+reset, including the scenario's configured reset regions. The local
+`KONGCTL_E2E_SCENARIO` filter is independent of this mechanism.
+
+The pre-attempt reset on a native rerun is required even when
+`KONGCTL_E2E_SCENARIO_RETRY` is `off` or `report`; that setting controls automatic
+retries after a scenario fails within the current job. Both reset phases use the
+same execution policy and have separate `native-rerun-reset` and
+`recovery-reset` artifact directories.
+
+Reuse requires matching checkout SHA, run, environment, organization, feature
+and beta policy, routing, allocation, and full shard assignment. Missing or
+incompatible evidence causes full-shard execution. Interrupted attempts may
+contribute completed top-level scenario results from their raw logs; incomplete
+scenario or nested attempt events cannot authorize reuse.
+
+Each attempt preserves the full `assigned-scenarios.txt`, `resume-context.json`,
+and `retained-results.json` with source attempt numbers. `scenario-results.txt`
+contains the effective union of retained and executed results in their original
+categories, so the existing coverage verifier checks the full assignment.
+`run.log` and duration fields describe work executed in the current attempt;
+prior artifacts remain available to inspect original failures.
