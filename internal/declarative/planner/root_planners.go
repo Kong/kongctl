@@ -70,9 +70,9 @@ func (p *Planner) rootPlanners() []rootPlanner {
 			planner:      NewAIGatewayPlanner(base),
 		},
 		{
-			resourceType: resources.ResourceTypeAICostPlugin,
+			resourceType: resources.ResourceTypeAICostAttributionPolicy,
 			displayName:  "AI cost attribution plugin",
-			planner:      &aiCostPluginPlanner{BasePlanner: base},
+			planner:      &aiCostPolicyPlanner{BasePlanner: base},
 		},
 		{
 			resourceType: resources.ResourceTypeDashboard,

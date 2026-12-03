@@ -11,7 +11,7 @@ ai_gateways:
 
 ai:
   cost_management:
-    attribution_plugins:
+    attribution_policies:
       - ref: example-attribution
         ai_gateway: example-gateway
         integrations: [claude-code, codex]

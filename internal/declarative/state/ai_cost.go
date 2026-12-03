@@ -30,7 +30,7 @@ func NewAICostAPI(client helpers.SDKAPI) *AICostAPI {
 
 type AICostObject map[string]any
 
-// GetID returns the object's ID. An attribution plugin has none of its own, so
+// GetID returns the object's ID. An attribution policy has none of its own, so
 // its AI Gateway's ID identifies it.
 func (v AICostObject) GetID() string {
 	if id, _ := v["id"].(string); id != "" {
@@ -127,7 +127,7 @@ func (a *AICostAPI) List(ctx context.Context, kind resources.ResourceType, size 
 				),
 			)
 		})
-	case resources.ResourceTypeAICostPlugin:
+	case resources.ResourceTypeAICostAttributionPolicy:
 		return costPages(size, func(size *int64, after *string) ([]c.AICostAttributionPlugin, c.CursorMeta, error) {
 			return costPage(
 				a.sdk.AttributionPlugins.ListCostAttributionPlugins(
@@ -182,7 +182,7 @@ func (a *AICostAPI) Get(ctx context.Context, kind resources.ResourceType, id str
 	case resources.ResourceTypeAICostRule:
 		response, readErr := a.sdk.Budgets.GetCostNotificationRule(ctx, id)
 		value, err = costResult(response.GetAICostNotificationRule(), readErr)
-	case resources.ResourceTypeAICostPlugin:
+	case resources.ResourceTypeAICostAttributionPolicy:
 		response, readErr := a.sdk.AttributionPlugins.GetCostAttributionPlugin(ctx, id)
 		value, err = costResult(response.GetAICostAttributionPlugin(), readErr)
 	default:
@@ -276,7 +276,7 @@ func (a *AICostAPI) Write(
 		}
 		response, err := a.sdk.Budgets.UpsertCostNotificationRule(ctx, id, request)
 		return costResult(response.GetAICostNotificationRule(), err)
-	case resources.ResourceTypeAICostPlugin:
+	case resources.ResourceTypeAICostAttributionPolicy:
 		request, err := costRequest[c.AICostAttributionPluginConfiguration](fields)
 		if err != nil {
 			return nil, err
@@ -302,7 +302,7 @@ func (a *AICostAPI) Delete(ctx context.Context, kind resources.ResourceType, id 
 		_, err = a.sdk.Exports.DeleteCostExportSchedule(ctx, id)
 	case resources.ResourceTypeAICostRule:
 		_, err = a.sdk.Budgets.DeleteCostNotificationRule(ctx, id)
-	case resources.ResourceTypeAICostPlugin:
+	case resources.ResourceTypeAICostAttributionPolicy:
 		_, err = a.sdk.AttributionPlugins.DeleteCostAttributionPlugin(ctx, id)
 	default:
 		return fmt.Errorf("unsupported AI Cost Management resource %q", kind)

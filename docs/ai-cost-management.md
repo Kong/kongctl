@@ -11,8 +11,8 @@ kongctl get ai cost-management budget notification-rule --budget-id <budget-id>
 kongctl get ai cost-management budget notification-rule firing --budget-id <budget-id>
 kongctl get ai cost-management notifications channels
 kongctl get ai cost-management notifications events
-kongctl get ai cost-management attribution-plugins
-kongctl get ai cost-management attribution-plugins <ai-gateway-id>
+kongctl get ai cost-management attribution-policies
+kongctl get ai cost-management attribution-policies <ai-gateway-id>
 kongctl get ai cost-management forecast
 ```
 
@@ -103,11 +103,11 @@ kongctl dump declarative --resources ai.cost_management.budgets
 ```
 Add `--include-child-resources` to include budget notification rules.
 
-## Attribution plugins
+## Attribution policies
 
-The attribution plugin turns request headers and token claims into the tags and
+The attribution policy turns request headers and token claims into the tags and
 groups that budgets filter on. Declare one installation per AI Gateway under
-`ai.cost_management.attribution_plugins`. `ai_gateway` references a declared
+`ai.cost_management.attribution_policies`. `ai_gateway` references a declared
 AI Gateway, which can be `_external`.
 
 ```yaml
@@ -118,7 +118,7 @@ ai_gateways:
         matchFields: {name: Engineering}
 ai:
   cost_management:
-    attribution_plugins:
+    attribution_policies:
       - ref: engineering-attribution
         ai_gateway: engineering
         integrations: [claude-code, codex]
@@ -130,7 +130,7 @@ ai:
 `integrations` is required; use `[]` for none. Omitted `headers`, `prefixes`,
 `operator_tags`, and `group_patterns` reset to empty. Each write installs the
 latest plugin version, and a release under the same plugin name only adds
-optional fields. `kongctl get ai cost-management attribution-plugins` shows
+optional fields. `kongctl get ai cost-management attribution-policies` shows
 each installation's `version` and `latest_version`.
 
 kongctl refuses to take over an installation it doesn't manage, such as one

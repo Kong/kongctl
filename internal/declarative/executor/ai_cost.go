@@ -27,7 +27,7 @@ func (e *Executor) registerAICostExecutors() {
 	}
 	for _, kind := range []resources.ResourceType{
 		resources.ResourceTypeAICostBudget, resources.ResourceTypeAICostChannel,
-		resources.ResourceTypeAICostSchedule, resources.ResourceTypeAICostRule, resources.ResourceTypeAICostPlugin,
+		resources.ResourceTypeAICostSchedule, resources.ResourceTypeAICostRule, resources.ResourceTypeAICostAttributionPolicy,
 	} {
 		handler := &aiCostExecutor{api: api, kind: kind}
 		e.registerResourceExecutor(

@@ -88,16 +88,16 @@ func aiCostScheduleCollector() declarativeCollector {
 }
 
 // A dumped AI Gateway's ref is its ID, so the plugin refers to it by that ID.
-func aiCostPluginCollector() declarativeCollector {
-	return rootCollector("ai.cost_management.attribution_plugins",
-		func(ctx context.Context, d *declarativeDumpContext) ([]resources.AICostPlugin, error) {
-			return collectAICost(ctx, d, resources.ResourceTypeAICostPlugin,
-				func(base resources.BaseResource, config resources.AICostPluginConfig) resources.AICostPlugin {
-					return resources.AICostPlugin{
-						BaseResource: base, AIGateway: base.GetKonnectID(), AICostPluginConfig: config,
+func aiCostPolicyCollector() declarativeCollector {
+	return rootCollector("ai.cost_management.attribution_policies",
+		func(ctx context.Context, d *declarativeDumpContext) ([]resources.AICostAttributionPolicy, error) {
+			return collectAICost(ctx, d, resources.ResourceTypeAICostAttributionPolicy,
+				func(base resources.BaseResource, config resources.AICostAttributionPolicyConfig) resources.AICostAttributionPolicy {
+					return resources.AICostAttributionPolicy{
+						BaseResource: base, AIGateway: base.GetKonnectID(), AICostAttributionPolicyConfig: config,
 					}
 				})
-		}, func(rs *resources.ResourceSet) *[]resources.AICostPlugin {
+		}, func(rs *resources.ResourceSet) *[]resources.AICostAttributionPolicy {
 			return &rs.EnsureCostManagement().AttributionPlugins
 		}, nil)
 }

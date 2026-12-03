@@ -18,11 +18,11 @@ type AIResource struct {
 }
 
 type AICostManagement struct {
-	Budgets              []AICostBudget   `yaml:"budgets,omitempty"               json:"budgets,omitempty"`
-	NotificationChannels []AICostChannel  `yaml:"notification_channels,omitempty" json:"notification_channels,omitempty"`
-	ExportSchedules      []AICostSchedule `yaml:"export_schedules,omitempty"      json:"export_schedules,omitempty"`
-	NotificationRules    []AICostRule     `yaml:"notification_rules,omitempty"    json:"notification_rules,omitempty"`
-	AttributionPlugins   []AICostPlugin   `yaml:"attribution_plugins,omitempty"   json:"attribution_plugins,omitempty"`
+	Budgets              []AICostBudget            `yaml:"budgets,omitempty"               json:"budgets,omitempty"`
+	NotificationChannels []AICostChannel           `yaml:"notification_channels,omitempty" json:"notification_channels,omitempty"`
+	ExportSchedules      []AICostSchedule          `yaml:"export_schedules,omitempty"      json:"export_schedules,omitempty"`
+	NotificationRules    []AICostRule              `yaml:"notification_rules,omitempty"    json:"notification_rules,omitempty"`
+	AttributionPlugins   []AICostAttributionPolicy `yaml:"attribution_policies,omitempty"   json:"attribution_policies,omitempty"`
 }
 
 type AICostScope struct {
@@ -131,12 +131,12 @@ type AICostRuleConfig struct {
 	Message    *AICostMessage     `yaml:"message,omitempty"  json:"message"`
 }
 
-// AICostPlugin is the attribution plugin installation on one AI Gateway, which
+// AICostAttributionPolicy is the attribution policy installation on one AI Gateway, which
 // the gateway's ID identifies.
-type AICostPlugin struct {
-	BaseResource       `       yaml:",inline"              json:",inline"`
-	AIGateway          string `yaml:"ai_gateway,omitempty" json:"ai_gateway,omitempty"`
-	AICostPluginConfig `       yaml:",inline"              json:",inline"`
+type AICostAttributionPolicy struct {
+	BaseResource                  `       yaml:",inline"              json:",inline"`
+	AIGateway                     string `yaml:"ai_gateway,omitempty" json:"ai_gateway,omitempty"`
+	AICostAttributionPolicyConfig `       yaml:",inline"              json:",inline"`
 }
 
 type AICostHeaderMapping struct {
@@ -148,7 +148,7 @@ type AICostPrefixMapping struct {
 	Name string `yaml:"name" json:"name"`
 }
 
-type AICostPluginConfig struct {
+type AICostAttributionPolicyConfig struct {
 	Integrations  []string              `yaml:"integrations"             json:"integrations"`
 	Headers       []AICostHeaderMapping `yaml:"headers,omitempty"        json:"headers,omitempty"`
 	Prefixes      []AICostPrefixMapping `yaml:"prefixes,omitempty"       json:"prefixes,omitempty"`
@@ -248,18 +248,18 @@ func init() {
 			WithEmptyRootCollectionError(170, "each rule must select a budget"),
 		),
 	)
-	plugin, ensurePlugin := aiCostSlice(
-		func(cost *AICostManagement) *[]AICostPlugin { return &cost.AttributionPlugins },
+	plugin, ensurePolicy := aiCostSlice(
+		func(cost *AICostManagement) *[]AICostAttributionPolicy { return &cost.AttributionPlugins },
 	)
 	registerResourceTypeWithSliceAccessors(
-		ResourceTypeAICostPlugin, plugin, ensurePlugin,
-		AutoExplain[AICostPlugin](WithExplainAliases("ai.cost_management.attribution_plugins")),
-		WithNamespace(264, func(r *AICostPlugin) NamespaceParticipant {
+		ResourceTypeAICostAttributionPolicy, plugin, ensurePolicy,
+		AutoExplain[AICostAttributionPolicy](WithExplainAliases("ai.cost_management.attribution_policies")),
+		WithNamespace(264, func(r *AICostAttributionPolicy) NamespaceParticipant {
 			return aiCostNamespace(r.GetType(), &r.BaseResource, r.IsExternal())
 		}),
 		WithManagedBy(ManagedByPolicy{MaxEntries: 5, OwnsLifecycle: true, PersistsRef: true}),
 		WithRootSyncScope(),
-		withCollectionValidation(275, aiCostCollectionValidation[AICostPlugin]),
+		withCollectionValidation(275, aiCostCollectionValidation[AICostAttributionPolicy]),
 		withReferenceValidation(140),
 	)
 }
@@ -324,20 +324,20 @@ func (r AICostRule) GetDependencies() []ResourceRef {
 	return []ResourceRef{{Kind: ResourceTypeAICostBudget, Ref: NormalizeResourceRef(r.Budget)}}
 }
 
-func (r AICostPlugin) GetType() ResourceType               { return ResourceTypeAICostPlugin }
-func (r AICostPlugin) GetMoniker() string                  { return r.AIGateway }
-func (r AICostPlugin) Protected() bool                     { return r.Kongctl.IsProtected() }
-func (r *AICostPlugin) SetDefaults()                       {}
-func (r *AICostPlugin) TryMatchKonnectResource(_ any) bool { return false }
-func (r AICostPlugin) GetKonnectMonikerFilter() string     { return "" }
-func (r AICostPlugin) CostConfig() any                     { return r.AICostPluginConfig }
-func (r AICostPlugin) IsExternal() bool                    { return false }
+func (r AICostAttributionPolicy) GetType() ResourceType               { return ResourceTypeAICostAttributionPolicy }
+func (r AICostAttributionPolicy) GetMoniker() string                  { return r.AIGateway }
+func (r AICostAttributionPolicy) Protected() bool                     { return r.Kongctl.IsProtected() }
+func (r *AICostAttributionPolicy) SetDefaults()                       {}
+func (r *AICostAttributionPolicy) TryMatchKonnectResource(_ any) bool { return false }
+func (r AICostAttributionPolicy) GetKonnectMonikerFilter() string     { return "" }
+func (r AICostAttributionPolicy) CostConfig() any                     { return r.AICostAttributionPolicyConfig }
+func (r AICostAttributionPolicy) IsExternal() bool                    { return false }
 
-func (r AICostPlugin) GetDependencies() []ResourceRef {
+func (r AICostAttributionPolicy) GetDependencies() []ResourceRef {
 	return []ResourceRef{{Kind: ResourceTypeAIGateway, Ref: NormalizeResourceRef(r.AIGateway)}}
 }
 
-func (r AICostPlugin) GetReferenceFieldMappings() map[string]string {
+func (r AICostAttributionPolicy) GetReferenceFieldMappings() map[string]string {
 	return map[string]string{SchemaFieldAIGateway: string(ResourceTypeAIGateway)}
 }
 
@@ -433,15 +433,15 @@ func (r *AICostRule) Validate() error {
 	return nil
 }
 
-func (r *AICostPlugin) Validate() error {
+func (r *AICostAttributionPolicy) Validate() error {
 	if err := ValidateRef(r.Ref); err != nil {
 		return err
 	}
 	if r.AIGateway == "" {
-		return fmt.Errorf("attribution plugin requires ai_gateway")
+		return fmt.Errorf("attribution policy requires ai_gateway")
 	}
 	if r.Integrations == nil {
-		return fmt.Errorf("attribution plugin requires integrations; use [] for none")
+		return fmt.Errorf("attribution policy requires integrations; use [] for none")
 	}
 	return nil
 }
@@ -491,7 +491,7 @@ func (rs *ResourceSet) CaptureAICostNamespaces(defaultNamespace string) {
 	}
 	scope := rs.EnsureSyncScope()
 	for _, kind := range []ResourceType{
-		ResourceTypeAICostBudget, ResourceTypeAICostChannel, ResourceTypeAICostSchedule, ResourceTypeAICostPlugin,
+		ResourceTypeAICostBudget, ResourceTypeAICostChannel, ResourceTypeAICostSchedule, ResourceTypeAICostAttributionPolicy,
 	} {
 		declared := 0
 		for _, item := range rs.AllResources() {
@@ -510,11 +510,11 @@ func (rs *ResourceSet) CaptureAICostNamespaces(defaultNamespace string) {
 	}
 }
 
-func (r AICostBudget) CostMeta() *KongctlMeta   { return r.Kongctl }
-func (r AICostChannel) CostMeta() *KongctlMeta  { return r.Kongctl }
-func (r AICostSchedule) CostMeta() *KongctlMeta { return r.Kongctl }
-func (r AICostRule) CostMeta() *KongctlMeta     { return r.Kongctl }
-func (r AICostPlugin) CostMeta() *KongctlMeta   { return r.Kongctl }
+func (r AICostBudget) CostMeta() *KongctlMeta            { return r.Kongctl }
+func (r AICostChannel) CostMeta() *KongctlMeta           { return r.Kongctl }
+func (r AICostSchedule) CostMeta() *KongctlMeta          { return r.Kongctl }
+func (r AICostRule) CostMeta() *KongctlMeta              { return r.Kongctl }
+func (r AICostAttributionPolicy) CostMeta() *KongctlMeta { return r.Kongctl }
 
 type AICostResource interface {
 	Resource
@@ -587,7 +587,7 @@ func aiCostDefaults(kind ResourceType, fields map[string]any) {
 		if fields["schema_version"] == nil {
 			fields["schema_version"] = float64(1)
 		}
-	case ResourceTypeAICostPlugin:
+	case ResourceTypeAICostAttributionPolicy:
 		for _, key := range []string{"headers", "prefixes", "group_patterns"} {
 			if fields[key] == nil {
 				fields[key] = []any{}
@@ -599,9 +599,9 @@ func aiCostDefaults(kind ResourceType, fields map[string]any) {
 	}
 }
 
-// Notification rules and attribution plugins have neither a name nor labels.
+// Notification rules and attribution policies have neither a name nor labels.
 func aiCostHasLabels(kind ResourceType) bool {
-	return kind != ResourceTypeAICostRule && kind != ResourceTypeAICostPlugin
+	return kind != ResourceTypeAICostRule && kind != ResourceTypeAICostAttributionPolicy
 }
 
 // AICostComparable normalizes values the service canonicalizes on writes.
@@ -684,7 +684,7 @@ func AICostWriteField(kind ResourceType, key string) bool {
 		)
 	case ResourceTypeAICostRule:
 		return slices.Contains([]string{"thresholds", "channels", "message"}, key)
-	case ResourceTypeAICostPlugin:
+	case ResourceTypeAICostAttributionPolicy:
 		return slices.Contains(
 			[]string{"integrations", "headers", "prefixes", "operator_tags", "group_patterns"},
 			key,
