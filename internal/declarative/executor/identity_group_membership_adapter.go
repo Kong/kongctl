@@ -167,7 +167,8 @@ func (a *identityGroupMembershipAdapter) Delete(ctx context.Context, id string, 
 	if err := mapIdentityMembership(execCtx.PlannedChange.Fields, &requested); err != nil {
 		return err
 	}
-	if current.Member.ID != requested.Member.ID || current.Member.Type != requested.Member.Type {
+	if helpers.IdentityGroupMemberID(current.Member) != requested.Member.ID ||
+		helpers.IdentityGroupMemberType(current.Member) != helpers.IdentityGroupMemberRequestType(requested.Member) {
 		return fmt.Errorf("membership identity changed; regenerate the plan")
 	}
 	return a.client.DeleteIdentityGroupMembership(ctx, directoryID, groupID, id)

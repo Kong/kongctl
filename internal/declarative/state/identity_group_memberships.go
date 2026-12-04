@@ -21,7 +21,7 @@ type IdentityGroupMembership struct {
 func (m IdentityGroupMembership) GetID() string { return m.ID }
 
 func (m IdentityGroupMembership) GetName() string {
-	return string(m.Member.Type) + "/" + m.Member.ID
+	return string(helpers.IdentityGroupMemberType(m.Member)) + "/" + helpers.IdentityGroupMemberID(m.Member)
 }
 func (m IdentityGroupMembership) GetLabels() map[string]string           { return nil }
 func (m IdentityGroupMembership) GetNormalizedLabels() map[string]string { return nil }
@@ -105,10 +105,12 @@ func (c *Client) CreateIdentityGroupMembership(ctx context.Context, directoryID,
 	if err := ValidateAPIClient(c.identityGroupsAPI, "Kong Identity groups API"); err != nil {
 		return nil, err
 	}
-	if request.Member.Type != kkComps.KongGroupMembershipTypePrincipal {
+	requestedType := helpers.IdentityGroupMemberRequestType(request.Member)
+	if requestedType != kkComps.KongGroupMembershipTypePrincipal {
 		return nil, fmt.Errorf("nested group memberships are deferred (Q32)")
 	}
-	if err := c.VerifyIdentityMembershipPrincipal(ctx, directoryID, request.Member.ID); err != nil {
+	requestedID := request.Member.ID
+	if err := c.VerifyIdentityMembershipPrincipal(ctx, directoryID, requestedID); err != nil {
 		return nil, err
 	}
 	all, err := c.ListIdentityGroupMemberships(ctx, directoryID, groupID)
@@ -116,7 +118,8 @@ func (c *Client) CreateIdentityGroupMembership(ctx context.Context, directoryID,
 		return nil, err
 	}
 	for _, entry := range all {
-		if entry.Member.Type == request.Member.Type && entry.Member.ID == request.Member.ID {
+		if helpers.IdentityGroupMemberType(entry.Member) == requestedType &&
+			helpers.IdentityGroupMemberID(entry.Member) == requestedID {
 			return nil, fmt.Errorf("group already has the requested member; regenerate the plan")
 		}
 	}
@@ -135,14 +138,16 @@ func (c *Client) CreateIdentityGroupMembership(ctx context.Context, directoryID,
 		return nil, fmt.Errorf("missing membership create response; inspect the collection before retrying")
 	}
 	created := response.KongGroupMembershipEntry
-	if created.Member.Type != request.Member.Type || created.Member.ID != request.Member.ID {
+	if helpers.IdentityGroupMemberType(created.Member) != requestedType ||
+		helpers.IdentityGroupMemberID(created.Member) != requestedID {
 		return nil, fmt.Errorf("created membership does not match the requested principal; inspect before retrying")
 	}
 	fresh, err := c.GetIdentityGroupMembership(ctx, directoryID, groupID, created.ID)
 	if err != nil {
 		return nil, err
 	}
-	if fresh == nil || fresh.Member.Type != request.Member.Type || fresh.Member.ID != request.Member.ID {
+	if fresh == nil || helpers.IdentityGroupMemberType(fresh.Member) != requestedType ||
+		helpers.IdentityGroupMemberID(fresh.Member) != requestedID {
 		return nil, fmt.Errorf("created membership was not retained under the selected group; inspect before retrying")
 	}
 	return fresh, nil

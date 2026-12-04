@@ -35,7 +35,10 @@ func groupFixture(id string) map[string]any {
 func groupMembershipFixture(id, principal string) map[string]any {
 	return map[string]any{
 		"id": id, "created_at": "2026-10-31T00:00:00Z",
-		"member": map[string]any{"id": principal, "type": "principal", "display_name": "Alice"},
+		"member": map[string]any{
+			"id": principal, "type": "principal", "entity_type": "principal", "display_name": "Alice",
+			"kind": "principal",
+		},
 	}
 }
 
@@ -228,7 +231,7 @@ func TestIdentityGroupMembershipDetailRequiresEntryScopeAndStableMember(t *testi
 				identityDirectory, identityGroupOne, identityID, 1)
 			if mode == "complete" {
 				require.NoError(t, err)
-				require.Equal(t, identityPrincipal, value.Member.ID)
+				require.Equal(t, identityPrincipal, helpers.IdentityGroupMemberID(value.Member))
 			} else {
 				require.Error(t, err)
 				require.Nil(t, value)

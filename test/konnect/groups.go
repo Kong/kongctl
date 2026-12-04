@@ -192,6 +192,29 @@ func (a *GroupAPI) ListGroupKeys(_ context.Context, request kkOps.ListGroupKeysR
 
 var _ helpers.IdentityGroupsAPI = (*GroupAPI)(nil)
 
+// kongGroupMemberFromRequest builds the response-side discriminated union
+// from a create request's flat Member. kongctl only ever sends "principal"
+// memberships (nested groups are deferred, Q32), but this fake honors
+// whatever type is requested so it stays a faithful double.
+func kongGroupMemberFromRequest(body kkComps.KongGroupMemberRequest) kkComps.KongGroupMember {
+	if helpers.IdentityGroupMemberRequestType(body) == kkComps.KongGroupMembershipTypeGroup {
+		return kkComps.KongGroupMember{
+			KongGroupEntityGroupMember: &kkComps.KongGroupEntityGroupMember{
+				ID: body.ID, Type: kkComps.KongGroupMembershipTypeGroup,
+				EntityType: kkComps.KongGroupEntityGroupMemberEntityTypeGroup,
+			},
+			Type: kkComps.KongGroupMemberTypeGroup,
+		}
+	}
+	return kkComps.KongGroupMember{
+		KongPrincipalEntityGroupMember: &kkComps.KongPrincipalEntityGroupMember{
+			ID: body.ID, Type: kkComps.KongGroupMembershipTypePrincipal,
+			EntityType: kkComps.KongPrincipalEntityGroupMemberEntityTypePrincipal,
+		},
+		Type: kkComps.KongGroupMemberTypePrincipal,
+	}
+}
+
 func (a *GroupAPI) CreateGroupMembershipEntry(_ context.Context, request kkOps.CreateGroupMembershipEntryRequest,
 	_ ...kkOps.Option,
 ) (*kkOps.CreateGroupMembershipEntryResponse, error) {
@@ -200,14 +223,16 @@ func (a *GroupAPI) CreateGroupMembershipEntry(_ context.Context, request kkOps.C
 		a.Memberships = make(map[string][]kkComps.KongGroupMembershipEntry)
 	}
 	body := request.CreateGroupMembershipEntryBody.Member
+	requestedType := helpers.IdentityGroupMemberRequestType(body)
 	for _, value := range a.Memberships[request.GroupID] {
-		if value.Member.ID == body.ID && value.Member.Type == body.Type {
+		if helpers.IdentityGroupMemberID(value.Member) == body.ID &&
+			helpers.IdentityGroupMemberType(value.Member) == requestedType {
 			return nil, fmt.Errorf("duplicate member")
 		}
 	}
 	value := kkComps.KongGroupMembershipEntry{
 		ID:     uuid.NewString(),
-		Member: kkComps.KongGroupMember{ID: body.ID, Type: body.Type},
+		Member: kongGroupMemberFromRequest(body),
 	}
 	a.Memberships[request.GroupID] = append(a.Memberships[request.GroupID], value)
 	return &kkOps.CreateGroupMembershipEntryResponse{KongGroupMembershipEntry: &value}, nil

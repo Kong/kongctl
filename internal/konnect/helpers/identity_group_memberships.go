@@ -19,8 +19,63 @@ type IdentityGroupMembershipsReader interface {
 	)
 }
 
+// IdentityGroupMemberID returns the ID of whichever union member (principal or
+// group) a KongGroupMember holds. KongGroupMember carries no ID of its own.
+func IdentityGroupMemberID(member kkComps.KongGroupMember) string {
+	switch {
+	case member.KongPrincipalEntityGroupMember != nil:
+		return member.KongPrincipalEntityGroupMember.ID
+	case member.KongGroupEntityGroupMember != nil:
+		return member.KongGroupEntityGroupMember.ID
+	default:
+		return ""
+	}
+}
+
+// IdentityGroupMemberType returns the deprecated Type of whichever union member
+// (principal or group) a KongGroupMember holds. KongGroupMember carries no
+// Type of its own; EntityType on the union members is the replacement, but
+// Type is still populated on both and matches the pre-union shape kongctl
+// already validates against.
+func IdentityGroupMemberType(member kkComps.KongGroupMember) kkComps.KongGroupMembershipType {
+	switch {
+	case member.KongPrincipalEntityGroupMember != nil:
+		return member.KongPrincipalEntityGroupMember.Type
+	case member.KongGroupEntityGroupMember != nil:
+		return member.KongGroupEntityGroupMember.Type
+	default:
+		return ""
+	}
+}
+
+// IdentityGroupMemberDisplayName returns the DisplayName of whichever union
+// member (principal or group) a KongGroupMember holds. KongGroupMember
+// carries no DisplayName of its own.
+func IdentityGroupMemberDisplayName(member kkComps.KongGroupMember) *string {
+	switch {
+	case member.KongPrincipalEntityGroupMember != nil:
+		return member.KongPrincipalEntityGroupMember.DisplayName
+	case member.KongGroupEntityGroupMember != nil:
+		return member.KongGroupEntityGroupMember.DisplayName
+	default:
+		return nil
+	}
+}
+
+// IdentityGroupMemberRequestType returns the deprecated Type of a group
+// membership create request's Member. The SDK carries it as a pointer;
+// kongctl always sets it, but treat an unset value as empty rather than
+// panicking.
+func IdentityGroupMemberRequestType(member kkComps.KongGroupMemberRequest) kkComps.KongGroupMembershipType {
+	if member.Type == nil {
+		return ""
+	}
+	return *member.Type
+}
+
 func validIdentityGroupMembership(value kkComps.KongGroupMembershipEntry) bool {
-	return util.IsValidUUID(value.ID) && util.IsValidUUID(value.Member.ID) && value.Member.Type.IsExact()
+	memberType := IdentityGroupMemberType(value.Member)
+	return util.IsValidUUID(value.ID) && util.IsValidUUID(IdentityGroupMemberID(value.Member)) && memberType.IsExact()
 }
 
 func ListIdentityGroupMemberships(ctx context.Context, api IdentityGroupMembershipsReader,
@@ -61,13 +116,14 @@ func ListIdentityGroupMemberships(ctx context.Context, api IdentityGroupMembersh
 			if !validIdentityGroupMembership(value) || seen[value.ID] {
 				return nil, fmt.Errorf("identity group membership collection contains an invalid or repeated entry")
 			}
-			if members[value.Member.Type] == nil {
-				members[value.Member.Type] = make(map[string]bool)
+			memberType, memberID := IdentityGroupMemberType(value.Member), IdentityGroupMemberID(value.Member)
+			if members[memberType] == nil {
+				members[memberType] = make(map[string]bool)
 			}
-			if members[value.Member.Type][value.Member.ID] {
+			if members[memberType][memberID] {
 				return nil, fmt.Errorf("identity group membership collection repeats a member")
 			}
-			seen[value.ID], members[value.Member.Type][value.Member.ID] = true, true
+			seen[value.ID], members[memberType][memberID] = true, true
 			result = append(result, value)
 		}
 		cursor, err := tracker.Next(next)
@@ -112,7 +168,8 @@ func GetIdentityGroupMembership(ctx context.Context, api IdentityGroupMembership
 	}
 	value := response.KongGroupMembershipEntry
 	if !validIdentityGroupMembership(*value) || value.ID != entryID ||
-		value.Member.ID != match.Member.ID || value.Member.Type != match.Member.Type {
+		IdentityGroupMemberID(value.Member) != IdentityGroupMemberID(match.Member) ||
+		IdentityGroupMemberType(value.Member) != IdentityGroupMemberType(match.Member) {
 		return nil, fmt.Errorf("identity group membership changed during lookup")
 	}
 	return value, nil

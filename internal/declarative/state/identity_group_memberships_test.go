@@ -111,7 +111,13 @@ func (a changedMembershipResponse) CreateGroupMembershipEntry(
 ) (*kkOps.CreateGroupMembershipEntryResponse, error) {
 	response, err := a.GroupAPI.CreateGroupMembershipEntry(ctx, request, opts...)
 	if err == nil {
-		response.KongGroupMembershipEntry.Member.ID = "7078f559-063b-4f10-9098-9e6553b21d9b"
+		member := &response.KongGroupMembershipEntry.Member
+		switch {
+		case member.KongPrincipalEntityGroupMember != nil:
+			member.KongPrincipalEntityGroupMember.ID = "7078f559-063b-4f10-9098-9e6553b21d9b"
+		case member.KongGroupEntityGroupMember != nil:
+			member.KongGroupEntityGroupMember.ID = "7078f559-063b-4f10-9098-9e6553b21d9b"
+		}
 	}
 	return response, err
 }
@@ -128,7 +134,9 @@ func TestMembershipCreateReportsChangedRemoteIdentityWithoutRollback(t *testing.
 		directoryID,
 		"6078f559-063b-4f10-9098-9e6553b21d9b",
 		kkComps.CreateGroupMembershipEntryBody{
-			Member: kkComps.KongGroupMemberInput{Type: kkComps.KongGroupMembershipTypePrincipal, ID: principalID},
+			Member: kkComps.KongGroupMemberRequest{
+				Type: kkComps.KongGroupMembershipTypePrincipal.ToPointer(), ID: principalID,
+			},
 		},
 	)
 	require.ErrorContains(t, err, "does not match")

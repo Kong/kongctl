@@ -103,10 +103,13 @@ does not expand transitive membership.`
 				data, err = values, listErr
 				for _, value := range values {
 					name := ""
-					if value.Member.DisplayName != nil {
-						name = *value.Member.DisplayName
+					if displayName := helpers.IdentityGroupMemberDisplayName(value.Member); displayName != nil {
+						name = *displayName
 					}
-					rows = append(rows, groupReadRow{value.ID, name, string(value.Member.Type), value.Member.ID})
+					rows = append(rows, groupReadRow{
+						value.ID, name,
+						string(helpers.IdentityGroupMemberType(value.Member)), helpers.IdentityGroupMemberID(value.Member),
+					})
 				}
 			}
 		} else if len(args) == 1 {

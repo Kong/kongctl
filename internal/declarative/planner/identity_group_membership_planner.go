@@ -162,12 +162,15 @@ func (p *identityDirectoryPlanner) planMemberships(ctx context.Context, config *
 				if seen[current.GetName()] {
 					continue
 				}
-				if current.Member.Type != kkComps.KongGroupMembershipTypePrincipal {
+				if helpers.IdentityGroupMemberType(current.Member) != kkComps.KongGroupMembershipTypePrincipal {
 					return fmt.Errorf(
 						"group has unsupported nested/imported relationships; implicit removal is deferred (Q32)",
 					)
 				}
-				if err := add(ActionDelete, current.ID, current.ID, string(current.Member.Type), current.Member.ID); err != nil {
+				if err := add(
+					ActionDelete, current.ID, current.ID,
+					string(helpers.IdentityGroupMemberType(current.Member)), helpers.IdentityGroupMemberID(current.Member),
+				); err != nil {
 					return err
 				}
 			}
@@ -227,7 +230,8 @@ func (p *Planner) resolveIdentityMembershipDeletes(ctx context.Context, plan *Pl
 			}
 			for _, entry := range entries {
 				if parent.ResourceType == ResourceTypeIdentityPrincipal &&
-					(entry.Member.Type != kkComps.KongGroupMembershipTypePrincipal || entry.Member.ID != parent.ResourceID) {
+					(helpers.IdentityGroupMemberType(entry.Member) != kkComps.KongGroupMembershipTypePrincipal ||
+						helpers.IdentityGroupMemberID(entry.Member) != parent.ResourceID) {
 					continue
 				}
 				detach := deletion(directoryID, group.ID, entry.ID)
