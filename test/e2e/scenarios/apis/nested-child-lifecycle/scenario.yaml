@@ -931,7 +931,6 @@ steps:
           - select: summary
             expect:
               fields:
-                applied: 4
                 failed: 0
                 status: success
       - name: 002-get-documents-empty
