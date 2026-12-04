@@ -11,11 +11,11 @@ import (
 func TestKongctlIdentityKeyMetadataWire(t *testing.T) {
 	for _, tc := range []struct{ api, method, body, input string }{
 		{"KongPrincipalCredential", "CreatePrincipalKey", "CreatePrincipalKeyBody", `{"type":"imported","secret":"synthetic","managed_by":{"tool":"kongctl"}}`},
-		{"PrincipalGroup", "CreateGroupKey", "CreatePrincipalKeyBody", `{"type":"imported","secret":"synthetic","managed_by":{"tool":"kongctl"}}`},
+		{"PrincipalGroup", "CreateGroupKey", "CreateGroupKeyBody", `{"type":"imported","secret":"synthetic","managed_by":{"tool":"kongctl"}}`},
 		{"KongPrincipalCredential", "UpdatePrincipalKey", "UpdatePrincipalKeyBody", `{"name":null,"managed_by":{"tool":"kongctl","old":null}}`},
-		{"PrincipalGroup", "UpdateGroupKey", "UpdatePrincipalKeyBody", `{"name":null,"managed_by":{"tool":"kongctl","old":null}}`},
-		{"PrincipalGroup", "UpdateGroupKey", "UpdatePrincipalKeyBody", `{"name":"renamed"}`},
-		{"PrincipalGroup", "UpdateGroupKey", "UpdatePrincipalKeyBody", `{"expires_at":null}`},
+		{"PrincipalGroup", "UpdateGroupKey", "UpdateGroupKeyBody", `{"name":null,"managed_by":{"tool":"kongctl","old":null}}`},
+		{"PrincipalGroup", "UpdateGroupKey", "UpdateGroupKeyBody", `{"name":"renamed"}`},
+		{"PrincipalGroup", "UpdateGroupKey", "UpdateGroupKeyBody", `{"expires_at":null}`},
 	} {
 		t.Run(tc.api+"/"+tc.method+"/"+tc.input, func(t *testing.T) {
 			capture := &credentialExpirationCapture{}

@@ -156,7 +156,19 @@
       "optional_file": true
     },
     {
+      "file": "docs/models/components/creategroupkeybodyv1.md",
+      "before": "[*time.Time](https://pkg.go.dev/time#Time)",
+      "after": "`optionalnullable.OptionalNullable[time.Time]`",
+      "optional_file": true
+    },
+    {
       "file": "docs/models/components/createprincipalkeybodyimported.md",
+      "before": "[*time.Time](https://pkg.go.dev/time#Time)",
+      "after": "`optionalnullable.OptionalNullable[time.Time]`",
+      "optional_file": true
+    },
+    {
+      "file": "docs/models/components/creategroupkeybodyimported.md",
       "before": "[*time.Time](https://pkg.go.dev/time#Time)",
       "after": "`optionalnullable.OptionalNullable[time.Time]`",
       "optional_file": true
@@ -252,6 +264,24 @@
       "optional_file": true
     },
     {
+      "file": "models/components/creategroupkeybodyv1.go",
+      "before": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"time\"\n)",
+      "after": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\t\"time\"\n)",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/creategroupkeybodyv1.go",
+      "before": "\tExpiresAt *time.Time `json:\"expires_at,omitempty\"`",
+      "after": "\tExpiresAt optionalnullable.OptionalNullable[time.Time] `json:\"expires_at,omitempty\"`",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/creategroupkeybodyv1.go",
+      "before": "func (c *CreateGroupKeyBodyv1) GetExpiresAt() *time.Time {",
+      "after": "func (c *CreateGroupKeyBodyv1) GetExpiresAt() optionalnullable.OptionalNullable[time.Time] {",
+      "optional_file": true
+    },
+    {
       "file": "models/components/createprincipalkeybodyimported.go",
       "before": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"time\"\n)",
       "after": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\t\"time\"\n)",
@@ -267,6 +297,24 @@
       "file": "models/components/createprincipalkeybodyimported.go",
       "before": "func (c *CreatePrincipalKeyBodyImported) GetExpiresAt() *time.Time {",
       "after": "func (c *CreatePrincipalKeyBodyImported) GetExpiresAt() optionalnullable.OptionalNullable[time.Time] {",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/creategroupkeybodyimported.go",
+      "before": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"time\"\n)",
+      "after": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\t\"time\"\n)",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/creategroupkeybodyimported.go",
+      "before": "\tExpiresAt *time.Time `json:\"expires_at,omitempty\"`",
+      "after": "\tExpiresAt optionalnullable.OptionalNullable[time.Time] `json:\"expires_at,omitempty\"`",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/creategroupkeybodyimported.go",
+      "before": "func (c *CreateGroupKeyBodyImported) GetExpiresAt() *time.Time {",
+      "after": "func (c *CreateGroupKeyBodyImported) GetExpiresAt() optionalnullable.OptionalNullable[time.Time] {",
       "optional_file": true
     },
     {
