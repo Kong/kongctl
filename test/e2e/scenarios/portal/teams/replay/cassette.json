@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "scenario": "portal/teams",
-  "inputs_sha256": "sha256:35be96119d13798b4f701f73cc6aa684e7c3a0494854adafc20fd048585fa460",
+  "inputs_sha256": "sha256:ceb6e3027cd0474a2fae776ac5b31b8961208bd26cb983502f37d4a14afa10ec",
   "source": {
     "kind": "recorded",
-    "commit": "9b9f11eebd00c99c19c22c227e0bb26d5e8f83ee",
-    "run_url": "https://github.com/Kong/kongctl/actions/runs/47382852125"
+    "commit": "4e637b22f6adc6bd5c589e43fdb5cf5f964b959c",
+    "run_url": "https://github.com/Kong/kongctl/actions/runs/47390994543"
   },
   "parallel_phases": [
     {
@@ -49,17 +49,17 @@
       "after": {}
     },
     {
-      "start": 111,
-      "end": 113,
+      "start": 115,
+      "end": 116,
       "after": {}
     },
     {
-      "start": 114,
-      "end": 115,
+      "start": 117,
+      "end": 118,
       "after": {}
     }
   ],
   "interaction_chunks": [
-    "112e8e2d814412b76c7a93f371413092ae9caeed29012f1976d0ca57a42d9339"
+    "bd04fe33e5e36083eff4ab2e15f31a53c8a7e02f9f6505e630eace8978160d0c"
   ]
 }

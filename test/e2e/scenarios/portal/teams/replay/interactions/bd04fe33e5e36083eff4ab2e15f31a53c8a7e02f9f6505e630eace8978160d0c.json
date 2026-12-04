@@ -59,7 +59,7 @@
         "name": "Developer Portal",
         "display_name": "Developer Portal",
         "description": "Portal for testing team management",
-        "default_domain": "ea6a0d6784e0.us.kongportals.com",
+        "default_domain": "7861bb35b50b.us.kongportals.com",
         "authentication_enabled": false,
         "rbac_enabled": false,
         "auto_approve_developers": false,
@@ -70,9 +70,9 @@
         "labels": {
           "KONGCTL-namespace": "portal-teams-test"
         },
-        "updated_at": "2026-12-04T17:11:12.444Z",
-        "created_at": "2026-12-04T17:11:12.444Z",
-        "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
+        "updated_at": "2026-12-04T18:00:54.215Z",
+        "created_at": "2026-12-04T18:00:54.215Z",
+        "canonical_domain": "7861bb35b50b.us.kongportals.com",
         "sipr_enabled": false,
         "notifications_developer_pii_visibility_enabled": false,
         "ai": {
@@ -103,6 +103,32 @@
       "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams",
       "query": [],
       "body": {
+        "can_own_applications": true,
+        "description": "Backend developers working on APIs",
+        "name": "Backend Team"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "can_own_applications": true,
+        "created_at": "2026-12-04T18:00:55.216518634Z",
+        "description": "Backend developers working on APIs",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "konnect_managed": false,
+        "name": "Backend Team",
+        "updated_at": "2026-12-04T18:00:55.216518756Z"
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "POST",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams",
+      "query": [],
+      "body": {
         "can_own_applications": false,
         "description": "Mobile app developers",
         "name": "Mobile Team"
@@ -112,12 +138,12 @@
       "status": 201,
       "body": {
         "can_own_applications": false,
-        "created_at": "2026-12-04T17:11:13.429882276Z",
+        "created_at": "2026-12-04T18:00:56.275420067Z",
         "description": "Mobile app developers",
-        "id": "00000000-0000-4000-8000-000000000002",
+        "id": "00000000-0000-4000-8000-000000000003",
         "konnect_managed": false,
         "name": "Mobile Team",
-        "updated_at": "2026-12-04T17:11:13.429882407Z"
+        "updated_at": "2026-12-04T18:00:56.275420245Z"
       },
       "content_type": "application/json"
     }
@@ -138,38 +164,12 @@
       "status": 201,
       "body": {
         "can_own_applications": false,
-        "created_at": "2026-12-04T17:11:14.42366962Z",
+        "created_at": "2026-12-04T18:00:57.210385631Z",
         "description": "Frontend developers building UIs",
-        "id": "00000000-0000-4000-8000-000000000003",
+        "id": "00000000-0000-4000-8000-000000000004",
         "konnect_managed": false,
         "name": "Frontend Team",
-        "updated_at": "2026-12-04T17:11:14.423669769Z"
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "regional",
-      "method": "POST",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams",
-      "query": [],
-      "body": {
-        "can_own_applications": true,
-        "description": "Backend developers working on APIs",
-        "name": "Backend Team"
-      }
-    },
-    "response": {
-      "status": 201,
-      "body": {
-        "can_own_applications": true,
-        "created_at": "2026-12-04T17:11:15.490864357Z",
-        "description": "Backend developers working on APIs",
-        "id": "00000000-0000-4000-8000-000000000004",
-        "konnect_managed": false,
-        "name": "Backend Team",
-        "updated_at": "2026-12-04T17:11:15.490864477Z"
+        "updated_at": "2026-12-04T18:00:57.210385843Z"
       },
       "content_type": "application/json"
     }
@@ -221,10 +221,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -264,30 +264,30 @@
         "data": [
           {
             "can_own_applications": true,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Backend developers working on APIs",
-            "id": "00000000-0000-4000-8000-000000000004",
-            "konnect_managed": false,
-            "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:15.490864Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
-            "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
-            "konnect_managed": false,
-            "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:13.429882Z",
-            "description": "Mobile app developers",
             "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
+            "name": "Backend Team",
+            "updated_at": "2026-12-04T18:00:55.216518Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:57.210385Z",
+            "description": "Frontend developers building UIs",
+            "id": "00000000-0000-4000-8000-000000000004",
+            "konnect_managed": false,
+            "name": "Frontend Team",
+            "updated_at": "2026-12-04T18:00:57.210385Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:56.27542Z",
+            "description": "Mobile app developers",
+            "id": "00000000-0000-4000-8000-000000000003",
+            "konnect_managed": false,
             "name": "Mobile Team",
-            "updated_at": "2026-12-04T17:11:13.429882Z"
+            "updated_at": "2026-12-04T18:00:56.27542Z"
           }
         ],
         "meta": {
@@ -348,10 +348,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -391,30 +391,30 @@
         "data": [
           {
             "can_own_applications": true,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Backend developers working on APIs",
-            "id": "00000000-0000-4000-8000-000000000004",
-            "konnect_managed": false,
-            "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:15.490864Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
-            "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
-            "konnect_managed": false,
-            "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:13.429882Z",
-            "description": "Mobile app developers",
             "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
+            "name": "Backend Team",
+            "updated_at": "2026-12-04T18:00:55.216518Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:57.210385Z",
+            "description": "Frontend developers building UIs",
+            "id": "00000000-0000-4000-8000-000000000004",
+            "konnect_managed": false,
+            "name": "Frontend Team",
+            "updated_at": "2026-12-04T18:00:57.210385Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:56.27542Z",
+            "description": "Mobile app developers",
+            "id": "00000000-0000-4000-8000-000000000003",
+            "konnect_managed": false,
             "name": "Mobile Team",
-            "updated_at": "2026-12-04T17:11:13.429882Z"
+            "updated_at": "2026-12-04T18:00:56.27542Z"
           }
         ],
         "meta": {
@@ -432,7 +432,7 @@
     "request": {
       "endpoint": "regional",
       "method": "GET",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000004",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000002",
       "query": [],
       "body": null
     },
@@ -440,12 +440,12 @@
       "status": 200,
       "body": {
         "can_own_applications": true,
-        "created_at": "2026-12-04T17:11:15.490864Z",
+        "created_at": "2026-12-04T18:00:55.216518Z",
         "description": "Backend developers working on APIs",
-        "id": "00000000-0000-4000-8000-000000000004",
+        "id": "00000000-0000-4000-8000-000000000002",
         "konnect_managed": false,
         "name": "Backend Team",
-        "updated_at": "2026-12-04T17:11:15.490864Z"
+        "updated_at": "2026-12-04T18:00:55.216518Z"
       },
       "content_type": "application/json"
     }
@@ -497,10 +497,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -540,30 +540,30 @@
         "data": [
           {
             "can_own_applications": true,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Backend developers working on APIs",
-            "id": "00000000-0000-4000-8000-000000000004",
-            "konnect_managed": false,
-            "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:15.490864Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
-            "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
-            "konnect_managed": false,
-            "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:13.429882Z",
-            "description": "Mobile app developers",
             "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
+            "name": "Backend Team",
+            "updated_at": "2026-12-04T18:00:55.216518Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:57.210385Z",
+            "description": "Frontend developers building UIs",
+            "id": "00000000-0000-4000-8000-000000000004",
+            "konnect_managed": false,
+            "name": "Frontend Team",
+            "updated_at": "2026-12-04T18:00:57.210385Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:56.27542Z",
+            "description": "Mobile app developers",
+            "id": "00000000-0000-4000-8000-000000000003",
+            "konnect_managed": false,
             "name": "Mobile Team",
-            "updated_at": "2026-12-04T17:11:13.429882Z"
+            "updated_at": "2026-12-04T18:00:56.27542Z"
           }
         ],
         "meta": {
@@ -624,10 +624,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -667,30 +667,30 @@
         "data": [
           {
             "can_own_applications": true,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Backend developers working on APIs",
-            "id": "00000000-0000-4000-8000-000000000004",
-            "konnect_managed": false,
-            "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:15.490864Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
-            "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
-            "konnect_managed": false,
-            "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:13.429882Z",
-            "description": "Mobile app developers",
             "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
+            "name": "Backend Team",
+            "updated_at": "2026-12-04T18:00:55.216518Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:57.210385Z",
+            "description": "Frontend developers building UIs",
+            "id": "00000000-0000-4000-8000-000000000004",
+            "konnect_managed": false,
+            "name": "Frontend Team",
+            "updated_at": "2026-12-04T18:00:57.210385Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:56.27542Z",
+            "description": "Mobile app developers",
+            "id": "00000000-0000-4000-8000-000000000003",
+            "konnect_managed": false,
             "name": "Mobile Team",
-            "updated_at": "2026-12-04T17:11:13.429882Z"
+            "updated_at": "2026-12-04T18:00:56.27542Z"
           }
         ],
         "meta": {
@@ -751,10 +751,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -794,30 +794,30 @@
         "data": [
           {
             "can_own_applications": true,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Backend developers working on APIs",
-            "id": "00000000-0000-4000-8000-000000000004",
-            "konnect_managed": false,
-            "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:15.490864Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
-            "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
-            "konnect_managed": false,
-            "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:13.429882Z",
-            "description": "Mobile app developers",
             "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
+            "name": "Backend Team",
+            "updated_at": "2026-12-04T18:00:55.216518Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:57.210385Z",
+            "description": "Frontend developers building UIs",
+            "id": "00000000-0000-4000-8000-000000000004",
+            "konnect_managed": false,
+            "name": "Frontend Team",
+            "updated_at": "2026-12-04T18:00:57.210385Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:56.27542Z",
+            "description": "Mobile app developers",
+            "id": "00000000-0000-4000-8000-000000000003",
+            "konnect_managed": false,
             "name": "Mobile Team",
-            "updated_at": "2026-12-04T17:11:13.429882Z"
+            "updated_at": "2026-12-04T18:00:56.27542Z"
           }
         ],
         "meta": {
@@ -835,7 +835,7 @@
     "request": {
       "endpoint": "regional",
       "method": "PATCH",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000004",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000002",
       "query": [],
       "body": {
         "can_own_applications": false,
@@ -846,12 +846,12 @@
       "status": 200,
       "body": {
         "can_own_applications": false,
-        "created_at": "2026-12-04T17:11:15.490864Z",
+        "created_at": "2026-12-04T18:00:55.216518Z",
         "description": "Updated: Backend API developers",
-        "id": "00000000-0000-4000-8000-000000000004",
+        "id": "00000000-0000-4000-8000-000000000002",
         "konnect_managed": false,
         "name": "Backend Team",
-        "updated_at": "2026-12-04T17:11:21.169468Z"
+        "updated_at": "2026-12-04T18:01:02.921402Z"
       },
       "content_type": "application/json"
     }
@@ -903,10 +903,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -946,30 +946,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
-            "konnect_managed": false,
-            "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
-            "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
-            "konnect_managed": false,
-            "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:13.429882Z",
-            "description": "Mobile app developers",
             "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
+            "name": "Backend Team",
+            "updated_at": "2026-12-04T18:01:02.921402Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:57.210385Z",
+            "description": "Frontend developers building UIs",
+            "id": "00000000-0000-4000-8000-000000000004",
+            "konnect_managed": false,
+            "name": "Frontend Team",
+            "updated_at": "2026-12-04T18:00:57.210385Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:56.27542Z",
+            "description": "Mobile app developers",
+            "id": "00000000-0000-4000-8000-000000000003",
+            "konnect_managed": false,
             "name": "Mobile Team",
-            "updated_at": "2026-12-04T17:11:13.429882Z"
+            "updated_at": "2026-12-04T18:00:56.27542Z"
           }
         ],
         "meta": {
@@ -1030,10 +1030,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -1073,30 +1073,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
-            "konnect_managed": false,
-            "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
-            "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
-            "konnect_managed": false,
-            "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:13.429882Z",
-            "description": "Mobile app developers",
             "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
+            "name": "Backend Team",
+            "updated_at": "2026-12-04T18:01:02.921402Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:57.210385Z",
+            "description": "Frontend developers building UIs",
+            "id": "00000000-0000-4000-8000-000000000004",
+            "konnect_managed": false,
+            "name": "Frontend Team",
+            "updated_at": "2026-12-04T18:00:57.210385Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:56.27542Z",
+            "description": "Mobile app developers",
+            "id": "00000000-0000-4000-8000-000000000003",
+            "konnect_managed": false,
             "name": "Mobile Team",
-            "updated_at": "2026-12-04T17:11:13.429882Z"
+            "updated_at": "2026-12-04T18:00:56.27542Z"
           }
         ],
         "meta": {
@@ -1157,10 +1157,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -1200,30 +1200,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
-            "konnect_managed": false,
-            "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
-            "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
-            "konnect_managed": false,
-            "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:13.429882Z",
-            "description": "Mobile app developers",
             "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
+            "name": "Backend Team",
+            "updated_at": "2026-12-04T18:01:02.921402Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:57.210385Z",
+            "description": "Frontend developers building UIs",
+            "id": "00000000-0000-4000-8000-000000000004",
+            "konnect_managed": false,
+            "name": "Frontend Team",
+            "updated_at": "2026-12-04T18:00:57.210385Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:56.27542Z",
+            "description": "Mobile app developers",
+            "id": "00000000-0000-4000-8000-000000000003",
+            "konnect_managed": false,
             "name": "Mobile Team",
-            "updated_at": "2026-12-04T17:11:13.429882Z"
+            "updated_at": "2026-12-04T18:00:56.27542Z"
           }
         ],
         "meta": {
@@ -1284,10 +1284,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -1351,10 +1351,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -1394,30 +1394,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
-            "konnect_managed": false,
-            "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
-            "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
-            "konnect_managed": false,
-            "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
-          },
-          {
-            "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:13.429882Z",
-            "description": "Mobile app developers",
             "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
+            "name": "Backend Team",
+            "updated_at": "2026-12-04T18:01:02.921402Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:57.210385Z",
+            "description": "Frontend developers building UIs",
+            "id": "00000000-0000-4000-8000-000000000004",
+            "konnect_managed": false,
+            "name": "Frontend Team",
+            "updated_at": "2026-12-04T18:00:57.210385Z"
+          },
+          {
+            "can_own_applications": false,
+            "created_at": "2026-12-04T18:00:56.27542Z",
+            "description": "Mobile app developers",
+            "id": "00000000-0000-4000-8000-000000000003",
+            "konnect_managed": false,
             "name": "Mobile Team",
-            "updated_at": "2026-12-04T17:11:13.429882Z"
+            "updated_at": "2026-12-04T18:00:56.27542Z"
           }
         ],
         "meta": {
@@ -1435,7 +1435,7 @@
     "request": {
       "endpoint": "regional",
       "method": "DELETE",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000002",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000003",
       "query": [],
       "body": null
     },
@@ -1492,10 +1492,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -1535,21 +1535,21 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
+            "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
             "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
+            "updated_at": "2026-12-04T18:01:02.921402Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
+            "created_at": "2026-12-04T18:00:57.210385Z",
             "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
+            "id": "00000000-0000-4000-8000-000000000004",
             "konnect_managed": false,
             "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
+            "updated_at": "2026-12-04T18:00:57.210385Z"
           }
         ],
         "meta": {
@@ -1610,10 +1610,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -1653,21 +1653,21 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
+            "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
             "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
+            "updated_at": "2026-12-04T18:01:02.921402Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
+            "created_at": "2026-12-04T18:00:57.210385Z",
             "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
+            "id": "00000000-0000-4000-8000-000000000004",
             "konnect_managed": false,
             "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
+            "updated_at": "2026-12-04T18:00:57.210385Z"
           }
         ],
         "meta": {
@@ -1728,10 +1728,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -1764,12 +1764,12 @@
       "status": 201,
       "body": {
         "can_own_applications": false,
-        "created_at": "2026-12-04T17:11:28.765852739Z",
+        "created_at": "2026-12-04T18:01:10.678749273Z",
         "description": "Quality Assurance team",
         "id": "00000000-0000-4000-8000-000000000005",
         "konnect_managed": false,
         "name": "QA Team",
-        "updated_at": "2026-12-04T17:11:28.765852857Z"
+        "updated_at": "2026-12-04T18:01:10.678749408Z"
       },
       "content_type": "application/json"
     }
@@ -1821,10 +1821,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -1864,30 +1864,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
+            "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
             "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
+            "updated_at": "2026-12-04T18:01:02.921402Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
+            "created_at": "2026-12-04T18:00:57.210385Z",
             "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
+            "id": "00000000-0000-4000-8000-000000000004",
             "konnect_managed": false,
             "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
+            "updated_at": "2026-12-04T18:00:57.210385Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:28.765852Z",
+            "created_at": "2026-12-04T18:01:10.678749Z",
             "description": "Quality Assurance team",
             "id": "00000000-0000-4000-8000-000000000005",
             "konnect_managed": false,
             "name": "QA Team",
-            "updated_at": "2026-12-04T17:11:28.765852Z"
+            "updated_at": "2026-12-04T18:01:10.678749Z"
           }
         ],
         "meta": {
@@ -1980,10 +1980,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -2023,30 +2023,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
+            "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
             "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
+            "updated_at": "2026-12-04T18:01:02.921402Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
+            "created_at": "2026-12-04T18:00:57.210385Z",
             "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
+            "id": "00000000-0000-4000-8000-000000000004",
             "konnect_managed": false,
             "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
+            "updated_at": "2026-12-04T18:00:57.210385Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:28.765852Z",
+            "created_at": "2026-12-04T18:01:10.678749Z",
             "description": "Quality Assurance team",
             "id": "00000000-0000-4000-8000-000000000005",
             "konnect_managed": false,
             "name": "QA Team",
-            "updated_at": "2026-12-04T17:11:28.765852Z"
+            "updated_at": "2026-12-04T18:01:10.678749Z"
           }
         ],
         "meta": {
@@ -2064,71 +2064,71 @@
     "request": {
       "endpoint": "regional",
       "method": "GET",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000004/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 0
-          }
-        },
-        "data": []
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "regional",
-      "method": "GET",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000003/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 0
-          }
-        },
-        "data": []
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "regional",
-      "method": "GET",
       "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000005/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 0
+          }
+        },
+        "data": []
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000002/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 0
+          }
+        },
+        "data": []
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000004/assigned-roles",
       "query": [
         [
           "page[number]",
@@ -2180,8 +2180,8 @@
         "labels": {
           "KONGCTL-namespace": "portal-teams-test"
         },
-        "created_at": "2026-12-04T17:11:32.795Z",
-        "updated_at": "2026-12-04T17:11:32.795Z",
+        "created_at": "2026-12-04T18:01:14.794Z",
+        "updated_at": "2026-12-04T18:01:14.794Z",
         "slug": "roles-api",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -2203,14 +2203,14 @@
         "entity_id": "00000000-0000-4000-8000-000000000006",
         "entity_region": "us",
         "entity_type_name": "Services",
-        "role_name": "API Viewer"
+        "role_name": "API Consumer"
       }
     },
     "response": {
       "status": 201,
       "body": {
         "id": "00000000-0000-4000-8000-000000000007",
-        "role_name": "API Viewer",
+        "role_name": "API Consumer",
         "entity_id": "00000000-0000-4000-8000-000000000006",
         "entity_ids": [
           "00000000-0000-4000-8000-000000000006"
@@ -2253,20 +2253,20 @@
     "request": {
       "endpoint": "regional",
       "method": "POST",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000003/assigned-roles",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000002/assigned-roles",
       "query": [],
       "body": {
         "entity_id": "00000000-0000-4000-8000-000000000006",
         "entity_region": "us",
         "entity_type_name": "Services",
-        "role_name": "API Consumer"
+        "role_name": "API Viewer"
       }
     },
     "response": {
       "status": 201,
       "body": {
         "id": "00000000-0000-4000-8000-000000000009",
-        "role_name": "API Consumer",
+        "role_name": "API Viewer",
         "entity_id": "00000000-0000-4000-8000-000000000006",
         "entity_ids": [
           "00000000-0000-4000-8000-000000000006"
@@ -2324,10 +2324,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -2367,30 +2367,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
+            "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
             "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
+            "updated_at": "2026-12-04T18:01:02.921402Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
+            "created_at": "2026-12-04T18:00:57.210385Z",
             "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
+            "id": "00000000-0000-4000-8000-000000000004",
             "konnect_managed": false,
             "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
+            "updated_at": "2026-12-04T18:00:57.210385Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:28.765852Z",
+            "created_at": "2026-12-04T18:01:10.678749Z",
             "description": "Quality Assurance team",
             "id": "00000000-0000-4000-8000-000000000005",
             "konnect_managed": false,
             "name": "QA Team",
-            "updated_at": "2026-12-04T17:11:28.765852Z"
+            "updated_at": "2026-12-04T18:01:10.678749Z"
           }
         ],
         "meta": {
@@ -2408,7 +2408,7 @@
     "request": {
       "endpoint": "regional",
       "method": "GET",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000004/assigned-roles",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000002/assigned-roles",
       "query": [
         [
           "page[number]",
@@ -2433,7 +2433,7 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000007",
+            "id": "00000000-0000-4000-8000-000000000009",
             "role_name": "API Viewer",
             "entity_region": "us",
             "entity_type_name": "Services",
@@ -2476,8 +2476,8 @@
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             },
-            "created_at": "2026-12-04T17:11:32.795Z",
-            "updated_at": "2026-12-04T17:11:32.795Z",
+            "created_at": "2026-12-04T18:01:14.794Z",
+            "updated_at": "2026-12-04T18:01:14.794Z",
             "slug": "roles-api",
             "api_spec_ids": [],
             "implementation_mode": null,
@@ -2545,10 +2545,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -2588,30 +2588,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
+            "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
             "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
+            "updated_at": "2026-12-04T18:01:02.921402Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
+            "created_at": "2026-12-04T18:00:57.210385Z",
             "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
+            "id": "00000000-0000-4000-8000-000000000004",
             "konnect_managed": false,
             "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
+            "updated_at": "2026-12-04T18:00:57.210385Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:28.765852Z",
+            "created_at": "2026-12-04T18:01:10.678749Z",
             "description": "Quality Assurance team",
             "id": "00000000-0000-4000-8000-000000000005",
             "konnect_managed": false,
             "name": "QA Team",
-            "updated_at": "2026-12-04T17:11:28.765852Z"
+            "updated_at": "2026-12-04T18:01:10.678749Z"
           }
         ],
         "meta": {
@@ -2621,92 +2621,6 @@
             "total": 3
           }
         }
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "regional",
-      "method": "GET",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000004/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 1
-          }
-        },
-        "data": [
-          {
-            "id": "00000000-0000-4000-8000-000000000007",
-            "role_name": "API Viewer",
-            "entity_region": "us",
-            "entity_type_name": "Services",
-            "entity_id": "00000000-0000-4000-8000-000000000006",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000006"
-            ]
-          }
-        ]
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "regional",
-      "method": "GET",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000003/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 1
-          }
-        },
-        "data": [
-          {
-            "id": "00000000-0000-4000-8000-000000000009",
-            "role_name": "API Consumer",
-            "entity_region": "us",
-            "entity_type_name": "Services",
-            "entity_id": "00000000-0000-4000-8000-000000000006",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000006"
-            ]
-          }
-        ]
       },
       "content_type": "application/json"
     }
@@ -2742,6 +2656,92 @@
           {
             "id": "00000000-0000-4000-8000-000000000008",
             "role_name": "API Viewer",
+            "entity_region": "us",
+            "entity_type_name": "Services",
+            "entity_id": "00000000-0000-4000-8000-000000000006",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000006"
+            ]
+          }
+        ]
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000002/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000009",
+            "role_name": "API Viewer",
+            "entity_region": "us",
+            "entity_type_name": "Services",
+            "entity_id": "00000000-0000-4000-8000-000000000006",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000006"
+            ]
+          }
+        ]
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000004/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "role_name": "API Consumer",
             "entity_region": "us",
             "entity_type_name": "Services",
             "entity_id": "00000000-0000-4000-8000-000000000006",
@@ -2801,10 +2801,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -2857,10 +2857,10 @@
         },
         "auto_approve_developers": false,
         "auto_approve_applications": false,
-        "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-        "default_domain": "ea6a0d6784e0.us.kongportals.com",
-        "created_at": "2026-12-04T17:11:12.444Z",
-        "updated_at": "2026-12-04T17:11:12.444Z",
+        "canonical_domain": "7861bb35b50b.us.kongportals.com",
+        "default_domain": "7861bb35b50b.us.kongportals.com",
+        "created_at": "2026-12-04T18:00:54.215Z",
+        "updated_at": "2026-12-04T18:00:54.215Z",
         "labels": {
           "KONGCTL-namespace": "portal-teams-test"
         }
@@ -3007,30 +3007,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
+            "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
             "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
+            "updated_at": "2026-12-04T18:01:02.921402Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
+            "created_at": "2026-12-04T18:00:57.210385Z",
             "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
+            "id": "00000000-0000-4000-8000-000000000004",
             "konnect_managed": false,
             "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
+            "updated_at": "2026-12-04T18:00:57.210385Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:28.765852Z",
+            "created_at": "2026-12-04T18:01:10.678749Z",
             "description": "Quality Assurance team",
             "id": "00000000-0000-4000-8000-000000000005",
             "konnect_managed": false,
             "name": "QA Team",
-            "updated_at": "2026-12-04T17:11:28.765852Z"
+            "updated_at": "2026-12-04T18:01:10.678749Z"
           }
         ],
         "meta": {
@@ -3040,6 +3040,49 @@
             "total": 3
           }
         }
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000002/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000009",
+            "role_name": "API Viewer",
+            "entity_region": "us",
+            "entity_type_name": "Services",
+            "entity_id": "00000000-0000-4000-8000-000000000006",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000006"
+            ]
+          }
+        ]
       },
       "content_type": "application/json"
     }
@@ -3074,49 +3117,6 @@
         "data": [
           {
             "id": "00000000-0000-4000-8000-000000000007",
-            "role_name": "API Viewer",
-            "entity_region": "us",
-            "entity_type_name": "Services",
-            "entity_id": "00000000-0000-4000-8000-000000000006",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000006"
-            ]
-          }
-        ]
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "regional",
-      "method": "GET",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000003/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 1
-          }
-        },
-        "data": [
-          {
-            "id": "00000000-0000-4000-8000-000000000009",
             "role_name": "API Consumer",
             "entity_region": "us",
             "entity_type_name": "Services",
@@ -3276,7 +3276,7 @@
       "body": {
         "status": 404,
         "title": "Not Found",
-        "instance": "kong:trace:5479970903948878257",
+        "instance": "kong:trace:7687810707394535216",
         "detail": "custom domain not found"
       },
       "content_type": "application/problem+json"
@@ -3295,7 +3295,7 @@
       "body": {
         "status": 404,
         "title": "Not Found",
-        "instance": "kong:trace:8010675609742734726",
+        "instance": "kong:trace:5471274489022978998",
         "detail": "Portal email config not found"
       },
       "content_type": "application/problem+json"
@@ -3396,8 +3396,8 @@
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             },
-            "created_at": "2026-12-04T17:11:32.795Z",
-            "updated_at": "2026-12-04T17:11:32.795Z",
+            "created_at": "2026-12-04T18:01:14.794Z",
+            "updated_at": "2026-12-04T18:01:14.794Z",
             "slug": "roles-api",
             "api_spec_ids": [],
             "implementation_mode": null,
@@ -3567,8 +3567,8 @@
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             },
-            "created_at": "2026-12-04T17:11:32.795Z",
-            "updated_at": "2026-12-04T17:11:32.795Z",
+            "created_at": "2026-12-04T18:01:14.794Z",
+            "updated_at": "2026-12-04T18:01:14.794Z",
             "slug": "roles-api",
             "api_spec_ids": [],
             "implementation_mode": null,
@@ -3636,10 +3636,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -3715,30 +3715,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
+            "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
             "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
+            "updated_at": "2026-12-04T18:01:02.921402Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
+            "created_at": "2026-12-04T18:00:57.210385Z",
             "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
+            "id": "00000000-0000-4000-8000-000000000004",
             "konnect_managed": false,
             "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
+            "updated_at": "2026-12-04T18:00:57.210385Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:28.765852Z",
+            "created_at": "2026-12-04T18:01:10.678749Z",
             "description": "Quality Assurance team",
             "id": "00000000-0000-4000-8000-000000000005",
             "konnect_managed": false,
             "name": "QA Team",
-            "updated_at": "2026-12-04T17:11:28.765852Z"
+            "updated_at": "2026-12-04T18:01:10.678749Z"
           }
         ],
         "meta": {
@@ -3748,6 +3748,49 @@
             "total": 3
           }
         }
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000002/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000009",
+            "role_name": "API Viewer",
+            "entity_region": "us",
+            "entity_type_name": "Services",
+            "entity_id": "00000000-0000-4000-8000-000000000006",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000006"
+            ]
+          }
+        ]
       },
       "content_type": "application/json"
     }
@@ -3782,49 +3825,6 @@
         "data": [
           {
             "id": "00000000-0000-4000-8000-000000000007",
-            "role_name": "API Viewer",
-            "entity_region": "us",
-            "entity_type_name": "Services",
-            "entity_id": "00000000-0000-4000-8000-000000000006",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000006"
-            ]
-          }
-        ]
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "regional",
-      "method": "GET",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000003/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 1
-          }
-        },
-        "data": [
-          {
-            "id": "00000000-0000-4000-8000-000000000009",
             "role_name": "API Consumer",
             "entity_region": "us",
             "entity_type_name": "Services",
@@ -3942,8 +3942,8 @@
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             },
-            "created_at": "2026-12-04T17:11:32.795Z",
-            "updated_at": "2026-12-04T17:11:32.795Z",
+            "created_at": "2026-12-04T18:01:14.794Z",
+            "updated_at": "2026-12-04T18:01:14.794Z",
             "slug": "roles-api",
             "api_spec_ids": [],
             "implementation_mode": null,
@@ -4011,10 +4011,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -4054,30 +4054,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
+            "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
             "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
+            "updated_at": "2026-12-04T18:01:02.921402Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
+            "created_at": "2026-12-04T18:00:57.210385Z",
             "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
+            "id": "00000000-0000-4000-8000-000000000004",
             "konnect_managed": false,
             "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
+            "updated_at": "2026-12-04T18:00:57.210385Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:28.765852Z",
+            "created_at": "2026-12-04T18:01:10.678749Z",
             "description": "Quality Assurance team",
             "id": "00000000-0000-4000-8000-000000000005",
             "konnect_managed": false,
             "name": "QA Team",
-            "updated_at": "2026-12-04T17:11:28.765852Z"
+            "updated_at": "2026-12-04T18:01:10.678749Z"
           }
         ],
         "meta": {
@@ -4087,6 +4087,49 @@
             "total": 3
           }
         }
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000002/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000009",
+            "role_name": "API Viewer",
+            "entity_region": "us",
+            "entity_type_name": "Services",
+            "entity_id": "00000000-0000-4000-8000-000000000006",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000006"
+            ]
+          }
+        ]
       },
       "content_type": "application/json"
     }
@@ -4121,49 +4164,6 @@
         "data": [
           {
             "id": "00000000-0000-4000-8000-000000000007",
-            "role_name": "API Viewer",
-            "entity_region": "us",
-            "entity_type_name": "Services",
-            "entity_id": "00000000-0000-4000-8000-000000000006",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000006"
-            ]
-          }
-        ]
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "regional",
-      "method": "GET",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000003/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 1
-          }
-        },
-        "data": [
-          {
-            "id": "00000000-0000-4000-8000-000000000009",
             "role_name": "API Consumer",
             "entity_region": "us",
             "entity_type_name": "Services",
@@ -4267,10 +4267,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -4334,10 +4334,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -4458,10 +4458,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -4501,30 +4501,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
+            "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
             "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
+            "updated_at": "2026-12-04T18:01:02.921402Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
+            "created_at": "2026-12-04T18:00:57.210385Z",
             "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
+            "id": "00000000-0000-4000-8000-000000000004",
             "konnect_managed": false,
             "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
+            "updated_at": "2026-12-04T18:00:57.210385Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:28.765852Z",
+            "created_at": "2026-12-04T18:01:10.678749Z",
             "description": "Quality Assurance team",
             "id": "00000000-0000-4000-8000-000000000005",
             "konnect_managed": false,
             "name": "QA Team",
-            "updated_at": "2026-12-04T17:11:28.765852Z"
+            "updated_at": "2026-12-04T18:01:10.678749Z"
           }
         ],
         "meta": {
@@ -4599,8 +4599,8 @@
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             },
-            "created_at": "2026-12-04T17:11:32.795Z",
-            "updated_at": "2026-12-04T17:11:32.795Z",
+            "created_at": "2026-12-04T18:01:14.794Z",
+            "updated_at": "2026-12-04T18:01:14.794Z",
             "slug": "roles-api",
             "api_spec_ids": [],
             "implementation_mode": null,
@@ -4668,10 +4668,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -4711,30 +4711,30 @@
         "data": [
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:15.490864Z",
+            "created_at": "2026-12-04T18:00:55.216518Z",
             "description": "Updated: Backend API developers",
-            "id": "00000000-0000-4000-8000-000000000004",
+            "id": "00000000-0000-4000-8000-000000000002",
             "konnect_managed": false,
             "name": "Backend Team",
-            "updated_at": "2026-12-04T17:11:21.169468Z"
+            "updated_at": "2026-12-04T18:01:02.921402Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:14.423669Z",
+            "created_at": "2026-12-04T18:00:57.210385Z",
             "description": "Frontend developers building UIs",
-            "id": "00000000-0000-4000-8000-000000000003",
+            "id": "00000000-0000-4000-8000-000000000004",
             "konnect_managed": false,
             "name": "Frontend Team",
-            "updated_at": "2026-12-04T17:11:14.423669Z"
+            "updated_at": "2026-12-04T18:00:57.210385Z"
           },
           {
             "can_own_applications": false,
-            "created_at": "2026-12-04T17:11:28.765852Z",
+            "created_at": "2026-12-04T18:01:10.678749Z",
             "description": "Quality Assurance team",
             "id": "00000000-0000-4000-8000-000000000005",
             "konnect_managed": false,
             "name": "QA Team",
-            "updated_at": "2026-12-04T17:11:28.765852Z"
+            "updated_at": "2026-12-04T18:01:10.678749Z"
           }
         ],
         "meta": {
@@ -4744,6 +4744,49 @@
             "total": 3
           }
         }
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000002/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000009",
+            "role_name": "API Viewer",
+            "entity_region": "us",
+            "entity_type_name": "Services",
+            "entity_id": "00000000-0000-4000-8000-000000000006",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000006"
+            ]
+          }
+        ]
       },
       "content_type": "application/json"
     }
@@ -4778,49 +4821,6 @@
         "data": [
           {
             "id": "00000000-0000-4000-8000-000000000007",
-            "role_name": "API Viewer",
-            "entity_region": "us",
-            "entity_type_name": "Services",
-            "entity_id": "00000000-0000-4000-8000-000000000006",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000006"
-            ]
-          }
-        ]
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "regional",
-      "method": "GET",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001/teams/00000000-0000-4000-8000-000000000003/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 1
-          }
-        },
-        "data": [
-          {
-            "id": "00000000-0000-4000-8000-000000000009",
             "role_name": "API Consumer",
             "entity_region": "us",
             "entity_type_name": "Services",
@@ -4863,8 +4863,8 @@
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             },
-            "created_at": "2026-12-04T17:11:32.795Z",
-            "updated_at": "2026-12-04T17:11:32.795Z",
+            "created_at": "2026-12-04T18:01:14.794Z",
+            "updated_at": "2026-12-04T18:01:14.794Z",
             "slug": "roles-api",
             "api_spec_ids": [],
             "implementation_mode": null,
@@ -4932,10 +4932,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -4999,10 +4999,128 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
+            "labels": {
+              "KONGCTL-namespace": "portal-teams-test"
+            }
+          }
+        ],
+        "meta": {
+          "page": {
+            "total": 1,
+            "size": 100,
+            "number": 1
+          }
+        }
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v3/apis",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "name": "roles-api",
+            "version": null,
+            "description": "API for testing portal team roles",
+            "labels": {
+              "KONGCTL-namespace": "portal-teams-test"
+            },
+            "created_at": "2026-12-04T18:01:14.794Z",
+            "updated_at": "2026-12-04T18:01:14.794Z",
+            "slug": "roles-api",
+            "api_spec_ids": [],
+            "implementation_mode": null,
+            "current_version_summary": null,
+            "portals": [],
+            "attributes": {},
+            "images": null
+          }
+        ],
+        "meta": {
+          "page": {
+            "total": 1,
+            "size": 100,
+            "number": 1
+          }
+        }
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v3/portals",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "name": "Developer Portal",
+            "description": "Portal for testing team management",
+            "display_name": "Developer Portal",
+            "authentication_enabled": false,
+            "rbac_enabled": false,
+            "sipr_enabled": false,
+            "default_api_visibility": "public",
+            "default_page_visibility": "public",
+            "default_application_auth_strategy_id": null,
+            "notifications_developer_pii_visibility_enabled": false,
+            "ai": {
+              "enabled": false,
+              "features": {
+                "ai_search": {
+                  "enabled": false
+                },
+                "mcp_server": {
+                  "enabled": false,
+                  "write_operations_enabled": false
+                }
+              }
+            },
+            "auto_approve_developers": false,
+            "auto_approve_applications": false,
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -5066,10 +5184,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "ea6a0d6784e0.us.kongportals.com",
-            "default_domain": "ea6a0d6784e0.us.kongportals.com",
-            "created_at": "2026-12-04T17:11:12.444Z",
-            "updated_at": "2026-12-04T17:11:12.444Z",
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
             "labels": {
               "KONGCTL-namespace": "portal-teams-test"
             }
@@ -5104,8 +5222,8 @@
         "labels": {
           "KONGCTL-namespace": "portal-teams-test"
         },
-        "created_at": "2026-12-04T17:11:32.795Z",
-        "updated_at": "2026-12-04T17:11:32.795Z",
+        "created_at": "2026-12-04T18:01:14.794Z",
+        "updated_at": "2026-12-04T18:01:14.794Z",
         "slug": "roles-api",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -5120,14 +5238,76 @@
   {
     "request": {
       "endpoint": "regional",
-      "method": "DELETE",
-      "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
+      "method": "GET",
+      "path": "/v3/portals",
       "query": [
         [
-          "force",
-          "true"
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
         ]
       ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "name": "Developer Portal",
+            "description": "Portal for testing team management",
+            "display_name": "Developer Portal",
+            "authentication_enabled": false,
+            "rbac_enabled": false,
+            "sipr_enabled": false,
+            "default_api_visibility": "public",
+            "default_page_visibility": "public",
+            "default_application_auth_strategy_id": null,
+            "notifications_developer_pii_visibility_enabled": false,
+            "ai": {
+              "enabled": false,
+              "features": {
+                "ai_search": {
+                  "enabled": false
+                },
+                "mcp_server": {
+                  "enabled": false,
+                  "write_operations_enabled": false
+                }
+              }
+            },
+            "auto_approve_developers": false,
+            "auto_approve_applications": false,
+            "canonical_domain": "7861bb35b50b.us.kongportals.com",
+            "default_domain": "7861bb35b50b.us.kongportals.com",
+            "created_at": "2026-12-04T18:00:54.215Z",
+            "updated_at": "2026-12-04T18:00:54.215Z",
+            "labels": {
+              "KONGCTL-namespace": "portal-teams-test"
+            }
+          }
+        ],
+        "meta": {
+          "page": {
+            "total": 1,
+            "size": 100,
+            "number": 1
+          }
+        }
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "DELETE",
+      "path": "/v3/apis/00000000-0000-4000-8000-000000000006",
+      "query": [],
       "body": null
     },
     "response": {
@@ -5140,8 +5320,13 @@
     "request": {
       "endpoint": "regional",
       "method": "DELETE",
-      "path": "/v3/apis/00000000-0000-4000-8000-000000000006",
-      "query": [],
+      "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
+      "query": [
+        [
+          "force",
+          "true"
+        ]
+      ],
       "body": null
     },
     "response": {
