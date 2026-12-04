@@ -10,7 +10,8 @@ passed under the existing acceptance-3 lock.
 consumed all 117 exchanges.
 
 Review confirmed that all original 108 exchanges retain their command ranges
-and mutation barriers. The new read-only planning phase spans 109-113.
+and mutation barriers. New inventory reads at 109-110 remain strict, with
+one bounded read-only phase for executor lookups at 111-113.
 Exchanges 114-115 are successful, independent portal and API parent deletions
 within one command; their paths, queries and empty bodies remain exact.
 The following verification commands remain strict. All prior annotations
