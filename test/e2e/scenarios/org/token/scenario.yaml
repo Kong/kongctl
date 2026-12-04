@@ -2,6 +2,7 @@
 #
 # This scenario tests the kongctl CLI's token management commands:
 #   - create pat, get pat, delete pat (Personal Access Token)
+#   - get org pats, list org pats (organization-wide Personal Access Tokens)
 #   - create spat, get spat, delete spat (System Account Personal Access Token)
 #
 # Test flow:
@@ -9,7 +10,7 @@
 #  2. PAT lifecycle:
 #     a. Create a PAT (-o json), assert token/id/name/expires_at fields, record pat_id
 #     b. Verify -o token and -o env formats, then delete the format-test PATs
-#     c. List PATs and assert the new PAT is present
+#     c. List user and organization PATs and assert the new PAT is present
 #     d. Get PAT by name, assert fields
 #     e. Get PAT by ID, assert fields
 #     f. Delete PAT by name
@@ -155,6 +156,31 @@ steps:
                 name: "{{ .vars.pat_name }}"
                 id: "{{ .vars.pat_id }}"
 
+      - name: 001-get-org-pats
+        outputFormat: json
+        run: [get, org, pats, --page-size, "1"]
+        assertions:
+          - select: "[?name=='{{ .vars.pat_name }}']"
+            expect:
+              fields:
+                "length(@)": 1
+                "[0].id": "{{ .vars.pat_id }}"
+                "length([0].user_id) > `0`": true
+                "[0].state": ACTIVE
+
+      - name: 002-list-org-pats-text
+        outputFormat: text
+        parseAs: raw
+        run: [list, org, pats]
+        assertions:
+          - expect:
+              fields:
+                "contains(stdout, 'ID')": true
+                "contains(stdout, 'NAME')": true
+                "contains(stdout, 'USER ID')": true
+                "contains(stdout, 'STATE')": true
+                "contains(stdout, '{{ .vars.pat_name }}')": true
+
   - name: 005-get-pat-by-name
     skipInputs: true
     commands:
@@ -213,6 +239,15 @@ steps:
               fields:
                 "length(@)": 0
           - select: "[?name=='{{ .vars.pat_name }}-env-fmt']"
+            expect:
+              fields:
+                "length(@)": 0
+
+      - name: 001-list-org-pats-after-delete
+        outputFormat: json
+        run: [get, org, pats]
+        assertions:
+          - select: "[?name=='{{ .vars.pat_name }}']"
             expect:
               fields:
                 "length(@)": 0
