@@ -100,6 +100,7 @@ steps:
           sipr_enabled: true
           auto_approve_applications: true
           default_api_visibility: "private"
+          default_page_visibility: "private"
     commands:
       - name: 000-plan-portal-update
         outputFormat: disable
@@ -128,6 +129,7 @@ steps:
                 "fields.sipr_enabled": true
                 "fields.auto_approve_applications": true
                 "fields.default_api_visibility": "private"
+                "fields.default_page_visibility": "private"
       - name: 001-apply-portal-update
         outputFormat: json
         run:
@@ -152,6 +154,7 @@ steps:
                 sipr_enabled: true
                 auto_approve_applications: true
                 default_api_visibility: "private"
+                default_page_visibility: "private"
       - name: 003-plan-no-op-after-update
         outputFormat: disable
         run:
@@ -178,6 +181,7 @@ steps:
           sipr_enabled: true
           auto_approve_applications: true
           default_api_visibility: "private"
+          default_page_visibility: "private"
       - file: "apis.yaml"
         match: "apis[?ref=='sms'].publications[?ref=='sms-api-to-getting-started'] | [0]"
         set:
@@ -231,6 +235,7 @@ steps:
           sipr_enabled: true
           auto_approve_applications: true
           default_api_visibility: "private"
+          default_page_visibility: "private"
     commands:
       - name: 000-apply-restore
         run:
@@ -345,6 +350,15 @@ steps:
                 sipr_enabled: true
                 auto_approve_applications: true
                 default_api_visibility: "private"
+                default_page_visibility: "private"
+                customization.theme.mode: "light"
+                customization.theme.colors.primary: "#8250FF"
+                customization.layout: "topnav"
+                "length(pages[?slug=='/'])": 1
+                "pages[?slug=='/'] | [0].title": "Kong API"
+                "pages[?slug=='/'] | [0].status": "published"
+                "length(snippets[?name=='example-guides-page-banner'])": 1
+                "snippets[?name=='example-guides-page-banner'] | [0].status": "published"
       - name: 003-plan-from-portal-dump
         outputFormat: disable
         run:
