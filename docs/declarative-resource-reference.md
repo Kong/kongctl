@@ -750,34 +750,10 @@ updates auth strategies with PUT, kongctl merges fields returned by Konnect
 that are omitted from the declarative config into the update body. This keeps
 an unrelated update from removing existing access-control configuration.
 
-For OpenID Connect, `config.upstream_access_token_header` preserves omission,
-explicit `null`, and explicit strings without inserting the SDK's
-`authorization:bearer` default. Other config fields retain their existing SDK
-serialization and defaults. To clear a previously stored header value, declare
-`upstream_access_token_header: null`; omitting it from an update preserves the
-observed value.
-
-On creation or recreation, Konnect applies `authorization:bearer` when the
-field is omitted. To leave the header unconfigured and allow the KOKO-4858
-credential-hiding behavior with `hide_credentials: true`, explicitly declare
-`upstream_access_token_header: null`. To request access-token forwarding,
-declare `upstream_access_token_header: authorization:bearer` or a custom header.
-Konnect returns the default, null, or explicit string in subsequent reads;
-`get` and `dump` reflect that observed state.
-
-A direct API PUT that omits the field also applies the default, even over a
-stored null or custom header. Declarative updates preserve omitted values
-because kongctl merges the observed config into the PUT body. No client-side
-default is inserted for this field.
-
-Older `dump` and `get` output could also report `authorization:bearer` when
-Konnect actually had the field absent or null. Review manifests saved from
-that output before applying them after upgrading: an explicit header now
-produces a real change and can enable token forwarding. Re-dump with the
-updated client, or remove an unintentionally injected header from the manifest
-to preserve the observed setting. Use explicit `null` to clear a stored header.
-An omitted header is unmanaged during comparison, so zero planned changes do
-not mean that two environments have the same header configuration.
+For OpenID Connect, omitting `config.upstream_access_token_header` on creation
+uses the API default, `authorization:bearer`. On updates, omission preserves
+the stored value. Set `upstream_access_token_header: null` explicitly to clear
+it.
 
 ```yaml
 ai_gateway_auth_strategies:
