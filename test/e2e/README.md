@@ -1470,5 +1470,9 @@ Each attempt preserves the full `assigned-scenarios.txt`, `resume-context.json`,
 and `retained-results.json` with source attempt numbers. `scenario-results.txt`
 contains the effective union of retained and executed results in their original
 categories, so the existing coverage verifier checks the full assignment.
+Attempt identity is also stored in `resume-context.json`, because downloading
+a single prior artifact may omit its name directory. Completed older captures
+can recover the attempt from their result headers; interrupted older captures
+without either source fall back to the full shard.
 `run.log` and duration fields describe work executed in the current attempt;
 prior artifacts remain available to inspect original failures.
