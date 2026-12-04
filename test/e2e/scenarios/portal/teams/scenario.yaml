@@ -646,3 +646,51 @@ steps:
             expect:
               fields:
                 total_changes: 0
+
+  - name: 007-delete-cleanup
+    inputOverlayDirs:
+      - overlays/006-remove-team-role
+    commands:
+      - name: 000-delete-final-state
+        outputFormat: json
+        run: [delete, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
+          - select: plan.metadata
+            expect:
+              fields:
+                mode: delete
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 2
+                by_action.DELETE: 2
+          - select: "plan.changes[?resource_type=='portal' && action=='DELETE']"
+            expect:
+              fields:
+                "length(@)": 1
+          - select: "plan.changes[?resource_type=='api' && action=='DELETE']"
+            expect:
+              fields:
+                "length(@)": 1
+          - select: summary
+            expect:
+              fields:
+                applied: 2
+                failed: 0
+                status: success
+      - name: 001-verify-portal-deleted
+        outputFormat: json
+        run: [get, portals]
+        assertions:
+          - select: "[?name=='{{ .vars.portalName }}']"
+            expect:
+              fields:
+                "length(@)": 0
+      - name: 002-verify-api-deleted
+        outputFormat: json
+        run: [get, apis]
+        assertions:
+          - select: "[?name=='roles-api']"
+            expect:
+              fields:
+                "length(@)": 0
