@@ -43,6 +43,14 @@ resources:
         type: boolean
         value: true
         source: sdk
+      - path: agents.config.targets.failover
+        type: boolean
+        value: false
+        source: sdk
+      - path: agents.config.targets.weight
+        type: integer
+        value: 100
+        source: sdk
       - path: agents.enabled
         type: boolean
         value: true
@@ -235,6 +243,14 @@ resources:
         type: string
         value: Authorization
         source: sdk
+      - path: mcp_servers.config.targets.failover
+        type: boolean
+        value: false
+        source: sdk
+      - path: mcp_servers.config.targets.weight
+        type: integer
+        value: 100
+        source: sdk
       - path: mcp_servers.enabled
         type: boolean
         value: true
@@ -407,6 +423,74 @@ resources:
         type: integer
         value: 5
         source: sdk
+      - path: models.config.balancer.session_affinity.enabled
+        type: boolean
+        value: true
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.cloud_authentication.is_serverless
+        type: boolean
+        value: true
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.cluster.max_redirections
+        type: integer
+        value: 5
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.cluster.nodes.ip
+        type: string
+        value: 127.0.0.1
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.cluster.nodes.port
+        type: integer
+        value: 6379
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.connect_timeout
+        type: integer
+        value: 2000
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.connection_is_proxied
+        type: boolean
+        value: false
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.database
+        type: integer
+        value: 0
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.host
+        type: string
+        value: 127.0.0.1
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.keepalive.pool_size
+        type: integer
+        value: 256
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.read_timeout
+        type: integer
+        value: 2000
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.send_timeout
+        type: integer
+        value: 2000
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.sentinel.nodes.host
+        type: string
+        value: 127.0.0.1
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.sentinel.nodes.port
+        type: integer
+        value: 6379
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.ssl
+        type: boolean
+        value: true
+        source: sdk
+      - path: models.config.balancer.session_affinity.storage.ssl_verify
+        type: boolean
+        value: true
+        source: sdk
+      - path: models.config.balancer.session_affinity.ttl
+        type: integer
+        value: 21600
+        source: sdk
       - path: models.config.balancer.slots
         type: integer
         value: 10000
@@ -482,10 +566,6 @@ resources:
       - path: models.config.logging.payloads
         type: boolean
         value: false
-        source: sdk
-      - path: models.config.max_request_body_size
-        type: integer
-        value: 8388608
         source: sdk
       - path: models.config.model.name_header
         type: boolean
@@ -702,6 +782,14 @@ resources:
       - path: config.route.strip_path
         type: boolean
         value: true
+        source: sdk
+      - path: config.targets.failover
+        type: boolean
+        value: false
+        source: sdk
+      - path: config.targets.weight
+        type: integer
+        value: 100
         source: sdk
       - path: enabled
         type: boolean
@@ -943,6 +1031,14 @@ resources:
         type: string
         value: Authorization
         source: sdk
+      - path: config.targets.failover
+        type: boolean
+        value: false
+        source: sdk
+      - path: config.targets.weight
+        type: integer
+        value: 100
+        source: sdk
       - path: enabled
         type: boolean
         value: true
@@ -1059,6 +1155,74 @@ resources:
         type: integer
         value: 5
         source: sdk
+      - path: config.balancer.session_affinity.enabled
+        type: boolean
+        value: true
+        source: sdk
+      - path: config.balancer.session_affinity.storage.cloud_authentication.is_serverless
+        type: boolean
+        value: true
+        source: sdk
+      - path: config.balancer.session_affinity.storage.cluster.max_redirections
+        type: integer
+        value: 5
+        source: sdk
+      - path: config.balancer.session_affinity.storage.cluster.nodes.ip
+        type: string
+        value: 127.0.0.1
+        source: sdk
+      - path: config.balancer.session_affinity.storage.cluster.nodes.port
+        type: integer
+        value: 6379
+        source: sdk
+      - path: config.balancer.session_affinity.storage.connect_timeout
+        type: integer
+        value: 2000
+        source: sdk
+      - path: config.balancer.session_affinity.storage.connection_is_proxied
+        type: boolean
+        value: false
+        source: sdk
+      - path: config.balancer.session_affinity.storage.database
+        type: integer
+        value: 0
+        source: sdk
+      - path: config.balancer.session_affinity.storage.host
+        type: string
+        value: 127.0.0.1
+        source: sdk
+      - path: config.balancer.session_affinity.storage.keepalive.pool_size
+        type: integer
+        value: 256
+        source: sdk
+      - path: config.balancer.session_affinity.storage.read_timeout
+        type: integer
+        value: 2000
+        source: sdk
+      - path: config.balancer.session_affinity.storage.send_timeout
+        type: integer
+        value: 2000
+        source: sdk
+      - path: config.balancer.session_affinity.storage.sentinel.nodes.host
+        type: string
+        value: 127.0.0.1
+        source: sdk
+      - path: config.balancer.session_affinity.storage.sentinel.nodes.port
+        type: integer
+        value: 6379
+        source: sdk
+      - path: config.balancer.session_affinity.storage.ssl
+        type: boolean
+        value: true
+        source: sdk
+      - path: config.balancer.session_affinity.storage.ssl_verify
+        type: boolean
+        value: true
+        source: sdk
+      - path: config.balancer.session_affinity.ttl
+        type: integer
+        value: 21600
+        source: sdk
       - path: config.balancer.slots
         type: integer
         value: 10000
@@ -1134,10 +1298,6 @@ resources:
       - path: config.logging.payloads
         type: boolean
         value: false
-        source: sdk
-      - path: config.max_request_body_size
-        type: integer
-        value: 8388608
         source: sdk
       - path: config.model.name_header
         type: boolean
@@ -1415,6 +1575,10 @@ resources:
     exclusions: []
   - resource_type: application_auth_strategy
     defaults:
+      - path: configs.key-auth.allow_key_import
+        type: boolean
+        value: false
+        source: sdk
       - path: principals.enabled
         type: boolean
         value: false
