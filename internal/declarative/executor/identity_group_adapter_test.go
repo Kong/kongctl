@@ -26,16 +26,16 @@ func groupExecutorFixture() (*IdentityGroupAdapter, *fixture.GroupAPI, *Executio
 		},
 	}
 	return &IdentityGroupAdapter{
-			client: state.NewClient(
-				state.ClientConfig{
-					IdentityBasicAuthAPI:        &fixture.BasicAuthAPI{},
-					IdentityPrincipalKeysReader: &fixture.BasicAuthAPI{},
-					IdentityGroupsAPI:           api,
-				},
-			),
-		}, api, NewExecutionContext(
-			&change,
-		)
+		client: state.NewClient(
+			state.ClientConfig{
+				IdentityBasicAuthAPI:        &fixture.BasicAuthAPI{},
+				IdentityPrincipalKeysReader: &fixture.BasicAuthAPI{},
+				IdentityGroupsAPI:           api,
+			},
+		),
+	}, api, NewExecutionContext(
+		&change,
+	)
 }
 
 func TestGroupSavedPutPreservesOmissionAndClearsExplicitMaps(t *testing.T) {
