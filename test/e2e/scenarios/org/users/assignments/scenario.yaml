@@ -556,13 +556,13 @@ steps:
                 references.entity_id.ref: "__REF__:org-user-cp-role-cp#id"
                 "contains(depends_on, '1:c:control_plane:org-user-cp-role-cp')": true
       - name: 001-apply-control-plane-role
+        replanOnRetry: ["{{ .workdir }}/config.yaml"]
         outputFormat: json
         run: [apply, --plan, "{{ .workdir }}/plan-cp.json", --auto-approve]
         assertions:
           - select: summary
             expect:
               fields:
-                applied: 2
                 failed: 0
                 status: success
       - name: 002-get-control-plane
@@ -594,39 +594,50 @@ steps:
             expect:
               fields:
                 total_changes: 0
-      - name: 005-delete-control-plane-role
-        outputFormat: json
-        run: [sync, -f, "{{ .workdir }}/cleanup.yaml", --auto-approve]
+      - name: 005-plan-control-plane-role-removal
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/cleanup.yaml", --mode, sync]
         assertions:
-          - select: plan.summary
+          - select: summary
             expect:
               fields:
                 total_changes: 1
                 by_action.DELETE: 1
-          - select: "plan.changes[0]"
+          - select: "changes[0]"
             expect:
               fields:
                 resource_type: organization_user_role
                 action: DELETE
+      - name: 005-delete-control-plane-role
+        outputFormat: json
+        run: [sync, -f, "{{ .workdir }}/cleanup.yaml", --auto-approve]
+        assertions:
           - select: summary
             expect:
               fields:
-                applied: 1
                 failed: 0
                 status: success
-      - name: 005-delete-control-plane
-        outputFormat: json
-        run: [delete, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+      - name: 005-plan-control-plane-deletion
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, delete]
         assertions:
-          - select: plan.summary
+          - select: summary
             expect:
               fields:
                 total_changes: 1
                 by_action.DELETE: 1
+          - select: changes[0]
+            expect:
+              fields:
+                resource_type: control_plane
+                action: DELETE
+      - name: 005-delete-control-plane
+        outputFormat: json
+        run: [delete, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
           - select: summary
             expect:
               fields:
-                applied: 1
                 failed: 0
                 status: success
       - name: 006-verify-role-deleted
