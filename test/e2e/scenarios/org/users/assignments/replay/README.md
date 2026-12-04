@@ -1,5 +1,29 @@
 # Organization user assignments replay
 
+## Control Plane and wildcard role refresh
+
+The [fresh live recording][cp-record] captured 129 exchanges and passed the
+complete expanded scenario and before/after resets under the existing
+acceptance lock. [Three isolated replays][cp-replay] each consumed all 129
+exchanges and passed every assertion.
+
+Coverage now includes exact user-role counts, wildcard roles by email and ID,
+Control Plane entity references and creation dependencies, resolved role
+IDs, no-op diff, explicit role removal, and Control Plane cleanup.
+
+Four new wildcard lookup reads shift the prior ranges after exchange 34 by
+four. Review confirmed that every original command range and mutation barrier
+is retained. Four new read-only inventory phases cover individual Control
+Plane planning, diff, role removal and parent cleanup commands. Creates,
+role writes and deletions retain strict ordering. Annotations are bound to
+the raw candidate's SHA-256; matching and mandatory dependencies are unchanged.
+The packed representation preserves the validated recording losslessly.
+
+[cp-record]: https://github.com/Kong/kongctl/actions/runs/47383562495
+[cp-replay]: https://github.com/Kong/kongctl/actions/runs/47385768685
+
+## Earlier recording
+
 The [live recording][record] captured 97 exchanges under the existing primary
 acceptance organization lock with successful before/after resets. Existing
 users remain lookup targets; replay substitutes reserved synthetic identities.
