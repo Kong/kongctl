@@ -93,6 +93,9 @@ linters:
           - staticcheck
         text: 'SA1019:.*(Kong|Replace)(Principal|Group).*is deprecated'
       - linters:
+          - staticcheck
+        text: 'SA1019:.*AIGatewayModelProviderLlama2.*is deprecated'
+      - linters:
           - revive
         paths: 
           - internal/declarative/errors/
