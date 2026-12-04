@@ -752,8 +752,8 @@ an unrelated update from removing existing access-control configuration.
 
 For OpenID Connect, omitting `config.upstream_access_token_header` on creation
 uses the API default, `authorization:bearer`. On updates, omission preserves
-the stored value. Set `upstream_access_token_header: null` explicitly to clear
-it.
+a null or string returned by Konnect. Set `upstream_access_token_header: null`
+explicitly to clear it.
 
 ```yaml
 ai_gateway_auth_strategies:

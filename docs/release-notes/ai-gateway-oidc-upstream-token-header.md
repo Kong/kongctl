@@ -8,4 +8,5 @@ config:
   upstream_access_token_header: null
 ```
 
-Removing the field from the manifest preserves its stored value.
+Removing the field from the manifest preserves a null or string returned by
+Konnect.
