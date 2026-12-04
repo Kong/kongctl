@@ -1,5 +1,22 @@
 # Portal visibility replay
 
+## Page visibility and dumped children
+
+The [fresh live recording][page-record] covers the public-to-private
+`default_page_visibility` update and explicit dump assertions for portal
+customization, the home page, and a snippet. It passed the complete scenario
+and before/after resets under the existing acceptance-3 lock.
+[Three network-isolated replays][page-replay] each passed all assertions and
+consumed every one of the 349 exchanges.
+
+Review confirmed that all prior command ranges and strict mutation barriers
+are preserved. The parallel ranges are unchanged and rebound to the fresh
+candidate's SHA-256. Generated-ID and repeated-request dependencies remain
+enforced. The committed chunks preserve the validated recording losslessly.
+
+[page-record]: https://github.com/Kong/kongctl/actions/runs/47382087239
+[page-replay]: https://github.com/Kong/kongctl/actions/runs/47384025061
+
 ## Navigation dump refresh
 
 The [live recording][navigation-record]

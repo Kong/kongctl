@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "scenario": "portal/visibility",
-  "inputs_sha256": "sha256:72afd7f165faed8ad5396173ae5369f9601bf7a44c817f435d57249ef72ec884",
+  "inputs_sha256": "sha256:89558cf213cd959befdc812bf28b222cbfb943b06d8cab52e3e4b325547d9a7d",
   "source": {
     "kind": "recorded",
-    "commit": "4d33f96948d9ea0aa7c3adbda81c195d8abc89ce",
-    "run_url": "https://github.com/Kong/kongctl/actions/runs/46733494182"
+    "commit": "d8db2880810e7b9157b9c10774142efd59380084",
+    "run_url": "https://github.com/Kong/kongctl/actions/runs/47382087239"
   },
   "parallel_phases": [
     {
@@ -80,11 +80,11 @@
     }
   ],
   "interaction_chunks": [
-    "15119db60f2b1e542d8fff6446dfb7e304f4649ab6316cd9efaecb6e0948b6f7",
-    "2565f611e922f1fc80437791e6546eb09c85ebbe70d15a0436a5f0df78ff1469",
-    "b9800ef1ea542750b212ce99a6413e00f60cd49ffcf9a0076523faa863442810",
-    "cc97976f8fce00e7efcf2084562a6741c054265fd380f0e08d30b60686592bbc",
-    "3cc77a713e775befed68f2d62fb512942dd554c699a58409d1c7caed72abd27f",
-    "3bbb0f846f5d454da0cc2e1c4d09a67f00b34c29179e5c24303af620dd27a4f4"
+    "b2176673cb7e00fdedd3fcd0dd7fd91a5027389038f890b68a2f5b773ecc100c",
+    "bf30c1fc19ca8ab2c841a3b78021ed0efea4867ab7dde7e09e3df4fc82edb51f",
+    "1676476220b6efda9539b286dfdcfed403676337eae289cea38927fdd79de72f",
+    "29849e438c1bcdffbef4cf2330bdd5639773d587e43acd38f52e29882cad4540",
+    "147a626fcff6f2b6df3be8699ba236bc8356e83e451a5848a000c6354e378c61",
+    "9430002823fe36fd94184834b76b818084cb150a113992c22b178eeb5e817446"
   ]
 }
