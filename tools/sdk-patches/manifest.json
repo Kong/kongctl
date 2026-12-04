@@ -168,6 +168,12 @@
       "optional_file": true
     },
     {
+      "file": "docs/models/components/updategroupkeybody.md",
+      "before": "[*time.Time](https://pkg.go.dev/time#Time)",
+      "after": "`optionalnullable.OptionalNullable[time.Time]`",
+      "optional_file": true
+    },
+    {
       "file": "docs/models/components/createpasswordbody.md",
       "before": "[*time.Time](https://pkg.go.dev/time#Time)",
       "after": "`optionalnullable.OptionalNullable[time.Time]`",
@@ -330,6 +336,36 @@
       "optional_file": true
     },
     {
+      "file": "models/components/updategroupkeybody.go",
+      "before": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"time\"\n)",
+      "after": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\t\"time\"\n)",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/updategroupkeybody.go",
+      "before": "\tExpiresAt *time.Time `json:\"expires_at,omitempty\"`",
+      "after": "\tExpiresAt optionalnullable.OptionalNullable[time.Time] `json:\"expires_at,omitempty\"`",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/updategroupkeybody.go",
+      "before": "func (u *UpdateGroupKeyBody) GetExpiresAt() *time.Time {",
+      "after": "func (u *UpdateGroupKeyBody) GetExpiresAt() optionalnullable.OptionalNullable[time.Time] {",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/updategroupkeybody.go",
+      "before": "Name *string `json:\"name,omitempty\"`",
+      "after": "Name optionalnullable.OptionalNullable[string] `json:\"name,omitempty\"`",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/updategroupkeybody.go",
+      "before": "func (u *UpdateGroupKeyBody) GetName() *string {",
+      "after": "func (u *UpdateGroupKeyBody) GetName() optionalnullable.OptionalNullable[string] {",
+      "optional_file": true
+    },
+    {
       "file": "models/components/aigatewayauthstrategyopenidconnect.go",
       "before": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n)",
       "after": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"github.com/Kong/sdk-konnect-go/optionalnullable\"\n)"
@@ -427,8 +463,8 @@
     {
       "file": "docs/sdks/principalgroup/README.md",
       "section": "UpdateGroupKey",
-      "before": "UpdatePrincipalKeyBody: components.UpdatePrincipalKeyBody{\n            ExpiresAt: types.MustNewTimeFromString(\"2022-11-04T20:10:06.927Z\"),",
-      "after": "UpdatePrincipalKeyBody: components.UpdatePrincipalKeyBody{\n            ExpiresAt: optionalnullable.From(types.MustNewTimeFromString(\"2022-11-04T20:10:06.927Z\")),",
+      "before": "UpdateGroupKeyBody: components.UpdateGroupKeyBody{\n            ExpiresAt: types.MustNewTimeFromString(\"2022-11-04T20:10:06.927Z\"),",
+      "after": "UpdateGroupKeyBody: components.UpdateGroupKeyBody{\n            ExpiresAt: optionalnullable.From(types.MustNewTimeFromString(\"2022-11-04T20:10:06.927Z\")),",
       "imports": [
         "github.com/Kong/sdk-konnect-go/types",
         "github.com/Kong/sdk-konnect-go/optionalnullable"
