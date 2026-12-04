@@ -128,6 +128,126 @@ steps:
               fields:
                 "contains(cert, 'MIIB4TCCAYug')": true
 
+  - name: 001b-add-second-certificate
+    inputOverlayDirs:
+      - overlays/001-multiple-certificates
+    commands:
+      - name: 000-apply-additional-certificate
+        outputFormat: json
+        run: [apply, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.CREATE: 1
+          - select: plan.changes[0]
+            expect:
+              fields:
+                resource_type: control_plane_data_plane_certificate
+                resource_ref: additional-data-plane-certificate
+                action: CREATE
+                "contains(fields.cert, 'MIID5zCCAs+gAwIBAgIUI6Xfj3')": true
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+                status: success
+      - name: 001-get-both-certificates
+        outputFormat: json
+        run: [get, gateway, control-plane, data-plane-certificates, --control-plane-name, "{{ .vars.cpName }}"]
+        recordVar:
+          name: additionalCertID
+          responsePath: "[?contains(cert, 'MIID5zCCAs+gAwIBAgIUI6Xfj3')] | [0].id"
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 2
+                "length([?contains(cert, 'MIIB4TCCAYug')])": 1
+                "length([?contains(cert, 'MIID5zCCAs+gAwIBAgIUI6Xfj3')])": 1
+          - select: "length([?id=='{{ .vars.nestedCertID }}'])"
+            expect:
+              fields:
+                "@": 1
+      - name: 002-plan-two-certificates-no-op
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+      - name: 003-dump-both-certificates
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/dump.yaml"
+        run:
+          - dump
+          - declarative
+          - --resources=control_planes
+          - "--filter-name={{ .vars.cpName }}"
+          - --include-child-resources
+        assertions:
+          - select: "control_planes[?name=='{{ .vars.cpName }}'] | [0].data_plane_certificates"
+            expect:
+              fields:
+                "length(@)": 2
+                "length([?contains(cert, 'MIIB4TCCAYug')])": 1
+                "length([?contains(cert, 'MIID5zCCAs+gAwIBAgIUI6Xfj3')])": 1
+      - name: 004-plan-multiple-certificate-dump-no-op
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/dump.yaml", --mode, sync]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 001c-sync-remove-second-certificate
+    commands:
+      - name: 000-sync-remove-additional-certificate
+        outputFormat: json
+        run: [sync, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.DELETE: 1
+          - select: plan.changes[0]
+            expect:
+              fields:
+                resource_type: control_plane_data_plane_certificate
+                action: DELETE
+                "length(depends_on || `[]`)": 0
+          - select: "{removed_id: plan.changes[0].resource_id}"
+            expect:
+              fields:
+                removed_id: "{{ .vars.additionalCertID }}"
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+                status: success
+      - name: 001-get-preserved-certificate
+        outputFormat: json
+        run: [get, gateway, control-plane, data-plane-certificates, --control-plane-name, "{{ .vars.cpName }}"]
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 1
+                "contains([0].cert, 'MIIB4TCCAYug')": true
+          - select: "length([?id=='{{ .vars.nestedCertID }}'])"
+            expect:
+              fields:
+                "@": 1
+          - select: "length([?id=='{{ .vars.additionalCertID }}'])"
+            expect:
+              fields:
+                "@": 0
+
   - name: 002-sync-rotate-without-update
     inputOverlayDirs:
       - overlays/001-rotate-file-cert
