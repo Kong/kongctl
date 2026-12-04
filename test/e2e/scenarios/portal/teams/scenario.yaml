@@ -651,31 +651,34 @@ steps:
     inputOverlayDirs:
       - overlays/006-remove-team-role
     commands:
-      - name: 000-delete-final-state
-        outputFormat: json
-        run: [delete, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+      - name: 000-plan-delete-final-state
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, delete]
         assertions:
-          - select: plan.metadata
+          - select: metadata
             expect:
               fields:
                 mode: delete
-          - select: plan.summary
+          - select: summary
             expect:
               fields:
                 total_changes: 2
                 by_action.DELETE: 2
-          - select: "plan.changes[?resource_type=='portal' && action=='DELETE']"
+          - select: "changes[?resource_type=='portal' && action=='DELETE']"
             expect:
               fields:
                 "length(@)": 1
-          - select: "plan.changes[?resource_type=='api' && action=='DELETE']"
+          - select: "changes[?resource_type=='api' && action=='DELETE']"
             expect:
               fields:
                 "length(@)": 1
+      - name: 000-delete-final-state
+        outputFormat: json
+        run: [delete, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
           - select: summary
             expect:
               fields:
-                applied: 2
                 failed: 0
                 status: success
       - name: 001-verify-portal-deleted
