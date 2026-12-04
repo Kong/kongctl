@@ -323,7 +323,8 @@ func TestAIGatewayModelResourcePreservesGeminiGCPEnvironment(t *testing.T) {
 	geminiConfig := model.AIGatewayModelModel.Targets[0].Config.AIGatewayTargetGeminiConfig
 	require.NotNil(t, geminiConfig)
 	require.NotNil(t, geminiConfig.GcpEnvironment)
-	require.Equal(t, "us-central1-aiplatform.googleapis.com", geminiConfig.GcpEnvironment.APIEndpoint)
+	require.NotNil(t, geminiConfig.GcpEnvironment.APIEndpoint)
+	require.Equal(t, "us-central1-aiplatform.googleapis.com", *geminiConfig.GcpEnvironment.APIEndpoint)
 	require.Equal(t, "us-central1", geminiConfig.GcpEnvironment.LocationID)
 	require.Equal(t, "support-project", geminiConfig.GcpEnvironment.ProjectID)
 

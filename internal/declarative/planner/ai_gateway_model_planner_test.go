@@ -526,6 +526,11 @@ func testAIGatewayModel(id string, name string) kkComps.AIGatewayModel {
 			Name:        name,
 			DisplayName: name,
 			ManagedBy:   map[string]string{resources.ModelNamespaceKey: "default", resources.ModelProtectedKey: "false"},
+			Config: kkComps.AIGatewayModelModelConfigOutput{
+				Route: kkComps.CreateAIGatewayModelModelConfigRouteAIGatewayModelRouteConfig(
+					kkComps.AIGatewayModelRouteConfig{},
+				),
+			},
 		},
 	}
 }

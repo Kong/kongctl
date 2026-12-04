@@ -16,6 +16,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func testAIGatewayModelConfigOutput() kkComps.AIGatewayModelModelConfigOutput {
+	return kkComps.AIGatewayModelModelConfigOutput{
+		Route: kkComps.CreateAIGatewayModelModelConfigRouteAIGatewayModelRouteConfig(kkComps.AIGatewayModelRouteConfig{}),
+	}
+}
+
 type paginatedModelAPI struct {
 	helpers.AIGatewayModelAPI
 	list func(kkOps.ListAiGatewayModelsRequest) (*kkOps.ListAiGatewayModelsResponse, error)
@@ -78,7 +84,7 @@ func TestAIGatewayModelsRejectIncompletePagination(t *testing.T) {
 				}
 				return &kkOps.ListAiGatewayModelsResponse{ListAIGatewayModelsResponse: &kkComps.ListAIGatewayModelsResponse{
 					Data: []kkComps.AIGatewayModel{kkComps.CreateAIGatewayModelModel(
-						kkComps.AIGatewayModelAIGatewayModelModel{ID: "model"},
+						kkComps.AIGatewayModelAIGatewayModelModel{ID: "model", Config: testAIGatewayModelConfigOutput()},
 					)},
 					Meta: kkComps.CursorMeta{Page: kkComps.CursorMetaPage{Next: &tc.next[calls-1]}},
 				}}, nil
@@ -125,7 +131,7 @@ func TestAIGatewayModelViewIncludesEveryPage(t *testing.T) {
 				for i := range count {
 					name := fmt.Sprintf("model-%d-%d", calls, i)
 					body.Data = append(body.Data, kkComps.CreateAIGatewayModelModel(
-						kkComps.AIGatewayModelAIGatewayModelModel{ID: name, Name: name},
+						kkComps.AIGatewayModelAIGatewayModelModel{ID: name, Name: name, Config: testAIGatewayModelConfigOutput()},
 					))
 				}
 				return &kkOps.ListAiGatewayModelsResponse{ListAIGatewayModelsResponse: body}, nil

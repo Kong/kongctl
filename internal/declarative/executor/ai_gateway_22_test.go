@@ -53,8 +53,9 @@ func TestAIGateway22ManifestPreservesModelAndProviderPayloads(t *testing.T) {
 				create.AIGatewayModelModel.Capabilities,
 			)
 			require.NotNil(t, create.AIGatewayModelModel.Targets[0].Config.AIGatewayTargetTypesafeConfig)
+			require.NotNil(t, create.AIGatewayModelModel.Config.Route.AIGatewayModelRouteConfig)
 			require.Equal(t, []string{"decisions", "decisions-alias"},
-				create.AIGatewayModelModel.Config.Route.Model.Values)
+				create.AIGatewayModelModel.Config.Route.AIGatewayModelRouteConfig.Model.Values)
 		} else {
 			require.Equal(t, []kkComps.Capabilities{kkComps.CapabilitiesSkills}, create.AIGatewayModelAPI.Capabilities)
 			require.Equal(t, kkComps.AIGatewayModelFormatTypePassthrough, *create.AIGatewayModelAPI.Formats[0].Type)
