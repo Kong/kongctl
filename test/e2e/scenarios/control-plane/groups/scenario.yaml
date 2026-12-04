@@ -215,6 +215,50 @@ steps:
                 changed_fields.proxy_urls.new[0].host: groups-staging-updated.example.com
                 changed_fields.proxy_urls.new[0].port: 443
                 changed_fields.proxy_urls.new[0].protocol: https
+      - name: 000-diff-runtime-update
+        outputFormat: json
+        run:
+          - diff
+          - --mode
+          - apply
+          - -f
+          - "{{ .workdir }}/control-plane.yaml"
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 2
+                by_action.UPDATE: 2
+          - select: >-
+              changes[?resource_type=='control_plane' &&
+                        resource_ref=='groups-prod-runtime'] | [0]
+            expect:
+              fields:
+                action: UPDATE
+                "length(changed_fields)": 1
+                "length(changed_fields.proxy_urls.old)": 1
+                "length(changed_fields.proxy_urls.new)": 1
+                changed_fields.proxy_urls.old[0].host: groups-prod.example.com
+                changed_fields.proxy_urls.old[0].port: 443
+                changed_fields.proxy_urls.old[0].protocol: https
+                changed_fields.proxy_urls.new[0].host: groups-prod-updated.example.com
+                changed_fields.proxy_urls.new[0].port: 8443
+                changed_fields.proxy_urls.new[0].protocol: https
+          - select: >-
+              changes[?resource_type=='control_plane' &&
+                        resource_ref=='groups-staging-runtime'] | [0]
+            expect:
+              fields:
+                action: UPDATE
+                "length(changed_fields)": 1
+                "length(changed_fields.proxy_urls.old)": 1
+                "length(changed_fields.proxy_urls.new)": 1
+                changed_fields.proxy_urls.old[0].host: groups-staging.example.com
+                changed_fields.proxy_urls.old[0].port: 8443
+                changed_fields.proxy_urls.old[0].protocol: https
+                changed_fields.proxy_urls.new[0].host: groups-staging-updated.example.com
+                changed_fields.proxy_urls.new[0].port: 443
+                changed_fields.proxy_urls.new[0].protocol: https
       - name: 001-apply-update
         run:
           - apply
@@ -285,6 +329,35 @@ steps:
     inputOverlayDirs:
       - overlays/002-update-members
     commands:
+      - name: preview-member-update
+        outputFormat: json
+        run: [diff, -f, "{{ .workdir }}/control-plane.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 2
+                by_action.CREATE: 1
+                by_action.UPDATE: 1
+          - select: "changes[?action=='DELETE']"
+            expect:
+              fields:
+                "length(@)": 0
+          - select: "changes[?resource_ref=='groups-emea-runtime'] | [0]"
+            expect:
+              fields:
+                action: CREATE
+          - select: "changes[?resource_ref=='groups-shared-group'] | [0]"
+            expect:
+              fields:
+                action: UPDATE
+                "length(fields.members)": 2
+                references.members.is_array: true
+                "length(references.members.refs)": 2
+                "contains(references.members.refs, '{{ .vars.prodRuntimeID }}')": true
+                "contains(references.members.refs, '__REF__:groups-emea-runtime#id')": true
+                "contains(changed_fields.members.old, '{{ .vars.stagingRuntimeID }}')": true
+                "contains(changed_fields.members.new, '__REF__:groups-emea-runtime#id')": true
       - name: 000-apply
         run:
           - apply
