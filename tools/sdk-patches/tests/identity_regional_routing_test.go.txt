@@ -126,6 +126,9 @@ func identityRoutingArgument(typ reflect.Type) reflect.Value {
 			case reflect.TypeFor[components.CreatePrincipalKeyBody]():
 				key := components.CreateCreatePrincipalKeyBodyV1(components.CreatePrincipalKeyBodyv1{})
 				field.Set(reflect.ValueOf(key))
+			case reflect.TypeFor[components.CreateGroupKeyBody]():
+				groupKey := components.CreateCreateGroupKeyBodyV1(components.CreateGroupKeyBodyv1{})
+				field.Set(reflect.ValueOf(groupKey))
 			case reflect.TypeFor[components.KongPrincipalIdentityBody]():
 				identity := components.CreateKongPrincipalIdentityBodyCustom(components.KongPrincipalIdentityCustom{})
 				field.Set(reflect.ValueOf(identity))
