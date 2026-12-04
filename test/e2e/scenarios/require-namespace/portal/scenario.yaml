@@ -24,20 +24,55 @@ steps:
     inputOverlayDirs:
       - overlays/002-sync-with-namespaces
     commands:
-      - name: 000-sync
+      - name: 000-plan
         run:
-          - sync 
+          - plan
           - -f
           - "{{ .workdir }}/portal.yaml"
-          - --auto-approve
+          - --mode
+          - sync
           - --require-namespace
           - "good-namespace"
         assertions:
           - select: >-
-              plan.changes[0]
+              changes[0]
             expect:
               fields:
                 namespace: good-namespace
+
+      - name: 001-sync
+        run:
+          - sync
+          - -f
+          - "{{ .workdir }}/portal.yaml"
+          - --auto-approve
+          - --require-namespace
+          - good-namespace
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                failed: 0
+                status: success
+
+      - name: 002-sync-again
+        run:
+          - sync
+          - -f
+          - "{{ .workdir }}/portal.yaml"
+          - --auto-approve
+          - --require-namespace
+          - good-namespace
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 0
+          - select: summary
+            expect:
+              fields:
+                failed: 0
+                status: success
 
   - name: 003-expected-sync-fail
     inputOverlayDirs:
@@ -58,16 +93,17 @@ steps:
     inputOverlayDirs:
       - overlays/004-sync-with-expected-delete
     commands:
-      - name: 000-sync
+      - name: 000-plan-delete
         run:
-          - sync 
+          - plan
           - -f
           - "{{ .workdir }}/portal.yaml"
-          - --auto-approve
+          - --mode
+          - sync
           - --require-any-namespace
         assertions:
           - select: >-
-              plan.changes[0]
+              changes[0]
             expect:
               fields:
                 action: DELETE
@@ -77,12 +113,50 @@ steps:
             expect:
               fields:
                 total_changes: 1
-          - select: execution.applied_changes[0]
+
+      - name: 001-sync-delete
+        run:
+          - sync
+          - -f
+          - "{{ .workdir }}/portal.yaml"
+          - --auto-approve
+          - --require-any-namespace
+        assertions:
+          - select: summary
             expect:
               fields:
-                change_id: "1:d:portal:My Simple Portal"
-                action: DELETE
-                resource_name: "My Simple Portal"
+                failed: 0
+                status: success
+
+      - name: 002-sync-delete-again
+        run:
+          - sync
+          - -f
+          - "{{ .workdir }}/portal.yaml"
+          - --auto-approve
+          - --require-any-namespace
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 0
+          - select: summary
+            expect:
+              fields:
+                failed: 0
+                status: success
+
+      - name: 003-get-portals
+        run:
+          - get
+          - portals
+          - -o
+          - json
+        assertions:
+          - select: length(@)
+            expect:
+              fields:
+                "@": 0
 
   - name: 005-expected-sync-fail-wrong-namespace
     inputOverlayDirs:
@@ -104,20 +178,34 @@ steps:
     inputOverlayDirs:
       - overlays/002-sync-with-namespaces # intentional reuse
     commands:
-      - name: 000-sync
+      - name: 000-plan
         run:
-          - sync 
+          - plan
+          - -f
+          - "{{ .workdir }}/portal.yaml"
+          - --mode
+          - sync
+          - --require-any-namespace
+        assertions:
+          - select: >-
+              changes[0]
+            expect:
+              fields:
+                namespace: good-namespace
+      - name: 001-sync
+        run:
+          - sync
           - -f
           - "{{ .workdir }}/portal.yaml"
           - --auto-approve
           - --require-any-namespace
         assertions:
-          - select: >-
-              plan.changes[0]
+          - select: summary
             expect:
               fields:
-                namespace: good-namespace
-      - name: 001-delete-fixture
+                failed: 0
+                status: success
+      - name: 002-delete-fixture
         run:
           - delete
           - -f
@@ -128,7 +216,22 @@ steps:
     inputOverlayDirs:
       - overlays/002-sync-with-namespaces
     commands:
-      - name: 000-sync
+      - name: 000-plan
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/portal.yaml"
+          - --mode
+          - sync
+          - --require-namespace
+          - good-namespace,other-namespace
+        assertions:
+          - select: >-
+              changes[0]
+            expect:
+              fields:
+                namespace: good-namespace
+      - name: 001-sync
         run:
           - sync
           - -f
@@ -137,12 +240,12 @@ steps:
           - --require-namespace
           - good-namespace,other-namespace
         assertions:
-          - select: >-
-              plan.changes[0]
+          - select: summary
             expect:
               fields:
-                namespace: good-namespace
-      - name: 001-delete-fixture
+                failed: 0
+                status: success
+      - name: 002-delete-fixture
         run:
           - delete
           - -f
@@ -169,7 +272,24 @@ steps:
     inputOverlayDirs:
       - overlays/002-sync-with-namespaces
     commands:
-      - name: 000-sync
+      - name: 000-plan
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/portal.yaml"
+          - --mode
+          - sync
+          - --require-namespace
+          - other-namespace
+          - --require-namespace
+          - good-namespace
+        assertions:
+          - select: >-
+              changes[0]
+            expect:
+              fields:
+                namespace: good-namespace
+      - name: 001-sync
         run:
           - sync
           - -f
@@ -180,8 +300,8 @@ steps:
           - --require-namespace
           - good-namespace
         assertions:
-          - select: >-
-              plan.changes[0]
+          - select: summary
             expect:
               fields:
-                namespace: good-namespace
+                failed: 0
+                status: success
