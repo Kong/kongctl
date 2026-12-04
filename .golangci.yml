@@ -90,6 +90,9 @@ linters:
           - staticcheck
         text: 'SA1019:.*(Oidc|Saml|PortalClaimMappings|OidcConfig).*is deprecated'
       - linters:
+          - staticcheck
+        text: 'SA1019:.*(Kong|Replace)(Principal|Group).*is deprecated'
+      - linters:
           - revive
         paths: 
           - internal/declarative/errors/
