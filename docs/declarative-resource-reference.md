@@ -757,12 +757,18 @@ serialization and defaults. To clear a previously stored header value, declare
 `upstream_access_token_header: null`; omitting it from an update preserves the
 observed value.
 
-This is a behavior change for newly created or recreated strategies. Older
-versions injected `authorization:bearer` even when the manifest omitted this
-field. With `hide_credentials: true`, leaving it unconfigured now allows the
-KOKO-4858 credential-hiding behavior. If your upstream relies on access-token
-forwarding, explicitly declare
-`upstream_access_token_header: authorization:bearer`.
+On creation or recreation, Konnect applies `authorization:bearer` when the
+field is omitted. To leave the header unconfigured and allow the KOKO-4858
+credential-hiding behavior with `hide_credentials: true`, explicitly declare
+`upstream_access_token_header: null`. To request access-token forwarding,
+declare `upstream_access_token_header: authorization:bearer` or a custom header.
+Konnect returns the default, null, or explicit string in subsequent reads;
+`get` and `dump` reflect that observed state.
+
+A direct API PUT that omits the field also applies the default, even over a
+stored null or custom header. Declarative updates preserve omitted values
+because kongctl merges the observed config into the PUT body. No client-side
+default is inserted for this field.
 
 Older `dump` and `get` output could also report `authorization:bearer` when
 Konnect actually had the field absent or null. Review manifests saved from

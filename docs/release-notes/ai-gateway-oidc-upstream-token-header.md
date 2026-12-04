@@ -7,10 +7,19 @@ For AI Gateway OpenID Connect auth strategies, kongctl no longer injects
 the field or explicitly sets it to null. Other OIDC fields retain their
 existing SDK types, serialization, and defaults.
 
-This changes behavior when creating or recreating a strategy from an existing
-manifest that omits the field. With `hide_credentials: true`, an unconfigured
-header allows the KOKO-4858 credential-hiding behavior instead of explicitly
-requesting token forwarding. Upstreams that rely on forwarding must opt in:
+Production API validation on December 4, 2026 confirmed that Konnect now applies
+`authorization:bearer` when a create request omits the field. Explicit null is
+accepted on both create and update and remains null on subsequent reads.
+Omission on creation therefore does not leave the header unconfigured. With
+`hide_credentials: true`, explicitly declare null to allow the KOKO-4858
+credential-hiding behavior:
+
+```yaml
+config:
+  upstream_access_token_header: null
+```
+
+Upstreams that rely on forwarding can explicitly declare the header:
 
 ```yaml
 config:
@@ -18,12 +27,14 @@ config:
 ```
 
 Updating an existing strategy still preserves its stored header when the
-manifest omits the field. To clear it, explicitly declare:
+manifest omits the field. To clear it, explicitly declare null and apply once;
+removing the key from an existing manifest does not clear it. This migration
+also applies to strategies created by older clients that injected the default.
 
-```yaml
-config:
-  upstream_access_token_header: null
-```
+A direct API PUT with the field omitted replaces a stored null or custom header
+with the default. Declarative updates preserve the observed value by merging
+it into the PUT body. The client must continue sending explicit null unchanged;
+restoring the SDK serializer default would break clearing again.
 
 Review manifests produced by older `kongctl dump` or saved `get` output before
 applying them after upgrading. Those clients could report
