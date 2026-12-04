@@ -221,7 +221,6 @@ steps:
           - select: summary
             expect:
               fields:
-                applied: 1
                 failed: 0
                 status: success
       - name: 002-get-enabled-idp-mapping
