@@ -32,9 +32,20 @@ func autoExplainSDKUnionNode(
 			continue
 		}
 		memberType := derefExplainType(field.Type)
-		branch, err := autoExplainNode(memberType, path, hints, stack)
+		// A union member can itself be a union (a route matcher wrapped by a
+		// route field that is now also a union, for example). Recurse through
+		// autoExplainSDKUnionNode first so nested union members don't fall
+		// into autoExplainNode's generic named-field path, which does not
+		// recognize non-anonymous union:"member" fields.
+		branch, nested, err := autoExplainSDKUnionNode(memberType, path, hints, stack)
 		if err != nil {
 			return nil, true, err
+		}
+		if !nested {
+			branch, err = autoExplainNode(memberType, path, hints, stack)
+			if err != nil {
+				return nil, true, err
+			}
 		}
 		if name, value, ok := explainConstDiscriminator(memberType); ok {
 			explainSetConstStringField(branch, name, value)
