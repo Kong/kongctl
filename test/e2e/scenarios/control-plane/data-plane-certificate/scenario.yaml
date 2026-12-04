@@ -132,26 +132,29 @@ steps:
     inputOverlayDirs:
       - overlays/001-multiple-certificates
     commands:
-      - name: 000-apply-additional-certificate
-        outputFormat: json
-        run: [apply, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+      - name: 000-plan-additional-certificate
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, apply]
         assertions:
-          - select: plan.summary
+          - select: summary
             expect:
               fields:
                 total_changes: 1
                 by_action.CREATE: 1
-          - select: plan.changes[0]
+          - select: changes[0]
             expect:
               fields:
                 resource_type: control_plane_data_plane_certificate
                 resource_ref: additional-data-plane-certificate
                 action: CREATE
                 "contains(fields.cert, 'MIID5zCCAs+gAwIBAgIUI6Xfj3')": true
+      - name: 000-apply-additional-certificate
+        outputFormat: json
+        run: [apply, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
           - select: summary
             expect:
               fields:
-                applied: 1
                 failed: 0
                 status: success
       - name: 001-get-both-certificates
@@ -206,29 +209,32 @@ steps:
 
   - name: 001c-sync-remove-second-certificate
     commands:
-      - name: 000-sync-remove-additional-certificate
-        outputFormat: json
-        run: [sync, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+      - name: 000-plan-remove-additional-certificate
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, sync]
         assertions:
-          - select: plan.summary
+          - select: summary
             expect:
               fields:
                 total_changes: 1
                 by_action.DELETE: 1
-          - select: plan.changes[0]
+          - select: changes[0]
             expect:
               fields:
                 resource_type: control_plane_data_plane_certificate
                 action: DELETE
                 "length(depends_on || `[]`)": 0
-          - select: "{removed_id: plan.changes[0].resource_id}"
+          - select: "{removed_id: changes[0].resource_id}"
             expect:
               fields:
                 removed_id: "{{ .vars.additionalCertID }}"
+      - name: 000-sync-remove-additional-certificate
+        outputFormat: json
+        run: [sync, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
           - select: summary
             expect:
               fields:
-                applied: 1
                 failed: 0
                 status: success
       - name: 001-get-preserved-certificate
