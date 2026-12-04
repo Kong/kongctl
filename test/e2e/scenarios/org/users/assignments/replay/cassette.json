@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "scenario": "org/users/assignments",
-  "inputs_sha256": "sha256:53463b923e4275ad7153f491b9b96c0beca4e9e3ad4d1f7075b33512cd38f4f7",
+  "inputs_sha256": "sha256:c48b606d97cc52842dcf68028466822e0092b425bb625a047eec08cad51588ed",
   "source": {
     "kind": "recorded",
-    "commit": "6b2efd65013f75d2f0672903f12a180143169c4c",
-    "run_url": "https://github.com/Kong/kongctl/actions/runs/47383562495"
+    "commit": "6ce8ddd8c79614e925ce6c5ad6cb0eb498e10184",
+    "run_url": "https://github.com/Kong/kongctl/actions/runs/47391367867"
   },
   "parallel_phases": [
     {
@@ -55,16 +55,26 @@
     },
     {
       "start": 115,
-      "end": 120,
+      "end": 119,
       "after": {}
     },
     {
-      "start": 122,
+      "start": 120,
       "end": 125,
+      "after": {}
+    },
+    {
+      "start": 127,
+      "end": 129,
+      "after": {}
+    },
+    {
+      "start": 130,
+      "end": 132,
       "after": {}
     }
   ],
   "interaction_chunks": [
-    "1b4a8e1783d7a74bb0369643b11a03ec166b18988027d87eddff6ba991f4757f"
+    "f9b9bd34bcc4223e58f9e8eec57b7406f30c554f93231282ec06bb3d8b57f846"
   ]
 }

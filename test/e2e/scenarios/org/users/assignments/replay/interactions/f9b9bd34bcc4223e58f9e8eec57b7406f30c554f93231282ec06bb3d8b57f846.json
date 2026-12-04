@@ -277,6 +277,38 @@
     "request": {
       "endpoint": "global",
       "method": "GET",
+      "path": "/v3/users/00000000-0000-4000-8000-000000000006/teams",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 0
+          }
+        },
+        "data": []
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "GET",
       "path": "/v3/users/00000000-0000-4000-8000-000000000004/teams",
       "query": [
         [
@@ -341,38 +373,6 @@
     "request": {
       "endpoint": "global",
       "method": "GET",
-      "path": "/v3/users/00000000-0000-4000-8000-000000000006/teams",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 0
-          }
-        },
-        "data": []
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "global",
-      "method": "GET",
       "path": "/v3/users/00000000-0000-4000-8000-000000000004/assigned-roles",
       "query": [
         [
@@ -435,35 +435,6 @@
   },
   {
     "request": {
-      "endpoint": "global",
-      "method": "POST",
-      "path": "/v3/users/00000000-0000-4000-8000-000000000005/assigned-roles",
-      "query": [],
-      "body": {
-        "entity_id": "*",
-        "entity_region": "*",
-        "entity_type_name": "APIs",
-        "role_name": "Viewer"
-      }
-    },
-    "response": {
-      "status": 201,
-      "body": {
-        "id": "00000000-0000-4000-8000-000000000019",
-        "role_name": "Viewer",
-        "entity_id": "*",
-        "entity_type_name": "APIs",
-        "entity_region": "*",
-        "entity_ids": [
-          "*"
-        ],
-        "konnect_managed": false
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
       "endpoint": "regional",
       "method": "POST",
       "path": "/v3/apis",
@@ -479,15 +450,15 @@
     "response": {
       "status": 201,
       "body": {
-        "id": "00000000-0000-4000-8000-000000000020",
+        "id": "00000000-0000-4000-8000-000000000019",
         "name": "org-user-assignments-api",
         "version": null,
         "description": "API used by the organization user assignments E2E scenario",
         "labels": {
           "KONGCTL-namespace": "org-user-assignments-e2e"
         },
-        "created_at": "2026-12-04T17:15:12.160Z",
-        "updated_at": "2026-12-04T17:15:12.160Z",
+        "created_at": "2026-12-04T18:08:00.589Z",
+        "updated_at": "2026-12-04T18:08:00.589Z",
         "slug": "org-user-assignments-api",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -495,6 +466,35 @@
         "portals": [],
         "attributes": {},
         "images": null
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "POST",
+      "path": "/v3/users/00000000-0000-4000-8000-000000000005/assigned-roles",
+      "query": [],
+      "body": {
+        "entity_id": "*",
+        "entity_region": "*",
+        "entity_type_name": "APIs",
+        "role_name": "Viewer"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "id": "00000000-0000-4000-8000-000000000020",
+        "role_name": "Viewer",
+        "entity_id": "*",
+        "entity_type_name": "APIs",
+        "entity_region": "*",
+        "entity_ids": [
+          "*"
+        ],
+        "konnect_managed": false
       },
       "content_type": "application/json"
     }
@@ -517,7 +517,7 @@
     "response": {
       "status": 201,
       "body": {
-        "created_at": "2026-12-04T17:15:13.086255532Z",
+        "created_at": "2026-12-04T18:08:02.567133847Z",
         "description": "Team used by the organization user assignments E2E scenario",
         "id": "00000000-0000-4000-8000-000000000021",
         "konnect_managed": false,
@@ -527,7 +527,36 @@
         },
         "name": "Organization User Assignments Team",
         "system_team": false,
-        "updated_at": "2026-12-04T17:15:13.086255971Z"
+        "updated_at": "2026-12-04T18:08:02.567134297Z"
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "POST",
+      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/assigned-roles",
+      "query": [],
+      "body": {
+        "entity_id": "*",
+        "entity_region": "*",
+        "entity_type_name": "APIs",
+        "role_name": "Admin"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "id": "00000000-0000-4000-8000-000000000022",
+        "role_name": "Admin",
+        "entity_id": "*",
+        "entity_type_name": "APIs",
+        "entity_region": "*",
+        "entity_ids": [
+          "*"
+        ],
+        "konnect_managed": false
       },
       "content_type": "application/json"
     }
@@ -568,6 +597,35 @@
     "request": {
       "endpoint": "global",
       "method": "POST",
+      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/assigned-roles",
+      "query": [],
+      "body": {
+        "entity_id": "00000000-0000-4000-8000-000000000019",
+        "entity_region": "us",
+        "entity_type_name": "APIs",
+        "role_name": "Viewer"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "id": "00000000-0000-4000-8000-000000000023",
+        "role_name": "Viewer",
+        "entity_id": "00000000-0000-4000-8000-000000000019",
+        "entity_type_name": "APIs",
+        "entity_region": "us",
+        "entity_ids": [
+          "00000000-0000-4000-8000-000000000019"
+        ],
+        "konnect_managed": false
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "POST",
       "path": "/v3/teams/00000000-0000-4000-8000-000000000021/users",
       "query": [],
       "body": {
@@ -584,68 +642,10 @@
     "request": {
       "endpoint": "global",
       "method": "POST",
-      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/assigned-roles",
-      "query": [],
-      "body": {
-        "entity_id": "00000000-0000-4000-8000-000000000020",
-        "entity_region": "us",
-        "entity_type_name": "APIs",
-        "role_name": "Viewer"
-      }
-    },
-    "response": {
-      "status": 201,
-      "body": {
-        "id": "00000000-0000-4000-8000-000000000022",
-        "role_name": "Viewer",
-        "entity_id": "00000000-0000-4000-8000-000000000020",
-        "entity_type_name": "APIs",
-        "entity_region": "us",
-        "entity_ids": [
-          "00000000-0000-4000-8000-000000000020"
-        ],
-        "konnect_managed": false
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "global",
-      "method": "POST",
-      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/assigned-roles",
-      "query": [],
-      "body": {
-        "entity_id": "*",
-        "entity_region": "*",
-        "entity_type_name": "APIs",
-        "role_name": "Admin"
-      }
-    },
-    "response": {
-      "status": 201,
-      "body": {
-        "id": "00000000-0000-4000-8000-000000000023",
-        "role_name": "Admin",
-        "entity_id": "*",
-        "entity_type_name": "APIs",
-        "entity_region": "*",
-        "entity_ids": [
-          "*"
-        ],
-        "konnect_managed": false
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "global",
-      "method": "POST",
       "path": "/v3/users/00000000-0000-4000-8000-000000000004/assigned-roles",
       "query": [],
       "body": {
-        "entity_id": "00000000-0000-4000-8000-000000000020",
+        "entity_id": "00000000-0000-4000-8000-000000000019",
         "entity_region": "us",
         "entity_type_name": "APIs",
         "role_name": "Viewer"
@@ -656,11 +656,11 @@
       "body": {
         "id": "00000000-0000-4000-8000-000000000024",
         "role_name": "Viewer",
-        "entity_id": "00000000-0000-4000-8000-000000000020",
+        "entity_id": "00000000-0000-4000-8000-000000000019",
         "entity_type_name": "APIs",
         "entity_region": "us",
         "entity_ids": [
-          "00000000-0000-4000-8000-000000000020"
+          "00000000-0000-4000-8000-000000000019"
         ],
         "konnect_managed": false
       },
@@ -689,15 +689,15 @@
       "body": {
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000020",
+            "id": "00000000-0000-4000-8000-000000000019",
             "name": "org-user-assignments-api",
             "version": null,
             "description": "API used by the organization user assignments E2E scenario",
             "labels": {
               "KONGCTL-namespace": "org-user-assignments-e2e"
             },
-            "created_at": "2026-12-04T17:15:12.160Z",
-            "updated_at": "2026-12-04T17:15:12.160Z",
+            "created_at": "2026-12-04T18:08:00.589Z",
+            "updated_at": "2026-12-04T18:08:00.589Z",
             "slug": "org-user-assignments-api",
             "api_spec_ids": [],
             "implementation_mode": null,
@@ -949,7 +949,7 @@
             "updated_at": "2025-09-02T15:25:35.484824Z"
           },
           {
-            "created_at": "2026-12-04T17:15:13.086255Z",
+            "created_at": "2026-12-04T18:08:02.567133Z",
             "description": "Team used by the organization user assignments E2E scenario",
             "id": "00000000-0000-4000-8000-000000000021",
             "konnect_managed": false,
@@ -959,7 +959,7 @@
             },
             "name": "Organization User Assignments Team",
             "system_team": false,
-            "updated_at": "2026-12-04T17:15:13.086255Z"
+            "updated_at": "2026-12-04T18:08:02.567134Z"
           }
         ],
         "meta": {
@@ -1002,18 +1002,18 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000022",
+            "id": "00000000-0000-4000-8000-000000000023",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000020",
+            "entity_id": "00000000-0000-4000-8000-000000000019",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000020"
+              "00000000-0000-4000-8000-000000000019"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000023",
+            "id": "00000000-0000-4000-8000-000000000022",
             "role_name": "Admin",
             "entity_region": "*",
             "entity_type_name": "APIs",
@@ -1065,8 +1065,8 @@
               "KONGCTL-namespace": "org-user-assignments-e2e",
               "scenario": "org-user-assignments"
             },
-            "created_at": "2026-12-04T17:15:13Z",
-            "updated_at": "2026-12-04T17:15:13Z",
+            "created_at": "2026-12-04T18:08:02Z",
+            "updated_at": "2026-12-04T18:08:02Z",
             "konnect_managed": false
           }
         ]
@@ -1111,8 +1111,8 @@
               "KONGCTL-namespace": "org-user-assignments-e2e",
               "scenario": "org-user-assignments"
             },
-            "created_at": "2026-12-04T17:15:13Z",
-            "updated_at": "2026-12-04T17:15:13Z",
+            "created_at": "2026-12-04T18:08:02Z",
+            "updated_at": "2026-12-04T18:08:02Z",
             "konnect_managed": false
           }
         ]
@@ -1157,52 +1157,8 @@
               "KONGCTL-namespace": "org-user-assignments-e2e",
               "scenario": "org-user-assignments"
             },
-            "created_at": "2026-12-04T17:15:13Z",
-            "updated_at": "2026-12-04T17:15:13Z",
-            "konnect_managed": false
-          }
-        ]
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "global",
-      "method": "GET",
-      "path": "/v3/users/00000000-0000-4000-8000-000000000004/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 1
-          }
-        },
-        "data": [
-          {
-            "id": "00000000-0000-4000-8000-000000000024",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000020",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000020"
-            ],
+            "created_at": "2026-12-04T18:08:02Z",
+            "updated_at": "2026-12-04T18:08:02Z",
             "konnect_managed": false
           }
         ]
@@ -1239,7 +1195,7 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000019",
+            "id": "00000000-0000-4000-8000-000000000020",
             "role_name": "Viewer",
             "entity_region": "*",
             "entity_type_name": "APIs",
@@ -1290,6 +1246,50 @@
     "request": {
       "endpoint": "global",
       "method": "GET",
+      "path": "/v3/users/00000000-0000-4000-8000-000000000004/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000024",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000019",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000019"
+            ],
+            "konnect_managed": false
+          }
+        ]
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "GET",
       "path": "/v3/teams",
       "query": [
         [
@@ -1312,7 +1312,7 @@
       "body": {
         "data": [
           {
-            "created_at": "2026-12-04T17:15:13.086255Z",
+            "created_at": "2026-12-04T18:08:02.567133Z",
             "description": "Team used by the organization user assignments E2E scenario",
             "id": "00000000-0000-4000-8000-000000000021",
             "konnect_managed": false,
@@ -1322,7 +1322,7 @@
             },
             "name": "Organization User Assignments Team",
             "system_team": false,
-            "updated_at": "2026-12-04T17:15:13.086255Z"
+            "updated_at": "2026-12-04T18:08:02.567134Z"
           }
         ],
         "meta": {
@@ -1365,18 +1365,18 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000022",
+            "id": "00000000-0000-4000-8000-000000000023",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000020",
+            "entity_id": "00000000-0000-4000-8000-000000000019",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000020"
+              "00000000-0000-4000-8000-000000000019"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000023",
+            "id": "00000000-0000-4000-8000-000000000022",
             "role_name": "Admin",
             "entity_region": "*",
             "entity_type_name": "APIs",
@@ -1682,9 +1682,9 @@
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000020",
+            "entity_id": "00000000-0000-4000-8000-000000000019",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000020"
+              "00000000-0000-4000-8000-000000000019"
             ],
             "konnect_managed": false
           }
@@ -1855,9 +1855,9 @@
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000020",
+            "entity_id": "00000000-0000-4000-8000-000000000019",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000020"
+              "00000000-0000-4000-8000-000000000019"
             ],
             "konnect_managed": false
           }
@@ -2024,7 +2024,7 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000019",
+            "id": "00000000-0000-4000-8000-000000000020",
             "role_name": "Viewer",
             "entity_region": "*",
             "entity_type_name": "APIs",
@@ -2197,7 +2197,7 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000019",
+            "id": "00000000-0000-4000-8000-000000000020",
             "role_name": "Viewer",
             "entity_region": "*",
             "entity_type_name": "APIs",
@@ -2245,9 +2245,9 @@
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000020",
+            "entity_id": "00000000-0000-4000-8000-000000000019",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000020"
+              "00000000-0000-4000-8000-000000000019"
             ],
             "konnect_managed": false
           }
@@ -2282,7 +2282,7 @@
       "body": {
         "data": [
           {
-            "created_at": "2026-12-04T17:15:13.086255Z",
+            "created_at": "2026-12-04T18:08:02.567133Z",
             "description": "Team used by the organization user assignments E2E scenario",
             "id": "00000000-0000-4000-8000-000000000021",
             "konnect_managed": false,
@@ -2292,7 +2292,7 @@
             },
             "name": "Organization User Assignments Team",
             "system_team": false,
-            "updated_at": "2026-12-04T17:15:13.086255Z"
+            "updated_at": "2026-12-04T18:08:02.567134Z"
           }
         ],
         "meta": {
@@ -2335,18 +2335,18 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000022",
+            "id": "00000000-0000-4000-8000-000000000023",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000020",
+            "entity_id": "00000000-0000-4000-8000-000000000019",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000020"
+              "00000000-0000-4000-8000-000000000019"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000023",
+            "id": "00000000-0000-4000-8000-000000000022",
             "role_name": "Admin",
             "entity_region": "*",
             "entity_type_name": "APIs",
@@ -2454,9 +2454,9 @@
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000020",
+            "entity_id": "00000000-0000-4000-8000-000000000019",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000020"
+              "00000000-0000-4000-8000-000000000019"
             ],
             "konnect_managed": false
           }
@@ -2494,7 +2494,7 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000019",
+            "id": "00000000-0000-4000-8000-000000000020",
             "role_name": "Viewer",
             "entity_region": "*",
             "entity_type_name": "APIs",
@@ -2840,7 +2840,7 @@
             "updated_at": "2025-09-02T15:25:35.484824Z"
           },
           {
-            "created_at": "2026-12-04T17:15:13.086255Z",
+            "created_at": "2026-12-04T18:08:02.567133Z",
             "description": "Team used by the organization user assignments E2E scenario",
             "id": "00000000-0000-4000-8000-000000000021",
             "konnect_managed": false,
@@ -2850,7 +2850,7 @@
             },
             "name": "Organization User Assignments Team",
             "system_team": false,
-            "updated_at": "2026-12-04T17:15:13.086255Z"
+            "updated_at": "2026-12-04T18:08:02.567134Z"
           }
         ],
         "meta": {
@@ -2897,9 +2897,9 @@
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000020",
+            "entity_id": "00000000-0000-4000-8000-000000000019",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000020"
+              "00000000-0000-4000-8000-000000000019"
             ],
             "konnect_managed": false
           }
@@ -2937,7 +2937,7 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000019",
+            "id": "00000000-0000-4000-8000-000000000020",
             "role_name": "Viewer",
             "entity_region": "*",
             "entity_type_name": "APIs",
@@ -2981,18 +2981,18 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000022",
+            "id": "00000000-0000-4000-8000-000000000023",
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000020",
+            "entity_id": "00000000-0000-4000-8000-000000000019",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000020"
+              "00000000-0000-4000-8000-000000000019"
             ],
             "konnect_managed": false
           },
           {
-            "id": "00000000-0000-4000-8000-000000000023",
+            "id": "00000000-0000-4000-8000-000000000022",
             "role_name": "Admin",
             "entity_region": "*",
             "entity_type_name": "APIs",
@@ -3044,8 +3044,8 @@
               "KONGCTL-namespace": "org-user-assignments-e2e",
               "scenario": "org-user-assignments"
             },
-            "created_at": "2026-12-04T17:15:13Z",
-            "updated_at": "2026-12-04T17:15:13Z",
+            "created_at": "2026-12-04T18:08:02Z",
+            "updated_at": "2026-12-04T18:08:02Z",
             "konnect_managed": false
           }
         ]
@@ -3090,8 +3090,8 @@
               "KONGCTL-namespace": "org-user-assignments-e2e",
               "scenario": "org-user-assignments"
             },
-            "created_at": "2026-12-04T17:15:13Z",
-            "updated_at": "2026-12-04T17:15:13Z",
+            "created_at": "2026-12-04T18:08:02Z",
+            "updated_at": "2026-12-04T18:08:02Z",
             "konnect_managed": false
           }
         ]
@@ -3136,8 +3136,8 @@
               "KONGCTL-namespace": "org-user-assignments-e2e",
               "scenario": "org-user-assignments"
             },
-            "created_at": "2026-12-04T17:15:13Z",
-            "updated_at": "2026-12-04T17:15:13Z",
+            "created_at": "2026-12-04T18:08:02Z",
+            "updated_at": "2026-12-04T18:08:02Z",
             "konnect_managed": false
           }
         ]
@@ -3167,15 +3167,15 @@
       "body": {
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000020",
+            "id": "00000000-0000-4000-8000-000000000019",
             "name": "org-user-assignments-api",
             "version": null,
             "description": "API used by the organization user assignments E2E scenario",
             "labels": {
               "KONGCTL-namespace": "org-user-assignments-e2e"
             },
-            "created_at": "2026-12-04T17:15:12.160Z",
-            "updated_at": "2026-12-04T17:15:12.160Z",
+            "created_at": "2026-12-04T18:08:00.589Z",
+            "updated_at": "2026-12-04T18:08:00.589Z",
             "slug": "org-user-assignments-api",
             "api_spec_ids": [],
             "implementation_mode": null,
@@ -3427,7 +3427,7 @@
             "updated_at": "2025-09-02T15:25:35.484824Z"
           },
           {
-            "created_at": "2026-12-04T17:15:13.086255Z",
+            "created_at": "2026-12-04T18:08:02.567133Z",
             "description": "Team used by the organization user assignments E2E scenario",
             "id": "00000000-0000-4000-8000-000000000021",
             "konnect_managed": false,
@@ -3437,7 +3437,7 @@
             },
             "name": "Organization User Assignments Team",
             "system_team": false,
-            "updated_at": "2026-12-04T17:15:13.086255Z"
+            "updated_at": "2026-12-04T18:08:02.567134Z"
           }
         ],
         "meta": {
@@ -3488,8 +3488,8 @@
               "KONGCTL-namespace": "org-user-assignments-e2e",
               "scenario": "org-user-assignments"
             },
-            "created_at": "2026-12-04T17:15:13Z",
-            "updated_at": "2026-12-04T17:15:13Z",
+            "created_at": "2026-12-04T18:08:02Z",
+            "updated_at": "2026-12-04T18:08:02Z",
             "konnect_managed": false
           }
         ]
@@ -3534,8 +3534,8 @@
               "KONGCTL-namespace": "org-user-assignments-e2e",
               "scenario": "org-user-assignments"
             },
-            "created_at": "2026-12-04T17:15:13Z",
-            "updated_at": "2026-12-04T17:15:13Z",
+            "created_at": "2026-12-04T18:08:02Z",
+            "updated_at": "2026-12-04T18:08:02Z",
             "konnect_managed": false
           }
         ]
@@ -3580,96 +3580,8 @@
               "KONGCTL-namespace": "org-user-assignments-e2e",
               "scenario": "org-user-assignments"
             },
-            "created_at": "2026-12-04T17:15:13Z",
-            "updated_at": "2026-12-04T17:15:13Z",
-            "konnect_managed": false
-          }
-        ]
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "global",
-      "method": "GET",
-      "path": "/v3/users/00000000-0000-4000-8000-000000000004/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 1
-          }
-        },
-        "data": [
-          {
-            "id": "00000000-0000-4000-8000-000000000024",
-            "role_name": "Viewer",
-            "entity_region": "us",
-            "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000020",
-            "entity_ids": [
-              "00000000-0000-4000-8000-000000000020"
-            ],
-            "konnect_managed": false
-          }
-        ]
-      },
-      "content_type": "application/json"
-    }
-  },
-  {
-    "request": {
-      "endpoint": "global",
-      "method": "GET",
-      "path": "/v3/users/00000000-0000-4000-8000-000000000005/assigned-roles",
-      "query": [
-        [
-          "page[number]",
-          "1"
-        ],
-        [
-          "page[size]",
-          "100"
-        ]
-      ],
-      "body": null
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "meta": {
-          "page": {
-            "number": 1,
-            "size": 100,
-            "total": 1
-          }
-        },
-        "data": [
-          {
-            "id": "00000000-0000-4000-8000-000000000019",
-            "role_name": "Viewer",
-            "entity_region": "*",
-            "entity_type_name": "APIs",
-            "entity_id": "*",
-            "entity_ids": [
-              "*"
-            ],
+            "created_at": "2026-12-04T18:08:02Z",
+            "updated_at": "2026-12-04T18:08:02Z",
             "konnect_managed": false
           }
         ]
@@ -3712,14 +3624,44 @@
   {
     "request": {
       "endpoint": "global",
-      "method": "DELETE",
-      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/users/00000000-0000-4000-8000-000000000005",
-      "query": [],
+      "method": "GET",
+      "path": "/v3/users/00000000-0000-4000-8000-000000000004/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
       "body": null
     },
     "response": {
-      "status": 204,
-      "body": null,
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000024",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "APIs",
+            "entity_id": "00000000-0000-4000-8000-000000000019",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000019"
+            ],
+            "konnect_managed": false
+          }
+        ]
+      },
       "content_type": "application/json"
     }
   },
@@ -3752,7 +3694,7 @@
         },
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000019",
+            "id": "00000000-0000-4000-8000-000000000020",
             "role_name": "Viewer",
             "entity_region": "*",
             "entity_type_name": "APIs",
@@ -3814,9 +3756,53 @@
             "role_name": "Viewer",
             "entity_region": "us",
             "entity_type_name": "APIs",
-            "entity_id": "00000000-0000-4000-8000-000000000020",
+            "entity_id": "00000000-0000-4000-8000-000000000019",
             "entity_ids": [
-              "00000000-0000-4000-8000-000000000020"
+              "00000000-0000-4000-8000-000000000019"
+            ],
+            "konnect_managed": false
+          }
+        ]
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "GET",
+      "path": "/v3/users/00000000-0000-4000-8000-000000000005/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000020",
+            "role_name": "Viewer",
+            "entity_region": "*",
+            "entity_type_name": "APIs",
+            "entity_id": "*",
+            "entity_ids": [
+              "*"
             ],
             "konnect_managed": false
           }
@@ -3843,7 +3829,7 @@
     "request": {
       "endpoint": "global",
       "method": "DELETE",
-      "path": "/v3/users/00000000-0000-4000-8000-000000000005/assigned-roles/00000000-0000-4000-8000-000000000019",
+      "path": "/v3/teams/00000000-0000-4000-8000-000000000021/users/00000000-0000-4000-8000-000000000005",
       "query": [],
       "body": null
     },
@@ -3858,6 +3844,20 @@
       "endpoint": "global",
       "method": "DELETE",
       "path": "/v3/users/00000000-0000-4000-8000-000000000004/assigned-roles/00000000-0000-4000-8000-000000000024",
+      "query": [],
+      "body": null
+    },
+    "response": {
+      "status": 204,
+      "body": null,
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "DELETE",
+      "path": "/v3/users/00000000-0000-4000-8000-000000000005/assigned-roles/00000000-0000-4000-8000-000000000020",
       "query": [],
       "body": null
     },
@@ -3889,15 +3889,15 @@
       "body": {
         "data": [
           {
-            "id": "00000000-0000-4000-8000-000000000020",
+            "id": "00000000-0000-4000-8000-000000000019",
             "name": "org-user-assignments-api",
             "version": null,
             "description": "API used by the organization user assignments E2E scenario",
             "labels": {
               "KONGCTL-namespace": "org-user-assignments-e2e"
             },
-            "created_at": "2026-12-04T17:15:12.160Z",
-            "updated_at": "2026-12-04T17:15:12.160Z",
+            "created_at": "2026-12-04T18:08:00.589Z",
+            "updated_at": "2026-12-04T18:08:00.589Z",
             "slug": "org-user-assignments-api",
             "api_spec_ids": [],
             "implementation_mode": null,
@@ -4051,22 +4051,22 @@
     "request": {
       "endpoint": "regional",
       "method": "GET",
-      "path": "/v3/apis/00000000-0000-4000-8000-000000000020",
+      "path": "/v3/apis/00000000-0000-4000-8000-000000000019",
       "query": [],
       "body": null
     },
     "response": {
       "status": 200,
       "body": {
-        "id": "00000000-0000-4000-8000-000000000020",
+        "id": "00000000-0000-4000-8000-000000000019",
         "name": "org-user-assignments-api",
         "version": null,
         "description": "API used by the organization user assignments E2E scenario",
         "labels": {
           "KONGCTL-namespace": "org-user-assignments-e2e"
         },
-        "created_at": "2026-12-04T17:15:12.160Z",
-        "updated_at": "2026-12-04T17:15:12.160Z",
+        "created_at": "2026-12-04T18:08:00.589Z",
+        "updated_at": "2026-12-04T18:08:00.589Z",
         "slug": "org-user-assignments-api",
         "api_spec_ids": [],
         "implementation_mode": null,
@@ -4082,7 +4082,7 @@
     "request": {
       "endpoint": "regional",
       "method": "DELETE",
-      "path": "/v3/apis/00000000-0000-4000-8000-000000000020",
+      "path": "/v3/apis/00000000-0000-4000-8000-000000000019",
       "query": [],
       "body": null
     },
@@ -4355,7 +4355,7 @@
             "updated_at": "2025-09-02T15:25:35.484824Z"
           },
           {
-            "created_at": "2026-12-04T17:15:13.086255Z",
+            "created_at": "2026-12-04T18:08:02.567133Z",
             "description": "Team used by the organization user assignments E2E scenario",
             "id": "00000000-0000-4000-8000-000000000021",
             "konnect_managed": false,
@@ -4365,7 +4365,7 @@
             },
             "name": "Organization User Assignments Team",
             "system_team": false,
-            "updated_at": "2026-12-04T17:15:13.086255Z"
+            "updated_at": "2026-12-04T18:08:02.567134Z"
           }
         ],
         "meta": {
@@ -4441,7 +4441,7 @@
         "name": "org-user-assignments-portal",
         "display_name": "org-user-assignments-portal",
         "description": "Portal used by the organization user role entity ref E2E scenario",
-        "default_domain": "c2bc9ae3e7fe.us.kongportals.com",
+        "default_domain": "d37984e70861.us.kongportals.com",
         "authentication_enabled": false,
         "rbac_enabled": false,
         "auto_approve_developers": false,
@@ -4452,9 +4452,9 @@
         "labels": {
           "KONGCTL-namespace": "org-user-assignments-portal-e2e"
         },
-        "updated_at": "2026-12-04T17:15:36.166Z",
-        "created_at": "2026-12-04T17:15:36.166Z",
-        "canonical_domain": "c2bc9ae3e7fe.us.kongportals.com",
+        "updated_at": "2026-12-04T18:08:24.890Z",
+        "created_at": "2026-12-04T18:08:24.890Z",
+        "canonical_domain": "d37984e70861.us.kongportals.com",
         "sipr_enabled": false,
         "notifications_developer_pii_visibility_enabled": false,
         "ai": {
@@ -4554,10 +4554,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "c2bc9ae3e7fe.us.kongportals.com",
-            "default_domain": "c2bc9ae3e7fe.us.kongportals.com",
-            "created_at": "2026-12-04T17:15:36.166Z",
-            "updated_at": "2026-12-04T17:15:36.166Z",
+            "canonical_domain": "d37984e70861.us.kongportals.com",
+            "default_domain": "d37984e70861.us.kongportals.com",
+            "created_at": "2026-12-04T18:08:24.890Z",
+            "updated_at": "2026-12-04T18:08:24.890Z",
             "labels": {
               "KONGCTL-namespace": "org-user-assignments-portal-e2e"
             }
@@ -4837,7 +4837,7 @@
             "updated_at": "2025-09-02T15:25:35.484824Z"
           },
           {
-            "created_at": "2026-12-04T17:15:13.086255Z",
+            "created_at": "2026-12-04T18:08:02.567133Z",
             "description": "Team used by the organization user assignments E2E scenario",
             "id": "00000000-0000-4000-8000-000000000021",
             "konnect_managed": false,
@@ -4847,7 +4847,7 @@
             },
             "name": "Organization User Assignments Team",
             "system_team": false,
-            "updated_at": "2026-12-04T17:15:13.086255Z"
+            "updated_at": "2026-12-04T18:08:02.567134Z"
           }
         ],
         "meta": {
@@ -5157,10 +5157,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "c2bc9ae3e7fe.us.kongportals.com",
-            "default_domain": "c2bc9ae3e7fe.us.kongportals.com",
-            "created_at": "2026-12-04T17:15:36.166Z",
-            "updated_at": "2026-12-04T17:15:36.166Z",
+            "canonical_domain": "d37984e70861.us.kongportals.com",
+            "default_domain": "d37984e70861.us.kongportals.com",
+            "created_at": "2026-12-04T18:08:24.890Z",
+            "updated_at": "2026-12-04T18:08:24.890Z",
             "labels": {
               "KONGCTL-namespace": "org-user-assignments-portal-e2e"
             }
@@ -5408,7 +5408,7 @@
             "updated_at": "2025-09-02T15:25:35.484824Z"
           },
           {
-            "created_at": "2026-12-04T17:15:13.086255Z",
+            "created_at": "2026-12-04T18:08:02.567133Z",
             "description": "Team used by the organization user assignments E2E scenario",
             "id": "00000000-0000-4000-8000-000000000021",
             "konnect_managed": false,
@@ -5418,7 +5418,7 @@
             },
             "name": "Organization User Assignments Team",
             "system_team": false,
-            "updated_at": "2026-12-04T17:15:13.086255Z"
+            "updated_at": "2026-12-04T18:08:02.567134Z"
           }
         ],
         "meta": {
@@ -5613,10 +5613,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "c2bc9ae3e7fe.us.kongportals.com",
-            "default_domain": "c2bc9ae3e7fe.us.kongportals.com",
-            "created_at": "2026-12-04T17:15:36.166Z",
-            "updated_at": "2026-12-04T17:15:36.166Z",
+            "canonical_domain": "d37984e70861.us.kongportals.com",
+            "default_domain": "d37984e70861.us.kongportals.com",
+            "created_at": "2026-12-04T18:08:24.890Z",
+            "updated_at": "2026-12-04T18:08:24.890Z",
             "labels": {
               "KONGCTL-namespace": "org-user-assignments-portal-e2e"
             }
@@ -5809,10 +5809,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "c2bc9ae3e7fe.us.kongportals.com",
-            "default_domain": "c2bc9ae3e7fe.us.kongportals.com",
-            "created_at": "2026-12-04T17:15:36.166Z",
-            "updated_at": "2026-12-04T17:15:36.166Z",
+            "canonical_domain": "d37984e70861.us.kongportals.com",
+            "default_domain": "d37984e70861.us.kongportals.com",
+            "created_at": "2026-12-04T18:08:24.890Z",
+            "updated_at": "2026-12-04T18:08:24.890Z",
             "labels": {
               "KONGCTL-namespace": "org-user-assignments-portal-e2e"
             }
@@ -5876,10 +5876,10 @@
             },
             "auto_approve_developers": false,
             "auto_approve_applications": false,
-            "canonical_domain": "c2bc9ae3e7fe.us.kongportals.com",
-            "default_domain": "c2bc9ae3e7fe.us.kongportals.com",
-            "created_at": "2026-12-04T17:15:36.166Z",
-            "updated_at": "2026-12-04T17:15:36.166Z",
+            "canonical_domain": "d37984e70861.us.kongportals.com",
+            "default_domain": "d37984e70861.us.kongportals.com",
+            "created_at": "2026-12-04T18:08:24.890Z",
+            "updated_at": "2026-12-04T18:08:24.890Z",
             "labels": {
               "KONGCTL-namespace": "org-user-assignments-portal-e2e"
             }
@@ -6178,7 +6178,7 @@
             "updated_at": "2025-09-02T15:25:35.484824Z"
           },
           {
-            "created_at": "2026-12-04T17:15:13.086255Z",
+            "created_at": "2026-12-04T18:08:02.567133Z",
             "description": "Team used by the organization user assignments E2E scenario",
             "id": "00000000-0000-4000-8000-000000000021",
             "konnect_managed": false,
@@ -6188,7 +6188,7 @@
             },
             "name": "Organization User Assignments Team",
             "system_team": false,
-            "updated_at": "2026-12-04T17:15:13.086255Z"
+            "updated_at": "2026-12-04T18:08:02.567134Z"
           }
         ],
         "meta": {
@@ -6265,8 +6265,8 @@
           "cloud_gateway": false,
           "proxy_urls": []
         },
-        "created_at": "2026-12-04T17:15:44.854Z",
-        "updated_at": "2026-12-04T17:15:44.854Z"
+        "created_at": "2026-12-04T18:08:33.177Z",
+        "updated_at": "2026-12-04T18:08:33.177Z"
       },
       "content_type": "application/json"
     }
@@ -6343,8 +6343,8 @@
               "cloud_gateway": false,
               "proxy_urls": []
             },
-            "created_at": "2026-12-04T17:15:44.854Z",
-            "updated_at": "2026-12-04T17:15:44.854Z"
+            "created_at": "2026-12-04T18:08:33.177Z",
+            "updated_at": "2026-12-04T18:08:33.177Z"
           }
         ]
       },
@@ -6567,8 +6567,8 @@
               "cloud_gateway": false,
               "proxy_urls": []
             },
-            "created_at": "2026-12-04T17:15:44.854Z",
-            "updated_at": "2026-12-04T17:15:44.854Z"
+            "created_at": "2026-12-04T18:08:33.177Z",
+            "updated_at": "2026-12-04T18:08:33.177Z"
           }
         ]
       },
@@ -6806,7 +6806,7 @@
             "updated_at": "2025-09-02T15:25:35.484824Z"
           },
           {
-            "created_at": "2026-12-04T17:15:13.086255Z",
+            "created_at": "2026-12-04T18:08:02.567133Z",
             "description": "Team used by the organization user assignments E2E scenario",
             "id": "00000000-0000-4000-8000-000000000021",
             "konnect_managed": false,
@@ -6816,7 +6816,7 @@
             },
             "name": "Organization User Assignments Team",
             "system_team": false,
-            "updated_at": "2026-12-04T17:15:13.086255Z"
+            "updated_at": "2026-12-04T18:08:02.567134Z"
           }
         ],
         "meta": {
@@ -6917,8 +6917,8 @@
               "cloud_gateway": false,
               "proxy_urls": []
             },
-            "created_at": "2026-12-04T17:15:44.854Z",
-            "updated_at": "2026-12-04T17:15:44.854Z"
+            "created_at": "2026-12-04T18:08:33.177Z",
+            "updated_at": "2026-12-04T18:08:33.177Z"
           }
         ]
       },
@@ -7156,7 +7156,7 @@
             "updated_at": "2025-09-02T15:25:35.484824Z"
           },
           {
-            "created_at": "2026-12-04T17:15:13.086255Z",
+            "created_at": "2026-12-04T18:08:02.567133Z",
             "description": "Team used by the organization user assignments E2E scenario",
             "id": "00000000-0000-4000-8000-000000000021",
             "konnect_managed": false,
@@ -7166,7 +7166,389 @@
             },
             "name": "Organization User Assignments Team",
             "system_team": false,
-            "updated_at": "2026-12-04T17:15:13.086255Z"
+            "updated_at": "2026-12-04T18:08:02.567134Z"
+          }
+        ],
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 9
+          }
+        }
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "GET",
+      "path": "/v3/users/00000000-0000-4000-8000-000000000004/teams",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 0
+          }
+        },
+        "data": []
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "GET",
+      "path": "/v3/users/00000000-0000-4000-8000-000000000004/assigned-roles",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000028",
+            "role_name": "Viewer",
+            "entity_region": "us",
+            "entity_type_name": "Control Planes",
+            "entity_id": "00000000-0000-4000-8000-000000000027",
+            "entity_ids": [
+              "00000000-0000-4000-8000-000000000027"
+            ],
+            "konnect_managed": false
+          }
+        ]
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v2/control-planes",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "total": 1,
+            "size": 100,
+            "number": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000027",
+            "name": "org-user-cp-role-cp",
+            "description": "Control plane for organization role reference coverage",
+            "labels": {
+              "KONGCTL-namespace": "org-user-cp-role-e2e"
+            },
+            "config": {
+              "control_plane_endpoint": "https://replay.us.cp.konghq.com",
+              "telemetry_endpoint": "https://replay.us.tp.konghq.com",
+              "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
+              "auth_type": "pinned_client_certs",
+              "cloud_gateway": false,
+              "proxy_urls": []
+            },
+            "created_at": "2026-12-04T18:08:33.177Z",
+            "updated_at": "2026-12-04T18:08:33.177Z"
+          }
+        ]
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "GET",
+      "path": "/v3/users",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 10
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "email": "replay-user-4@example.invalid",
+            "full_name": "replay-user-4",
+            "preferred_name": "",
+            "active": false,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "email": "replay-user-5@example.invalid",
+            "full_name": "replay-user-5",
+            "preferred_name": "",
+            "active": true,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "account_type": "google"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "email": "replay-user-6@example.invalid",
+            "full_name": "replay-user-6",
+            "preferred_name": "",
+            "active": true,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "account_type": "basic-auth"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "email": "replay-user-1@example.invalid",
+            "full_name": "replay-user-1",
+            "preferred_name": "",
+            "active": false,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "email": "replay-user-2@example.invalid",
+            "full_name": "replay-user-2",
+            "preferred_name": "",
+            "active": false,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "email": "replay-user-3@example.invalid",
+            "full_name": "replay-user-3",
+            "preferred_name": "",
+            "active": false,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "email": "replay-user-7@example.invalid",
+            "full_name": "replay-user-7",
+            "preferred_name": "replay-user-7",
+            "active": true,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "account_type": "basic-auth"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "email": "replay-user-8@example.invalid",
+            "full_name": "replay-user-8",
+            "preferred_name": "",
+            "active": true,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "account_type": "basic-auth"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000009",
+            "email": "replay-user-9@example.invalid",
+            "full_name": "replay-user-9",
+            "preferred_name": "",
+            "active": true,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "account_type": "basic-auth"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000010",
+            "email": "replay-user-10@example.invalid",
+            "full_name": "replay-user-10",
+            "preferred_name": "",
+            "active": true,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "account_type": "basic-auth"
+          }
+        ]
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "GET",
+      "path": "/v3/teams",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "created_at": "2025-09-02T15:25:34.312498Z",
+            "description": "Allow managing all objects, users and roles in the organization.",
+            "id": "00000000-0000-4000-8000-000000000011",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "organization-admin",
+            "system_team": true,
+            "updated_at": "2026-01-22T12:43:15.965093Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:34.394711Z",
+            "description": "Allow viewing all entities and configuration in the organization.",
+            "id": "00000000-0000-4000-8000-000000000012",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "organization-admin-readonly",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:34.394711Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:34.476556Z",
+            "description": "Allow creating and managing control planes.",
+            "id": "00000000-0000-4000-8000-000000000013",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "control-plane-admin",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:34.476556Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:34.608382Z",
+            "description": "Allow creating and managing API products, including publishing API products to developer portals and enabling application registration.",
+            "id": "00000000-0000-4000-8000-000000000014",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "api-product-admin",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:34.608382Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:34.903552Z",
+            "description": "Allow creating and managing versions of API products.",
+            "id": "00000000-0000-4000-8000-000000000015",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "api-product-developer",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:34.903552Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:35.120888Z",
+            "description": "Allow managing all developer portals and publishing any API products to portals.",
+            "id": "00000000-0000-4000-8000-000000000016",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "portal-admin",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:35.120889Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:35.443089Z",
+            "description": "Allow viewing all content in Analytics.",
+            "id": "00000000-0000-4000-8000-000000000017",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "analytics-viewer",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:35.443089Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:35.484824Z",
+            "description": "Allow managing all content in Analytics.",
+            "id": "00000000-0000-4000-8000-000000000018",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "analytics-admin",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:35.484824Z"
+          },
+          {
+            "created_at": "2026-12-04T18:08:02.567133Z",
+            "description": "Team used by the organization user assignments E2E scenario",
+            "id": "00000000-0000-4000-8000-000000000021",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "org-user-assignments-e2e",
+              "scenario": "org-user-assignments"
+            },
+            "name": "Organization User Assignments Team",
+            "system_team": false,
+            "updated_at": "2026-12-04T18:08:02.567134Z"
           }
         ],
         "meta": {
@@ -7357,8 +7739,8 @@
               "cloud_gateway": false,
               "proxy_urls": []
             },
-            "created_at": "2026-12-04T17:15:44.854Z",
-            "updated_at": "2026-12-04T17:15:44.854Z"
+            "created_at": "2026-12-04T18:08:33.177Z",
+            "updated_at": "2026-12-04T18:08:33.177Z"
           }
         ]
       },
@@ -7596,7 +7978,7 @@
             "updated_at": "2025-09-02T15:25:35.484824Z"
           },
           {
-            "created_at": "2026-12-04T17:15:13.086255Z",
+            "created_at": "2026-12-04T18:08:02.567133Z",
             "description": "Team used by the organization user assignments E2E scenario",
             "id": "00000000-0000-4000-8000-000000000021",
             "konnect_managed": false,
@@ -7606,7 +7988,313 @@
             },
             "name": "Organization User Assignments Team",
             "system_team": false,
-            "updated_at": "2026-12-04T17:15:13.086255Z"
+            "updated_at": "2026-12-04T18:08:02.567134Z"
+          }
+        ],
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 9
+          }
+        }
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "regional",
+      "method": "GET",
+      "path": "/v2/control-planes",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "total": 1,
+            "size": 100,
+            "number": 1
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000027",
+            "name": "org-user-cp-role-cp",
+            "description": "Control plane for organization role reference coverage",
+            "labels": {
+              "KONGCTL-namespace": "org-user-cp-role-e2e"
+            },
+            "config": {
+              "control_plane_endpoint": "https://replay.us.cp.konghq.com",
+              "telemetry_endpoint": "https://replay.us.tp.konghq.com",
+              "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
+              "auth_type": "pinned_client_certs",
+              "cloud_gateway": false,
+              "proxy_urls": []
+            },
+            "created_at": "2026-12-04T18:08:33.177Z",
+            "updated_at": "2026-12-04T18:08:33.177Z"
+          }
+        ]
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "GET",
+      "path": "/v3/users",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "meta": {
+          "page": {
+            "number": 1,
+            "size": 100,
+            "total": 10
+          }
+        },
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "email": "replay-user-4@example.invalid",
+            "full_name": "replay-user-4",
+            "preferred_name": "",
+            "active": false,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "email": "replay-user-5@example.invalid",
+            "full_name": "replay-user-5",
+            "preferred_name": "",
+            "active": true,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "account_type": "google"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "email": "replay-user-6@example.invalid",
+            "full_name": "replay-user-6",
+            "preferred_name": "",
+            "active": true,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "account_type": "basic-auth"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "email": "replay-user-1@example.invalid",
+            "full_name": "replay-user-1",
+            "preferred_name": "",
+            "active": false,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "email": "replay-user-2@example.invalid",
+            "full_name": "replay-user-2",
+            "preferred_name": "",
+            "active": false,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "email": "replay-user-3@example.invalid",
+            "full_name": "replay-user-3",
+            "preferred_name": "",
+            "active": false,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "email": "replay-user-7@example.invalid",
+            "full_name": "replay-user-7",
+            "preferred_name": "replay-user-7",
+            "active": true,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "account_type": "basic-auth"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "email": "replay-user-8@example.invalid",
+            "full_name": "replay-user-8",
+            "preferred_name": "",
+            "active": true,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "account_type": "basic-auth"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000009",
+            "email": "replay-user-9@example.invalid",
+            "full_name": "replay-user-9",
+            "preferred_name": "",
+            "active": true,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "account_type": "basic-auth"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000010",
+            "email": "replay-user-10@example.invalid",
+            "full_name": "replay-user-10",
+            "preferred_name": "",
+            "active": true,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "account_type": "basic-auth"
+          }
+        ]
+      },
+      "content_type": "application/json"
+    }
+  },
+  {
+    "request": {
+      "endpoint": "global",
+      "method": "GET",
+      "path": "/v3/teams",
+      "query": [
+        [
+          "page[number]",
+          "1"
+        ],
+        [
+          "page[size]",
+          "100"
+        ]
+      ],
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "created_at": "2025-09-02T15:25:34.312498Z",
+            "description": "Allow managing all objects, users and roles in the organization.",
+            "id": "00000000-0000-4000-8000-000000000011",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "organization-admin",
+            "system_team": true,
+            "updated_at": "2026-01-22T12:43:15.965093Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:34.394711Z",
+            "description": "Allow viewing all entities and configuration in the organization.",
+            "id": "00000000-0000-4000-8000-000000000012",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "organization-admin-readonly",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:34.394711Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:34.476556Z",
+            "description": "Allow creating and managing control planes.",
+            "id": "00000000-0000-4000-8000-000000000013",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "control-plane-admin",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:34.476556Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:34.608382Z",
+            "description": "Allow creating and managing API products, including publishing API products to developer portals and enabling application registration.",
+            "id": "00000000-0000-4000-8000-000000000014",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "api-product-admin",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:34.608382Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:34.903552Z",
+            "description": "Allow creating and managing versions of API products.",
+            "id": "00000000-0000-4000-8000-000000000015",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "api-product-developer",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:34.903552Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:35.120888Z",
+            "description": "Allow managing all developer portals and publishing any API products to portals.",
+            "id": "00000000-0000-4000-8000-000000000016",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "portal-admin",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:35.120889Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:35.443089Z",
+            "description": "Allow viewing all content in Analytics.",
+            "id": "00000000-0000-4000-8000-000000000017",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "analytics-viewer",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:35.443089Z"
+          },
+          {
+            "created_at": "2025-09-02T15:25:35.484824Z",
+            "description": "Allow managing all content in Analytics.",
+            "id": "00000000-0000-4000-8000-000000000018",
+            "konnect_managed": false,
+            "labels": {},
+            "name": "analytics-admin",
+            "system_team": true,
+            "updated_at": "2025-09-02T15:25:35.484824Z"
+          },
+          {
+            "created_at": "2026-12-04T18:08:02.567133Z",
+            "description": "Team used by the organization user assignments E2E scenario",
+            "id": "00000000-0000-4000-8000-000000000021",
+            "konnect_managed": false,
+            "labels": {
+              "KONGCTL-namespace": "org-user-assignments-e2e",
+              "scenario": "org-user-assignments"
+            },
+            "name": "Organization User Assignments Team",
+            "system_team": false,
+            "updated_at": "2026-12-04T18:08:02.567134Z"
           }
         ],
         "meta": {
@@ -7645,8 +8333,8 @@
           "cloud_gateway": false,
           "proxy_urls": []
         },
-        "created_at": "2026-12-04T17:15:44.854Z",
-        "updated_at": "2026-12-04T17:15:44.854Z"
+        "created_at": "2026-12-04T18:08:33.177Z",
+        "updated_at": "2026-12-04T18:08:33.177Z"
       },
       "content_type": "application/json"
     }
