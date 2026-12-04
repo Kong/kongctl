@@ -187,6 +187,61 @@ steps:
                 type: oidc
                 enabled: true
 
+  - name: 003a1-enable-idp-mapping
+    inputOverlayDirs:
+      - overlays/003-enable-idp
+    inputOverlayOps:
+      - file: config.yaml
+        match: "portals[?ref=='portal-auth'] | [0]"
+        set:
+          auth_settings:
+            ref: portal-auth-settings
+            basic_auth_enabled: true
+            idp_mapping_enabled: true
+            konnect_mapping_enabled: false
+    commands:
+      - name: 000-plan-enable-idp-mapping
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.UPDATE: 1
+          - select: "changes[?resource_type=='portal_auth_settings'] | [0]"
+            expect:
+              fields:
+                action: UPDATE
+                fields.idp_mapping_enabled: true
+                fields.konnect_mapping_enabled: false
+      - name: 001-apply-enable-idp-mapping
+        run: [apply, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+                status: success
+      - name: 002-get-enabled-idp-mapping
+        outputFormat: json
+        run: [get, portal, auth-settings, --portal-name, "{{ .vars.portalRef }}"]
+        assertions:
+          - expect:
+              fields:
+                basic_auth_enabled: true
+                idp_mapping_enabled: true
+                konnect_mapping_enabled: false
+      - name: 003-plan-enabled-mapping-no-op
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
   - name: 003b-sync-auth-settings-update
     inputOverlayDirs:
       - overlays/003-sync-update
