@@ -222,6 +222,40 @@ steps:
             expect:
               fields:
                 total_changes: 0
+  - name: 003b-dump-round-trip
+    skipInputs: true
+    commands:
+      - name: 000-dump-with-children
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/dump.yaml"
+        run:
+          - dump
+          - declarative
+          - --resources=event_gateways
+          - --include-child-resources
+          - "--filter-name={{ .vars.egwName }}"
+          - --default-namespace=event-gateways-listener-comprehensive-test
+        assertions:
+          - select: "event_gateways[?name=='{{ .vars.egwName }}'] | [0].listeners"
+            expect:
+              fields:
+                "length(@)": 1
+                "[0].name": "{{ .vars.listenerName }}"
+                "[0].description": "Default Listener Updated Name"
+                "[0].ports": ["9093-9095"]
+                "[0].addresses": [localhost, example.com]
+                "[0].labels.env": staging
+                "[0].labels.team": backend
+      - name: 001-plan-from-dump
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/dump.yaml", --mode, sync]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
   - name: 004-sync-delete
     inputOverlayDirs:
       - overlays/002-sync-delete
