@@ -1,0 +1,26 @@
+name: E2E / Audit owned PAT fixture
+
+on:
+  push:
+    branches: [e2e-ci-pat-fixture-audit-202612]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: kongctl-acceptance
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Audit the exact fixture from run 47388405965 attempt 2
+        env:
+          KONGCTL_E2E_KONNECT_PAT: ${{ secrets.KONGCTL_E2E_KONNECT_PAT }}
+        run: python3 scripts/e2e_ci_pat_fixture_audit.py
