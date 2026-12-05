@@ -216,6 +216,28 @@ func TestReviewedDeclarativeSecretCatalogIsCoveredByHTTPRedaction(t *testing.T) 
 	}
 }
 
+func TestPrincipalCachePepperHTTPBodyRedaction(t *testing.T) {
+	for _, tc := range []struct{ contentType, body string }{
+		{"application/json", `{"config":{"principals_cache":{"pepper":"cache-pepper-sentinel"}}}`},
+		{"application/x-www-form-urlencoded", "pepper=cache-pepper-sentinel&host=cache.example.test"},
+		{"text/plain", `pepper="cache-pepper-sentinel"`},
+		{"text/plain", "pepper=cache-pepper-sentinel"},
+		{"text/plain", "PEPPER: cache-pepper-sentinel"},
+	} {
+		t.Run(tc.body, func(t *testing.T) {
+			redacted := redactBody([]byte(tc.body), tc.contentType)
+			require.NotContains(t, redacted, "cache-pepper-sentinel")
+			if tc.contentType == "application/x-www-form-urlencoded" {
+				fields, err := url.ParseQuery(redacted)
+				require.NoError(t, err)
+				require.Equal(t, redactedValue, fields.Get("pepper"))
+				return
+			}
+			require.Contains(t, redacted, redactedValue)
+		})
+	}
+}
+
 func TestRedactMeshCredentialBodies(t *testing.T) {
 	for _, path := range []string{
 		"/tokens/zone", "/tokens/dataplane",

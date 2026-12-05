@@ -299,12 +299,15 @@ func aiGatewayAuthStrategyConfigChanged(current, desired map[string]any) bool {
 func comparableAIGatewayAuthStrategyConfigs(
 	current, desired map[string]any,
 ) (map[string]any, map[string]any) {
-	return comparableAIGatewayWriteOnlyPayloads(
+	currentComparable, desiredComparable := comparableAIGatewayWriteOnlyPayloads(
 		current,
 		desired,
 		normalizeAIGatewayAuthStrategyConfigsForComparison,
 		isAIGatewayAuthStrategySecretField,
 	)
+	pruneEmptyContainersMissingFromPeer(currentComparable, desiredComparable)
+	pruneEmptyContainersMissingFromPeer(desiredComparable, currentComparable)
+	return currentComparable, desiredComparable
 }
 
 func normalizeAIGatewayAuthStrategyConfigsForComparison(
@@ -348,7 +351,7 @@ var aiGatewayAuthStrategyResponseOnlyConfigFields = map[string][]string{
 }
 
 func mergeAIGatewayAuthStrategyConfig(strategyType string, current, desired map[string]any) map[string]any {
-	merged := normalizeAIGatewayJSONMap(current)
+	merged := publicAIGatewayAuthStrategyConfig(current)
 	if merged == nil {
 		merged = make(map[string]any)
 	}
@@ -373,9 +376,15 @@ func mergeAIGatewayAuthStrategyConfigValues(current, desired map[string]any) {
 
 func isAIGatewayAuthStrategySecretField(key string) bool {
 	switch strings.ToLower(key) {
-	case FieldClientSecret, "http_proxy_authorization", "https_proxy_authorization":
+	case FieldClientSecret, "http_proxy_authorization", "https_proxy_authorization", FieldPepper:
 		return true
 	default:
 		return false
 	}
+}
+
+func publicAIGatewayAuthStrategyConfig(config map[string]any) map[string]any {
+	return scrubAIGatewayWriteOnlyFields(
+		normalizeAIGatewayJSONMap(config), isAIGatewayAuthStrategySecretField,
+	).(map[string]any)
 }

@@ -29,6 +29,7 @@ func TestReviewedSecretCatalog(t *testing.T) {
 		{resources.ResourceTypeAIGatewayProvider, "/config/auth/aws/secret_access_key", true},
 		{resources.ResourceTypeAIGatewayProvider, "/config/auth/service_account_json", true},
 		{resources.ResourceTypeAIGatewayAuthStrategy, "/config/client_secret/0", true},
+		{resources.ResourceTypeAIGatewayAuthStrategy, "/config/principals_cache/pepper", true},
 		{resources.ResourceTypeAIGatewayVault, "/config/api_key", true},
 		{resources.ResourceTypeAIGatewayVault, "/config/token", true},
 		{resources.ResourceTypeAIGatewayVault, "/config/key", true},

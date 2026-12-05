@@ -158,6 +158,7 @@ func (p *Planner) reconcileOwnedAIGatewayAuthStrategies(
 func AIGatewayAuthStrategyObservedFields(strategy state.AIGatewayAuthStrategy) map[string]any {
 	return map[string]any{
 		FieldName: strategy.Name, FieldType: strategy.Type, FieldDisplayName: strategy.DisplayName,
-		FieldConfig: strategy.Config, FieldLabels: strategy.Labels, FieldManagedBy: strategy.ManagedBy,
+		FieldConfig: publicAIGatewayAuthStrategyConfig(strategy.Config),
+		FieldLabels: strategy.Labels, FieldManagedBy: strategy.ManagedBy,
 	}
 }

@@ -213,6 +213,17 @@ func TestAIGatewayWriteOnlyFieldsPlanSecretOnlyUpdates(t *testing.T) {
 			}),
 		},
 		{
+			name: "principal cache pepper", resourceType: resources.ResourceTypeAIGatewayAuthStrategy,
+			resourceRef: "auth-strategy", field: "/config/principals_cache/pepper",
+			selector: "config.principals_cache.pepper",
+			resourceSet: authStrategy(func(secret string) map[string]any {
+				return map[string]any{
+					"issuer":           "https://issuer.example.test",
+					"principals_cache": map[string]any{"pepper": secret},
+				}
+			}),
+		},
+		{
 			name: "http proxy authorization", resourceType: resources.ResourceTypeAIGatewayAuthStrategy,
 			resourceRef: "auth-strategy", field: "/config/http_proxy_authorization", selector: "config.http_proxy_authorization",
 			resourceSet: authStrategy(func(secret string) map[string]any {

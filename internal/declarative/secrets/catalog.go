@@ -98,6 +98,7 @@ var capabilities = []Capability{
 	{resources.ResourceTypeEventGatewayBackendCluster, "/authentication/password", true, true},
 	{resources.ResourceTypeAIGatewayAuthStrategy, "/config/http_proxy_authorization", true, true},
 	{resources.ResourceTypeAIGatewayAuthStrategy, "/config/https_proxy_authorization", true, true},
+	{resources.ResourceTypeAIGatewayAuthStrategy, "/config/principals_cache/pepper", true, true},
 	{resources.ResourceTypePortalIdentityProvider, "/config/client_secret", true, true},
 	{resources.ResourceTypeDCRProvider, "/dcr_config/initial_client_secret", true, true},
 	{resources.ResourceTypeDCRProvider, "/dcr_config/dcr_token", true, true},

@@ -141,6 +141,7 @@ const (
 	FieldRegistrationEndpoint  = "registration_endpoint"
 	FieldScopes                = "scopes"
 	FieldClientSecret          = "client_secret"
+	FieldPepper                = "pepper"
 	FieldToken                 = "token"
 	FieldMetadata              = "metadata"
 	FieldDataURL               = "data_url"
