@@ -1,40 +1,15 @@
 #!/usr/bin/env bash
 
 e2e_extract_go_results() {
-  local run_log="$1"
-  local status="$2"
-  local output_file="$3"
-
-  sed -n "s/^[[:space:]]*--- ${status}: Test_Scenarios\/\(.*\) (.*/\1/p" "${run_log}" |
-    sed 's#^test/e2e/scenarios/##' |
-    sed 's#^scenarios/##' |
-    sort -u >"${output_file}"
+  local parser
+  parser="$(dirname "${BASH_SOURCE[0]}")/../../../../scripts/e2e_terminal_results.py"
+  python3 "${parser}" go-results "$1" "$2" >"$3"
 }
 
 e2e_extract_beta_failures() {
-  local artifacts_dir="$1"
-  local output_file="$2"
-  local failures_dir="${artifacts_dir}/beta-failures"
-  local record
-
-  : >"${output_file}"
-  if [ ! -d "${failures_dir}" ]; then
-    return 0
-  fi
-
-  while IFS= read -r record; do
-    jq -er '
-      select(
-        (.scenario | type == "string" and length > 0) and
-        .maturity == "beta" and
-        .mode == "warn" and
-        (.error | type == "string" and length > 0)
-      ) |
-      .scenario
-    ' "${record}" >>"${output_file}"
-  done < <(find "${failures_dir}" -name failure.json -type f | sort)
-
-  sort -u "${output_file}" -o "${output_file}"
+  local parser
+  parser="$(dirname "${BASH_SOURCE[0]}")/../../../../scripts/e2e_terminal_results.py"
+  python3 "${parser}" beta-failures "$1" >"$2"
 }
 
 e2e_subtract_results() {
@@ -99,7 +74,8 @@ e2e_blocking_failure_reason() {
 e2e_result_coverage_error() {
   local assigned_file="$1"
   local observed_file="$2"
-  local assigned_sorted observed_sorted duplicate_results
+  local allow_partial="${3:-false}"
+  local assigned_sorted observed_sorted duplicate_results extra_results
 
   assigned_sorted="$(mktemp)"
   observed_sorted="$(mktemp)"
@@ -112,7 +88,19 @@ e2e_result_coverage_error() {
     rm -f "${assigned_sorted}" "${observed_sorted}"
     return 0
   fi
-  if ! diff -q "${assigned_sorted}" "${observed_sorted}" >/dev/null; then
+
+  extra_results="$(comm -13 "${assigned_sorted}" "${observed_sorted}")"
+  if [ -n "${extra_results}" ]; then
+    printf 'Observed results for scenarios outside shard assignments: %s' "${extra_results}"
+    rm -f "${assigned_sorted}" "${observed_sorted}"
+    return 0
+  fi
+
+  # -test.failfast stops a shard at its first real scenario failure, so a
+  # shard that exited non-zero can legitimately have fewer observed results
+  # than assigned scenarios; that exit code alone already makes it a
+  # blocking failure, so coverage mismatch must not mask it here.
+  if [ "${allow_partial}" != true ] && ! diff -q "${assigned_sorted}" "${observed_sorted}" >/dev/null; then
     printf 'Scenario result coverage does not match shard assignments.'
   fi
 

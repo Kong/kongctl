@@ -1008,7 +1008,7 @@ func runPlan(command *cobra.Command, args []string) error {
 	}
 
 	// Create planner
-	stateClient := createStateClient(kkClient)
+	stateClient := createStateClient(kkClient, cfg)
 	p := planner.NewPlanner(stateClient, logger)
 
 	// Show namespace processing info if outputting to file
@@ -1381,7 +1381,7 @@ func runDiff(command *cobra.Command, args []string) error {
 			return fmt.Errorf("no resources found in configuration files")
 		}
 
-		stateClient := createStateClient(kkClient)
+		stateClient := createStateClient(kkClient, cfg)
 		p := planner.NewPlanner(stateClient, logger)
 		deckOpts, err := deckPlanOptions(resourceSet, cfg, logger)
 		if err != nil {
@@ -2001,7 +2001,7 @@ func runExecution(command *cobra.Command, args []string, verb verbs.VerbValue, p
 		}
 
 		// Create planner
-		stateClient := createStateClient(kkClient)
+		stateClient := createStateClient(kkClient, cfg)
 		p := planner.NewPlanner(stateClient, logger)
 		deckOpts, err := deckPlanOptions(resourceSet, cfg, logger)
 		if err != nil {
@@ -2082,7 +2082,7 @@ func runExecution(command *cobra.Command, args []string, verb verbs.VerbValue, p
 	}
 
 	// Create executor
-	stateClient := createStateClient(kkClient)
+	stateClient := createStateClient(kkClient, cfg)
 
 	var reporter executor.ProgressReporter
 	if outputFormat == textOutputFormat {
@@ -2612,7 +2612,7 @@ func runDelete(command *cobra.Command, args []string) error {
 		}
 
 		// Create planner
-		stateClient := createStateClient(kkClient)
+		stateClient := createStateClient(kkClient, cfg)
 		p := planner.NewPlanner(stateClient, logger)
 		deckOpts, err := deckPlanOptions(resourceSet, cfg, logger)
 		if err != nil {
@@ -2684,7 +2684,7 @@ func runDelete(command *cobra.Command, args []string) error {
 	}
 
 	// Create executor
-	stateClient := createStateClient(kkClient)
+	stateClient := createStateClient(kkClient, cfg)
 
 	var reporter executor.ProgressReporter
 	if outputFormat == textOutputFormat {
@@ -2756,12 +2756,14 @@ func maxConcurrencyFromCmd(cmd *cobra.Command, cfg config.Hook) (int, error) {
 }
 
 // createStateClient creates a new state client with all necessary APIs
-func createStateClient(kkClient helpers.SDKAPI) *state.Client {
+func createStateClient(kkClient helpers.SDKAPI, cfg config.Hook) *state.Client {
 	return state.NewClient(state.ClientConfig{
+		SystemAccountRolePageSize: konnectcommon.ResolveRequestPageSize(cfg),
 		// Core APIs
 		PortalAPI:                         kkClient.GetPortalAPI(),
 		APIAPI:                            kkClient.GetAPIAPI(),
 		AppAuthAPI:                        kkClient.GetAppAuthStrategiesAPI(),
+		AICostAPI:                         state.NewAICostAPI(kkClient),
 		IdentityDirectoriesAPI:            kkClient.GetIdentityDirectoriesAPI(),
 		IdentityDirectoryDependenciesAPI:  kkClient.GetIdentityDirectoryDependenciesAPI(),
 		IdentityVaultKeysAPI:              kkClient.GetIdentityVaultKeysAPI(),
@@ -2812,6 +2814,7 @@ func createStateClient(kkClient helpers.SDKAPI) *state.Client {
 		PortalIntegrationsAPI:     kkClient.GetPortalIntegrationsAPI(),
 		PortalIdentityProviderAPI: kkClient.GetPortalIdentityProviderAPI(),
 		PortalCustomizationAPI:    kkClient.GetPortalCustomizationAPI(),
+		PortalNavigationAPI:       kkClient.GetPortalNavigationAPI(),
 		PortalCustomDomainAPI:     kkClient.GetPortalCustomDomainAPI(),
 		PortalSnippetAPI:          kkClient.GetPortalSnippetAPI(),
 		PortalTeamAPI:             kkClient.GetPortalTeamAPI(),

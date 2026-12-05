@@ -240,6 +240,10 @@ const (
 	FieldSIPREnabled                  = fieldcontracts.FieldSIPREnabled
 	FieldSSL                          = "ssl"
 	FieldRobots                       = "robots"
+	FieldBorderRadius                 = "border_radius"
+	FieldTryItUIAudience              = "try_it_ui_audience"
+	FieldAI                           = fieldcontracts.FieldAI
+	FieldShowOnPathPrefixes           = "show_on_path_prefixes"
 	FieldSpecRenderer                 = "spec_renderer"
 	FieldTheme                        = "theme"
 	FieldVisibility                   = "visibility"
@@ -360,6 +364,7 @@ const (
 	ResourceTypePortalAuthSettings         = string(resources.ResourceTypePortalAuthSettings)
 	ResourceTypePortalIPAllowList          = string(resources.ResourceTypePortalIPAllowList)
 	ResourceTypePortalIntegration          = string(resources.ResourceTypePortalIntegration)
+	ResourceTypePortalNavigation           = string(resources.ResourceTypePortalNavigation)
 	ResourceTypePortalIdentityProvider     = string(resources.ResourceTypePortalIdentityProvider)
 	ResourceTypePortalTeamGroupMapping     = string(resources.ResourceTypePortalTeamGroupMapping)
 	ResourceTypePortalPage                 = string(resources.ResourceTypePortalPage)

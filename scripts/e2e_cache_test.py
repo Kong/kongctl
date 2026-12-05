@@ -37,10 +37,10 @@ class CacheTest(unittest.TestCase):
 
     def test_setup_go_cache_contract_requires_review_on_action_update(self):
         # Reviewed v7 source: src/cache-restore.ts and src/package-managers.ts
-        # https://github.com/actions/setup-go/tree/b7ad1dad31e06c5925ef5d2fc7ad053ef454303e/src
+        # https://github.com/actions/setup-go/tree/d8cbb8045d7f43706b9177cceb36c1f91a6644d5/src
         self.assertEqual(
             self.step('Setup Go')['uses'],
-            'actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e',
+            'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5',
             'Review the new setup-go cache key format and ordered cache paths, '
             'then update this reviewed pin and the documented namespace expectations.',
         )

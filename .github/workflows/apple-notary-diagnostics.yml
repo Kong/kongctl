@@ -1,4 +1,4 @@
-name: Apple notarization diagnostics
+name: Apple / Notarization Diagnostics
 
 on:
   workflow_dispatch:
@@ -36,6 +36,10 @@ jobs:
       # Required to read draft releases; no GitHub write operations are performed.
       contents: write
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -84,6 +88,10 @@ jobs:
       contents: write
       actions: read
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0

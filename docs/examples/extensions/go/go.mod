@@ -2,13 +2,13 @@ module github.com/kong/kongctl/docs/examples/extensions/go
 
 go 1.26.11
 
-require github.com/kong/kongctl v1.28.4
+require github.com/kong/kongctl v1.30.0
 
 require (
 	github.com/Kong/sdk-konnect-go v0.89.1-0.20261119142615-3a5f81f45f5d // indirect
 	github.com/ajg/form v1.9.0 // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
-	github.com/dlclark/regexp2/v2 v2.12.0 // indirect
+	github.com/dlclark/regexp2/v2 v2.13.0 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect

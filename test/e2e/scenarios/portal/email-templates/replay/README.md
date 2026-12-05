@@ -1,6 +1,46 @@
 # Portal email templates replay
 
-## Apply child-scope refresh
+## Navigation dump refresh
+
+The [live recording][navigation-record]
+passed all scenario assertions and before/after resets under the existing
+acceptance-3 organization lock, from commit `4d33f969`.
+[Three network-isolated replays][navigation-replay]
+each consumed all 66 exchanges and passed every assertion.
+
+This refresh includes 1 navigation collection reads added by the Portal
+dump collector. Scenario inputs, overlays, assertions and replay eligibility
+are unchanged. All previous requests are retained; generated IDs and ordering
+can differ between live recordings.
+
+The annotations were reviewed against this exact raw candidate and bound to
+its SHA-256. They preserve the prior command scopes and strict mutation
+barriers. Every method, path, query and body must still match exactly once;
+generated-ID, repeated-request and read-before-write dependencies remain
+enforced. No phase crosses a command or reset boundary.
+
+| Previous phase | Refreshed phase |
+| --- | --- |
+| 4-5 | 4-5 |
+| 8-9 | 8-9 |
+| 11-16 | 11-16 |
+| 37-38 | 38-39 |
+| 56-61 | 57-62 |
+
+The committed representation preserves the validated requests, responses,
+media types, provenance and input fingerprint exactly. Large recordings use
+lossless hash-addressed chunks. Matching and sanitization are unchanged.
+Committed-representation validation links are included in
+[PR #2887](https://github.com/Kong/kongctl/pull/2887).
+
+[navigation-record]:
+  https://github.com/Kong/kongctl/actions/runs/46733441443
+[navigation-replay]:
+  https://github.com/Kong/kongctl/actions/runs/46736378593
+
+## Earlier recordings (superseded)
+
+### Apply child-scope refresh
 
 The [fresh live recording][refresh-record] passed all scenario assertions
 and before/after resets under the existing acceptance-3 organization lock.
@@ -31,7 +71,7 @@ media types, provenance, and input fingerprint. Large recordings are packed
 losslessly into hash-addressed chunks. Matcher and sanitizer rules are
 unchanged. The current validation above covers the committed representation.
 
-## Previous recording (superseded)
+### Previous recording (superseded)
 
 The [live recording][record] captured 97 HTTP exchanges under the existing
 acceptance-3 organization lock, with successful before/after resets. The
@@ -40,7 +80,7 @@ Three [network-isolated replays][replay] passed with the reviewed
 annotations. The validated cassette is losslessly packed into two
 hash-addressed chunks to keep each file below the repository size limit.
 
-### Coverage and ordering
+#### Coverage and ordering
 
 Coverage includes initial template creation, content updates and null field
 handling, disabling a template, dump round-trip planning, content-only
@@ -79,7 +119,7 @@ queries, bodies, response media types, and required exchanges remain
 checked. Default logo/favicon responses are identical to the previously
 approved Portal teams cassette; no credentials are recorded.
 
-### Measurements
+#### Measurements
 
 The three loopback-only runs passed all assertions and matched all 97
 exchanges. Scenario durations were 2.118, 2.109, and 2.101 seconds; wrapper

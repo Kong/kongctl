@@ -508,10 +508,16 @@ path at the end of the run and records logs in `run.log`.
     kongctl
   run.log
   tests/
-    Test_Scenarios_scenarios_portal_edit_scenario_yaml/
+    Test_Scenarios_scenarios_portal_edit_scenario.yaml/
       config/
         kongctl/
           config.yaml
+      scenario-recovery.json
+    Test_Scenarios_scenarios_portal_edit_scenario.yaml_attempt-1/
+      config/
+        kongctl/
+          config.yaml
+      scenario-diagnostics.json
       steps/
         000-reset-org/
           commands/
@@ -540,6 +546,13 @@ path at the end of the run and records logs in `run.log`.
               meta.json
               observation.json
 ```
+
+The scenario directory holds its recovery summary. Each attempt has a
+separate sibling directory (`_attempt-1`, then `_attempt-2` when retried),
+containing its profile, steps, command output, and diagnostics. Recovery
+resets are captured in a separate `_recovery-reset` sibling. The diagnosis
+tool searches all attempt directories, including when an interrupted run
+has not written its recovery summary.
 
 The harness keeps artifacts by default for local debugging and CI upload.
 
@@ -607,10 +620,10 @@ draft, has current-revision human approval or manual authorization, has no
 active changes requests or unresolved review threads, and its ordinary CI
 passes.
 
-`PREREQUISITES` in `scripts/e2e-readiness.cjs` explicitly selects the `CI Test`
-and `Checks` workflows. The latest PR run of each must succeed for the current
-head SHA. Add prerequisites there deliberately; never include `E2E Required` or
-the scenario suite, which would create a circular gate. The review-based path
+`PREREQUISITES` in `scripts/e2e-readiness.cjs` explicitly selects the `CI / Tests`
+and `CI / Checks` workflows. The latest PR run of each must succeed for the
+current head SHA. Adding `E2E Required` or the scenario suite as a
+prerequisite would create a circular gate. The review-based path
 respects GitHub's `reviewDecision` and requires at least one human with
 repository Maintain or Admin access to approve the current revision even when
 branch protection does not require reviews. Bot findings can block readiness
@@ -690,7 +703,7 @@ changes. A concurrent push causes exact-SHA validation to reject the stale
 request. For retrying a failed validation, use a new `/e2e` review or the
 controller retry command below.
 
-The Actions form remains available under **Actions → E2E / Authorize PR commit
+The Actions form remains available under **Actions → E2E / Authorize PR Commit
 → Run workflow**. Select `main` and enter the PR number and full, lowercase,
 40-character head SHA. Its CLI equivalent:
 
@@ -813,7 +826,7 @@ Returning to a previously validated equivalent requirement reuses its result.
 The controller alone writes the aggregate `E2E Required` PR merge gate.
 
 Readiness E2E validates the approved head SHA, not GitHub's synthetic merge
-commit. The ordinary `CI Test` workflow tests the PR merge snapshot, including
+commit. The ordinary `CI / Tests` workflow tests the PR merge snapshot, including
 the branch's controller/replay unit tests. Neither result guarantees E2E
 compatibility with later changes to the base branch. Update/rebase the PR
 for a new head revision or use merge-group validation when that integration
@@ -873,7 +886,7 @@ for an existing run, then use the same retry command to recover. Ordinary
 events do not retry failures or ambiguous reservations. Rerunning the entire
 scenario workflow also rechecks admission. Failed-job retries recheck readiness
 inside the retried jobs and reuse successful shards on the same commit.
-Main's debounced dispatch, manual runs, merge groups, environment queues,
+Main's overnight dispatch, manual runs, merge groups, environment queues,
 and per-org locks remain supported.
 
 Fork PRs never receive automatic secret-backed execution. The controller
@@ -886,6 +899,9 @@ updates the aggregate merge gate. See
 GitHub displays workflow names as sections, job names as rows, and step names
 inside each job. `E2E Required` is a separate protected commit status, not a
 workflow job name. Main scheduling appears as `E2E / Main Scheduler`.
+
+See [overnight main validation](main-validation.md) for its schedule,
+PR priority, run-now/recovery commands, durable state and rollout metrics.
 
 The workflow also exposes the Konnect target, test timeout, HTTP timeout, and
 retry knobs above as repository or organization variables of the same names,
@@ -1405,3 +1421,58 @@ change retry eligibility, deadlines, or the required E2E gate.
 GitHub controls summary card ordering. Our workflow publishes one consolidated
 card instead of separate routing and shard cards. StepSecurity Harden Runner
 retains its own monitoring and summaries, which may appear before this report.
+
+### Scenario recovery
+
+`KONGCTL_E2E_SCENARIO_RETRY=report` (the default) records eligibility without
+retrying. Set it to `active` to restart an eligible scenario once after its
+`resetOrg` cleanup succeeds, or `off` to disable automatic recovery. CI reads
+the same repository variable, defaulting to `report` for classification validation
+before activation. The existing org reservation is retained throughout.
+
+Unexpected HTTP 5xx responses, request timeouts, and connection resets are
+eligible. Assertions, configuration errors, process deadlines, and unknown
+errors remain failures. Command retry limits and unknown-outcome POST
+handling are unchanged. Recovery completes attempt cleanup, resets all
+regions declared by the scenario's `resetOrg` commands (or the default region
+when none is declared), and reruns the entire scenario. Disabled resets,
+missing reset credentials, or cleanup failure prevent recovery.
+
+Each scenario has one final Go test result. Attempt artifacts are separate;
+`scenario-recovery.json` preserves the first failure, including available
+trace IDs. Summaries distinguish first-pass success, recovered scenarios,
+exhausted retries, and reset failures. A recovered scenario continues to all
+unstarted scenarios; a final failure retains fail-fast behavior. Beta
+advisory behavior is retained, except recovery cleanup failure is blocking.
+
+### Native failed-job reruns
+
+Authorized GitHub failed-job reruns compute the original routed shard assignment
+before selecting outstanding scenarios. Compatible terminal passes, authorized
+skips, and advisory beta failures are retained from earlier attempts of the same
+run. Failed and never-started scenarios execute again with a fresh organization
+reset, including the scenario's configured reset regions. The local
+`KONGCTL_E2E_SCENARIO` filter is independent of this mechanism.
+
+The pre-attempt reset on a native rerun is required even when
+`KONGCTL_E2E_SCENARIO_RETRY` is `off` or `report`; that setting controls automatic
+retries after a scenario fails within the current job. Both reset phases use the
+same execution policy and have separate `native-rerun-reset` and
+`recovery-reset` artifact directories.
+
+Reuse requires matching checkout SHA, run, environment, organization, feature
+and beta policy, routing, allocation, and full shard assignment. Missing or
+incompatible evidence causes full-shard execution. Interrupted attempts may
+contribute completed top-level scenario results from their raw logs; incomplete
+scenario or nested attempt events cannot authorize reuse.
+
+Each attempt preserves the full `assigned-scenarios.txt`, `resume-context.json`,
+and `retained-results.json` with source attempt numbers. `scenario-results.txt`
+contains the effective union of retained and executed results in their original
+categories, so the existing coverage verifier checks the full assignment.
+Attempt identity is also stored in `resume-context.json`, because downloading
+a single prior artifact may omit its name directory. Completed older captures
+can recover the attempt from their result headers; interrupted older captures
+without either source fall back to the full shard.
+`run.log` and duration fields describe work executed in the current attempt;
+prior artifacts remain available to inspect original failures.

@@ -2,6 +2,7 @@ package executor
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
@@ -38,6 +39,13 @@ func (p *PortalAdapter) MapCreateFields(_ context.Context, execCtx *ExecutionCon
 	// Map required fields
 	create.Name = common.ExtractResourceName(fields)
 	fieldcontracts.MapPortalCreateFields(fields, create)
+	if value, ok := fields[planner.FieldAI]; ok {
+		ai, err := mapPortalAI(value)
+		if err != nil {
+			return err
+		}
+		create.Ai = ai
+	}
 
 	if defaultAppAuthStrategyID, ok := fields[planner.FieldDefaultApplicationStrategyID].(string); ok {
 		if tags.IsRefPlaceholder(defaultAppAuthStrategyID) {
@@ -68,6 +76,12 @@ func (p *PortalAdapter) MapUpdateFields(_ context.Context, _ *ExecutionContext, 
 			continue
 		}
 		switch field {
+		case planner.FieldAI:
+			ai, err := mapPortalAI(value)
+			if err != nil {
+				return err
+			}
+			update.Ai = ai
 		case planner.FieldName:
 			if name, ok := value.(string); ok {
 				update.Name = &name
@@ -109,6 +123,20 @@ func (p *PortalAdapter) Create(ctx context.Context, req kkComps.CreatePortal,
 func (p *PortalAdapter) Update(ctx context.Context, id string, req kkComps.UpdatePortal,
 	namespace string, _ *ExecutionContext,
 ) (string, error) {
+	if req.Ai != nil {
+		current, err := p.client.GetPortalAI(ctx, id)
+		if err != nil {
+			return "", err
+		}
+		if err := fieldcontracts.ValidatePortalAITransition(req.Ai, *current); err != nil {
+			return "", err
+		}
+		mcp := current.Features.McpServer
+		if mcp.Enabled == nil || mcp.WriteOperationsEnabled == nil {
+			return "", fmt.Errorf("cannot update ai: current MCP settings are unknown")
+		}
+		req.Ai.Features.McpServer = mcp
+	}
 	resp, err := p.client.UpdatePortal(ctx, id, req, namespace)
 	if err != nil {
 		return "", err
@@ -175,4 +203,12 @@ func (p *PortalResourceInfo) GetLabels() map[string]string {
 
 func (p *PortalResourceInfo) GetNormalizedLabels() map[string]string {
 	return p.portal.NormalizedLabels
+}
+
+func mapPortalAI(value any) (*kkComps.AISettings, error) {
+	data, err := json.Marshal(value)
+	if err != nil {
+		return nil, fmt.Errorf("encode portal ai: %w", err)
+	}
+	return fieldcontracts.DecodePortalAI(data)
 }

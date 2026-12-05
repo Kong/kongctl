@@ -1,0 +1,19 @@
+_defaults:
+  kongctl:
+    namespace: org-user-cp-role-e2e
+
+control_planes:
+  - ref: org-user-cp-role-cp
+    name: org-user-cp-role-cp
+    description: Control plane for organization role reference coverage
+
+organization:
+  users:
+    - ref: e2e-user-1
+      email: !env KONGCTL_E2E_ORG_USER_EMAIL_1
+      roles:
+        - ref: org-user-cp-role-viewer
+          role_name: Viewer
+          entity_id: !ref org-user-cp-role-cp#id
+          entity_type_name: Control Planes
+          entity_region: us

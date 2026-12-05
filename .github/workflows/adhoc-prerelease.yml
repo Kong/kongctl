@@ -1,4 +1,4 @@
-name: Ad-hoc prerelease
+name: Release / Ad Hoc Prerelease
 
 on:
   workflow_dispatch:
@@ -32,7 +32,7 @@ concurrency:
   group: adhoc-prerelease-${{ github.event.inputs.stable_release_tag || github.event.inputs.source_ref }}
   cancel-in-progress: false
 
-run-name: Ad-hoc prerelease ${{ inputs.source_ref }}
+run-name: Release / Ad Hoc Prerelease ${{ inputs.source_ref }}
 
 jobs:
   prerelease:
@@ -41,6 +41,10 @@ jobs:
     env:
       RELEASE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
       - name: Configure GH_HOST for enterprise compatibility
         shell: bash
         run: |
@@ -48,11 +52,6 @@ jobs:
           gh_host="${GITHUB_SERVER_URL#https://}"
           gh_host="${gh_host#http://}"
           echo "GH_HOST=${gh_host}" >> "$GITHUB_ENV"
-
-      - name: Harden Runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
-        with:
-          egress-policy: audit
 
       - name: Checkout workflow helper scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -316,7 +315,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Set up Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           cache: false
           go-version-file: go.mod
@@ -332,7 +331,7 @@ jobs:
       - name: Create private SDK read token
         id: sdk-token
         if: steps.sdk-auth.outputs.required == 'true'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.API_OPS_APP_CLIENT_ID }}
           private-key: ${{ secrets.API_OPS_APP_SECRET }}
@@ -410,7 +409,7 @@ jobs:
         with:
           args: build --snapshot --clean --config ${{ steps.goreleaser_config.outputs.config }}
           distribution: goreleaser
-          version: v2.20.2
+          version: v2.20.3
 
       - name: Package ZIP assets
         shell: bash

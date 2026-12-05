@@ -2,6 +2,7 @@
 #
 # This scenario tests the kongctl CLI's token management commands:
 #   - create pat, get pat, delete pat (Personal Access Token)
+#   - get org pats, list org pats (organization-wide Personal Access Tokens)
 #   - create spat, get spat, delete spat (System Account Personal Access Token)
 #
 # Test flow:
@@ -9,7 +10,7 @@
 #  2. PAT lifecycle:
 #     a. Create a PAT (-o json), assert token/id/name/expires_at fields, record pat_id
 #     b. Verify -o token and -o env formats, then delete the format-test PATs
-#     c. List PATs and assert the new PAT is present
+#     c. List user and organization PATs and assert the new PAT is present
 #     d. Get PAT by name, assert fields
 #     e. Get PAT by ID, assert fields
 #     f. Delete PAT by name
@@ -29,9 +30,9 @@ env:
 
 test:
   assignedEnvironment: kongctl-acceptance
+  personalAccessTokens: [pat_name, pat_token_format_name, pat_env_format_name]
 
 vars:
-  pat_name: e2e-pat
   spat_name: e2e-spat
   name_resolved_spat_name: e2e-spat-by-sa-name
   system_account_name: e2e-token-test-sa
@@ -41,6 +42,20 @@ steps:
     skipInputs: true
     commands:
       - resetOrg: true
+
+  - name: 000a-generate-pat-name
+    skipInputs: true
+    commands:
+      # PATs belong to the user, so an org reset cannot retire an earlier run's PAT.
+      - name: 000-generate-pat-name
+        exec:
+          - python3
+          - -c
+          - "import json, uuid; print(json.dumps({'name': 'e2e-pat-' + uuid.uuid4().hex}))"
+        parseAs: json
+        recordVar:
+          name: pat_name
+          responsePath: name
 
   # ── PAT lifecycle ─────────────────────────────────────────────────────────────
 
@@ -70,6 +85,8 @@ steps:
             expect:
               fields:
                 name: "{{ .vars.pat_name }}"
+                "starts_with(name, 'e2e-pat-')": true
+                "length(name)": 40
                 id_present: true
                 token_present: true
                 expires_at_present: true
@@ -82,7 +99,7 @@ steps:
           - create
           - pat
           - --name
-          - "{{ .vars.pat_name }}-token-fmt"
+          - "{{ .vars.pat_token_format_name }}"
           - --expires-in
           - 24h
           - -o
@@ -103,7 +120,7 @@ steps:
         run:
           - delete
           - pat
-          - "{{ .vars.pat_name }}-token-fmt"
+          - "{{ .vars.pat_token_format_name }}"
           - --auto-approve
 
   - name: 003-create-pat-env-format
@@ -114,7 +131,7 @@ steps:
           - create
           - pat
           - --name
-          - "{{ .vars.pat_name }}-env-fmt"
+          - "{{ .vars.pat_env_format_name }}"
           - --expires-in
           - 24h
           - -o
@@ -137,7 +154,7 @@ steps:
         run:
           - delete
           - pat
-          - "{{ .vars.pat_name }}-env-fmt"
+          - "{{ .vars.pat_env_format_name }}"
           - --auto-approve
 
   - name: 004-get-pat-list
@@ -154,6 +171,32 @@ steps:
               fields:
                 name: "{{ .vars.pat_name }}"
                 id: "{{ .vars.pat_id }}"
+
+      - name: 001-get-org-pats
+        outputFormat: json
+        # Organization PATs are global; clear the CI harness's regional override.
+        run: [get, org, pats, --page-size, "1", --base-url, "", --region, global]
+        assertions:
+          - select: "[?id=='{{ .vars.pat_id }}']"
+            expect:
+              fields:
+                "length(@)": 1
+                "[0].name": "{{ .vars.pat_name }}"
+                "length([0].user_id) > `0`": true
+                "[0].state": ACTIVE
+
+      - name: 002-list-org-pats-text
+        outputFormat: text
+        parseAs: raw
+        run: [list, org, pats, --base-url, "", --region, global]
+        assertions:
+          - expect:
+              fields:
+                "starts_with(stdout, 'ID')": true
+                "contains(stdout, 'NAME')": true
+                "contains(stdout, 'USER ID')": true
+                "contains(stdout, 'STATE')": true
+                "contains(stdout, '{{ .vars.pat_name }}')": true
 
   - name: 005-get-pat-by-name
     skipInputs: true
@@ -208,11 +251,20 @@ steps:
             expect:
               fields:
                 "length(@)": 0
-          - select: "[?name=='{{ .vars.pat_name }}-token-fmt']"
+          - select: "[?name=='{{ .vars.pat_token_format_name }}']"
             expect:
               fields:
                 "length(@)": 0
-          - select: "[?name=='{{ .vars.pat_name }}-env-fmt']"
+          - select: "[?name=='{{ .vars.pat_env_format_name }}']"
+            expect:
+              fields:
+                "length(@)": 0
+
+      - name: 001-list-org-pats-after-delete
+        outputFormat: json
+        run: [get, org, pats, --base-url, "", --region, global]
+        assertions:
+          - select: "[?id=='{{ .vars.pat_id }}']"
             expect:
               fields:
                 "length(@)": 0

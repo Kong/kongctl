@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"slices"
 	"strings"
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
@@ -89,7 +90,7 @@ func (p *Planner) planAPIChanges(
 	}
 	if err != nil {
 		// If API client is not configured, skip API planning
-		if err.Error() == "API client not configured" {
+		if state.IsAPIClientError(err) {
 			return nil
 		}
 		return fmt.Errorf("failed to list current APIs: %w", err)
@@ -2069,6 +2070,25 @@ func (p *Planner) planAPIDocumentDelete(
 		}
 	}
 
+	// Paths include the remote document ancestry. Link deletes in either
+	// insertion order because inventory traversal does not guarantee an order.
+	for i := range plan.Changes {
+		existing := &plan.Changes[i]
+		if existing.ResourceType != ResourceTypeAPIDocument || existing.Action != ActionDelete ||
+			existing.Parent == nil || existing.Parent.ID != apiID {
+			continue
+		}
+		existingPath, ok := existing.Fields[FieldSlug].(string)
+		if !ok || existingPath == "" || path == "" {
+			continue
+		}
+		if strings.HasPrefix(path, existingPath+"/") && !slices.Contains(existing.DependsOn, change.ID) {
+			existing.DependsOn = append(existing.DependsOn, change.ID)
+		}
+		if strings.HasPrefix(existingPath, path+"/") {
+			change.DependsOn = append(change.DependsOn, existing.ID)
+		}
+	}
 	plan.AddChange(change)
 }
 

@@ -1,6 +1,22 @@
 sdk_version: v0.89.1-0.20261119142615-3a5f81f45f5d
 schema_version: 1
 resources:
+  - resource_type: ai_cost_budget
+    defaults: []
+    overrides: []
+    exclusions: []
+  - resource_type: ai_cost_export_schedule
+    defaults: []
+    overrides: []
+    exclusions: []
+  - resource_type: ai_cost_notification_channel
+    defaults: []
+    overrides: []
+    exclusions: []
+  - resource_type: ai_cost_notification_rule
+    defaults: []
+    overrides: []
+    exclusions: []
   - resource_type: ai_gateway
     defaults:
       - path: agents.config.logging.max_payload_size
@@ -2295,14 +2311,6 @@ resources:
     exclusions: []
   - resource_type: portal
     defaults:
-      - path: ai.enabled
-        type: boolean
-        value: false
-        source: sdk
-      - path: ai.features.ai_search.enabled
-        type: boolean
-        value: false
-        source: sdk
       - path: ai.features.mcp_server.enabled
         type: boolean
         value: false
@@ -2383,6 +2391,14 @@ resources:
         type: boolean
         value: false
         source: sdk
+      - path: navigations.groups.links.expanded
+        type: boolean
+        value: false
+        source: sdk
+      - path: navigations.groups.links.external
+        type: boolean
+        value: false
+        source: sdk
       - path: notifications_developer_pii_visibility_enabled
         type: boolean
         value: false
@@ -2400,7 +2416,11 @@ resources:
         value: false
         source: sdk
     overrides: []
-    exclusions: []
+    exclusions:
+      - path: ai.enabled
+        reason: Required AI fields must remain explicit in dumps
+      - path: ai.features.ai_search.enabled
+        reason: Required AI fields must remain explicit in dumps
   - resource_type: portal_asset_favicon
     defaults: []
     overrides: []
@@ -2503,6 +2523,18 @@ resources:
     exclusions: []
   - resource_type: portal_ip_allow_list
     defaults: []
+    overrides: []
+    exclusions: []
+  - resource_type: portal_navigation
+    defaults:
+      - path: groups.links.expanded
+        type: boolean
+        value: false
+        source: sdk
+      - path: groups.links.external
+        type: boolean
+        value: false
+        source: sdk
     overrides: []
     exclusions: []
   - resource_type: portal_page

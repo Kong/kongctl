@@ -1,4 +1,4 @@
-name: Sync get.konghq.com installer
+name: Release / Installer Sync
 
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
@@ -29,7 +29,7 @@ jobs:
 
       - name: Create installer publication token
         id: installer-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.KONGCTL_RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.KONGCTL_RELEASE_APP_PRIVATE_KEY }}
@@ -86,7 +86,7 @@ jobs:
 
       - name: Create or update PR
         if: steps.stage.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           path: get-konghq-com
           token: ${{ steps.installer-token.outputs.token }}

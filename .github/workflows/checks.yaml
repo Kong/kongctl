@@ -1,5 +1,5 @@
-name: Checks
-run-name: Checks, branch:${{ github.ref_name }}, triggered by @${{ github.actor }}
+name: CI / Checks
+run-name: CI / Checks, branch:${{ github.ref_name }}, triggered by @${{ github.actor }}
 
 concurrency:
   # Run only for most recent commit in PRs but for all tags and commits on main
@@ -29,7 +29,7 @@ jobs:
       contents: read
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
       - name: Checkout repository
@@ -40,6 +40,10 @@ jobs:
         run: make test-e2e-readiness
       - name: Test agentic workflow authentication and publishing hooks
         run: make test-gh-aw
+      - name: Install workflow security check dependency
+        run: python3 -m pip install -r scripts/workflow_security_requirements.txt
+      - name: Check repository-wide runner monitoring
+        run: make test-workflow-security
 
   up-to-date:
     runs-on: ubuntu-latest
@@ -47,7 +51,7 @@ jobs:
       status: ${{ steps.up-to-date.outputs.status }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
       - name: checkout repository
@@ -57,7 +61,7 @@ jobs:
       - name: Check if PR is up to date, if it is skip workflows for this ref
         id: 'up-to-date'
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')
-        uses: Kong/public-shared-actions/pr-previews/up-to-date@11e80bb231ae182696a52f7ec7b0b9fae53303bf # v4.0.0
+        uses: Kong/public-shared-actions/pr-previews/up-to-date@60b0425598dba3a0db3d9c5792f0542d907e8035 # v5.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -71,7 +75,7 @@ jobs:
       result: ${{ steps.check.outputs.result }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
       - name: Check if secrets are available
@@ -94,7 +98,7 @@ jobs:
     if: always()
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

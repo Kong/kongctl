@@ -266,6 +266,14 @@ steps:
                 applied: 1
                 failed: 0
 
+      - name: 004-get-updated-key-names
+        outputFormat: json
+        run: [get, auth-strategy, key-auth-strategy-e2e]
+        assertions:
+          - expect:
+              fields:
+                'configs."key-auth".key_names': [X-API-Key, Api-Key, X-Custom-Key]
+
   - name: 004-dump-and-round-trip
     skipInputs: true
     commands:
@@ -289,6 +297,7 @@ steps:
                 name: "key-auth-strategy-e2e"
                 display_name: "E2E Key Auth Strategy"
                 strategy_type: "key_auth"
+                'configs."key-auth".key_names': [X-API-Key, Api-Key, X-Custom-Key]
 
       - name: 001-plan-from-dump
         outputFormat: disable

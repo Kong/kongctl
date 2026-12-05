@@ -172,7 +172,7 @@ func TestPopulatePortalChildrenExportContract(t *testing.T) {
 					switch path {
 					case "identity-providers":
 						payload = []any{}
-					case "pages", "snippets", "teams", "ip-allow-list", "email-templates":
+					case "pages", "snippets", "teams", "ip-allow-list", "email-templates", "customization/navigations":
 						payload = map[string]any{
 							"data": []any{},
 							"meta": map[string]any{"size": 100, "page": map[string]any{"size": 100}},
@@ -196,6 +196,7 @@ func TestPopulatePortalChildrenExportContract(t *testing.T) {
 			)}
 			client := declstate.NewClient(declstate.ClientConfig{
 				PortalPageAPI:             sdk.GetPortalPageAPI(),
+				PortalNavigationAPI:       sdk.GetPortalNavigationAPI(),
 				PortalSnippetAPI:          sdk.GetPortalSnippetAPI(),
 				PortalTeamAPI:             sdk.GetPortalTeamAPI(),
 				PortalTeamRolesAPI:        sdk.GetPortalTeamRolesAPI(),
@@ -235,7 +236,7 @@ func TestPopulatePortalChildrenExportContract(t *testing.T) {
 				require.ErrorContains(t, err, "portal \"Portal name\" (portal-id): ")
 				cause := errors.Unwrap(err)
 				require.Error(t, cause)
-				want := []string{"pages"}
+				want := []string{"customization/navigations", "pages"}
 				if tt.invalidPage {
 					want = append(want, "pages/page-id")
 					require.EqualError(
@@ -253,7 +254,7 @@ func TestPopulatePortalChildrenExportContract(t *testing.T) {
 				return
 			}
 			require.NoError(t, err)
-			wantCalls := []string{"pages"}
+			wantCalls := []string{"customization/navigations", "pages"}
 			if !tt.empty {
 				wantCalls = append(wantCalls, "pages/page-id")
 			}
@@ -342,10 +343,11 @@ func portalChildDumpPayloads() map[string]any {
 		return map[string]any{"data": data, "meta": map[string]any{"size": 100, "page": map[string]any{"size": 100}}}
 	}
 	return map[string]any{
-		"pages":         list([]kkComps.PortalPageInfo{{ID: "page-id", Slug: "guide"}}),
-		"pages/page-id": kkComps.PortalPageResponse{ID: "page-id", Slug: "/guide/", Content: "# Guide"},
-		"snippets":      list([]any{}),
-		"teams":         list([]kkComps.PortalTeamResponse{{ID: "team-id", Name: "Team"}}),
+		"customization/navigations": list([]any{}),
+		"pages":                     list([]kkComps.PortalPageInfo{{ID: "page-id", Slug: "guide"}}),
+		"pages/page-id":             kkComps.PortalPageResponse{ID: "page-id", Slug: "/guide/", Content: "# Guide"},
+		"snippets":                  list([]any{}),
+		"teams":                     list([]kkComps.PortalTeamResponse{{ID: "team-id", Name: "Team"}}),
 		"teams/team-id/assigned-roles": list([]kkComps.PortalAssignedRoleResponse{{
 			ID: "role-id", RoleName: "API Viewer", EntityID: "api-id", EntityTypeName: "APIs",
 		}}),

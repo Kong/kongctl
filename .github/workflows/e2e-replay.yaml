@@ -1,4 +1,4 @@
-name: E2E replay experiment
+name: E2E / Cassettes
 
 on:
   workflow_dispatch:
@@ -55,10 +55,14 @@ jobs:
     outputs:
       recording_org: ${{ steps.recording-org.outputs.org }}
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: true
@@ -76,7 +80,7 @@ jobs:
             export KONGCTL_REPLAY_REFRESH_SCENARIO="$REPLAY_SCENARIO"
           fi
           python3 -m unittest discover -s scripts -p e2e_replay_test.py
-      - name: Build experiment binaries
+      - name: Build E2E replay binaries
         run: make build-e2e-replay
       - name: Select the reviewed recording organization
         id: recording-org
@@ -107,6 +111,10 @@ jobs:
       cancel-in-progress: false
     environment: ${{ needs.build.outputs.recording_org }}
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -149,6 +157,10 @@ jobs:
     timeout-minutes: 15
     # No Konnect environment, PAT, organization lock or real network access.
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -185,16 +197,19 @@ jobs:
           esac
           if [ -n "$SOURCE_RUN" ]; then
             args=(--cassette .e2e-artifacts/replay-candidate/candidate-cassette.json)
-            ordering="test/e2e/scenarios/$REPLAY_SCENARIO/replay/parallel-phases.json"
+            ordering="test/e2e/scenarios/$REPLAY_SCENARIO/replay/candidate-parallel-phases.json"
+            if [ ! -f "$ordering" ]; then
+              ordering="test/e2e/scenarios/$REPLAY_SCENARIO/replay/parallel-phases.json"
+            fi
             if [ -f "$ordering" ]; then args+=(--parallel-phases "$ordering"); fi
           fi
           for attempt in 1 2 3; do
             bash scripts/e2e-replay-isolated.sh --scenario "$REPLAY_SCENARIO" "${args[@]}" \
               --output-dir ".e2e-artifacts/replay-results/${attempt}"
           done
-      - name: Summarize experiment
+      - name: Summarize cassette validation
         run: |
-          echo '## One-scenario replay experiment' >> "$GITHUB_STEP_SUMMARY"
+          echo '## E2E cassette validation' >> "$GITHUB_STEP_SUMMARY"
           echo 'Manual cassette validation; ordinary PR routing uses replay-scenarios.json. Main stays live.' >> "$GITHUB_STEP_SUMMARY"
           for summary in .e2e-artifacts/replay-results/*/summary.json; do
             jq -c . "$summary" >> "$GITHUB_STEP_SUMMARY"

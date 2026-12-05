@@ -1,4 +1,4 @@
-name: Ad-hoc prerelease cleanup
+name: Release / Ad Hoc Prerelease Cleanup
 
 on:
   schedule:
@@ -26,6 +26,10 @@ jobs:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
       - name: Configure GH_HOST for enterprise compatibility
         shell: bash
         run: |

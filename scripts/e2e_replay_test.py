@@ -20,6 +20,8 @@ SPEC = importlib.util.spec_from_file_location("e2e_replay", Path(__file__).with_
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
+CASSETTE_WORKFLOW_NAME = "E2E / Cassettes"
+
 
 def interaction(method="GET", body=None):
     return {"request": MODULE.request_key("regional", method, "/v2/control-planes?a=1&b=2", body),
@@ -33,7 +35,7 @@ def cassette_refresh_scenario(env):
         return None
     mode, source = env.get("REPLAY_MODE"), env.get("SOURCE_RUN", "")
     if (env.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
-            or env.get("GITHUB_WORKFLOW") != "E2E replay experiment"
+            or env.get("GITHUB_WORKFLOW") != CASSETTE_WORKFLOW_NAME
             or scenario not in MODULE.SCENARIOS
             or scenario != env.get("REPLAY_SCENARIO")
             or not (mode == "record" and not source
@@ -345,7 +347,19 @@ class ReplayTest(unittest.TestCase):
             self.assertEqual(start, engine.position)
             self.assertLessEqual(end - start, 3)
             methods = {item["request"]["method"] for item in cassette["interactions"][start:end]}
-            self.assertIn(methods, ({"GET"}, {"POST"}))
+            if methods == {"DELETE"}:
+                self.assertEqual(end - start, 2)
+                requests = [item["request"] for item in cassette["interactions"][start:end]]
+                self.assertEqual({request["path"].split("/")[2] for request in requests}, {"portals", "apis"})
+                for item in cassette["interactions"][start:end]:
+                    request = item["request"]
+                    self.assertRegex(request["path"], r"^/v3/(portals|apis)/[0-9a-f-]{36}$")
+                    self.assertIsNone(request["body"])
+                    expected_query = [["force", "true"]] if "/portals/" in request["path"] else []
+                    self.assertEqual(request["query"], expected_query)
+                    self.assertEqual(item["response"]["status"], 204)
+            else:
+                self.assertIn(methods, ({"GET"}, {"POST"}))
             for index in reversed(range(start, end)):
                 self.assertEqual(send(index), cassette["interactions"][index]["response"])
             position = end
@@ -411,14 +425,14 @@ class ReplayTest(unittest.TestCase):
         engine.verify()
 
     def test_cassette_refresh_is_scoped_to_manual_candidate_workflow(self):
-        env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_WORKFLOW": "E2E replay experiment",
+        env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_WORKFLOW": CASSETTE_WORKFLOW_NAME,
                "REPLAY_MODE": "record", "REPLAY_SCENARIO": MODULE.SCENARIO,
                "KONGCTL_REPLAY_REFRESH_SCENARIO": MODULE.SCENARIO}
         self.assertIsNone(cassette_refresh_scenario({}))
         self.assertEqual(MODULE.SCENARIO, cassette_refresh_scenario(env))
         self.assertEqual(MODULE.SCENARIO, cassette_refresh_scenario(
             {**env, "REPLAY_MODE": "replay", "SOURCE_RUN": "123"}))
-        for changes in [{"GITHUB_EVENT_NAME": "pull_request"}, {"GITHUB_WORKFLOW": "CI Test"},
+        for changes in [{"GITHUB_EVENT_NAME": "pull_request"}, {"GITHUB_WORKFLOW": "CI / Tests"},
                         {"REPLAY_SCENARIO": "portal/sync"}, {"KONGCTL_REPLAY_REFRESH_SCENARIO": "unknown"},
                         {"REPLAY_MODE": "replay"}, {"SOURCE_RUN": "123"},
                         {"REPLAY_MODE": "replay", "SOURCE_RUN": "not-a-run"}]:
@@ -703,6 +717,28 @@ class ReplayTest(unittest.TestCase):
         self.assertNotIn("PRIVATE", summary)
         self.assertEqual([{"name": "000-sync", "exit": 1}], json.loads(summary)["commands"])
 
+    def test_rejected_recording_reports_sanitized_http_errors_after_passing_cli(self):
+        directory = MODULE.ROOT / "test/e2e/scenarios/control-plane/get"
+        item = interaction()
+        item["response"].update(status=429, content_type="application/json")
+        candidate = {"schema_version": 2, "scenario": "control-plane/get",
+                     "inputs_sha256": MODULE.scenario_digest(directory),
+                     "source": {"kind": "recorded", "commit": "a" * 40,
+                                "run_url": "https://github.com/Kong/kongctl/actions/runs/123"},
+                     "interactions": [item]}
+        engine = MODULE.Replay(candidate)
+        output = "--- PASS: Test_Scenarios; raw kpat_PRIVATE"
+        with self.assertRaisesRegex(ValueError, "candidate not published") as rejected:
+            MODULE.validate_recorded_candidate(candidate, directory, "control-plane/get", engine, output)
+        message = str(rejected.exception)
+        self.assertIn('"status":429', message)
+        self.assertIn("/v2/control-planes", message)
+        self.assertNotIn("PRIVATE", message)
+        item["response"]["body"] = {"message": "kpat_PRIVATE"}
+        with self.assertRaises(ValueError) as unsafe:
+            MODULE.validate_recorded_candidate(candidate, directory, "control-plane/get", engine, output)
+        self.assertNotIn("PRIVATE", str(unsafe.exception))
+
     def test_supported_scenarios_have_local_dependencies(self):
         for scenario in MODULE.SCENARIOS:
             with self.subTest(scenario=scenario):
@@ -711,18 +747,19 @@ class ReplayTest(unittest.TestCase):
 
     def test_recording_workflow_shares_live_org_lock(self):
         live = (MODULE.ROOT / ".github/workflows/e2e.yaml").read_text()
-        experiment = (MODULE.ROOT / ".github/workflows/e2e-replay.yaml").read_text()
+        workflow = (MODULE.ROOT / ".github/workflows/e2e-replay.yaml").read_text()
+        self.assertIn(f"name: {CASSETTE_WORKFLOW_NAME}", workflow.splitlines())
         self.assertIn("group: konnect-e2e-${{ matrix.org_name }}", live)
-        self.assertIn("group: konnect-e2e-${{ needs.build.outputs.recording_org }}", experiment)
-        self.assertIn("environment: ${{ needs.build.outputs.recording_org }}", experiment)
-        self.assertIn("KONGCTL_E2E_MATRIX_ORG: ${{ needs.build.outputs.recording_org }}", experiment)
+        self.assertIn("group: konnect-e2e-${{ needs.build.outputs.recording_org }}", workflow)
+        self.assertIn("environment: ${{ needs.build.outputs.recording_org }}", workflow)
+        self.assertIn("KONGCTL_E2E_MATRIX_ORG: ${{ needs.build.outputs.recording_org }}", workflow)
         for scenario in MODULE.SCENARIOS:
             expected = "kongctl-acceptance" if scenario in MODULE.USER_SCENARIOS else "kongctl-acceptance-3"
-            if scenario == "dump/portal-owned":
+            if scenario in {"dump/portal-owned", "dump/organization-teams"}:
                 expected = "kongctl-acceptance-2"
             self.assertEqual(expected, MODULE.recording_org(scenario))
-        self.assertIn("cancel-in-progress: false", experiment)
-        self.assertIn("queue: max", experiment)
+        self.assertIn("cancel-in-progress: false", workflow)
+        self.assertIn("queue: max", workflow)
 
     def test_user_replay_inputs_are_synthetic_and_do_not_inherit_identity(self):
         with patch.dict(os.environ, {"KONGCTL_E2E_ORG_USER_EMAIL_1": "private@example.test"}):
@@ -877,6 +914,38 @@ class ReplayTest(unittest.TestCase):
                 self.assertEqual(path, request["path"])
         request = MODULE.request_key("global", "GET", "/v3/users?email=fixture%40example.test", b"")
         self.assertEqual([["email", "fixture@example.test"]], request["query"])
+
+    def test_recording_paces_posts_without_delaying_reads_or_replay(self):
+        response = MagicMock(status=200)
+        response.getheader.return_value = "application/json"
+        response.read.return_value = b'{"data":[]}'
+        connection = MagicMock()
+        connection.getresponse.return_value = response
+        engine = MODULE.Replay(token="private-credential")
+        clock = [10.0]
+        def sleep(delay):
+            clock[0] += delay
+        with (patch.object(MODULE.http.client, "HTTPSConnection", return_value=connection),
+              patch.object(MODULE.time, "monotonic", side_effect=lambda: clock[0]),
+              patch.object(MODULE.time, "sleep", side_effect=sleep) as waiting):
+            engine.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            waiting.assert_not_called()
+            engine.exchange("us.api.konghq.com", "GET", "/v3/apis", b"")
+            waiting.assert_not_called()
+            clock[0] += 0.25
+            engine.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            waiting.assert_called_once_with(0.75)
+            clock[0] += 2.0
+            engine.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            self.assertEqual(1, waiting.call_count)
+        replay = MODULE.Replay({"interactions": engine.interactions})
+        with patch.object(MODULE.time, "sleep") as waiting:
+            replay.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            replay.exchange("us.api.konghq.com", "GET", "/v3/apis", b"")
+            replay.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            replay.exchange("us.api.konghq.com", "POST", "/v3/apis", b"{}")
+            waiting.assert_not_called()
+        replay.verify()
 
     def test_recording_forwards_with_private_pat_but_only_saves_sanitized_data(self):
         response = MagicMock(status=201)
@@ -1256,8 +1325,17 @@ class ReplayTest(unittest.TestCase):
             for status in [301, 429, 500]:
                 invalid = copy.deepcopy(cassette)
                 invalid["interactions"][0]["response"]["status"] = status
-                with self.subTest(status=status), self.assertRaises(ValueError):
+                invalid["interactions"][0]["response"]["body"] = {"token": "PRIVATE"}
+                with self.subTest(status=status), self.assertRaises(ValueError) as failure:
                     MODULE.validate_cassette(invalid, root)
+                diagnostic = json.loads(str(failure.exception).split("sanitized exchange: ")[1])
+                self.assertEqual({"interaction": 1, "method": "GET", "path": "/v2/control-planes",
+                                  "status": status}, diagnostic)
+                self.assertNotIn("PRIVATE", str(failure.exception))
+                invalid["interactions"][0]["request"]["path"] = "/v3/portals/kpat_PRIVATE"
+                with self.assertRaisesRegex(ValueError, "sensitive value") as failure:
+                    MODULE.validate_cassette(invalid, root)
+                self.assertNotIn("PRIVATE", str(failure.exception))
             (root / "scenario.yaml").write_text("baseInputsPath: testdata\nsteps: [{name: changed}]")
             with self.assertRaisesRegex(ValueError, "stale cassette"):
                 MODULE.validate_cassette(cassette, root)

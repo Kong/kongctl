@@ -70,17 +70,17 @@ func principalExecutorFixture() (*IdentityPrincipalAdapter, *fixture.PrincipalAP
 		},
 	}
 	return &IdentityPrincipalAdapter{
-			client: state.NewClient(
-				state.ClientConfig{
-					IdentityPrincipalsAPI:       api,
-					IdentityBasicAuthAPI:        &fixture.BasicAuthAPI{},
-					IdentityPrincipalKeysReader: &fixture.BasicAuthAPI{},
-					IdentityGroupsAPI:           &fixture.GroupAPI{},
-				},
-			),
-		}, api, NewExecutionContext(
-			&change,
-		)
+		client: state.NewClient(
+			state.ClientConfig{
+				IdentityPrincipalsAPI:       api,
+				IdentityBasicAuthAPI:        &fixture.BasicAuthAPI{},
+				IdentityPrincipalKeysReader: &fixture.BasicAuthAPI{},
+				IdentityGroupsAPI:           &fixture.GroupAPI{},
+			},
+		),
+	}, api, NewExecutionContext(
+		&change,
+	)
 }
 
 func TestPrincipalSavedDeleteRechecksIncomingGroupMemberships(t *testing.T) {

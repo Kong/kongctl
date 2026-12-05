@@ -84,6 +84,7 @@ type Planner struct {
 	desiredPortalAuthSettings      []resources.PortalAuthSettingsResource
 	desiredPortalIPAllowLists      []resources.PortalIPAllowListResource
 	desiredPortalIntegrations      []resources.PortalIntegrationResource
+	desiredPortalNavigations       []resources.PortalNavigationResource
 	desiredPortalIdentityProviders []resources.PortalIdentityProviderResource
 	desiredPortalTeamGroupMappings []resources.PortalTeamGroupMappingResource
 	desiredPortalCustomDomains     []resources.PortalCustomDomainResource
@@ -226,6 +227,7 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 		namespacePlanner.desiredPortalIPAllowLists = rs.PortalIPAllowLists
 		namespacePlanner.desiredPortalIntegrations = rs.PortalIntegrations
 		namespacePlanner.desiredPortalIdentityProviders = rs.PortalIdentityProviders
+		namespacePlanner.desiredPortalNavigations = rs.PortalNavigations
 		namespacePlanner.desiredPortalTeamGroupMappings = rs.PortalTeamGroupMappings
 		namespacePlanner.desiredPortalCustomDomains = rs.PortalCustomDomains
 		namespacePlanner.desiredPortalAssetLogos = rs.PortalAssetLogos
@@ -268,6 +270,9 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 		p.changeCount = namespacePlanner.changeCount
 	}
 
+	if err := p.planAICostRules(ctx, basePlan); err != nil {
+		return nil, err
+	}
 	p.resolveMatchedPayloadIdentities(basePlan, rs)
 	if err := p.resolveIdentityAPIKeyDependencies(basePlan); err != nil {
 		return nil, err
@@ -387,6 +392,9 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 		return nil, err
 	}
 	if err := p.resolveIdentityTrustedIDPDeletes(ctx, basePlan); err != nil {
+		return nil, err
+	}
+	if err := p.resolveAICostDeletes(ctx, basePlan); err != nil {
 		return nil, err
 	}
 	depResult, err := p.depResolver.ResolveDependenciesWithGroups(basePlan.Changes)

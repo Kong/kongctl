@@ -1,5 +1,6 @@
 ---
-name: E2E Coverage Scanner
+runs-on-slim: ubuntu-latest
+name: E2E / Coverage Scanner
 description: |
   Scans one focused E2E coverage slice at a time, prioritizing recently changed
   areas and using cache-backed round-robin state to file actionable GitHub
@@ -28,7 +29,8 @@ timeout-minutes: 30
 network: defaults
 tools:
   cache-memory:
-    key: e2e-coverage-${{ github.repository_owner }}-${{ github.event.repository.name }}-${{ github.workflow }}
+    # Preserve the existing rotation cache across display-name changes.
+    key: e2e-coverage-${{ github.repository_owner }}-${{ github.event.repository.name }}-E2E Coverage Scanner
     allowed-extensions: [".json"]
   github:
     github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -36,6 +38,7 @@ tools:
     lockdown: false
 safe-outputs:
   github-token: ${{ secrets.GITHUB_TOKEN }}
+  timeout-minutes: 15
   noop:
     report-as-issue: false
   create-issue:
@@ -49,7 +52,7 @@ safe-outputs:
 tracker-id: e2e-coverage-scanner
 ---
 
-# E2E Coverage Scanner
+# E2E / Coverage Scanner
 
 You are an E2E test coverage analyst for `kongctl`.
 

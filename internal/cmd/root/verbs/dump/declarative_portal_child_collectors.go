@@ -20,6 +20,13 @@ var portalChildCollectors = buildPortalChildCollectors()
 
 func buildPortalChildCollectors() []portalChildCollector {
 	collectors := []portalChildCollector{
+		{childCollector: childCollection(
+			"failed to load portal navigations",
+			func(ctx context.Context, d *childDumpContext) ([]declresources.PortalNavigationResource, error) {
+				return buildPortalNavigations(ctx, d.client, d.parentID)
+			},
+			func(p *declresources.PortalResource) *[]declresources.PortalNavigationResource { return &p.Navigations },
+		), fatal: true},
 		{
 			childCollector: childCollection(
 				"failed to load portal pages",

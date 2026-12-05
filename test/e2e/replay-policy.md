@@ -59,8 +59,8 @@ The enabled subset is `control-plane/get`, `control-plane/apply`,
 [teams-replay]: https://github.com/Kong/kongctl/actions/runs/43497341414
 [email-record]: https://github.com/Kong/kongctl/actions/runs/41902479438
 [email-replay]: https://github.com/Kong/kongctl/actions/runs/41906254635
-[org-dump-record]: https://github.com/Kong/kongctl/actions/runs/43527056354
-[org-dump-replay]: https://github.com/Kong/kongctl/actions/runs/43528255273
+[org-dump-record]: https://github.com/Kong/kongctl/actions/runs/46579960130
+[org-dump-replay]: https://github.com/Kong/kongctl/actions/runs/46580772116
 [portal-dump-record]: https://github.com/Kong/kongctl/actions/runs/41902154025
 [portal-dump-replay]: https://github.com/Kong/kongctl/actions/runs/41906245119
 [user-assign-record]: https://github.com/Kong/kongctl/actions/runs/43512577589
@@ -79,7 +79,7 @@ Same-repository PRs targeting `.com` run the enabled subset through a local
 HTTPS replay proxy. All other scenarios still run against real Konnect.
 There is no agent, code-path mapping, model call, or per-PR approval step.
 
-Main's debounced runs, merge queues, manual runs, trusted fork runs and `.tech`
+Main's overnight runs, merge queues, manual runs, trusted fork runs and `.tech`
 runs stay fully live. Add the `e2e:force-live` PR label to request an all-live
 run. Adding/removing the label reevaluates the readiness controller. Maintain
 the label with the same permissions as other workflow-control labels.
@@ -108,23 +108,27 @@ Missing, duplicated, skipped or failed replay scenarios fail `E2E Required`.
 A stale cassette or unexpected request fails; there is no automatic live
 fallback. No scenarios run in a mixture of live and replay mode.
 
-The environment-wide workflow queue, per-org locks, main debounce timer and
-superseded-PR checks are unchanged. Replay does not acquire an org lock, but
-the enclosing workflow still holds its environment queue slot.
+The environment-wide workflow queue, per-org locks and superseded-PR checks
+remain in effect. Main uses the [overnight scheduler](main-validation.md).
+Replay does not acquire an org lock, but the enclosing workflow still holds
+its environment queue slot.
 
 ## Recording and expansion
 
 Use this shared procedure for new replay coverage and cassette refreshes.
-The manual `e2e-replay.yaml` workflow uses CI credentials and the existing
-organization lock and before/after resets; no local PAT or new organization
-is needed. Recordings of the six organization-user scenarios use
-`kongctl-acceptance`. Live runs can distribute them across all acceptance
-shards, which each have the required users and email variables configured.
-`dump/portal-owned` records on
-acceptance-2, matching its successful live shard; acceptance-3 supplies a
-default auth-strategy ID that fails reconstruction after this scenario's
-reset. Other recordings use acceptance-3.
+The manual **E2E / Cassettes** workflow (`e2e-replay.yaml`) uses CI credentials,
+the existing organization lock, and before/after resets. It needs neither a
+local PAT nor a new organization. Recordings of the six organization-user
+scenarios use `kongctl-acceptance`. Live runs can distribute them across all
+acceptance shards, which each have the required users and email variables.
+Both dump scenarios record on acceptance-2 with its configured lookup users.
+For `dump/portal-owned`, acceptance-3 supplies a default auth-strategy ID that
+fails reconstruction after the scenario's reset. Other recordings use
+acceptance-3.
 The selected environment, credentials, and lock always refer to the same org.
+The recording proxy spaces POST request starts by at least one second to avoid
+bursts against the shared live write quota. It still captures every response
+and rejects redirects, rate limits and transient failures; replay is unpaced.
 After pushing the scenario changes, record the complete scenario
 and replay it three times in the separate network-isolated job (replace
 both placeholders):
@@ -249,9 +253,13 @@ gh workflow run e2e-replay.yaml --repo Kong/kongctl \
 Only candidate JSON is downloaded from the source run; executables are built
 from the selected branch. Optional `replay/parallel-phases.json` annotations
 are bound to the exact source cassette SHA-256. A different recording requires
-new review, not reuse of old positional assumptions. All three isolated
-replays must pass before promoting `validated-cassette.json` from the result
-artifact. Recording never applies annotations from another run.
+new review, not reuse of old positional assumptions. When refreshing an
+annotated cassette, use `replay/candidate-parallel-phases.json` for the new
+candidate; `source_run` prefers that file while the committed cassette and
+its annotations stay together. After validation, promote the cassette and
+annotations together and remove the candidate annotation file. All three
+isolated replays must pass before promoting `validated-cassette.json` from the
+result artifact. Recording never applies annotations from another run.
 
 Large validated v2 cassettes can be stored as ordered JSON chunks, each at
 most 400,000 bytes, below the repository's per-file limit:

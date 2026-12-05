@@ -108,124 +108,143 @@ func TestDeclarativeDumpHasSkipDefaultsFlag(t *testing.T) {
 }
 
 func TestRunDeclarativeDumpIncludesSystemAccountAssignments(t *testing.T) {
-	teamID := "team-123"
-	teamName := "team-one"
-	accountID := "sa-123"
-	accountName := "system-account-one"
-	roleID := "role-123"
-	roleName := "Viewer"
-	entityID := "*"
-	entityTypeName := "APIs"
-	entityRegion := kkComps.AssignedRoleEntityRegion("us")
+	for _, missingMetadata := range []bool{false, true} {
+		t.Run(fmt.Sprintf("missing_metadata_%t", missingMetadata), func(t *testing.T) {
+			teamID := "team-123"
+			teamName := "team-one"
+			accountID := "sa-123"
+			accountName := "system-account-one"
+			roleID := "role-123"
+			roleName := "Viewer"
+			entityID := "*"
+			entityTypeName := "APIs"
+			entityRegion := kkComps.AssignedRoleEntityRegion("us")
 
-	sdk := &helpers.MockKonnectSDK{
-		CPAPIFactory:                 func() helpers.ControlPlaneAPI { return nil },
-		OrganizationTeamRolesFactory: func() helpers.OrganizationTeamRolesAPI { return &dumpTeamRolesStub{} },
-		OrganizationTeamFactory: func() helpers.OrganizationTeamAPI {
-			return runDumpOrganizationTeamAPIStub{
-				list: func(context.Context, kkOps.ListTeamsRequest) (*kkOps.ListTeamsResponse, error) {
-					return &kkOps.ListTeamsResponse{
-						TeamCollectionResponse: &kkComps.TeamCollectionResponse{
-							Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
-							Data: []kkComps.TeamResponse{{ID: teamID, Name: teamName}},
+			sdk := &helpers.MockKonnectSDK{
+				CPAPIFactory:                 func() helpers.ControlPlaneAPI { return nil },
+				OrganizationTeamRolesFactory: func() helpers.OrganizationTeamRolesAPI { return &dumpTeamRolesStub{} },
+				OrganizationTeamFactory: func() helpers.OrganizationTeamAPI {
+					return runDumpOrganizationTeamAPIStub{
+						list: func(context.Context, kkOps.ListTeamsRequest) (*kkOps.ListTeamsResponse, error) {
+							return &kkOps.ListTeamsResponse{
+								TeamCollectionResponse: &kkComps.TeamCollectionResponse{
+									Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
+									Data: []kkComps.TeamResponse{{ID: teamID, Name: teamName}},
+								},
+							}, nil
 						},
-					}, nil
+					}
+				},
+				SystemAccountFactory: func() helpers.SystemAccountAPI {
+					return &stubDumpSystemAccountAPI{
+						list: func(context.Context, kkOps.GetSystemAccountsRequest) (*kkOps.GetSystemAccountsResponse, error) {
+							return &kkOps.GetSystemAccountsResponse{
+								SystemAccountCollection: &kkComps.SystemAccountCollection{
+									Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
+									Data: []kkComps.SystemAccount{{ID: &accountID, Name: &accountName}},
+								},
+							}, nil
+						},
+					}
+				},
+				SystemAccountTeamMembershipFactory: func() helpers.SystemAccountTeamMembershipAPI {
+					return &stubDumpSystemAccountMembershipAPI{
+						list: func(
+							context.Context,
+							kkOps.GetSystemAccountsAccountIDTeamsRequest,
+							...kkOps.Option,
+						) (*kkOps.GetSystemAccountsAccountIDTeamsResponse, error) {
+							return &kkOps.GetSystemAccountsAccountIDTeamsResponse{
+								TeamCollection: &kkComps.TeamCollection{
+									Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
+									Data: []kkComps.Team{{ID: &teamID, Name: &teamName}},
+								},
+							}, nil
+						},
+					}
+				},
+				SystemAccountRolesFactory: func() helpers.SystemAccountRolesAPI {
+					return &stubDumpSystemAccountRolesAPI{
+						list: func(
+							context.Context,
+							string,
+							*kkOps.GetSystemAccountsAccountIDAssignedRolesQueryParamFilter,
+							...kkOps.Option,
+						) (*kkOps.GetSystemAccountsAccountIDAssignedRolesResponse, error) {
+							if missingMetadata {
+								return &kkOps.GetSystemAccountsAccountIDAssignedRolesResponse{
+									AssignedRoleCollection: &kkComps.AssignedRoleCollection{},
+								}, nil
+							}
+							return &kkOps.GetSystemAccountsAccountIDAssignedRolesResponse{
+								AssignedRoleCollection: &kkComps.AssignedRoleCollection{
+									Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
+									Data: []kkComps.AssignedRole{{
+										ID:             &roleID,
+										RoleName:       &roleName,
+										EntityID:       &entityID,
+										EntityTypeName: &entityTypeName,
+										EntityRegion:   &entityRegion,
+									}},
+								},
+							}, nil
+						},
+					}
 				},
 			}
-		},
-		SystemAccountFactory: func() helpers.SystemAccountAPI {
-			return &stubDumpSystemAccountAPI{
-				list: func(context.Context, kkOps.GetSystemAccountsRequest) (*kkOps.GetSystemAccountsResponse, error) {
-					return &kkOps.GetSystemAccountsResponse{
-						SystemAccountCollection: &kkComps.SystemAccountCollection{
-							Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
-							Data: []kkComps.SystemAccount{{ID: &accountID, Name: &accountName}},
-						},
-					}, nil
+
+			var output bytes.Buffer
+			helper := &cmdtest.MockHelper{
+				GetStreamsMock: func() *iostreams.IOStreams {
+					return &iostreams.IOStreams{Out: &output}
+				},
+				GetConfigMock: func() (config.Hook, error) {
+					return &configtest.MockConfigHook{}, nil
+				},
+				GetLoggerMock: func() (*slog.Logger, error) {
+					return slog.New(slog.NewTextHandler(io.Discard, nil)), nil
+				},
+				GetContextMock: func() context.Context { return t.Context() },
+				GetKonnectSDKMock: func(config.Hook, *slog.Logger) (helpers.SDKAPI, error) {
+					return sdk, nil
 				},
 			}
-		},
-		SystemAccountTeamMembershipFactory: func() helpers.SystemAccountTeamMembershipAPI {
-			return &stubDumpSystemAccountMembershipAPI{
-				list: func(
-					context.Context,
-					kkOps.GetSystemAccountsAccountIDTeamsRequest,
-					...kkOps.Option,
-				) (*kkOps.GetSystemAccountsAccountIDTeamsResponse, error) {
-					return &kkOps.GetSystemAccountsAccountIDTeamsResponse{
-						TeamCollection: &kkComps.TeamCollection{
-							Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
-							Data: []kkComps.Team{{ID: &teamID, Name: &teamName}},
-						},
-					}, nil
-				},
+
+			err := runDeclarativeDump(helper, declarativeOptions{
+				resources:             []string{"organization.teams"},
+				includeChildResources: true,
+			})
+			if missingMetadata {
+				if err == nil || !strings.Contains(err.Error(), "pagination metadata") {
+					t.Fatalf("expected incomplete-role observation error, got %v", err)
+				}
+				if output.Len() != 0 {
+					t.Fatal("failed dump emitted a partial manifest")
+				}
+				return
 			}
-		},
-		SystemAccountRolesFactory: func() helpers.SystemAccountRolesAPI {
-			return &stubDumpSystemAccountRolesAPI{
-				list: func(
-					context.Context,
-					string,
-					*kkOps.GetSystemAccountsAccountIDAssignedRolesQueryParamFilter,
-					...kkOps.Option,
-				) (*kkOps.GetSystemAccountsAccountIDAssignedRolesResponse, error) {
-					return &kkOps.GetSystemAccountsAccountIDAssignedRolesResponse{
-						AssignedRoleCollection: &kkComps.AssignedRoleCollection{
-							Data: []kkComps.AssignedRole{{
-								ID:             &roleID,
-								RoleName:       &roleName,
-								EntityID:       &entityID,
-								EntityTypeName: &entityTypeName,
-								EntityRegion:   &entityRegion,
-							}},
-						},
-					}, nil
-				},
+			if err != nil {
+				t.Fatalf("runDeclarativeDump() error = %v", err)
 			}
-		},
-	}
 
-	var output bytes.Buffer
-	helper := &cmdtest.MockHelper{
-		GetStreamsMock: func() *iostreams.IOStreams {
-			return &iostreams.IOStreams{Out: &output}
-		},
-		GetConfigMock: func() (config.Hook, error) {
-			return &configtest.MockConfigHook{}, nil
-		},
-		GetLoggerMock: func() (*slog.Logger, error) {
-			return slog.New(slog.NewTextHandler(io.Discard, nil)), nil
-		},
-		GetContextMock: func() context.Context { return t.Context() },
-		GetKonnectSDKMock: func(config.Hook, *slog.Logger) (helpers.SDKAPI, error) {
-			return sdk, nil
-		},
-	}
-
-	err := runDeclarativeDump(helper, declarativeOptions{
-		resources:             []string{"organization.teams"},
-		includeChildResources: true,
-	})
-	if err != nil {
-		t.Fatalf("runDeclarativeDump() error = %v", err)
-	}
-
-	var got declarativeDumpOutput
-	if err := yaml.Unmarshal(output.Bytes(), &got); err != nil {
-		t.Fatalf("unmarshal declarative dump: %v", err)
-	}
-	if got.Organization == nil || len(got.Organization.SystemAccounts) != 1 {
-		t.Fatalf("expected one organization system account, got %#v", got.Organization)
-	}
-	account := got.Organization.SystemAccounts[0]
-	if account.Ref != accountName || len(account.Teams) != 1 || len(account.Roles) != 1 {
-		t.Fatalf("unexpected system account assignments: %#v", account)
-	}
-	if account.Teams[0].Team != teamID {
-		t.Fatalf("expected team membership %q, got %q", teamID, account.Teams[0].Team)
-	}
-	if account.Roles[0].RoleName != roleName {
-		t.Fatalf("expected role %q, got %q", roleName, account.Roles[0].RoleName)
+			var got declarativeDumpOutput
+			if err := yaml.Unmarshal(output.Bytes(), &got); err != nil {
+				t.Fatalf("unmarshal declarative dump: %v", err)
+			}
+			if got.Organization == nil || len(got.Organization.SystemAccounts) != 1 {
+				t.Fatalf("expected one organization system account, got %#v", got.Organization)
+			}
+			account := got.Organization.SystemAccounts[0]
+			if account.Ref != accountName || len(account.Teams) != 1 || len(account.Roles) != 1 {
+				t.Fatalf("unexpected system account assignments: %#v", account)
+			}
+			if account.Teams[0].Team != teamID {
+				t.Fatalf("expected team membership %q, got %q", teamID, account.Teams[0].Team)
+			}
+			if account.Roles[0].RoleName != roleName {
+				t.Fatalf("expected role %q, got %q", roleName, account.Roles[0].RoleName)
+			}
+		})
 	}
 }
 

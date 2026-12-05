@@ -580,9 +580,15 @@ func buildAIGatewayModels(
 	}
 	result := make([]declresources.AIGatewayModelResource, 0, len(models))
 	for _, model := range models {
-		owner, err := buildAIGatewayChildOwnership(logger, "AI Gateway Model",
-			declresources.AIGatewayModelID(model.AIGatewayModel), declresources.AIGatewayModelName(model.AIGatewayModel),
-			declresources.AIGatewayModelManagedBy(model.AIGatewayModel))
+		owner, err := buildAIGatewayChildOwnership(
+			logger,
+			"AI Gateway Model",
+			declresources.AIGatewayModelID(
+				model.AIGatewayModel,
+			),
+			declresources.AIGatewayModelName(model.AIGatewayModel),
+			declresources.AIGatewayModelManagedBy(model.AIGatewayModel),
+		)
 		if err != nil {
 			continue
 		}
@@ -1451,12 +1457,12 @@ func collectOrganizationUsersFromTeamMemberships(
 
 func collectOrganizationSystemAccountsFromTeamMemberships(
 	ctx context.Context,
-	logger *slog.Logger,
 	client *declstate.Client,
 	teams []declresources.OrganizationTeamResource,
-) []declresources.OrganizationSystemAccountResource {
+	pageSize int64,
+) ([]declresources.OrganizationSystemAccountResource, error) {
 	if client == nil || len(teams) == 0 {
-		return nil
+		return nil, nil
 	}
 
 	teamsByID := make(map[string]struct{}, len(teams))
@@ -1466,21 +1472,19 @@ func collectOrganizationSystemAccountsFromTeamMemberships(
 		}
 	}
 	if len(teamsByID) == 0 {
-		return nil
+		return nil, nil
 	}
 
 	accounts, err := client.ListOrganizationSystemAccounts(ctx)
 	if err != nil {
-		logWarn(logger, "failed to load organization system accounts", "", "", err)
-		return nil
+		return nil, fmt.Errorf("failed to load organization system accounts: %w", err)
 	}
 
 	results := make([]declresources.OrganizationSystemAccountResource, 0, len(accounts))
 	for _, account := range accounts {
 		memberships, err := client.ListOrganizationSystemAccountTeams(ctx, account.ID)
 		if err != nil {
-			logWarn(logger, "failed to load organization system account teams", account.ID, account.Name, err)
-			continue
+			return nil, fmt.Errorf("failed to load organization system account teams for %s: %w", account.ID, err)
 		}
 
 		accountRef := strings.TrimSpace(account.Name)
@@ -1514,10 +1518,11 @@ func collectOrganizationSystemAccountsFromTeamMemberships(
 		}
 		accountRes.SetKonnectID(account.ID)
 
-		roles, err := client.ListOrganizationSystemAccountRoles(ctx, account.ID)
+		roles, err := client.ListOrganizationSystemAccountRolesWithPageSize(ctx, account.ID, pageSize)
 		if err != nil {
-			logWarn(logger, "failed to load organization system account roles", account.ID, account.Name, err)
-		} else if len(roles) > 0 {
+			return nil, fmt.Errorf("failed to load organization system account roles for %s: %w", account.ID, err)
+		}
+		if len(roles) > 0 {
 			accountRes.Roles = make([]declresources.OrganizationSystemAccountRoleResource, 0, len(roles))
 			for _, role := range roles {
 				accountRes.Roles = append(accountRes.Roles, declresources.OrganizationSystemAccountRoleResource{
@@ -1543,7 +1548,7 @@ func collectOrganizationSystemAccountsFromTeamMemberships(
 		return cmp.Compare(a.Ref, b.Ref)
 	})
 
-	return results
+	return results, nil
 }
 
 func buildPortalAuthSettings(
@@ -2958,4 +2963,27 @@ func buildAIGatewayChildOwnership(logger *slog.Logger, kind, id, name string,
 			"omitting unowned protection metadata from dump", id, name, nil)
 	}
 	return kongctl, nil
+}
+
+func buildPortalNavigations(
+	ctx context.Context,
+	client *declstate.Client,
+	portalID string,
+) ([]declresources.PortalNavigationResource, error) {
+	items, err := client.ListPortalNavigations(ctx, portalID)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]declresources.PortalNavigationResource, 0, len(items))
+	for _, item := range items {
+		result = append(result, declresources.PortalNavigationResource{
+			Ref: buildChildRef("portal-navigation", item.ID),
+			CreatePortalNavigationRequest: kkComps.CreatePortalNavigationRequest{
+				Name:               item.Name,
+				ShowOnPathPrefixes: item.ShowOnPathPrefixes,
+				Groups:             item.Groups,
+			},
+		})
+	}
+	return result, nil
 }

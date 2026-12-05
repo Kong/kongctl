@@ -1,4 +1,5 @@
 ---
+runs-on-slim: ubuntu-latest
 on:
   issues:
     types: [opened, reopened]
@@ -36,6 +37,7 @@ network: defaults
 
 safe-outputs:
   github-token: ${{ secrets.GITHUB_TOKEN }}
+  timeout-minutes: 15
   add-labels:
     max: 5
   add-comment:
@@ -51,7 +53,7 @@ tools:
     lockdown: false
 ---
 
-# Opened Issue Triage
+# Issue Triage / Opened
 
 You're a triage assistant for GitHub issues. Your task is to analyze issue #${{ github.event.issue.number }} 
 and perform some initial triage tasks related to that issue. It is allowed to triage the same issue

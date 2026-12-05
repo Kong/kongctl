@@ -89,6 +89,16 @@ pages:
 
 ## Usage
 
+The scenario first applies `bootstrap-portal.yaml`, then the full fixture.
+Creating the Portal before the independent key-auth strategy prevents Konnect
+from assigning that strategy as an implicit default. Otherwise its dumped ID
+can become a stale reference after the round-trip reset. This ordering does
+not fix portability of automatically assigned authentication-strategy IDs.
+The full apply and reconstruction use `--max-concurrency=1` so concurrent
+workers cannot issue a variable number of parent-reference cache misses.
+This keeps exact replay deterministic while retaining every round-trip
+assertion.
+
 To sync this configuration:
 
 ```bash

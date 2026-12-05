@@ -7,13 +7,14 @@ import (
 	"strings"
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
+	"github.com/kong/kongctl/internal/declarative/fieldcontracts"
 )
 
 func init() {
 	registerExternalResourceType(
 		ResourceTypePortal,
 		func(rs *ResourceSet) *[]PortalResource { return &rs.Portals },
-		AutoExplain[PortalResource](),
+		AutoExplain[PortalResource](WithExplainSchemaBuilder(portalExplainNode)),
 		ExternalResolutionRegistration{Selectors: []string{SchemaFieldName}},
 		WithNamespace(10, func(r *PortalResource) NamespaceParticipant {
 			return NamespaceParticipant{
@@ -26,6 +27,8 @@ func init() {
 		}),
 		withReferenceValidation(10),
 		WithRootSyncScope(),
+		WithDumpDefaultExclusion("ai.enabled", "Required AI fields must remain explicit in dumps"),
+		WithDumpDefaultExclusion("ai.features.ai_search.enabled", "Required AI fields must remain explicit in dumps"),
 		withCollectionValidation(10, namedCollectionValidation(func(r *PortalResource) string { return r.Name })),
 		withChildValidationPhase(140),
 		WithNestedSyncScopeCapture(capturePortalNestedSyncScope),
@@ -45,6 +48,7 @@ type PortalResource struct {
 	IPAllowList       *PortalIPAllowListResource             `yaml:"ip_allow_list,omitempty"      json:"ip_allow_list,omitempty"`      //nolint:lll
 	Integrations      *PortalIntegrationResource             `yaml:"integrations,omitempty"       json:"integrations,omitempty"`       //nolint:lll
 	IdentityProviders []PortalIdentityProviderResource       `yaml:"identity_providers,omitempty" json:"identity_providers,omitempty"` //nolint:lll
+	Navigations       []PortalNavigationResource             `yaml:"navigations,omitempty"        json:"navigations,omitempty"`        //nolint:lll
 	CustomDomain      *PortalCustomDomainResource            `yaml:"custom_domain,omitempty"      json:"custom_domain,omitempty"`      //nolint:lll
 	Pages             []PortalPageResource                   `yaml:"pages,omitempty"              json:"pages,omitempty"`
 	Snippets          []PortalSnippetResource                `yaml:"snippets,omitempty"           json:"snippets,omitempty"` //nolint:lll
@@ -127,6 +131,10 @@ func (p PortalResource) GetReferenceFieldMappings() map[string]string {
 func (p PortalResource) Validate() error {
 	if err := ValidateRef(p.Ref); err != nil {
 		return fmt.Errorf("invalid portal ref: %w", err)
+	}
+
+	if err := fieldcontracts.ValidatePortalAIDeclaration(p.Ai); err != nil {
+		return err
 	}
 
 	// Validate child resources
@@ -327,6 +335,7 @@ func (p *PortalResource) UnmarshalJSON(data []byte) error {
 		"ip_allow_list",
 		"integrations",
 		"identity_providers",
+		"navigations",
 		"custom_domain",
 		"pages",
 		"snippets",
@@ -389,6 +398,13 @@ func (p *PortalResource) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		delete(raw, "integrations")
+	}
+
+	if v, ok := raw["navigations"]; ok {
+		if err := json.Unmarshal(v, &p.Navigations); err != nil {
+			return err
+		}
+		delete(raw, "navigations")
 	}
 
 	if v, ok := raw["identity_providers"]; ok {
@@ -487,6 +503,15 @@ func (p *PortalResource) UnmarshalJSON(data []byte) error {
 		}
 	}
 
+	var declaredAI *kkComps.AISettings
+	if rawAI, present := sdkPayload[fieldcontracts.FieldAI]; present {
+		var err error
+		declaredAI, err = fieldcontracts.DecodePortalAI(rawAI)
+		if err != nil {
+			return err
+		}
+		delete(sdkPayload, fieldcontracts.FieldAI)
+	}
 	// Marshal back and unmarshal into the embedded CreatePortal struct.
 	if len(sdkPayload) > 0 {
 		encoded, err := json.Marshal(sdkPayload)
@@ -506,6 +531,7 @@ func (p *PortalResource) UnmarshalJSON(data []byte) error {
 		p.CreatePortal = kkComps.CreatePortal{}
 	}
 
+	p.Ai = declaredAI
 	return nil
 }
 
@@ -519,13 +545,36 @@ func isEmptyJSONObject(raw json.RawMessage) bool {
 
 // MarshalJSON ensures the embedded SDK model and Kongctl fields are preserved when serializing.
 func (p PortalResource) MarshalJSON() ([]byte, error) {
-	alias := p.portalAlias()
-	return json.Marshal(alias)
+	data, err := json.Marshal(p.portalAlias())
+	if err != nil || p.Ai == nil {
+		return data, err
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return nil, err
+	}
+	ai, err := json.Marshal(fieldcontracts.PortalAIFields(p.Ai))
+	if err != nil {
+		return nil, err
+	}
+	fields[fieldcontracts.FieldAI] = ai
+	return json.Marshal(fields)
 }
 
-// MarshalYAML ensures YAML output mirrors the custom JSON encoding.
+// MarshalYAML shares the restricted AI representation with JSON serialization.
 func (p PortalResource) MarshalYAML() (any, error) {
-	return p.portalAlias(), nil
+	if p.Ai == nil {
+		return p.portalAlias(), nil
+	}
+	data, err := p.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	var fields map[string]any
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return nil, err
+	}
+	return fields, nil
 }
 
 type portalAlias struct {
@@ -536,6 +585,7 @@ type portalAlias struct {
 	AuthSettings      *PortalAuthSettingsResource            `json:"auth_settings,omitempty"      yaml:"auth_settings,omitempty"`      //nolint:lll
 	IPAllowList       *PortalIPAllowListResource             `json:"ip_allow_list,omitempty"      yaml:"ip_allow_list,omitempty"`      //nolint:lll
 	Integrations      *PortalIntegrationResource             `json:"integrations,omitempty"       yaml:"integrations,omitempty"`       //nolint:lll
+	Navigations       []PortalNavigationResource             `json:"navigations,omitempty"        yaml:"navigations,omitempty"`        //nolint:lll
 	IdentityProviders []PortalIdentityProviderResource       `json:"identity_providers,omitempty" yaml:"identity_providers,omitempty"` //nolint:lll
 	CustomDomain      *PortalCustomDomainResource            `json:"custom_domain,omitempty"      yaml:"custom_domain,omitempty"`      //nolint:lll
 	Pages             []PortalPageResource                   `json:"pages,omitempty"              yaml:"pages,omitempty"`
@@ -560,6 +610,7 @@ func (p PortalResource) portalAlias() portalAlias {
 		IPAllowList:       p.IPAllowList,
 		Integrations:      p.Integrations,
 		IdentityProviders: p.IdentityProviders,
+		Navigations:       p.Navigations,
 		CustomDomain:      p.CustomDomain,
 		Pages:             p.Pages,
 		Snippets:          p.Snippets,

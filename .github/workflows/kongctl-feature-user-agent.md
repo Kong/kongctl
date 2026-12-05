@@ -1,4 +1,5 @@
 ---
+runs-on-slim: ubuntu-latest
 name: User Agent Eval
 description: |
   Runs a manual feature-user evaluation of one advertised kongctl

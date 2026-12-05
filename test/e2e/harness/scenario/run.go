@@ -45,21 +45,27 @@ func checkAndStopAfter(stepName, cmdName, stopAfterSpec string, isLastCmdInStep 
 // Run executes the scenario using the e2e harness.
 func Run(t *testing.T, scenarioPath string, betaMode BetaMode) (Maturity, error) {
 	t.Helper()
-	s, err := Load(scenarioPath)
+	s, maturity, err := loadForRun(t, scenarioPath, betaMode)
 	if err != nil {
-		return "", err
+		return maturity, err
 	}
+	return maturity, runScenario(t, scenarioPath, s)
+}
 
-	preflight, err := preflightScenario(s, betaMode)
+func loadForRun(t *testing.T, path string, beta BetaMode) (Scenario, Maturity, error) {
+	t.Helper()
+	s, err := Load(path)
 	if err != nil {
-		return "", err
+		return s, "", err
+	}
+	preflight, err := preflightScenario(s, beta)
+	if err != nil {
+		return s, "", err
 	}
 	if preflight.SkipReason != "" {
 		t.Skip(preflight.SkipReason)
-		return preflight.Maturity, nil
 	}
-
-	return preflight.Maturity, runScenario(t, scenarioPath, s)
+	return s, preflight.Maturity, nil
 }
 
 func runScenario(t *testing.T, scenarioPath string, s Scenario) (runErr error) {
@@ -81,6 +87,9 @@ func runScenario(t *testing.T, scenarioPath string, s Scenario) (runErr error) {
 	if err := registerResourceCleanup(t, cli, s.Test.CleanupResources, s.Vars); err != nil {
 		return fmt.Errorf("register scenario resource cleanup: %w", err)
 	}
+	if err := registerPersonalAccessTokenCleanup(t, cli, s.Test.PersonalAccessTokens, s.Vars); err != nil {
+		return fmt.Errorf("register scenario PAT cleanup: %w", err)
+	}
 	if err := provisionMeshControlPlanes(t, cli, s.Test.MeshControlPlanes, s.Vars); err != nil {
 		return fmt.Errorf("provision Mesh control planes: %w", err)
 	}
@@ -98,6 +107,11 @@ func runScenario(t *testing.T, scenarioPath string, s Scenario) (runErr error) {
 		}
 	}()
 	runErr = executeScenario(t, scenarioPath, s, cli, diagnostics)
+	// Only an operation failure can authorize restarting the scenario. Earlier
+	// recovered failures must not classify assertions, output, or configuration.
+	if runErr != nil && diagnostics.phase == "http" {
+		runErr = harness.ScenarioOperationFailure(runErr)
+	}
 	completed = true
 	return runErr
 }
@@ -661,7 +675,9 @@ func executeScenario(
 				diagnostics.current.RetryStop = "expected_failure"
 			} else {
 				retryCfg := effectiveRetry(s.Defaults.Retry, st.Retry, cmd.Retry, Retry{})
-				res, err = runCLIWithRetry(cli, cmdName, retryCfg, args, envOverrides, timeout, diagnostics, retryPlan)
+				res, err = runCLIWithRetry(
+					cli, cmdName, cmd.OutputFormat, retryCfg, args, envOverrides, timeout, diagnostics, retryPlan,
+				)
 			}
 			if cmd.ExpectFail != nil {
 				diagnostics.phase = "expected_failure"
@@ -708,7 +724,7 @@ func executeScenario(
 				if artifactHint != "" {
 					msg += fmt.Sprintf("\nartifacts: %s", artifactHint)
 				}
-				return fmt.Errorf("%s", msg)
+				return harness.ScenarioCommandFailure(fmt.Errorf("%s", msg), res)
 			}
 
 			diagnostics.phase = "output"
@@ -998,6 +1014,7 @@ func executeAssertions(
 func runCLIWithRetry(
 	cli *harness.CLI,
 	cmdName string,
+	outputFormat string,
 	retryCfg Retry,
 	args []string,
 	env map[string]string,
@@ -1027,10 +1044,9 @@ func runCLIWithRetry(
 			}
 		}
 		if err == nil {
-			if plan != nil {
-				if err := configureCommandOutput(cli, plan.outputFormat); err != nil {
-					return res, err
-				}
+			// CLI output overrides are consumed by each invocation, including replanning.
+			if err := configureCommandOutput(cli, outputFormat); err != nil {
+				return res, err
 			}
 			res, err = cli.RunWithEnvTimeout(context.Background(), env, timeout, args...)
 		}

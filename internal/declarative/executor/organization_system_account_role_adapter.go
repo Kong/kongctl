@@ -81,16 +81,14 @@ func (o *OrganizationSystemAccountRoleAdapter) GetByID(
 	if err != nil {
 		return nil, err
 	}
-	roles, err := o.client.ListOrganizationSystemAccountRoles(ctx, accountID)
+	role, err := o.client.GetOrganizationSystemAccountRole(ctx, accountID, id)
 	if err != nil {
-		return nil, fmt.Errorf("failed to list organization system account roles: %w", err)
+		return nil, fmt.Errorf("failed to find organization system account role: %w", err)
 	}
-	for _, role := range roles {
-		if role.ID == id {
-			return &OrganizationSystemAccountRoleResourceInfo{role: role}, nil
-		}
+	if role == nil {
+		return nil, nil
 	}
-	return nil, nil
+	return &OrganizationSystemAccountRoleResourceInfo{role: *role}, nil
 }
 
 func (o *OrganizationSystemAccountRoleAdapter) ResourceType() string {

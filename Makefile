@@ -48,6 +48,17 @@ test-gh-aw:
 	python3 scripts/tests/test-gh-aw-auth.py
 	node --test scripts/tests/test-gh-aw-migrations.mjs
 
+.PHONY: compile-gh-aw test-workflow-security
+GH_AW ?= gh aw
+compile-gh-aw:
+	python3 scripts/workflow_security.py --write --sources-only
+	$(GH_AW) compile
+	python3 scripts/workflow_security.py --write --generated-only
+
+test-workflow-security:
+	python3 -m unittest discover -s scripts/tests -p 'test_workflow_security.py'
+	python3 scripts/workflow_security.py
+
 .PHONY: milestone-pulse
 milestone-pulse:
 	bash scripts/milestone-pulse.sh
@@ -124,7 +135,8 @@ test-e2e-harness:
 .PHONY: refresh-e2e-weights
 refresh-e2e-weights:
 	python3 scripts/e2e_weights.py \
-		test/e2e/baselines/post-cache-2026-09-observations.json
+		test/e2e/baselines/weights-refresh-2026-11-training-live.json.gz \
+		test/e2e/baselines/weights-refresh-2026-11-training-pr.json.gz
 
 .PHONY: test-e2e-metrics
 test-e2e-metrics: setup-e2e-replay test-e2e-readiness
@@ -289,8 +301,8 @@ E2E_BASELINE_SCAN ?= 100
 E2E_BASELINE_DIR ?= .e2e-artifacts/baseline
 E2E_BASELINE_COHORT ?= cache-enabled
 E2E_BASELINE_ALLOCATION ?= $(shell python3 scripts/e2e_weights.py --print-allocation-id)
-E2E_BASELINE_OBSERVATIONS ?= test/e2e/baselines/weighted-v1-2026-09-observations.json
-E2E_BASELINE_REPORT ?= test/e2e/baselines/weighted-v1-2026-09.md
+E2E_BASELINE_OBSERVATIONS ?= test/e2e/baselines/weighted-v1-2026-11-observations.json
+E2E_BASELINE_REPORT ?= test/e2e/baselines/weighted-v1-2026-11.md
 E2E_PROGRESS_MODE ?= live
 E2E_PROGRESS_DIR ?= .e2e-artifacts/progress
 
@@ -340,7 +352,16 @@ reset-org:
 
 .PHONY: test-e2e-readiness
 test-e2e-readiness:
-	node --test scripts/tests/test-e2e-readiness.cjs
+	node --test scripts/tests/test-e2e-readiness.cjs scripts/tests/test-e2e-main.cjs
+
+.PHONY: run-e2e-main status-e2e-main
+run-e2e-main:
+	gh workflow run e2e-main-debounce.yaml --repo Kong/kongctl --ref main
+
+status-e2e-main:
+	gh run list --repo Kong/kongctl --workflow e2e-main-debounce.yaml --branch main \
+		--limit 10 --json createdAt,displayTitle,status,conclusion,url \
+		--jq '.[] | [.createdAt, .displayTitle, .status, .conclusion, .url] | @tsv'
 
 .PHONY: authorize-e2e
 authorize-e2e:

@@ -89,6 +89,7 @@ type SDKAPI interface {
 	GetPortalPageAPI() PortalPageAPI
 	GetPortalAuthSettingsAPI() PortalAuthSettingsAPI
 	GetPortalIPAllowListAPI() PortalIPAllowListAPI
+	GetPortalNavigationAPI() kkSDK.PortalNavigationSDK
 	GetPortalIntegrationsAPI() PortalIntegrationsAPI
 	GetPortalIdentityProviderAPI() PortalIdentityProviderAPI
 	GetPortalCustomizationAPI() PortalCustomizationAPI
@@ -685,8 +686,13 @@ func (k *KonnectSDK) GetOrganizationTeamRolesAPI() OrganizationTeamRolesAPI {
 	}
 
 	return &OrganizationTeamRolesAPIImpl{
-		SDK: k.SDK, BaseURL: organizationTeamRolesBaseURL(k.BaseURL), Token: k.Token,
-		TokenSource: k.TokenSource, HTTPClient: k.HTTPClient,
+		SDK: k.SDK,
+		OrganizationAssignedRolesClientConfig: OrganizationAssignedRolesClientConfig{
+			BaseURL:     organizationAssignedRolesBaseURL(k.BaseURL),
+			Token:       k.Token,
+			TokenSource: k.TokenSource,
+			HTTPClient:  k.HTTPClient,
+		},
 	}
 }
 
@@ -799,7 +805,15 @@ func (k *KonnectSDK) GetSystemAccountRolesAPI() SystemAccountRolesAPI {
 		return nil
 	}
 
-	return &SystemAccountRolesAPIImpl{SDK: k.SDK}
+	return &SystemAccountRolesAPIImpl{
+		SDK: k.SDK,
+		OrganizationAssignedRolesClientConfig: OrganizationAssignedRolesClientConfig{
+			BaseURL:     organizationAssignedRolesBaseURL(k.BaseURL),
+			Token:       k.Token,
+			TokenSource: k.TokenSource,
+			HTTPClient:  k.HTTPClient,
+		},
+	}
 }
 
 func (k *KonnectSDK) GetSystemAccountTeamMembershipAPI() SystemAccountTeamMembershipAPI {
@@ -969,4 +983,11 @@ func (k *KonnectSDK) GetIdentityAuthServerClientsAPI() IdentityAuthServerClients
 		return nil
 	}
 	return k.SDK.AuthServerClients
+}
+
+func (k *KonnectSDK) GetPortalNavigationAPI() kkSDK.PortalNavigationSDK {
+	if k.SDK == nil || k.SDK.PortalNavigation == nil {
+		return nil
+	}
+	return k.SDK.PortalNavigation
 }

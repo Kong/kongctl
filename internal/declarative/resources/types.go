@@ -11,6 +11,10 @@ type ResourceType string
 
 // Resource type constants
 const (
+	ResourceTypeAICostBudget                            ResourceType = "ai_cost_budget"
+	ResourceTypeAICostChannel                           ResourceType = "ai_cost_notification_channel"
+	ResourceTypeAICostSchedule                          ResourceType = "ai_cost_export_schedule"
+	ResourceTypeAICostRule                              ResourceType = "ai_cost_notification_rule"
 	ResourceTypeIdentityAuthServer                      ResourceType = "identity_auth_server"
 	ResourceTypeIdentityAuthServerScope                 ResourceType = "identity_auth_server_scope"
 	ResourceTypeIdentityAuthServerClaim                 ResourceType = "identity_auth_server_claim"
@@ -64,6 +68,7 @@ const (
 	ResourceTypePortalAuthSettings                      ResourceType = "portal_auth_settings"
 	ResourceTypePortalIPAllowList                       ResourceType = "portal_ip_allow_list"
 	ResourceTypePortalIntegration                       ResourceType = "portal_integration"
+	ResourceTypePortalNavigation                        ResourceType = "portal_navigation"
 	ResourceTypePortalIdentityProvider                  ResourceType = "portal_identity_provider"
 	ResourceTypePortalTeamGroupMapping                  ResourceType = "portal_team_group_mapping"
 	ResourceTypePortalPage                              ResourceType = "portal_page"
@@ -169,6 +174,7 @@ func NormalizeResourceRef(value string) string {
 
 // ResourceSet contains all declarative resources from configuration files
 type ResourceSet struct {
+	AI       *AIResource       `yaml:"ai,omitempty" json:"ai,omitempty"`
 	Identity *IdentityResource `yaml:"identity,omitempty" json:"identity,omitempty"`
 	Portals  []PortalResource  `yaml:"portals,omitempty"                                        json:"portals,omitempty"`
 	// AuditLogs contains organization-scoped audit-log resources.
@@ -211,6 +217,7 @@ type ResourceSet struct {
 	PortalAuthSettings          []PortalAuthSettingsResource         `yaml:"portal_auth_settings,omitempty"                           json:"portal_auth_settings,omitempty"`           //nolint:lll
 	PortalIPAllowLists          []PortalIPAllowListResource          `yaml:"portal_ip_allow_lists,omitempty"                          json:"portal_ip_allow_lists,omitempty"`          //nolint:lll
 	PortalIntegrations          []PortalIntegrationResource          `yaml:"portal_integrations,omitempty"                            json:"portal_integrations,omitempty"`            //nolint:lll
+	PortalNavigations           []PortalNavigationResource           `yaml:"portal_navigations,omitempty"                             json:"portal_navigations,omitempty"`             //nolint:lll
 	PortalIdentityProviders     []PortalIdentityProviderResource     `yaml:"portal_identity_providers,omitempty"                      json:"portal_identity_providers,omitempty"`      //nolint:lll
 	PortalTeamGroupMappings     []PortalTeamGroupMappingResource     `yaml:"portal_team_group_mappings,omitempty"                     json:"portal_team_group_mappings,omitempty"`     //nolint:lll
 	PortalCustomDomains         []PortalCustomDomainResource         `yaml:"portal_custom_domains,omitempty"                          json:"portal_custom_domains,omitempty"`          //nolint:lll

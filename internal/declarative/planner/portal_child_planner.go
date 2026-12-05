@@ -58,7 +58,7 @@ func (p *Planner) planPortalCustomizationsChanges(
 			current, err := p.client.GetPortalCustomization(ctx, portalID)
 			if err != nil {
 				// If portal customization API is not configured, skip processing
-				if strings.Contains(err.Error(), "portal customization API not configured") {
+				if state.IsAPIClientError(err) {
 					continue
 				}
 				// If we can't fetch current state, plan the update anyway
@@ -1293,6 +1293,10 @@ func (p *Planner) buildThemeFields(theme *kkComps.Theme) map[string]any {
 		themeFields[FieldName] = *theme.Name
 	}
 
+	if theme.BorderRadius != nil {
+		themeFields[FieldBorderRadius] = string(*theme.BorderRadius)
+	}
+
 	// Add colors if present
 	if theme.Colors != nil {
 		colorsFields := make(map[string]any)
@@ -1358,6 +1362,9 @@ func buildPortalMenuItemFields(item kkComps.PortalMenuItem) map[string]any {
 
 func (p *Planner) buildSpecRendererFields(specRenderer *kkComps.PortalCustomizationSpecRenderer) map[string]any {
 	specRendererFields := make(map[string]any)
+	if specRenderer.TryItUIAudience != nil {
+		specRendererFields[FieldTryItUIAudience] = string(*specRenderer.TryItUIAudience)
+	}
 
 	if specRenderer.TryItUI != nil {
 		specRendererFields[FieldTryItUI] = *specRenderer.TryItUI
@@ -1400,6 +1407,10 @@ func (p *Planner) compareTheme(current, desired *kkComps.Theme) bool {
 
 	// Compare name
 	if !p.compareStringPtr(current.Name, desired.Name) {
+		return false
+	}
+
+	if !reflect.DeepEqual(current.BorderRadius, desired.BorderRadius) {
 		return false
 	}
 
@@ -1473,7 +1484,8 @@ func (p *Planner) compareSpecRenderer(current, desired *kkComps.PortalCustomizat
 		return false
 	}
 
-	return p.compareBoolPtr(current.TryItUI, desired.TryItUI) &&
+	return reflect.DeepEqual(current.TryItUIAudience, desired.TryItUIAudience) &&
+		p.compareBoolPtr(current.TryItUI, desired.TryItUI) &&
 		p.compareBoolPtr(current.TryItInsomnia, desired.TryItInsomnia) &&
 		p.compareBoolPtr(current.InfiniteScroll, desired.InfiniteScroll) &&
 		p.compareBoolPtr(current.ShowSchemas, desired.ShowSchemas) &&
@@ -2717,7 +2729,7 @@ func (p *Planner) planPortalEmailTemplatesChanges(
 	if portalID != "" {
 		templates, err := p.client.ListPortalCustomEmailTemplates(ctx, portalID)
 		if err != nil {
-			if strings.Contains(err.Error(), "portal emails API") && strings.Contains(err.Error(), "not configured") {
+			if state.IsAPIClientError(err) && len(desired) == 0 {
 				return nil
 			}
 			if !strings.Contains(err.Error(), "not found") {
@@ -2754,7 +2766,11 @@ func (p *Planner) planPortalEmailTemplatesChanges(
 						kkComps.EmailTemplateName(current.Name),
 					)
 					if err != nil {
-						return fmt.Errorf("failed to fetch portal email template %s for comparison: %w", current.Name, err)
+						return fmt.Errorf(
+							"failed to fetch portal email template %s for comparison: %w",
+							current.Name,
+							err,
+						)
 					}
 					currentDetails = full
 				}
@@ -3157,7 +3173,7 @@ func (p *Planner) planPortalPagesChanges(
 		if err != nil {
 			// If portal page API is not configured, skip processing
 			// This happens in tests or when portal pages feature is not available
-			if strings.Contains(err.Error(), "portal page API not configured") {
+			if state.IsAPIClientError(err) {
 				// In sync mode with no desired pages, this is OK - nothing to delete
 				if plan.Metadata.Mode == PlanModeSync && len(desired) == 0 {
 					return nil
@@ -3688,7 +3704,7 @@ func (p *Planner) planPortalSnippetsChanges(
 		snippets, err := p.client.ListPortalSnippets(ctx, portalID)
 		if err != nil {
 			// If portal snippet API is not configured, skip processing
-			if strings.Contains(err.Error(), "portal snippet API not configured") {
+			if state.IsAPIClientError(err) {
 				// In sync mode with no desired snippets, this is OK - nothing to delete
 				if plan.Metadata.Mode == PlanModeSync && len(desired) == 0 {
 					return nil
@@ -3725,7 +3741,11 @@ func (p *Planner) planPortalSnippetsChanges(
 				if portalID != "" && existingSnippet.ID != "" {
 					fullSnippet, err := p.client.GetPortalSnippet(ctx, portalID, existingSnippet.ID)
 					if err != nil {
-						return fmt.Errorf("failed to fetch portal snippet %s for comparison: %w", existingSnippet.ID, err)
+						return fmt.Errorf(
+							"failed to fetch portal snippet %s for comparison: %w",
+							existingSnippet.ID,
+							err,
+						)
 					}
 
 					needsUpdate, updateFields, changedFields := p.shouldUpdatePortalSnippet(fullSnippet, desiredSnippet)
@@ -4018,8 +4038,8 @@ func (p *Planner) planPortalTeamsChanges(
 	if portalID != "" {
 		teams, err := p.listPortalTeams(ctx, portalID)
 		if err != nil {
-			// If portal team API is not configured, skip processing
-			if strings.Contains(err.Error(), "portal team API not configured") {
+			// Skip an unconfigured client only when no teams are declared.
+			if state.IsAPIClientError(err) && len(desired) == 0 {
 				return nil
 			}
 			return fmt.Errorf("failed to list existing portal teams for portal %s: %w", portalID, err)
@@ -4673,10 +4693,6 @@ func (p *Planner) planPortalTeamRolesChanges(
 	if portalID != "" {
 		teams, err := p.listPortalTeams(ctx, portalID)
 		if err != nil {
-			// If portal team API is not configured, skip processing
-			if strings.Contains(err.Error(), "portal team API not configured") {
-				return nil
-			}
 			return fmt.Errorf("failed to list existing portal teams for portal %s: %w", portalID, err)
 		}
 		for _, team := range teams {

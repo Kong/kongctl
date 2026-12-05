@@ -58,7 +58,10 @@ func TestListOrganizationTeamRolesPaginates(t *testing.T) {
 			}))
 			defer server.Close()
 			client := NewClient(ClientConfig{OrganizationTeamRolesAPI: &helpers.OrganizationTeamRolesAPIImpl{
-				BaseURL: server.URL, HTTPClient: server.Client(),
+				OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
+					BaseURL:    server.URL,
+					HTTPClient: server.Client(),
+				},
 			}})
 			roles, err := client.ListOrganizationTeamRoles(t.Context(), "team-1")
 			require.NoError(t, err)
@@ -99,7 +102,10 @@ func TestListOrganizationTeamRolesRejectsPartialResults(t *testing.T) {
 			}))
 			defer server.Close()
 			client := NewClient(ClientConfig{OrganizationTeamRolesAPI: &helpers.OrganizationTeamRolesAPIImpl{
-				BaseURL: server.URL, HTTPClient: server.Client(),
+				OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
+					BaseURL:    server.URL,
+					HTTPClient: server.Client(),
+				},
 			}})
 			roles, err := client.ListOrganizationTeamRoles(t.Context(), "team-1")
 			require.Error(t, err)
@@ -147,8 +153,10 @@ func TestGetOrganizationTeamRoleStopsAtMatchingPage(t *testing.T) {
 			client := NewClient(
 				ClientConfig{
 					OrganizationTeamRolesAPI: &helpers.OrganizationTeamRolesAPIImpl{
-						BaseURL:    server.URL,
-						HTTPClient: server.Client(),
+						OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
+							BaseURL:    server.URL,
+							HTTPClient: server.Client(),
+						},
 					},
 				},
 			)
@@ -216,8 +224,10 @@ func TestListOrganizationUserRolesReadsEveryPage(t *testing.T) {
 	client := NewClient(
 		ClientConfig{
 			OrganizationTeamRolesAPI: &helpers.OrganizationTeamRolesAPIImpl{
-				BaseURL:    server.URL,
-				HTTPClient: server.Client(),
+				OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
+					BaseURL:    server.URL,
+					HTTPClient: server.Client(),
+				},
 			},
 		},
 	)

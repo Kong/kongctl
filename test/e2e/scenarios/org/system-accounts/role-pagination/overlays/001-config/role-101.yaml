@@ -1,0 +1,7 @@
+organization_system_account_roles:
+  - ref: pagination-api-51-admin
+    system_account: pagination-account
+    role_name: Admin
+    entity_id: !ref pagination-api-51#id
+    entity_type_name: APIs
+    entity_region: us
