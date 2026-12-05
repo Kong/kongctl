@@ -133,7 +133,22 @@ steps:
                 "type(enabled)": boolean
       - name: 006-pull-recent-authorization-events
         outputFormat: json
-        run: [get, audit-logs, --since, 24h, --type, authorization, --limit, "5", --page-size, "1"]
+        stdoutFile: "{{ .workdir }}/audit-pull.json"
+        run:
+          - get
+          - audit-logs
+          - --since
+          - 24h
+          - --type
+          - authorization
+          - --limit
+          - "5"
+          - --page-size
+          - "1"
+          - --log-level
+          - trace
+          - --log-file
+          - "{{ .workdir }}/audit-pull-%PID%.log"
         assertions:
           - expect:
               fields:
@@ -142,6 +157,16 @@ steps:
                 "metadata.count <= `5`": true
                 "type(metadata.truncated)": boolean
                 "length(data[?type!='authorization'])": 0
+      - name: 007-verify-pull-pagination
+        parseAs: json
+        exec:
+          - python3
+          - "{{ .repo_dir }}/scripts/e2e_audit_pull_pagination.py"
+          - "{{ .workdir }}"
+        assertions:
+          - expect:
+              fields:
+                pagination_verified: true
 
   - name: 002-apply-portal-audit-log-webhook
     commands:
