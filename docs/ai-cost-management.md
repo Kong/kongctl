@@ -11,6 +11,8 @@ kongctl get ai cost-management budget notification-rule --budget-id <budget-id>
 kongctl get ai cost-management budget notification-rule firing --budget-id <budget-id>
 kongctl get ai cost-management notifications channels
 kongctl get ai cost-management notifications events
+kongctl get ai cost-management attribution-policies
+kongctl get ai cost-management attribution-policies <ai-gateway-id>
 kongctl get ai cost-management forecast
 ```
 
@@ -101,4 +103,38 @@ kongctl dump declarative --resources ai.cost_management.budgets
 ```
 Add `--include-child-resources` to include budget notification rules.
 
-Manage attribution plugin installations through Konnect or `kongctl api`.
+## Attribution policies
+
+The attribution policy turns request headers and token claims into the tags and
+groups that budgets filter on. Declare one installation per AI Gateway under
+`ai.cost_management.attribution_policies`. `ai_gateway` references a declared
+AI Gateway, which can be `_external`.
+
+```yaml
+ai_gateways:
+  - ref: engineering
+    _external:
+      selector:
+        matchFields: {name: Engineering}
+ai:
+  cost_management:
+    attribution_policies:
+      - ref: engineering-attribution
+        ai_gateway: engineering
+        integrations: [claude-code, codex]
+        headers:
+          - {name: x-acme-tier, tag_key: pricing-tier}
+        operator_tags: {cost-center: platform}
+```
+
+`integrations` is required; use `[]` for none. Omitted `headers`, `prefixes`,
+`operator_tags`, and `group_patterns` reset to empty. Each write installs the
+latest plugin version, and a release under the same plugin name only adds
+optional fields. `kongctl get ai cost-management attribution-policies` shows
+each installation's `version` and `latest_version`.
+
+kongctl refuses to take over an installation it doesn't manage, such as one
+made in Konnect. Remove that installation first. Moving a declaration to
+another AI Gateway requires a new ref. Sync prunes installations by namespace
+like budgets. Removing an installation while budget blocking is on for its
+gateway fails until blocking is turned off.

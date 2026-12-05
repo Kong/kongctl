@@ -34,6 +34,30 @@ ai:
 	require.Empty(t, rs.SyncScope.AICostNamespaces[resources.ResourceTypeAICostSchedule])
 }
 
+func TestAICostPolicyLoads(t *testing.T) {
+	const manifest = `
+_defaults:
+  kongctl: {namespace: platform}
+ai_gateways:
+  - ref: engineering
+    name: Engineering
+ai:
+  cost_management:
+    attribution_policies:
+      - ref: engineering-attribution
+        ai_gateway: engineering
+        integrations: [claude-code, codex]
+        operator_tags: {cost-center: platform}
+`
+	rs, err := New().LoadFile(writeLoaderTestFile(t, manifest))
+	require.NoError(t, err)
+	policies := rs.CostManagement().AttributionPolicies
+	require.Len(t, policies, 1)
+	require.Equal(t, "engineering", policies[0].AIGateway)
+	require.Equal(t, map[string]string{"cost-center": "platform"}, policies[0].OperatorTags)
+	require.Contains(t, rs.SyncScope.AICostNamespaces[resources.ResourceTypeAICostPolicy], "platform")
+}
+
 func TestAICostSlackRequiresDeferredSecret(t *testing.T) {
 	const manifest = `
 ai:
@@ -83,6 +107,10 @@ func TestAICostCollectionsValidateDeclarations(t *testing.T) {
         notification_rule:
           thresholds: [{percent: 80}, {percent: 80}]
 `, "thresholds must be distinct"},
+		{"attribution policy", `    attribution_policies:
+      - ref: engineering-attribution
+        ai_gateway: engineering
+`, "requires integrations"},
 		{"repeated names", `    notification_channels:
       - ref: finance
         name: Alerts
