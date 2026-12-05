@@ -55,24 +55,20 @@ steps:
                 failed: 0
                 status: success
 
-      - name: 002-sync-again
+      - name: 002-plan-convergence
         run:
-          - sync
+          - plan
           - -f
           - "{{ .workdir }}/portal.yaml"
-          - --auto-approve
+          - --mode
+          - sync
           - --require-namespace
           - good-namespace
         assertions:
-          - select: plan.summary
-            expect:
-              fields:
-                total_changes: 0
           - select: summary
             expect:
               fields:
-                failed: 0
-                status: success
+                total_changes: 0
 
   - name: 003-expected-sync-fail
     inputOverlayDirs:
@@ -128,23 +124,19 @@ steps:
                 failed: 0
                 status: success
 
-      - name: 002-sync-delete-again
+      - name: 002-plan-deletion-convergence
         run:
-          - sync
+          - plan
           - -f
           - "{{ .workdir }}/portal.yaml"
-          - --auto-approve
+          - --mode
+          - sync
           - --require-any-namespace
         assertions:
-          - select: plan.summary
-            expect:
-              fields:
-                total_changes: 0
           - select: summary
             expect:
               fields:
-                failed: 0
-                status: success
+                total_changes: 0
 
       - name: 003-get-portals
         run:
