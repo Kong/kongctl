@@ -421,3 +421,130 @@ steps:
               fields:
                 failed: 0
                 status: success
+
+  - name: 006-control-plane-entity-ref
+    inputOverlayDirs:
+      - overlays/005-cp-entity-ref
+    commands:
+      - name: 000-plan-control-plane-role
+        outputFormat: disable
+        stdoutFile: "{{ .workdir }}/plan-cp.json"
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 2
+                by_action.CREATE: 2
+          - select: "changes[?resource_type=='control_plane'] | [0]"
+            expect:
+              fields:
+                action: CREATE
+                resource_ref: org-sa-cp-role-cp
+          - select: "changes[?resource_type=='organization_system_account_role'] | [0]"
+            expect:
+              fields:
+                action: CREATE
+                fields.entity_type_name: Control Planes
+                fields.entity_region: us
+                references.entity_id.ref: "__REF__:org-sa-cp-role-cp#id"
+                "contains(depends_on, '1:c:control_plane:org-sa-cp-role-cp')": true
+      - name: 001-apply-control-plane-role
+        replanOnRetry: ["{{ .workdir }}/config.yaml"]
+        outputFormat: json
+        run: [apply, --plan, "{{ .workdir }}/plan-cp.json", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                failed: 0
+                status: success
+      - name: 002-get-control-plane
+        outputFormat: json
+        run: [get, gateway, control-planes]
+        recordVar:
+          name: cpEntityID
+          responsePath: "[?name=='org-sa-cp-role-cp'] | [0].id"
+        assertions:
+          - expect:
+              fields:
+                "length([?name=='org-sa-cp-role-cp'])": 1
+      - name: 003-get-control-plane-role
+        outputFormat: json
+        run: [get, org, system-account, roles, --system-account-name, "{{ .vars.systemAccountName }}"]
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 1
+                "[0].role_name": Viewer
+                "[0].entity_type_name": Control Planes
+                "[0].entity_region": us
+                "[0].entity_id": "{{ .vars.cpEntityID }}"
+      - name: 004-diff-no-op
+        outputFormat: json
+        run: [diff, -f, "{{ .workdir }}/config.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+      - name: 005-plan-control-plane-role-removal
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/cleanup.yaml", --mode, sync]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.DELETE: 1
+          - select: "changes[0]"
+            expect:
+              fields:
+                resource_type: organization_system_account_role
+                action: DELETE
+      - name: 005-delete-control-plane-role
+        outputFormat: json
+        run: [sync, -f, "{{ .workdir }}/cleanup.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                failed: 0
+                status: success
+      - name: 005-plan-control-plane-deletion
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, delete]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.DELETE: 1
+          - select: changes[0]
+            expect:
+              fields:
+                resource_type: control_plane
+                action: DELETE
+      - name: 005-delete-control-plane
+        outputFormat: json
+        run: [delete, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                failed: 0
+                status: success
+      - name: 006-verify-role-deleted
+        outputFormat: json
+        run: [get, org, system-account, roles, --system-account-name, "{{ .vars.systemAccountName }}"]
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 0
+      - name: 007-verify-control-plane-deleted
+        outputFormat: json
+        run: [get, gateway, control-planes]
+        assertions:
+          - expect:
+              fields:
+                "length([?name=='org-sa-cp-role-cp'])": 0

@@ -431,6 +431,8 @@ func normalizeAuditLogCursor(next string) (string, error) {
 		return "", fmt.Errorf("invalid next-page cursor: %w", err)
 	}
 	if parsed.IsAbs() || strings.HasPrefix(next, "/") {
+		// Preserve literal '+' in opaque cursors before URL query decoding.
+		parsed.RawQuery = strings.ReplaceAll(parsed.RawQuery, "+", "%2B")
 		if cursor := strings.TrimSpace(parsed.Query().Get("page[after]")); cursor != "" {
 			return cursor, nil
 		}

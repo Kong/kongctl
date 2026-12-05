@@ -41,8 +41,12 @@ steps:
     skipInputs: true
     commands:
       - resetOrg: true
+
+  - name: 000a-generate-pat-name
+    skipInputs: true
+    commands:
       # PATs belong to the user, so an org reset cannot retire an earlier run's PAT.
-      - name: 001-generate-pat-name
+      - name: 000-generate-pat-name
         exec:
           - python3
           - -c
@@ -80,6 +84,8 @@ steps:
             expect:
               fields:
                 name: "{{ .vars.pat_name }}"
+                "starts_with(name, 'e2e-pat-')": true
+                "length(name)": 40
                 id_present: true
                 token_present: true
                 expires_at_present: true
