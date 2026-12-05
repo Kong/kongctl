@@ -59,6 +59,115 @@ steps:
             name: destinationUpdatedID
             responsePath: id
 
+  - name: 001b-read-audit-logs
+    skipInputs: true
+    commands:
+      - name: 000-get-destinations-json
+        outputFormat: json
+        run: [get, audit-logs, destinations]
+        assertions:
+          - select: "[?id=='{{ .vars.destinationID }}']"
+            expect:
+              fields:
+                "length(@)": 1
+                "[0].name": "{{ .vars.destinationName }}"
+                "[0].endpoint": "{{ .vars.destinationEndpoint }}"
+                "[0].log_format": json
+                "[0].skip_ssl_verification": true
+      - name: 001-get-destinations-yaml
+        outputFormat: yaml
+        parseAs: yaml
+        run: [get, audit-logs, destinations]
+        assertions:
+          - select: "[?id=='{{ .vars.destinationID }}'] | [0]"
+            expect:
+              fields:
+                name: "{{ .vars.destinationName }}"
+                endpoint: "{{ .vars.destinationEndpoint }}"
+                log_format: json
+      - name: 002-get-destinations-text
+        outputFormat: text
+        parseAs: raw
+        run: [get, audit-logs, destinations]
+        assertions:
+          - expect:
+              fields:
+                "starts_with(stdout, 'NAME')": true
+                "contains(stdout, 'LOG FORMAT')": true
+                "contains(stdout, 'ID')": true
+                "contains(stdout, '{{ .vars.destinationName }}')": true
+      - name: 003-get-destination-by-name
+        outputFormat: json
+        run: [get, audit-logs, destination, "{{ .vars.destinationName }}"]
+        assertions:
+          - select: "{actual_id: id}"
+            expect:
+              fields:
+                actual_id: "{{ .vars.destinationID }}"
+          - expect:
+              fields:
+                name: "{{ .vars.destinationName }}"
+                endpoint: "{{ .vars.destinationEndpoint }}"
+                log_format: json
+                skip_ssl_verification: true
+      - name: 004-get-destination-by-id
+        outputFormat: json
+        run: [get, audit-logs, destination, "{{ .vars.destinationID }}"]
+        assertions:
+          - select: "{actual_id: id}"
+            expect:
+              fields:
+                actual_id: "{{ .vars.destinationID }}"
+          - expect:
+              fields:
+                name: "{{ .vars.destinationName }}"
+                endpoint: "{{ .vars.destinationEndpoint }}"
+                log_format: json
+                skip_ssl_verification: true
+      - name: 005-get-regional-webhook
+        outputFormat: json
+        run: [get, audit-logs, webhook]
+        assertions:
+          - expect:
+              fields:
+                "type(enabled)": boolean
+      - name: 006-pull-recent-authorization-events
+        outputFormat: json
+        stdoutFile: "{{ .workdir }}/audit-pull.json"
+        run:
+          - get
+          - audit-logs
+          - --since
+          - 24h
+          - --type
+          - authorization
+          - --limit
+          - "5"
+          - --page-size
+          - "1"
+          - --log-level
+          - trace
+          - --log-file
+          - "{{ .workdir }}/audit-pull-%PID%.log"
+        assertions:
+          - expect:
+              fields:
+                "type(data)": array
+                "metadata.count == length(data)": true
+                "metadata.count <= `5`": true
+                "type(metadata.truncated)": boolean
+                "length(data[?type!='authorization'])": 0
+      - name: 007-verify-pull-pagination
+        parseAs: json
+        exec:
+          - python3
+          - "{{ .repo_dir }}/scripts/e2e_audit_pull_pagination.py"
+          - "{{ .workdir }}"
+        assertions:
+          - expect:
+              fields:
+                pagination_verified: true
+
   - name: 002-apply-portal-audit-log-webhook
     commands:
       - name: 000-plan-webhook
