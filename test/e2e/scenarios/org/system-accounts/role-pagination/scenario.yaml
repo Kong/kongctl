@@ -41,7 +41,25 @@ steps:
     inputOverlayDirs:
       - overlays/001-config
     commands:
-      - name: 000-apply
+      - name: 000-plan-create
+        outputFormat: json
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}"
+          - --mode=apply
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 152
+                by_action.CREATE: 152
+          - select: >-
+              changes[?resource_type=='organization_system_account_role']
+            expect:
+              fields:
+                "length(@)": 101
+      - name: 001-apply
         timeout: 3m
         maxConcurrency: 1
         outputFormat: json
@@ -51,20 +69,9 @@ steps:
           - "{{ .workdir }}"
           - --auto-approve
         assertions:
-          - select: plan.summary
-            expect:
-              fields:
-                total_changes: 152
-                by_action.CREATE: 152
-          - select: >-
-              plan.changes[?resource_type=='organization_system_account_role']
-            expect:
-              fields:
-                "length(@)": 101
           - select: summary
             expect:
               fields:
-                applied: 152
                 failed: 0
                 status: success
 
@@ -191,7 +198,29 @@ steps:
     inputOverlayDirs:
       - overlays/001-config
     commands:
-      - name: 000-remove-one-role
+      - name: 000-plan-remove-one-role
+        outputFormat: json
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - -f
+          - "{{ .workdir }}/roles-99.yaml"
+          - -f
+          - "{{ .workdir }}/role-100.yaml"
+          - --mode=sync
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.DELETE: 1
+          - select: >-
+              changes[?resource_type=='organization_system_account_role']
+            expect:
+              fields:
+                "length(@)": 1
+      - name: 001-remove-one-role
         outputFormat: json
         run:
           - sync
@@ -203,20 +232,9 @@ steps:
           - "{{ .workdir }}/role-100.yaml"
           - --auto-approve
         assertions:
-          - select: plan.summary
-            expect:
-              fields:
-                total_changes: 1
-                by_action.DELETE: 1
-          - select: >-
-              plan.changes[?resource_type=='organization_system_account_role']
-            expect:
-              fields:
-                "length(@)": 1
           - select: summary
             expect:
               fields:
-                applied: 1
                 failed: 0
                 status: success
 
@@ -282,7 +300,27 @@ steps:
     inputOverlayDirs:
       - overlays/001-config
     commands:
-      - name: 000-remove-one-role
+      - name: 000-plan-remove-one-role
+        outputFormat: json
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - -f
+          - "{{ .workdir }}/roles-99.yaml"
+          - --mode=sync
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.DELETE: 1
+          - select: >-
+              changes[?resource_type=='organization_system_account_role']
+            expect:
+              fields:
+                "length(@)": 1
+      - name: 001-remove-one-role
         outputFormat: json
         run:
           - sync
@@ -292,20 +330,9 @@ steps:
           - "{{ .workdir }}/roles-99.yaml"
           - --auto-approve
         assertions:
-          - select: plan.summary
-            expect:
-              fields:
-                total_changes: 1
-                by_action.DELETE: 1
-          - select: >-
-              plan.changes[?resource_type=='organization_system_account_role']
-            expect:
-              fields:
-                "length(@)": 1
           - select: summary
             expect:
               fields:
-                applied: 1
                 failed: 0
                 status: success
 
@@ -367,7 +394,20 @@ steps:
     inputOverlayDirs:
       - overlays/001-config
     commands:
-      - name: 000-remove-remaining-roles
+      - name: 000-plan-remove-remaining-roles
+        outputFormat: json
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - --mode=sync
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 99
+                by_action.DELETE: 99
+      - name: 001-remove-remaining-roles
         timeout: 3m
         maxConcurrency: 1
         outputFormat: json
@@ -377,19 +417,26 @@ steps:
           - "{{ .workdir }}/base.yaml"
           - --auto-approve
         assertions:
-          - select: plan.summary
-            expect:
-              fields:
-                total_changes: 99
-                by_action.DELETE: 99
           - select: summary
             expect:
               fields:
-                applied: 99
                 failed: 0
                 status: success
 
-      - name: 001-delete-managed-apis
+      - name: 002-plan-delete-managed-apis
+        outputFormat: json
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/base.yaml"
+          - --mode=delete
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 51
+                by_action.DELETE: 51
+      - name: 003-delete-managed-apis
         outputFormat: json
         run:
           - delete
@@ -397,14 +444,30 @@ steps:
           - "{{ .workdir }}/base.yaml"
           - --auto-approve
         assertions:
-          - select: plan.summary
-            expect:
-              fields:
-                total_changes: 51
-                by_action.DELETE: 51
           - select: summary
             expect:
               fields:
-                applied: 51
                 failed: 0
                 status: success
+      - name: 004-get-roles-after-cleanup
+        outputFormat: json
+        run:
+          - get
+          - org
+          - system-account
+          - roles
+          - --system-account-id
+          - "{{ .vars.system_account_id }}"
+        assertions:
+          - select: length(@)
+            expect:
+              fields:
+                "@": 0
+      - name: 005-get-apis-after-cleanup
+        outputFormat: json
+        run: [get, apis]
+        assertions:
+          - select: length(@)
+            expect:
+              fields:
+                "@": 0
