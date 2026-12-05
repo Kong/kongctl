@@ -1,0 +1,13 @@
+_defaults:
+  kongctl:
+    namespace: org-sa-cp-role-e2e
+
+control_planes:
+  - ref: org-sa-cp-role-cp
+    name: org-sa-cp-role-cp
+    description: Control plane for organization role reference coverage
+
+organization:
+  system-accounts:
+    - ref: e2e-system-account
+      id: "{{ .vars.system_account_id }}"
