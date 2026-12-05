@@ -943,6 +943,34 @@ ai_gateway_models:
 AI Gateway MCP Servers can also be declared as root resources. Include
 `ai_gateway` to point at the parent gateway `ref`.
 
+MCP Servers support AWS IAM (SigV4) upstream authentication through
+`config.upstream.auth` with `type: aws`. This requires gateway runtime 2.4 or
+later for `conversion-only`, `conversion-listener`, and `upstream-server`.
+`passthrough-listener` also supports it on earlier runtimes. A `listener`
+aggregates sources and does not accept `config.upstream`.
+
+kongctl checks the configuration structure and lets Konnect enforce runtime
+support. It does not infer the running gateway version from the declared
+`min_runtime_version`. If Konnect rejects the configuration, the execution
+error includes its explanation and field-level validation reasons.
+
+For example, add this to an upstream-bearing MCP Server's `config`:
+
+```yaml
+upstream:
+  auth:
+    type: aws
+    region: us-east-1
+    access_key_id: '{vault://aws/access-key-id}'
+    secret_access_key: !secret {source: !env MCP_AWS_SECRET_ACCESS_KEY}
+    session_token: !secret {source: !env MCP_AWS_SESSION_TOKEN}
+```
+
+AWS credential fields are optional. `secret_access_key` and `session_token`,
+when supplied, require deferred
+`!secret` declarations or supported public vault references. For
+`upstream-server`, also explicitly declare `config.tools_cache_ttl_seconds`.
+
 ```yaml
 ai_gateway_mcp_servers:
  - ref: string
