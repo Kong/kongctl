@@ -30,6 +30,7 @@ env:
 
 test:
   assignedEnvironment: kongctl-acceptance
+  personalAccessTokens: [pat_name, pat_token_format_name, pat_env_format_name]
 
 vars:
   spat_name: e2e-spat
@@ -98,7 +99,7 @@ steps:
           - create
           - pat
           - --name
-          - "{{ .vars.pat_name }}-token-fmt"
+          - "{{ .vars.pat_token_format_name }}"
           - --expires-in
           - 24h
           - -o
@@ -119,7 +120,7 @@ steps:
         run:
           - delete
           - pat
-          - "{{ .vars.pat_name }}-token-fmt"
+          - "{{ .vars.pat_token_format_name }}"
           - --auto-approve
 
   - name: 003-create-pat-env-format
@@ -130,7 +131,7 @@ steps:
           - create
           - pat
           - --name
-          - "{{ .vars.pat_name }}-env-fmt"
+          - "{{ .vars.pat_env_format_name }}"
           - --expires-in
           - 24h
           - -o
@@ -153,7 +154,7 @@ steps:
         run:
           - delete
           - pat
-          - "{{ .vars.pat_name }}-env-fmt"
+          - "{{ .vars.pat_env_format_name }}"
           - --auto-approve
 
   - name: 004-get-pat-list
@@ -250,11 +251,11 @@ steps:
             expect:
               fields:
                 "length(@)": 0
-          - select: "[?name=='{{ .vars.pat_name }}-token-fmt']"
+          - select: "[?name=='{{ .vars.pat_token_format_name }}']"
             expect:
               fields:
                 "length(@)": 0
-          - select: "[?name=='{{ .vars.pat_name }}-env-fmt']"
+          - select: "[?name=='{{ .vars.pat_env_format_name }}']"
             expect:
               fields:
                 "length(@)": 0

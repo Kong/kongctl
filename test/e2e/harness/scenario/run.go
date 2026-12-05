@@ -87,6 +87,9 @@ func runScenario(t *testing.T, scenarioPath string, s Scenario) (runErr error) {
 	if err := registerResourceCleanup(t, cli, s.Test.CleanupResources, s.Vars); err != nil {
 		return fmt.Errorf("register scenario resource cleanup: %w", err)
 	}
+	if err := registerPersonalAccessTokenCleanup(t, cli, s.Test.PersonalAccessTokens, s.Vars); err != nil {
+		return fmt.Errorf("register scenario PAT cleanup: %w", err)
+	}
 	if err := provisionMeshControlPlanes(t, cli, s.Test.MeshControlPlanes, s.Vars); err != nil {
 		return fmt.Errorf("provision Mesh control planes: %w", err)
 	}
