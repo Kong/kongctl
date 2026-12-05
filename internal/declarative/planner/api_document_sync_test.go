@@ -24,8 +24,8 @@ func TestPlanAPIDocumentsSyncMixedDeclarations(t *testing.T) {
 		{name: "update inline", inline: true, standalone: true, update: "inline"},
 		{name: "update standalone", inline: true, standalone: true, update: "standalone"},
 		{name: "remove standalone", inline: true, deletes: []string{"standalone-id"}},
-		{name: "remove inline", standalone: true, deletes: []string{"inline-id", "child-id"}},
-		{name: "remove all", deletes: []string{"inline-id", "child-id", "standalone-id"}},
+		{name: "remove inline", standalone: true, deletes: []string{"inline-id", "child-id", "grandchild-id"}},
+		{name: "remove all", deletes: []string{"inline-id", "child-id", "grandchild-id", "standalone-id"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			api := resources.APIResource{BaseResource: resources.BaseResource{
@@ -47,7 +47,9 @@ func TestPlanAPIDocumentsSyncMixedDeclarations(t *testing.T) {
 			if tc.inline {
 				child := document("child")
 				child.ParentDocumentRef = "inline"
-				api.Documents = []resources.APIDocumentResource{document("inline"), child}
+				grandchild := document("grandchild")
+				grandchild.ParentDocumentRef = "child"
+				api.Documents = []resources.APIDocumentResource{document("inline"), child, grandchild}
 			}
 			rs := &resources.ResourceSet{APIs: []resources.APIResource{api}}
 			if tc.standalone {
@@ -57,6 +59,7 @@ func TestPlanAPIDocumentsSyncMixedDeclarations(t *testing.T) {
 			docs := []kkComps.APIDocumentSummaryWithChildren{
 				{ID: "inline-id", Title: "inline", Slug: "inline"},
 				{ID: "child-id", Title: "child", Slug: "child", ParentDocumentID: new("inline-id")},
+				{ID: "grandchild-id", Title: "grandchild", Slug: "grandchild", ParentDocumentID: new("child-id")},
 				{ID: "standalone-id", Title: "standalone", Slug: "standalone"},
 			}
 			client := state.NewClient(state.ClientConfig{APIDocumentAPI: &syncDocumentAPI{
@@ -85,6 +88,24 @@ func TestPlanAPIDocumentsSyncMixedDeclarations(t *testing.T) {
 				}
 			}
 			require.ElementsMatch(t, tc.deletes, deleted)
+			if !tc.inline {
+				byID := make(map[string]PlannedChange)
+				for _, change := range plan.Changes {
+					byID[change.ResourceID] = change
+				}
+				require.Contains(t, byID["inline-id"].DependsOn, byID["child-id"].ID)
+				require.Contains(t, byID["child-id"].DependsOn, byID["grandchild-id"].ID)
+				resolved, err := p.depResolver.ResolveDependenciesWithGroups(plan.Changes)
+				require.NoError(t, err)
+				groupFor := make(map[string]int)
+				for group, ids := range resolved.ExecutionGroups {
+					for _, id := range ids {
+						groupFor[id] = group
+					}
+				}
+				require.Less(t, groupFor[byID["grandchild-id"].ID], groupFor[byID["child-id"].ID])
+				require.Less(t, groupFor[byID["child-id"].ID], groupFor[byID["inline-id"].ID])
+			}
 			if tc.update != "" {
 				require.Equal(t, []string{tc.update + "-id"}, updated)
 			} else {

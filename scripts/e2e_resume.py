@@ -106,18 +106,31 @@ def read_prior_attempt(prior, current, routing, environ, assigned, attempt):
             raise ValueError(f"prior context mismatch: {component}")
         if actual[component] != expected:
             raise ValueError(f"prior artifact content mismatch: {component}")
-    artifact = next(part for part in prior.parts if part.startswith("e2e-artifacts-"))
-    number = int(artifact.removeprefix(f"e2e-artifacts-{environ['GITHUB_RUN_ID']}-")
-                 .removesuffix(f"-{environ['KONGCTL_E2E_MATRIX_ORG']}"))
+    headers = None
     if (prior / "scenario-results.txt").exists():
         headers, groups = results(prior / "scenario-results.txt", assigned)
-        if int(headers["run_attempt"]) != number or headers["org_name"] != environ["KONGCTL_E2E_MATRIX_ORG"]:
-            raise ValueError("result identity mismatch")
     else:
         groups = interrupted_results(prior, assigned)
+    artifact = next((part for part in prior.parts if part.startswith("e2e-artifacts-")), None)
+    # A sole download-artifact v8 pattern match omits the artifact-name directory.
+    # Persist attempt identity for interrupted steps; completed legacy captures
+    # can use their validated result headers after the full context checks above.
+    number = stored.get("run_attempt")
+    if artifact is not None:
+        number = int(artifact.removeprefix(f"e2e-artifacts-{environ['GITHUB_RUN_ID']}-")
+                     .removesuffix(f"-{environ['KONGCTL_E2E_MATRIX_ORG']}"))
+    elif number is None and headers is not None:
+        number = int(headers["run_attempt"])
+    if type(number) is not int or not 0 < number < attempt:
+        raise ValueError("incompatible prior attempt identity")
+    if "run_attempt" in stored and (type(stored["run_attempt"]) is not int or stored["run_attempt"] != number):
+        raise ValueError("stored attempt identity mismatch")
+    if headers is not None and (int(headers["run_attempt"]) != number or
+                                headers["org_name"] != environ["KONGCTL_E2E_MATRIX_ORG"]):
+        raise ValueError("result identity mismatch")
     expected_name = (f"e2e-artifacts-{environ['GITHUB_RUN_ID']}-{number}-"
                      f"{environ['KONGCTL_E2E_MATRIX_ORG']}")
-    if not 0 < number < attempt or expected_name not in prior.parts:
+    if artifact is not None and artifact != expected_name:
         raise ValueError("incompatible prior attempt identity")
     provenance = {}
     if (prior / "retained-results.json").exists():
@@ -144,7 +157,7 @@ def prepare(root, previous, routing, environ):
         attempt = int(environ["GITHUB_RUN_ATTEMPT"])
         if attempt < 1:
             raise ValueError("invalid workflow attempt")
-        write(root / "resume-context.json", current)
+        write(root / "resume-context.json", {**current, "run_attempt": attempt})
         records = []
         for path in previous.rglob("resume-context.json"):
             stage = f"prior artifact {path.parent}"
