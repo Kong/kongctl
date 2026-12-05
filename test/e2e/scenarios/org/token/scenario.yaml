@@ -32,7 +32,6 @@ test:
   assignedEnvironment: kongctl-acceptance
 
 vars:
-  pat_name: e2e-pat
   spat_name: e2e-spat
   name_resolved_spat_name: e2e-spat-by-sa-name
   system_account_name: e2e-token-test-sa
@@ -42,6 +41,16 @@ steps:
     skipInputs: true
     commands:
       - resetOrg: true
+      # PATs belong to the user, so an org reset cannot retire an earlier run's PAT.
+      - name: 001-generate-pat-name
+        exec:
+          - python3
+          - -c
+          - "import json, uuid; print(json.dumps({'name': 'e2e-pat-' + uuid.uuid4().hex}))"
+        parseAs: json
+        recordVar:
+          name: pat_name
+          responsePath: name
 
   # ── PAT lifecycle ─────────────────────────────────────────────────────────────
 
