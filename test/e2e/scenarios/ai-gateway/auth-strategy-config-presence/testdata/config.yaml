@@ -72,4 +72,4 @@ ai_gateways:
             match_consumer: true
             match_consumer_groups: true
             error_on_miss: false
-          upstream_access_token_header: authorization:bearer
+          upstream_access_token_header: x-custom-token
