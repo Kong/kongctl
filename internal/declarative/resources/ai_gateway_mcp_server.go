@@ -658,6 +658,14 @@ func aiGatewayMCPServerExplainNode(_ ExplainBuildContext) (*ExplainNode, error) 
 				explainReplaceField(branch, field)
 			}
 		}
+		serverType, _ := branch.property("type")
+		switch serverType.Node.Const {
+		case "conversion-only", "conversion-listener", "upstream-server":
+			if upstream, ok := branch.lookup([]string{SchemaFieldConfig, "upstream"}); ok {
+				upstream.Description = "Upstream authentication requires gateway runtime 2.4 or later. " +
+					"Konnect validates runtime support; kongctl does not infer it from min_runtime_version."
+			}
+		}
 	}
 	for _, branch := range custom.OneOf {
 		configureAIGatewayTokenVaultExplain(branch)
