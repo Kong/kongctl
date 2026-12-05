@@ -51,6 +51,20 @@ steps:
           name: pat_name
           responsePath: name
 
+  - name: 000a-generate-pat-name
+    skipInputs: true
+    commands:
+      # PATs belong to the user, so an org reset cannot retire an earlier run's PAT.
+      - name: 000-generate-pat-name
+        exec:
+          - python3
+          - -c
+          - "import json, uuid; print(json.dumps({'name': 'e2e-pat-' + uuid.uuid4().hex}))"
+        parseAs: json
+        recordVar:
+          name: pat_name
+          responsePath: name
+
   # ── PAT lifecycle ─────────────────────────────────────────────────────────────
 
   - name: 001-create-pat
@@ -79,6 +93,8 @@ steps:
             expect:
               fields:
                 name: "{{ .vars.pat_name }}"
+                "starts_with(name, 'e2e-pat-')": true
+                "length(name)": 40
                 id_present: true
                 token_present: true
                 expires_at_present: true
