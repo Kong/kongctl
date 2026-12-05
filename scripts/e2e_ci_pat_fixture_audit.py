@@ -39,8 +39,11 @@ def main():
     assert status == 200, "Cannot read the recorded fixture"
     assert token["id"] == EXPECTED["id"] and token["name"] == EXPECTED["name"], "Fixture identity mismatch"
     parse = datetime.datetime.fromisoformat
-    assert parse(token["expires_at"]) == parse(EXPECTED["expires_at"]), "Fixture expiration mismatch"
-    print(json.dumps({"fixture_present": True, "owner_id": user["id"], **EXPECTED, "writes": 0}))
+    # The creation artifact uses token.formatTime's RFC3339 second precision.
+    actual_expiry = parse(token["expires_at"]).astimezone(datetime.timezone.utc).replace(microsecond=0)
+    assert actual_expiry == parse(EXPECTED["expires_at"]), "Fixture expiration mismatch"
+    print(json.dumps({"fixture_present": True, "owner_id": user["id"], **EXPECTED,
+                      "actual_expires_at": token["expires_at"], "writes": 0}))
 
 
 if __name__ == "__main__":
