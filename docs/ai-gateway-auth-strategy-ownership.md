@@ -88,3 +88,69 @@ reconstructed from responses.
 
 See [the shared contract](ai-gateway-child-ownership.md) and
 [runnable manifests](examples/declarative/ai-gateway/federated/auth-strategies).
+
+## AI Gateway 2.4 principal cache and actors
+
+Key-auth and OIDC accept `config.principals_cache.pepper` as a deferred
+`!secret` source. Literal values are rejected. Plans contain the source
+expression, and execution resolves it immediately before writing. Creates
+write configured secrets; updates require `--write-secrets` or a selector
+such as `--write-secret strategy#config.principals_cache.pepper` to rotate
+pepper. Ordinary updates omit it. Dumps omit pepper even if a response
+contains a value, and read/detail views redact it.
+
+The ceiling SDK's key-auth cache also accepts a nested Redis connection:
+
+```yaml
+ai_gateway_auth_strategies:
+  - ref: strategy
+    ai_gateway: !lookup {name: shared-ai-gateway}
+    name: strategy
+    display_name: Shared principal cache
+    type: key-auth
+    config:
+      key_names: [apikey]
+      principals_cache:
+        pepper: !secret {source: !env PRINCIPALS_CACHE_PEPPER}
+        redis:
+          host: cache.example.com
+          port: 6380
+          ssl: true
+```
+
+This Redis connection is part of `principals_cache`; it is not a separate
+datastore resource. The OIDC cache has only `pepper` in the ceiling SDK.
+OIDC actor resolution is configured under `config.principals.actors`:
+
+```yaml
+principals:
+  enabled: true
+  actors:
+    enabled: true
+    principal_by: custom_id
+    sources:
+      - type: claim
+        claim: [actor, sub]
+      - type: act_chain
+        max_depth: 3
+```
+
+Source order is preserved. Actor resolution requires `principals.enabled`.
+Use `kongctl explain ai_gateway_auth_strategy --output yaml` to inspect the
+complete config and scaffold.
+
+The four canonical auth-strategy types (key-auth and OIDC, requests and
+responses) define the feature scope. The legacy identity-provider types carry
+type-level `Deprecated:` markers, and all five identity-provider API
+operations are deprecated in favor of auth-strategy operations. These legacy
+types are outside the feature scope. Kongctl uses the canonical auth-strategy
+declaration and endpoints. Separate compatibility tests compare all eight SDK
+shapes, including OIDC actors and the explicit pepper secret policy, without
+introducing legacy identity-provider resources.
+
+`DatastoreRedisCloudAuthenticationOutput` belongs to standalone Redis CE/EE
+datastore responses, not this principal-cache connection. Its spec schema
+predates these additions (platform-api commit `5784b902d`, datastore API
+endpoints), and existing datastore projection and cloud-credential secret
+registration already cover it. No additional datastore resource or field
+is introduced by the principal-cache work.

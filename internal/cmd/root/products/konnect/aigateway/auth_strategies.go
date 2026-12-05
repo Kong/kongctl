@@ -503,7 +503,7 @@ func redactAIGatewayAuthStrategyValue(value any) any {
 	case map[string]any:
 		result := make(map[string]any, len(typed))
 		for key, val := range typed {
-			if strings.EqualFold(key, "client_secret") {
+			if strings.EqualFold(key, "client_secret") || strings.EqualFold(key, "pepper") {
 				result[key] = "[redacted]"
 				continue
 			}
