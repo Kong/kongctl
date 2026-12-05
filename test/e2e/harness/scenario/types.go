@@ -20,16 +20,17 @@ type Defaults struct {
 }
 
 type ScenarioTest struct {
-	PrivateTempDirVar   string            `yaml:"privateTempDirVar"`
-	CleanupResources    []CleanupResource `yaml:"cleanupResources"`
-	MeshControlPlanes   []string          `yaml:"meshControlPlanes"`
-	Enabled             *bool             `yaml:"enabled"`
-	EnabledByEnvVar     string            `yaml:"enabledByEnvVar"`
-	RequiredEnvVars     []string          `yaml:"requiredEnvVars"`
-	RequiresPAT         *bool             `yaml:"requiresPAT"`
-	AssignedEnvironment string            `yaml:"assignedEnvironment"`
-	Maturity            string            `yaml:"maturity"`
-	Info                string            `yaml:"info"`
+	PrivateTempDirVar    string            `yaml:"privateTempDirVar"`
+	CleanupResources     []CleanupResource `yaml:"cleanupResources"`
+	MeshControlPlanes    []string          `yaml:"meshControlPlanes"`
+	PersonalAccessTokens []string          `yaml:"personalAccessTokens"`
+	Enabled              *bool             `yaml:"enabled"`
+	EnabledByEnvVar      string            `yaml:"enabledByEnvVar"`
+	RequiredEnvVars      []string          `yaml:"requiredEnvVars"`
+	RequiresPAT          *bool             `yaml:"requiresPAT"`
+	AssignedEnvironment  string            `yaml:"assignedEnvironment"`
+	Maturity             string            `yaml:"maturity"`
+	Info                 string            `yaml:"info"`
 }
 
 // CleanupResource reserves a generated resource name for this scenario run.
