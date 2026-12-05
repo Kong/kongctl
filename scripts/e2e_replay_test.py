@@ -347,7 +347,19 @@ class ReplayTest(unittest.TestCase):
             self.assertEqual(start, engine.position)
             self.assertLessEqual(end - start, 3)
             methods = {item["request"]["method"] for item in cassette["interactions"][start:end]}
-            self.assertIn(methods, ({"GET"}, {"POST"}))
+            if methods == {"DELETE"}:
+                self.assertEqual(end - start, 2)
+                requests = [item["request"] for item in cassette["interactions"][start:end]]
+                self.assertEqual({request["path"].split("/")[2] for request in requests}, {"portals", "apis"})
+                for item in cassette["interactions"][start:end]:
+                    request = item["request"]
+                    self.assertRegex(request["path"], r"^/v3/(portals|apis)/[0-9a-f-]{36}$")
+                    self.assertIsNone(request["body"])
+                    expected_query = [["force", "true"]] if "/portals/" in request["path"] else []
+                    self.assertEqual(request["query"], expected_query)
+                    self.assertEqual(item["response"]["status"], 204)
+            else:
+                self.assertIn(methods, ({"GET"}, {"POST"}))
             for index in reversed(range(start, end)):
                 self.assertEqual(send(index), cassette["interactions"][index]["response"])
             position = end

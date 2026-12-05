@@ -711,7 +711,7 @@ func displayDependencies(out io.Writer, change planner.PlannedChange,
 		// Find the dependent change to get its type and ref
 		for _, depChange := range allChanges {
 			if depChange.ID == depID {
-				depMap[fmt.Sprintf("%s:%s", depChange.ResourceType, depChange.ResourceRef)] = true
+				depMap[fmt.Sprintf("%s:%s", depChange.ResourceType, formatResourceName(depChange))] = true
 				break
 			}
 		}

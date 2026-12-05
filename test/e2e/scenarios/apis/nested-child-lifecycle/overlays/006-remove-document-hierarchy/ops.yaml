@@ -1,0 +1,5 @@
+ops:
+  - file: apis.yaml
+    match: "apis[?ref=='api-nested'] | [0]"
+    set:
+      documents: []
