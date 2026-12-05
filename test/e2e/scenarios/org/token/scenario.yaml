@@ -158,7 +158,8 @@ steps:
 
       - name: 001-get-org-pats
         outputFormat: json
-        run: [get, org, pats, --page-size, "1"]
+        # Organization PATs are global; clear the CI harness's regional override.
+        run: [get, org, pats, --page-size, "1", --base-url, "", --region, global]
         assertions:
           - select: "[?id=='{{ .vars.pat_id }}']"
             expect:
@@ -171,7 +172,7 @@ steps:
       - name: 002-list-org-pats-text
         outputFormat: text
         parseAs: raw
-        run: [list, org, pats]
+        run: [list, org, pats, --base-url, "", --region, global]
         assertions:
           - expect:
               fields:
@@ -245,7 +246,7 @@ steps:
 
       - name: 001-list-org-pats-after-delete
         outputFormat: json
-        run: [get, org, pats]
+        run: [get, org, pats, --base-url, "", --region, global]
         assertions:
           - select: "[?id=='{{ .vars.pat_id }}']"
             expect:
