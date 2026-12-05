@@ -102,6 +102,49 @@ class ResumeTests(unittest.TestCase):
         resume.merge(self.current, files, 0)
         self.assertEqual(self.paths, files[0].read_text().splitlines())
 
+    def test_single_download_without_artifact_name_retains_terminal_results(self):
+        prior = self.prior(groups={"passed": self.paths[:1], "skipped": self.paths[1:2]})
+        # download-artifact v8 extracts a sole pattern match directly into its
+        # destination, without the artifact-name directory used for many matches.
+        flattened = self.previous / "capture"
+        prior.rename(flattened)
+        prior.parent.rmdir()
+        self.assertEqual({
+            self.paths[0]: {"category": "passed", "source_attempt": 1},
+            self.paths[1]: {"category": "skipped", "source_attempt": 1},
+        }, self.prepare())
+
+    def test_flattened_cancelled_attempt_uses_stored_attempt_identity(self):
+        prior = self.prior()
+        stored = json.loads((prior / "resume-context.json").read_text())
+        stored["run_attempt"] = 1
+        resume.write(prior / "resume-context.json", stored)
+        (prior / "scenario-results.txt").unlink()
+        (prior / "run.log").write_text(
+            "    --- PASS: Test_Scenarios/scenarios/a/scenario.yaml (2.00s)\n")
+        flattened = self.previous / "capture"
+        prior.rename(flattened)
+        prior.parent.rmdir()
+        self.assertEqual({self.paths[0]: {"category": "passed", "source_attempt": 1}}, self.prepare())
+        # Legacy interrupted evidence without either attempt source stays unsafe.
+        stored.pop("run_attempt")
+        resume.write(flattened / "resume-context.json", stored)
+        self.assertEqual({}, self.prepare())
+
+    def test_stored_attempt_must_agree_with_artifact_and_results(self):
+        prior = self.prior()
+        stored = json.loads((prior / "resume-context.json").read_text())
+        for value in (True, "1", 0, 2, 3):
+            with self.subTest(attempt=value):
+                stored["run_attempt"] = value
+                resume.write(prior / "resume-context.json", stored)
+                self.assertEqual({}, self.prepare())
+
+    def test_prepare_records_current_attempt_without_changing_compatibility(self):
+        self.prepare()
+        stored = json.loads((self.current / "resume-context.json").read_text())
+        self.assertEqual(2, stored["run_attempt"])
+
     def test_interrupted_attempt_retains_only_terminal_paths(self):
         self.prior(groups={"passed": [self.paths[0]]}, exit_code=137)
         self.assertEqual([self.paths[0]], list(self.prepare()))

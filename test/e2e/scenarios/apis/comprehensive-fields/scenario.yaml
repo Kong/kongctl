@@ -21,6 +21,33 @@ steps:
 
   - name: 001-apply-create
     commands:
+      - name: preview-create-json
+        outputFormat: json
+        run: [diff, -f, "{{ .workdir }}/apis.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.CREATE: 1
+          - select: "changes[?resource_type=='api' && resource_ref=='api-top-level'] | [0]"
+            expect:
+              fields:
+                action: CREATE
+                fields.name: "API Top Level"
+                fields.version: "1.0.0"
+      - name: preview-create-text
+        outputFormat: text
+        parseAs: raw
+        run: [diff, -f, "{{ .workdir }}/apis.yaml", --mode, apply, --color, never]
+        assertions:
+          - expect:
+              fields:
+                "contains(stdout, '=== Namespace: apis-comprehensive ===')": true
+                "contains(stdout, '+ [')": true
+                "contains(stdout, 'api \"api-top-level\" will be created')": true
+                "contains(stdout, 'name: \"API Top Level\"')": true
+                "contains(stdout, 'version: \"1.0.0\"')": true
       - name: 000-apply-create
         run:
           - apply
@@ -105,11 +132,66 @@ steps:
             expect:
               fields:
                 total_changes: 0
+      - name: 006-list-apis
+        run: ["list", "apis", "-o", "json"]
+        assertions:
+          - select: "[?name=='API Top Level'] | [0]"
+            expect:
+              fields:
+                name: "API Top Level"
+                version: "1.0.0"
+                slug: "api-top-level"
+                description: "Initial description for API Top Level"
+                labels.owner: "platform"
+                labels.lifecycle: "dev"
+                labels."KONGCTL-namespace": "apis-comprehensive"
+                attributes.domains[0]: "web"
+                attributes.environments[0]: "dev"
+      - name: 007-list-api-attributes
+        run: ["list", "api", "attributes", "--api-name", "API Top Level", "-o", "json"]
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                "domains | length(@)": 1
+                "domains[?@=='web'] | length(@)": 1
+                "environments | length(@)": 1
+                "environments[?@=='dev'] | length(@)": 1
 
   - name: 002-apply-update
     inputOverlayDirs:
       - overlays/002-update-fields
     commands:
+      - name: preview-update-json
+        outputFormat: json
+        run: [diff, -f, "{{ .workdir }}/apis.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.UPDATE: 1
+          - select: "changes[?resource_type=='api' && resource_ref=='api-top-level'] | [0]"
+            expect:
+              fields:
+                action: UPDATE
+                changed_fields.version.old: "1.0.0"
+                changed_fields.version.new: "1.1.0"
+                changed_fields.slug.old: "api-top-level"
+                changed_fields.slug.new: "api-top-level-v1-1"
+      - name: preview-update-text
+        outputFormat: text
+        parseAs: raw
+        run: [diff, -f, "{{ .workdir }}/apis.yaml", --mode, apply, --color, never]
+        assertions:
+          - expect:
+              fields:
+                "contains(stdout, '=== Namespace: apis-comprehensive ===')": true
+                "contains(stdout, '~ version: \"1.0.0\" → \"1.1.0\"')": true
+                "contains(stdout, '~ slug: \"api-top-level\" → \"api-top-level-v1-1\"')": true
+                "contains(stdout, '~ description:')": true
+                "contains(stdout, 'Initial description for API Top Level')": true
+                "contains(stdout, 'Updated description to validate API updates across all top-level fields')": true
       - name: 000-apply-update
         run:
           - apply

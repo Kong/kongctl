@@ -1,5 +1,29 @@
 # Portal teams replay
 
+## Declarative delete cleanup
+
+The [fresh live recording][cleanup-record] covers the final delete cleanup
+using the last team-role overlay, with successful execution and read-back
+confirming the portal and API are gone. The complete scenario and both resets
+passed under the existing acceptance-3 lock.
+[Three isolated replays][cleanup-replay] each passed all assertions and
+consumed all 120 exchanges.
+
+Review confirmed that all original 108 exchanges retain their command ranges
+and mutation barriers. New inventory reads at 109-114 remain strict, with
+one bounded read-only phase for executor lookups at 115-116.
+Exchanges 117-118 are successful, independent portal and API parent deletions
+within one command; their paths, queries and empty bodies remain exact.
+The following verification commands remain strict. All prior annotations
+and mandatory dependency rules are preserved and bound to the new candidate.
+The packed representation preserves the validated recording losslessly.
+[Three further isolated replays][cleanup-committed] verified the committed
+representation, consuming all 120 exchanges each.
+
+[cleanup-record]: https://github.com/Kong/kongctl/actions/runs/47390994543
+[cleanup-replay]: https://github.com/Kong/kongctl/actions/runs/47394501361
+[cleanup-committed]: https://github.com/Kong/kongctl/actions/runs/47395941698
+
 ## Navigation dump refresh
 
 The [live recording][navigation-record]

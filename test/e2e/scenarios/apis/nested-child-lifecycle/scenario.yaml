@@ -567,8 +567,8 @@ steps:
           - select: summary
             expect:
               fields:
-                total_changes: 2
-                by_action.CREATE: 2
+                total_changes: 3
+                by_action.CREATE: 3
           - select: "changes[?resource_ref=='api-nested-standalone-version'] | [0]"
             expect:
               fields:
@@ -591,6 +591,15 @@ steps:
                 parent.id: "{{ .vars.apiID }}"
                 references.api_id.ref: api-nested
                 references.api_id.id: "{{ .vars.apiID }}"
+          - select: >-
+              {parent_change: (changes[?resource_ref=='api-nested-standalone-document'] | [0].id),
+               child: (changes[?resource_ref=='api-nested-standalone-child-document'] | [0])}
+            expect:
+              fields:
+                child.action: CREATE
+                child.resource_type: api_document
+                child.fields.slug: standalone-child-document
+                "contains(child.depends_on, parent_change)": true
       - name: 001-apply-standalone-children
         run:
           - apply
@@ -620,10 +629,13 @@ steps:
                 "[?version=='3.0.0'] | [0].spec.type": oas3
       - name: 003-get-mixed-documents
         run: ["get", "api", "documents", "--api-name", "API Nested", "-o", "json"]
+        recordVar:
+          name: standaloneParentDocID
+          responsePath: "[?slug=='standalone-document'] | [0].id"
         assertions:
           - expect:
               fields:
-                "length(@)": 5
+                "length(@)": 6
                 "[?title=='Root Document'] | [0].id": "{{ .vars.rootDocID }}"
                 "[?title=='Child Document'] | [0].status": published
                 "[?title=='New Document'] | [0].status": unpublished
@@ -633,6 +645,12 @@ steps:
               fields:
                 title: "Standalone Document"
                 status: unpublished
+          - select: "[?slug=='standalone-child-document'] | [0]"
+            expect:
+              fields:
+                title: "Standalone Child Document"
+                status: published
+                parent_document_id: "{{ .vars.standaloneParentDocID }}"
       - name: 004-plan-apply-mixed-noop
         outputFormat: disable
         run:
@@ -723,6 +741,8 @@ steps:
                 "versions[?version=='3.0.0'] | [0].spec.content != null": true
                 "contains(versions[?version=='3.0.0'] | [0].spec.content, '/standalone-updated')": true
                 "length(documents)": 2
+                "documents[?slug=='standalone-document'] | [0].children[0].slug": standalone-child-document
+                "documents[?slug=='standalone-document'] | [0].children[0].status": published
       - name: 005-plan-from-mixed-dump
         outputFormat: disable
         run: [plan, -f, "{{ .workdir }}/mixed-dump.yaml", --mode, apply]
@@ -743,20 +763,28 @@ steps:
           - select: summary
             expect:
               fields:
-                total_changes: 2
-                by_action.DELETE: 2
+                total_changes: 3
+                by_action.DELETE: 3
           - select: "changes[?resource_type=='api_version'] | [0]"
             expect:
               fields:
                 action: DELETE
                 fields.version: "3.0.0"
                 parent.id: "{{ .vars.apiID }}"
-          - select: "changes[?resource_type=='api_document'] | [0]"
+          - select: "changes[?resource_type=='api_document' && fields.slug=='standalone-document'] | [0]"
             expect:
               fields:
                 action: DELETE
                 fields.slug: standalone-document
                 parent.id: "{{ .vars.apiID }}"
+          - select: >-
+              {parent: (changes[?resource_type=='api_document' &&
+                                fields.slug=='standalone-document'] | [0]),
+               child_change: (changes[?resource_type=='api_document' &&
+                                      ends_with(fields.slug, '/standalone-child-document')] | [0].id)}
+            expect:
+              fields:
+                "contains(parent.depends_on, child_change)": true
       - name: 001-sync-remove-standalone-children
         run: ["sync", "-f", "{{ .workdir }}/apis.yaml", "--auto-approve"]
         assertions:
@@ -785,6 +813,7 @@ steps:
                 "[?title=='New Document'] | [0].status": unpublished
                 "[?title=='Grandchild Document'] | [0].parent_document_id": "{{ .vars.childDocID }}"
                 "length([?slug=='standalone-document'])": 0
+                "length([?slug=='standalone-child-document'])": 0
       - name: 004-plan-sync-pruned-noop
         outputFormat: disable
         run: ["plan", "-f", "{{ .workdir }}/apis.yaml", "--mode", "sync"]
@@ -865,11 +894,100 @@ steps:
               fields:
                 total_changes: 0
 
+  - name: 003b1-sync-remove-document-hierarchy
+    inputOverlayDirs:
+      - overlays/002-update
+    inputOverlayOpsFiles:
+      - overlays/006-remove-document-hierarchy/ops.yaml
+    commands:
+      - name: 000-plan-delete-document-hierarchy
+        outputFormat: disable
+        stdoutFile: "{{ .workdir }}/plan-remove-documents.json"
+        run: [plan, -f, "{{ .workdir }}/apis.yaml", --mode, sync]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 4
+                by_action.DELETE: 4
+          - select: "changes[?resource_type=='api_document' && action=='DELETE']"
+            expect:
+              fields:
+                "length(@)": 4
+                "length([?fields.slug=='root-document'])": 1
+                "length([?ends_with(fields.slug, '/child-document')])": 1
+                "length([?ends_with(fields.slug, '/grandchild-document')])": 1
+          - select: >-
+              {root: (changes[?fields.slug=='root-document'] | [0]),
+               child: (changes[?ends_with(fields.slug, '/child-document')] | [0]),
+               grandchild: (changes[?ends_with(fields.slug, '/grandchild-document')] | [0])}
+            expect:
+              fields:
+                "contains(root.depends_on, child.id)": true
+                "contains(child.depends_on, grandchild.id)": true
+      - name: 001-sync-delete-document-hierarchy
+        run: [sync, --plan, "{{ .workdir }}/plan-remove-documents.json", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                failed: 0
+                status: success
+      - name: 002-get-documents-empty
+        run: [get, api, documents, --api-name, API Nested]
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 0
+      - name: 003-get-api-preserved
+        run: [get, apis]
+        assertions:
+          - select: "[?name=='API Nested'] | [0]"
+            expect:
+              fields:
+                id: "{{ .vars.apiID }}"
+                name: API Nested
+      - name: 004-get-versions-preserved
+        run: [get, api, versions, --api-name, API Nested]
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 2
+                "[?version=='1.0.0'] | [0].id": "{{ .vars.v1VersionID }}"
+                "[?version=='2.0.0'] | [0].id": "{{ .vars.v2VersionID }}"
+      - name: 005-get-publications-preserved
+        run: [get, api, publications, --api-name, API Nested]
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 2
+                "length([?portal_id=='{{ .vars.primaryPortalID }}'])": 1
+                "length([?portal_id=='{{ .vars.secondaryPortalID }}'])": 1
+      - name: 006-get-implementation-preserved
+        run: [get, api, implementations, --api-name, API Nested]
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 1
+                "[0].id": "{{ .vars.implID }}"
+                "[0].api_id": "{{ .vars.apiID }}"
+                "[0].service.control_plane_id": "{{ .vars.controlPlaneID }}"
+                "[0].service.id": "{{ .vars.gatewayServiceID }}"
+      - name: 007-plan-pruned-hierarchy-no-op
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/apis.yaml", --mode, sync]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
   - name: 003c-sync-delete-secondary-publication
     inputOverlayDirs:
       - overlays/002-update
     inputOverlayOpsFiles:
       - overlays/003-sync-delete-publication/ops.yaml
+      - overlays/006-remove-document-hierarchy/ops.yaml
     commands:
       - name: 000-sync-delete-publication
         run: [sync, -f, "{{ .workdir }}/apis.yaml", --auto-approve]
@@ -925,6 +1043,7 @@ steps:
     inputOverlayOpsFiles:
       - overlays/003-sync-delete-publication/ops.yaml
       - overlays/003-sync-delete-v1/ops.yaml
+      - overlays/006-remove-document-hierarchy/ops.yaml
     commands:
       - name: 000-sync-delete-v1
         run:

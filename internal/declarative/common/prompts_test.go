@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/kong/kongctl/internal/declarative/planner"
+	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -380,6 +381,23 @@ func TestDisplayPlanSummaryRedactsOpaqueConfig(t *testing.T) {
 	assert.NotContains(t, out.String(), "remote-test-value")
 	assert.NotContains(t, out.String(), "literal-test-value")
 	assert.Contains(t, out.String(), "[REDACTED]")
+}
+
+func TestDisplayDependencies_WithDocumentDeleteMonikers(t *testing.T) {
+	child := planner.PlannedChange{
+		ID:           "child-delete",
+		ResourceType: string(resources.ResourceTypeAPIDocument),
+		ResourceRef:  resources.UnknownReferenceID,
+		Action:       planner.ActionDelete,
+		ResourceMonikers: map[string]string{
+			"slug":       "root-document/child-document",
+			"parent_api": "api-nested",
+		},
+	}
+	parent := planner.PlannedChange{DependsOn: []string{child.ID}}
+	var out bytes.Buffer
+	displayDependencies(&out, parent, []planner.PlannedChange{child}, "")
+	assert.Equal(t, "depends on: api_document:document 'root-document/child-document' in api:api-nested\n", out.String())
 }
 
 func TestDisplayPlanSummary_WithResourceMonikers(t *testing.T) {
