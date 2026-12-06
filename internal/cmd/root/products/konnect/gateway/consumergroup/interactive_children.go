@@ -186,7 +186,13 @@ func loadConsumerGroupConsumers(_ context.Context, helper cmd.Helper, parent any
 			if index < 0 || index >= len(consumers) {
 				return nil
 			}
-			return &consumers[index]
+			consumerID := ""
+			if consumers[index].ID != nil {
+				consumerID = *consumers[index].ID
+			}
+			return &gatewaycommon.ConsumerContext{
+				ControlPlaneID: ctx.ControlPlaneID, Workspace: ctx.Workspace, ConsumerID: consumerID,
+			}
 		},
 	}, nil
 }

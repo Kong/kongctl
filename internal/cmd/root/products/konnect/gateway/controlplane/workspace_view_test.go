@@ -85,14 +85,21 @@ func TestControlPlaneWorkspaceDiscoveryIsCachedAndErrorsAreVisible(t *testing.T)
 			}
 			view := buildWorkspaceAwareControlPlaneView(helper, []kkComps.ControlPlane{{ID: "cp", Name: "production"}})
 			first, err := view.RowLoader(0)
-			if denied {
-				require.Error(t, err)
-				require.Empty(t, first.ParentType)
-				require.Equal(t, 1, calls)
-				return
-			}
 			require.NoError(t, err)
-			require.Equal(t, kkCommon.ViewParentWorkspaceControlPlane, first.ParentType)
+			require.Equal(t, tableview.ChildViewModeDetail, first.Mode)
+			if denied {
+				require.Equal(t, kkCommon.ViewParentControlPlane, first.ParentType)
+				require.Contains(t, first.DetailRenderer(0), "name: production")
+				require.Contains(t, first.DetailRenderer(0), "workspace: default")
+				require.Contains(t, first.DetailRenderer(0), "workspaces: discovery failed:")
+				require.Contains(t, first.DetailRenderer(0), "denied")
+				scope, scopeErr := gatewaycommon.ControlPlaneScopeFromParent(first.DetailContext(0))
+				require.NoError(t, scopeErr)
+				require.Equal(t, "cp", scope.ControlPlaneID)
+				require.Equal(t, "default", scope.Workspace)
+			} else {
+				require.Equal(t, kkCommon.ViewParentWorkspaceControlPlane, first.ParentType)
+			}
 			_, err = view.RowLoader(0)
 			require.NoError(t, err)
 			require.Equal(t, 1, calls)

@@ -29,8 +29,10 @@ inventory for that control-plane list. If only `default` exists, browsing
 remains unchanged. Otherwise, open `workspaces` and select a workspace before
 browsing its entities. The workspace remains in the navigation trail when
 opening service routes/plugins, route plugins, consumer plugins, group
-consumers/plugins, and upstream targets. Discovery errors are reported rather
-than interpreted as a default-only inventory.
+consumers/plugins, and upstream targets. If discovery fails, the control-plane
+detail remains accessible. Its `workspaces` field reports the error, and entity
+browsing is explicitly labeled
+`default`; the failed discovery is not presented as a complete inventory.
 
 ## Declarative service references
 

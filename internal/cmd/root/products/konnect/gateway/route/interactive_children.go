@@ -179,7 +179,13 @@ func loadServiceRoutes(_ context.Context, helper cmd.Helper, parent any) (tablev
 			if index < 0 || index >= len(routes) {
 				return nil
 			}
-			return &routes[index]
+			routeID := ""
+			if routes[index].RouteJSON != nil && routes[index].RouteJSON.ID != nil {
+				routeID = *routes[index].RouteJSON.ID
+			}
+			return &gatewaycommon.RouteContext{
+				ControlPlaneID: ctx.ControlPlaneID, Workspace: ctx.Workspace, RouteID: routeID,
+			}
 		},
 	}, nil
 }

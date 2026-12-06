@@ -20,40 +20,58 @@ func init() {
 
 func buildWorkspaceAwareControlPlaneView(helper cmd.Helper, planes []kkComps.ControlPlane) tableview.ChildView {
 	view := buildControlPlaneChildView(planes)
-	cache := make(map[string][]kkComps.Workspace)
+	cache := make(map[string]tableview.ChildView)
 	view.RowLoader = func(index int) (tableview.ChildView, error) {
 		if index < 0 || index >= len(planes) {
 			return tableview.ChildView{}, fmt.Errorf("invalid control plane selection")
 		}
 		cp := planes[index]
-		workspaces, found := cache[cp.ID]
-		if !found {
-			cfg, err := helper.GetConfig()
-			if err != nil {
-				return tableview.ChildView{}, err
-			}
-			logger, err := helper.GetLogger()
-			if err != nil {
-				return tableview.ChildView{}, err
-			}
-			sdk, err := helper.GetKonnectSDK(cfg, logger)
-			if err != nil {
-				return tableview.ChildView{}, err
-			}
-			client, ok := sdk.(*helpers.KonnectSDK)
-			if !ok || client.SDK == nil {
-				return tableview.ChildView{}, fmt.Errorf("konnect SDK is not available")
-			}
-			workspaces, err = helpers.GetAllGatewayWorkspaces(helper.GetContext(), client.SDK.Workspaces, cp.ID,
-				int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath)))
-			if err != nil {
-				return tableview.ChildView{}, err
-			}
-			cache[cp.ID] = workspaces
+		if details, found := cache[cp.ID]; found {
+			return details, nil
 		}
-		return controlPlaneWorkspaceDetail(cp, workspaces), nil
+		workspaces, err := discoverControlPlaneWorkspaces(helper, cp.ID)
+		var details tableview.ChildView
+		if err != nil {
+			details = tableview.ChildView{
+				Title: cp.Name, Mode: tableview.ChildViewModeDetail, ParentType: kkCommon.ViewParentControlPlane,
+				DetailContext: func(int) any { return &cp },
+				DetailRenderer: func(int) string {
+					return fmt.Sprintf(
+						"%s\nworkspace: default\n%s: discovery failed: %s\n",
+						controlPlaneDetailView(&cp),
+						kkCommon.ViewFieldWorkspaces,
+						err,
+					)
+				},
+			}
+		} else {
+			details = controlPlaneWorkspaceDetail(cp, workspaces)
+		}
+		cache[cp.ID] = details
+		return details, nil
 	}
 	return view
+}
+
+func discoverControlPlaneWorkspaces(helper cmd.Helper, cpID string) ([]kkComps.Workspace, error) {
+	cfg, err := helper.GetConfig()
+	if err != nil {
+		return nil, err
+	}
+	logger, err := helper.GetLogger()
+	if err != nil {
+		return nil, err
+	}
+	sdk, err := helper.GetKonnectSDK(cfg, logger)
+	if err != nil {
+		return nil, err
+	}
+	client, ok := sdk.(*helpers.KonnectSDK)
+	if !ok || client.SDK == nil {
+		return nil, fmt.Errorf("konnect SDK is not available")
+	}
+	return helpers.GetAllGatewayWorkspaces(helper.GetContext(), client.SDK.Workspaces, cpID,
+		int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath)))
 }
 
 func controlPlaneWorkspaceDetail(cp kkComps.ControlPlane, workspaces []kkComps.Workspace) tableview.ChildView {
