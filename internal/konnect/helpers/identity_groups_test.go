@@ -178,8 +178,13 @@ func TestIdentityGroupCollectionsRejectIncompleteOrAmbiguousResults(t *testing.T
 				var err error
 				var empty bool
 				if membership {
-					values, listErr := helpers.ListIdentityGroupMemberships(t.Context(), sdk.GetIdentityGroupMembershipsReader(),
-						identityDirectory, identityGroupOne, 1)
+					values, listErr := helpers.ListIdentityGroupMemberships(
+						t.Context(),
+						sdk.GetIdentityGroupMembershipsReader(),
+						identityDirectory,
+						identityGroupOne,
+						1,
+					)
 					err, count, empty = listErr, len(values), values == nil
 				} else {
 					values, listErr := helpers.ListIdentityGroups(t.Context(), sdk.GetIdentityGroupsReader(), identityDirectory, 1)

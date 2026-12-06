@@ -848,8 +848,18 @@ func aiGatewayMCPACLsExplainNode() *ExplainNode {
 	node := explainObject(
 		explainField("allow", explainArrayOf(explainStringNode("consumer-group")), false, false),
 		explainField("deny", explainArrayOf(explainStringNode("consumer-group")), false, false),
-		explainField("allow_when", explainArrayOf(explainStringNode("http.headers.x_end_user_id != null")), false, false),
-		explainField("deny_when", explainArrayOf(explainStringNode("http.headers.x_end_user_id == null")), false, false),
+		explainField(
+			"allow_when",
+			explainArrayOf(explainStringNode("http.headers.x_end_user_id != null")),
+			false,
+			false,
+		),
+		explainField(
+			"deny_when",
+			explainArrayOf(explainStringNode("http.headers.x_end_user_id == null")),
+			false,
+			false,
+		),
 	)
 	node.Description = "Configure allow, deny, allow_when, or deny_when, including combinations."
 	return node

@@ -116,8 +116,17 @@ func (p *Planner) planAIGatewayConsumerChanges(
 				) && (len(credentials) > 0 || plan.Metadata.Mode == PlanModeSync) {
 					return p.planAIGatewayConsumerCredentialChanges(
 						ctx,
-						resources.GetNamespace(desiredConsumer.Kongctl), gatewayRef, gatewayID, desiredConsumer.Ref, desiredConsumer.Name,
-						consumerID, fullConsumer, credentials, plan,
+						resources.GetNamespace(
+							desiredConsumer.Kongctl,
+						),
+						gatewayRef,
+						gatewayID,
+						desiredConsumer.Ref,
+						desiredConsumer.Name,
+						consumerID,
+						fullConsumer,
+						credentials,
+						plan,
 					)
 				}
 				return nil

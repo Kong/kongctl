@@ -26,7 +26,11 @@ func applyAICostScaffold(subject *ExplainSubject, collection string) error {
 		return err
 	}
 	cost, _ := root.property("cost_management")
-	subject.ScaffoldSteps = []ExplainScaffoldStep{{Name: "ai"}, {Name: "cost_management"}, {Name: collection, Array: true}}
+	subject.ScaffoldSteps = []ExplainScaffoldStep{
+		{Name: "ai"},
+		{Name: "cost_management"},
+		{Name: collection, Array: true},
+	}
 	subject.ScaffoldTrail = []ExplainScaffoldNode{
 		{Step: subject.ScaffoldSteps[0], Node: root},
 		{Step: subject.ScaffoldSteps[1], Node: cost.Node},

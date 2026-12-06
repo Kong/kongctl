@@ -60,7 +60,12 @@ func pruneAIGatewayVaultDefaultsMissingFromPeer(payload, peer map[string]any) {
 	case "hcv":
 		emptyStringDefaults = []string{"namespace"}
 		if config["auth_method"] == "aws_iam" {
-			emptyStringDefaults = append(emptyStringDefaults, "assume_role_arn", "sts_endpoint_url", "role_session_name")
+			emptyStringDefaults = append(
+				emptyStringDefaults,
+				"assume_role_arn",
+				"sts_endpoint_url",
+				"role_session_name",
+			)
 		}
 	}
 	for _, key := range emptyStringDefaults {
@@ -78,7 +83,12 @@ func normalizeAIGatewayPolicyPayloadsForComparison(
 	desiredPolicyPayload := normalizeAIGatewayJSONMap(desiredPayload)
 	currentCompare, desiredCompare := normalizeAIGatewayPayloadsForComparison(currentPayload, desiredPayload)
 
-	projectAIGatewayPolicyConfigForComparison(currentCompare, desiredCompare, currentPolicyPayload, desiredPolicyPayload)
+	projectAIGatewayPolicyConfigForComparison(
+		currentCompare,
+		desiredCompare,
+		currentPolicyPayload,
+		desiredPolicyPayload,
+	)
 	pruneEmptyContainersMissingFromPeer(currentCompare, desiredCompare)
 	pruneEmptyContainersMissingFromPeer(desiredCompare, currentCompare)
 

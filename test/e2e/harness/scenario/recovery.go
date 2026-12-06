@@ -138,7 +138,9 @@ func RunWithRecovery(t *testing.T, path string, beta BetaMode, mode RecoveryMode
 	r.Scenario = filepath.ToSlash(path)
 	cli, err := harness.NewCLIT(t)
 	if err != nil {
-		return maturity, &RecoveryBlockedError{Cause: errors.Join(fmt.Errorf("initialize recovery report: %w", err), runErr)}
+		return maturity, &RecoveryBlockedError{
+			Cause: errors.Join(fmt.Errorf("initialize recovery report: %w", err), runErr),
+		}
 	}
 	data, err := json.MarshalIndent(r, "", "  ")
 	if err == nil {

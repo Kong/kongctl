@@ -232,7 +232,10 @@ func validatePullAuditLogsOptions(
 	}
 	if options.EventType != "" && !slices.Contains([]string{"authentication", "authorization", "gateway_access"},
 		options.EventType) {
-		return fmt.Errorf("invalid --type %q: must be authentication, authorization, or gateway_access", options.EventType)
+		return fmt.Errorf(
+			"invalid --type %q: must be authentication, authorization, or gateway_access",
+			options.EventType,
+		)
 	}
 	if options.Follow {
 		if strings.TrimSpace(options.EndTime) != "" {
@@ -742,7 +745,12 @@ func runAuditLogFollow(
 			if !isRetryableAuditLogError(err) {
 				return cmd.PrepareExecutionError("failed to follow audit logs", err, helper.GetCmd())
 			}
-			_, _ = fmt.Fprintf(helper.GetStreams().ErrOut, "audit-log polling failed; retrying in %s: %v\n", backoff, err)
+			_, _ = fmt.Fprintf(
+				helper.GetStreams().ErrOut,
+				"audit-log polling failed; retrying in %s: %v\n",
+				backoff,
+				err,
+			)
 			if !waitForAuditLogPoll(helper.GetContext(), backoff) {
 				return nil
 			}

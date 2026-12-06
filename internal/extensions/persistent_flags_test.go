@@ -201,7 +201,10 @@ func TestPersistentFlagsHelpAndIsolation(t *testing.T) {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			root := testRootCommand()
 			root.TraverseChildren = true
-			require.NoError(t, RegisterCommands(root, NewStore(t.TempDir()), []Extension{mustExtension(t, persistentManifest)}))
+			require.NoError(
+				t,
+				RegisterCommands(root, NewStore(t.TempDir()), []Extension{mustExtension(t, persistentManifest)}),
+			)
 			var out bytes.Buffer
 			root.SetOut(&out)
 			ctx := context.WithValue(t.Context(), config.ConfigKey, newTestHook())

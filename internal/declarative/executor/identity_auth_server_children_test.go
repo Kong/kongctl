@@ -55,7 +55,8 @@ identity:
 		require.NoError(t, os.WriteFile(file, []byte(input), 0o600))
 		rs, err := loader.New().LoadFile(file)
 		require.NoError(t, err)
-		plan, err := planner.NewPlanner(client, slog.Default()).GeneratePlan(t.Context(), rs, planner.Options{Mode: mode})
+		plan, err := planner.NewPlanner(client, slog.Default()).
+			GeneratePlan(t.Context(), rs, planner.Options{Mode: mode})
 		require.NoError(t, err)
 		encoded, err := json.Marshal(plan)
 		require.NoError(t, err)

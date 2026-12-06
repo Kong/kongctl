@@ -77,7 +77,12 @@ func TestRelationshipReferenceValidationPreservesForwardReferences(t *testing.T)
 	require.False(t, changed)
 	require.Equal(t, "__REF__:auth#id", *rs.Portals[0].DefaultApplicationAuthStrategyID)
 	changes := []PlannedChange{
-		{ID: "create-auth", ResourceType: ResourceTypeApplicationAuthStrategy, ResourceRef: "auth", Action: ActionCreate},
+		{
+			ID:           "create-auth",
+			ResourceType: ResourceTypeApplicationAuthStrategy,
+			ResourceRef:  "auth",
+			Action:       ActionCreate,
+		},
 		{
 			ID: "create-portal", ResourceType: ResourceTypePortal, ResourceRef: "portal", Action: ActionCreate,
 			Fields: map[string]any{FieldDefaultApplicationStrategyID: *rs.Portals[0].DefaultApplicationAuthStrategyID},
@@ -135,14 +140,19 @@ func TestPayloadReferencesToUnchangedTargets(t *testing.T) {
 				AIGatewayPolicies:  []resources.AIGatewayPolicyResource{policy},
 				AIGatewayModels:    []resources.AIGatewayModelResource{model},
 				DCRProviders: []resources.DCRProviderResource{{
-					BaseResource: resources.BaseResource{Ref: "dcr", Kongctl: &resources.KongctlMeta{Namespace: new("default")}},
-					Name:         "dcr-provider", ProviderType: "http", Issuer: "https://example.com",
+					BaseResource: resources.BaseResource{
+						Ref:     "dcr",
+						Kongctl: &resources.KongctlMeta{Namespace: new("default")},
+					},
+					Name: "dcr-provider", ProviderType: "http", Issuer: "https://example.com",
 				}},
 			}
 			client := state.NewClient(state.ClientConfig{
-				AIGatewayAPI:          &testAIGatewayAPI{gateways: []kkComps.AIGateway{testAIGateway()}},
-				AIGatewayProvidersAPI: &nameIdentityProviderAPI{children: []kkComps.AIGatewayModelProvider{remoteProvider}},
-				AIGatewayPoliciesAPI:  &testAIGatewayPolicyAPI{policies: []kkComps.AIGatewayPolicy{remotePolicy}},
+				AIGatewayAPI: &testAIGatewayAPI{gateways: []kkComps.AIGateway{testAIGateway()}},
+				AIGatewayProvidersAPI: &nameIdentityProviderAPI{
+					children: []kkComps.AIGatewayModelProvider{remoteProvider},
+				},
+				AIGatewayPoliciesAPI: &testAIGatewayPolicyAPI{policies: []kkComps.AIGatewayPolicy{remotePolicy}},
 				AIGatewayModelAPI: &providerOrderModelAPI{
 					testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{remoteModel}},
 				},
@@ -267,7 +277,9 @@ func TestPayloadLookupRemoteParentFailures(t *testing.T) {
 				calls = append(calls, "parent")
 				candidates := make([]state.ControlPlane, tc.parents)
 				for i := range candidates {
-					candidates[i] = state.ControlPlane{ControlPlane: kkComps.ControlPlane{Name: "sensitive-parent", ID: "cp-id"}}
+					candidates[i] = state.ControlPlane{
+						ControlPlane: kkComps.ControlPlane{Name: "sensitive-parent", ID: "cp-id"},
+					}
 				}
 				return matchExternalCandidates(req, candidates, func(c state.ControlPlane) string { return c.ID })
 			}

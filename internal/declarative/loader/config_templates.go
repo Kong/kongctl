@@ -274,7 +274,13 @@ func (r *configTemplateRegistry) expandNode(node *yaml.Node, sourcePath string, 
 			local.Content = append(local.Content[:keyIndex], local.Content[keyIndex+2:]...)
 			merged, err := mergeTemplateMappings(base, local)
 			if err != nil {
-				return nodeError(node, sourcePath, "failed to merge template at %s: %v", declarativeTemplatePath(path), err)
+				return nodeError(
+					node,
+					sourcePath,
+					"failed to merge template at %s: %v",
+					declarativeTemplatePath(path),
+					err,
+				)
 			}
 			*node = *merged
 		}

@@ -38,7 +38,9 @@ func TestAIGatewayModelsDefaultPageSizeAndEmptyCollection(t *testing.T) {
 		require.Equal(t, 1, calls)
 		require.Equal(t, int64(common.DefaultRequestPageSize), *request.PageSize)
 		require.Nil(t, request.PageAfter)
-		return &kkOps.ListAiGatewayModelsResponse{ListAIGatewayModelsResponse: &kkComps.ListAIGatewayModelsResponse{}}, nil
+		return &kkOps.ListAiGatewayModelsResponse{
+			ListAIGatewayModelsResponse: &kkComps.ListAIGatewayModelsResponse{},
+		}, nil
 	}}
 	models, err := listAIGatewayModels(cmd.BuildHelper(command, nil), api, "gateway")
 	require.NoError(t, err)
@@ -63,26 +65,30 @@ func TestAIGatewayModelsRejectIncompletePagination(t *testing.T) {
 			command := &cobra.Command{Use: "view"}
 			command.SetContext(context.WithValue(t.Context(), config.ConfigKey, aiGatewayTestConfig{}))
 			calls := 0
-			api := paginatedModelAPI{list: func(_ kkOps.ListAiGatewayModelsRequest) (*kkOps.ListAiGatewayModelsResponse, error) {
-				calls++
-				require.LessOrEqual(t, calls, len(tc.next)+1)
-				if calls > len(tc.next) {
-					switch tc.failure {
-					case "nil":
-						return nil, nil
-					case "body":
-						return &kkOps.ListAiGatewayModelsResponse{}, nil
-					default:
-						return nil, errors.New("page unavailable")
+			api := paginatedModelAPI{
+				list: func(_ kkOps.ListAiGatewayModelsRequest) (*kkOps.ListAiGatewayModelsResponse, error) {
+					calls++
+					require.LessOrEqual(t, calls, len(tc.next)+1)
+					if calls > len(tc.next) {
+						switch tc.failure {
+						case "nil":
+							return nil, nil
+						case "body":
+							return &kkOps.ListAiGatewayModelsResponse{}, nil
+						default:
+							return nil, errors.New("page unavailable")
+						}
 					}
-				}
-				return &kkOps.ListAiGatewayModelsResponse{ListAIGatewayModelsResponse: &kkComps.ListAIGatewayModelsResponse{
-					Data: []kkComps.AIGatewayModel{kkComps.CreateAIGatewayModelModel(
-						kkComps.AIGatewayModelAIGatewayModelModel{ID: "model"},
-					)},
-					Meta: kkComps.CursorMeta{Page: kkComps.CursorMetaPage{Next: &tc.next[calls-1]}},
-				}}, nil
-			}}
+					return &kkOps.ListAiGatewayModelsResponse{
+						ListAIGatewayModelsResponse: &kkComps.ListAIGatewayModelsResponse{
+							Data: []kkComps.AIGatewayModel{kkComps.CreateAIGatewayModelModel(
+								kkComps.AIGatewayModelAIGatewayModelModel{ID: "model"},
+							)},
+							Meta: kkComps.CursorMeta{Page: kkComps.CursorMetaPage{Next: &tc.next[calls-1]}},
+						},
+					}, nil
+				},
+			}
 			models, err := listAIGatewayModels(cmd.BuildHelper(command, nil), api, "gateway")
 			require.ErrorContains(t, err, tc.want)
 			require.Nil(t, models, "a failed later page must not appear to be a complete collection")

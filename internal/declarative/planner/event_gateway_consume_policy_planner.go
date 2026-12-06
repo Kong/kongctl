@@ -86,7 +86,12 @@ func (p *Planner) planConsumePolicyChangesForExistingVirtualCluster(
 	)
 
 	if len(desired) > 0 {
-		currentPolicies, err = p.client.OrderEventGatewayConsumePolicies(ctx, gatewayID, virtualClusterID, currentPolicies)
+		currentPolicies, err = p.client.OrderEventGatewayConsumePolicies(
+			ctx,
+			gatewayID,
+			virtualClusterID,
+			currentPolicies,
+		)
 		if err != nil {
 			return err
 		}

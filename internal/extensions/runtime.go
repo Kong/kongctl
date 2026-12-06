@@ -131,7 +131,8 @@ func (s Store) Dispatch(
 		}
 		matched := false
 		for _, candidate := range latest.CommandPaths {
-			if candidate.ID == contribution.ID && slices.Equal(CommandPathNames(candidate), CommandPathNames(contribution)) {
+			if candidate.ID == contribution.ID &&
+				slices.Equal(CommandPathNames(candidate), CommandPathNames(contribution)) {
 				contribution = candidate
 				matched = true
 				break

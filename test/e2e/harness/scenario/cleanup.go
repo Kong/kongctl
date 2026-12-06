@@ -39,7 +39,8 @@ func registerResourceCleanup(t *testing.T, cli *harness.CLI, specs []CleanupReso
 	seenVars, seenEnv := map[string]bool{}, map[string]bool{}
 	sharedDefault := false
 	for _, spec := range specs {
-		if spec.UseDefaultDirectory && resources.ResourceType(spec.Resource) != resources.ResourceTypeIdentityDirectory {
+		if spec.UseDefaultDirectory &&
+			resources.ResourceType(spec.Resource) != resources.ResourceTypeIdentityDirectory {
 			return fmt.Errorf("useDefaultDirectory cleanup requires an identity directory")
 		}
 		if spec.DefaultDirectoryNamespace != "" && !spec.UseDefaultDirectory {

@@ -34,7 +34,10 @@ func TestDashboardRootLifecycleIdentityAndSync(t *testing.T) {
 			desired.Definition = kkComps.Dashboard{}
 			p.resources = &resources.ResourceSet{Dashboards: []resources.DashboardResource{desired}}
 			plan := NewPlan(CurrentPlanVersion, "test", PlanModeSync)
-			require.NoError(t, p.planDashboardChanges(t.Context(), NewConfig("analytics"), p.resources.Dashboards, plan))
+			require.NoError(
+				t,
+				p.planDashboardChanges(t.Context(), NewConfig("analytics"), p.resources.Dashboards, plan),
+			)
 			require.NotEmpty(t, plan.Changes)
 			if tt.matchedID == "" {
 				require.Equal(t, ActionCreate, plan.Changes[0].Action)
@@ -120,7 +123,9 @@ func TestDashboardRootLifecycleProtectionTransitions(t *testing.T) {
 		{"remove protection with rename is blocked", true, false, true, true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			p := newDashboardTestPlanner([]kkComps.DashboardResponse{dashboardRootObserved("id", "original", tt.oldProtected)})
+			p := newDashboardTestPlanner(
+				[]kkComps.DashboardResponse{dashboardRootObserved("id", "original", tt.oldProtected)},
+			)
 			desired := newDashboardResource("ref", "original")
 			desired.SetKonnectID("id")
 			desired.Kongctl.Protected = new(tt.protect)
@@ -128,7 +133,12 @@ func TestDashboardRootLifecycleProtectionTransitions(t *testing.T) {
 				desired.Name = "renamed"
 			}
 			plan := NewPlan(CurrentPlanVersion, "test", PlanModeSync)
-			err := p.planDashboardChanges(t.Context(), NewConfig("analytics"), []resources.DashboardResource{desired}, plan)
+			err := p.planDashboardChanges(
+				t.Context(),
+				NewConfig("analytics"),
+				[]resources.DashboardResource{desired},
+				plan,
+			)
 			if tt.blocked {
 				require.ErrorContains(t, err, `dashboard "renamed" is protected and cannot be updated`)
 				require.Empty(t, plan.Changes, "a blocked update still retains the matched observation")

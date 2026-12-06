@@ -51,7 +51,9 @@ func TestAPIChildTraversalOrderAndContext(t *testing.T) {
 						parent.Versions, parent.Publications, parent.Implementations, parent.Documents = nil, nil, nil, nil
 					}
 					p.resources.APIs = []resources.APIResource{parent}
-					err = NewAPIPlanner(NewBasePlanner(p)).PlanChanges(t.Context(), NewConfig(resources.NamespaceExternal), plan)
+					err = NewAPIPlanner(
+						NewBasePlanner(p),
+					).PlanChanges(t.Context(), NewConfig(resources.NamespaceExternal), plan)
 				}
 				wantReads := kinds
 				wantKinds := append(append([]string{}, kinds...), ResourceTypeAPIDocument)

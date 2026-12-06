@@ -295,7 +295,11 @@ func TestDumpDefaultInventory(t *testing.T) {
 		require.NoError(t, os.WriteFile(goldenPath, actual, 0o600))
 	}
 	expected, err := os.ReadFile(goldenPath)
-	require.NoError(t, err, "run UPDATE_GOLDEN=1 go test ./internal/declarative/resources -run TestDumpDefaultInventory")
+	require.NoError(
+		t,
+		err,
+		"run UPDATE_GOLDEN=1 go test ./internal/declarative/resources -run TestDumpDefaultInventory",
+	)
 	require.Equal(t, string(expected), string(actual),
 		"SDK defaults changed; review the diff, update rules if needed, then regenerate the golden inventory")
 }
@@ -361,8 +365,14 @@ func renderDumpDefaultInventory(t *testing.T) ([]byte, error) {
 				resource.Overrides = append(resource.Overrides, entry)
 			}
 		}
-		slices.SortFunc(resource.Overrides, func(a, b dumpDefaultInventoryRule) int { return cmp.Compare(a.Path, b.Path) })
-		slices.SortFunc(resource.Exclusions, func(a, b dumpDefaultInventoryRule) int { return cmp.Compare(a.Path, b.Path) })
+		slices.SortFunc(
+			resource.Overrides,
+			func(a, b dumpDefaultInventoryRule) int { return cmp.Compare(a.Path, b.Path) },
+		)
+		slices.SortFunc(
+			resource.Exclusions,
+			func(a, b dumpDefaultInventoryRule) int { return cmp.Compare(a.Path, b.Path) },
+		)
 		inventory.Resources = append(inventory.Resources, resource)
 	}
 

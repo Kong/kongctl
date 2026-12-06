@@ -31,6 +31,7 @@ The CLI ships with:
   - [Authentication Options](#authentication-options)
   - [Color Themes](#color-themes)
 - [Command Structure](#command-structure)
+- [Development formatting](#development-formatting)
 - [Support](#support)
 - [Security](#security)
 
@@ -492,6 +493,22 @@ Examples:
 - `kongctl get konnect apis` - List all APIs in Konnect (using full product name)
 - `kongctl get api users-api` - Get specific API details
 - `kongctl delete -f api.yaml` - Delete resources declared in a file
+
+## Development formatting
+
+Run `make format` (or `make fmt`) before submitting changes. Formatter versions
+are pinned in `.tool-versions`: gofumpt v0.12.0 and golines v0.13.0, with a
+120-character line limit. When updating the pins, update this documentation
+and commit any resulting formatting cleanup separately.
+
+The Makefile installs the pinned tools into `.cache/formatters/` on first use;
+it requires Go and access to download their modules. It uses these binaries
+for both formatting passes, including golines' gofumpt subprocess, regardless
+of the versions on `PATH`. CI runs `make format` and `git diff --exit-code`
+before linting to reject formatting drift. Golines receives tracked Go files
+explicitly so linked Git worktrees and regular checkouts format the same
+files. Run `make test-format` to check this behavior with both checkout types.
+Tag realignment is disabled because it can exceed the 120-character lint limit.
 
 ## Support
 

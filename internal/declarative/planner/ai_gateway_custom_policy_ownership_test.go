@@ -214,8 +214,16 @@ func TestCustomPolicyReplacementOrdersForeignInstancesAcrossAliases(t *testing.T
 				require.NoError(t, json.Unmarshal(encoded, &saved))
 				result, err := NewDependencyResolver().ResolveDependenciesWithGroups(saved.Changes)
 				require.NoError(t, err)
-				require.Less(t, indexOf(result.ExecutionOrder, "new-definition"), indexOf(result.ExecutionOrder, "detach-instance"))
-				require.Less(t, indexOf(result.ExecutionOrder, "detach-instance"), indexOf(result.ExecutionOrder, "delete-old"))
+				require.Less(
+					t,
+					indexOf(result.ExecutionOrder, "new-definition"),
+					indexOf(result.ExecutionOrder, "detach-instance"),
+				)
+				require.Less(
+					t,
+					indexOf(result.ExecutionOrder, "detach-instance"),
+					indexOf(result.ExecutionOrder, "delete-old"),
+				)
 			})
 		}
 	}

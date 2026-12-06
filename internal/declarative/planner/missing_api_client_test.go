@@ -82,9 +82,23 @@ func TestMissingPortalChildAPIClientPreservesDeclaredResourceErrors(t *testing.T
 					var err error
 					switch resourceType {
 					case ResourceTypePortalTeam:
-						err = p.planPortalTeamsChanges(t.Context(), DefaultNamespace, "portal-id", "portal", teams, plan)
+						err = p.planPortalTeamsChanges(
+							t.Context(),
+							DefaultNamespace,
+							"portal-id",
+							"portal",
+							teams,
+							plan,
+						)
 					case ResourceTypePortalTeamRole:
-						err = p.planPortalTeamRolesChanges(t.Context(), DefaultNamespace, "portal-id", "portal", "Portal", plan)
+						err = p.planPortalTeamRolesChanges(
+							t.Context(),
+							DefaultNamespace,
+							"portal-id",
+							"portal",
+							"Portal",
+							plan,
+						)
 					case ResourceTypePortalEmailTemplate:
 						err = p.planPortalEmailTemplatesChanges(
 							t.Context(), DefaultNamespace, "portal-id", "portal", "Portal", templates, plan,

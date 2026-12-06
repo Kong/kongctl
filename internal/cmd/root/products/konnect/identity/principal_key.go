@@ -94,7 +94,13 @@ func runIdentityAPIKey(command *cobra.Command, args []string, verb verbs.VerbVal
 	if verb == verbs.Get || verb == verbs.List {
 		if group {
 			if len(args) == 1 {
-				value, err = helpers.GetIdentityGroupAPIKey(ctx, sdk.GetIdentityGroupKeysAPI(), directory, parentID, args[0])
+				value, err = helpers.GetIdentityGroupAPIKey(
+					ctx,
+					sdk.GetIdentityGroupKeysAPI(),
+					directory,
+					parentID,
+					args[0],
+				)
 			} else {
 				values, err = helpers.ListIdentityGroupAPIKeys(ctx, sdk.GetIdentityGroupKeysAPI(), directory, parentID, pageSize)
 			}

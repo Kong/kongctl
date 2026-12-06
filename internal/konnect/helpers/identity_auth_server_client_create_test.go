@@ -63,7 +63,12 @@ func TestInitialClientSecretCapturedWithoutPublishingOrRetrying(t *testing.T) {
 				kk.WithServerURL("https://probe.invalid"),
 				kk.WithRetryConfig(retry.Config{
 					Strategy: "backoff",
-					Backoff:  &retry.BackoffStrategy{InitialInterval: 1, MaxInterval: 2, Exponent: 1, MaxElapsedTime: 10},
+					Backoff: &retry.BackoffStrategy{
+						InitialInterval: 1,
+						MaxInterval:     2,
+						Exponent:        1,
+						MaxElapsedTime:  10,
+					},
 				}),
 			)
 			value, err := helpers.CreateAndCaptureIdentityAuthServerClient(

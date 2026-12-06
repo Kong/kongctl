@@ -88,7 +88,10 @@ func TestConsumeCreatesSerializeOnlySiblings(t *testing.T) {
 		{"a", ""}, {"child-a", "schema-id"}, {"b", ""}, {"child-b", "schema-id"},
 	} {
 		desired = append(desired, consumePolicyResourceFromJSON(t, fmt.Sprintf(
-			`{"ref":%q,"name":%q,"type":"skip_record","parent_policy_id":%q,"config":{}}`, item.name, item.name, item.parent,
+			`{"ref":%q,"name":%q,"type":"skip_record","parent_policy_id":%q,"config":{}}`,
+			item.name,
+			item.name,
+			item.parent,
 		)))
 	}
 	plan := NewPlan(CurrentPlanVersion, "test", PlanModeApply)

@@ -29,7 +29,10 @@ func (p *Planner) resolveAIGatewayCertificateDeletes(ctx context.Context,
 			}
 			users := make([]observedReferenceUser, 0, len(snis))
 			for _, sni := range snis {
-				users = append(users, observedReferenceUser{ResourceTypeAIGatewaySNI, sni.ID, sni.Name, []string{sni.Certificate}})
+				users = append(
+					users,
+					observedReferenceUser{ResourceTypeAIGatewaySNI, sni.ID, sni.Name, []string{sni.Certificate}},
+				)
 			}
 			return users, nil
 		},

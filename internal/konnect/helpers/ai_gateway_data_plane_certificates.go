@@ -77,5 +77,9 @@ func (a *AIGatewayDataPlaneCertificatesAPIImpl) DeleteAiGatewayDataPlaneCertific
 	certificateID string,
 	opts ...kkOps.Option,
 ) (*kkOps.DeleteAiGatewayDataPlaneCertificateResponse, error) {
-	return a.SDK.AIGatewayDataPlaneCertificates.DeleteAiGatewayDataPlaneCertificate(ctx, gatewayID, certificateID, opts...)
+	return a.SDK.AIGatewayDataPlaneCertificates.DeleteAiGatewayDataPlaneCertificate(
+		ctx,
+		gatewayID,
+		certificateID,
+		opts...)
 }

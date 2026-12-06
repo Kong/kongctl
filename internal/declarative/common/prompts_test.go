@@ -397,7 +397,11 @@ func TestDisplayDependencies_WithDocumentDeleteMonikers(t *testing.T) {
 	parent := planner.PlannedChange{DependsOn: []string{child.ID}}
 	var out bytes.Buffer
 	displayDependencies(&out, parent, []planner.PlannedChange{child}, "")
-	assert.Equal(t, "depends on: api_document:document 'root-document/child-document' in api:api-nested\n", out.String())
+	assert.Equal(
+		t,
+		"depends on: api_document:document 'root-document/child-document' in api:api-nested\n",
+		out.String(),
+	)
 }
 
 func TestDisplayPlanSummary_WithResourceMonikers(t *testing.T) {

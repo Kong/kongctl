@@ -38,7 +38,10 @@ func portalTraversalFixture(
 	api := new(MockPortalAPI)
 	var current []kkComps.ListPortalsResponsePortal
 	if existing {
-		current = append(current, newListPortal(id, desired.Name, map[string]string{labels.NamespaceKey: "child-space"}))
+		current = append(
+			current,
+			newListPortal(id, desired.Name, map[string]string{labels.NamespaceKey: "child-space"}),
+		)
 	}
 	api.On("ListPortals", mock.Anything, mock.Anything).Return(&kkOps.ListPortalsResponse{
 		ListPortalsResponse: &kkComps.ListPortalsResponse{Data: current},
@@ -46,7 +49,10 @@ func portalTraversalFixture(
 	clients.PortalAPI = api
 	logger := slog.New(slog.NewTextHandler(logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	p := NewPlanner(state.NewClient(clients), logger)
-	p.resources = &resources.ResourceSet{Portals: []resources.PortalResource{desired}, SyncScope: resources.NewSyncScope()}
+	p.resources = &resources.ResourceSet{
+		Portals:   []resources.PortalResource{desired},
+		SyncScope: resources.NewSyncScope(),
+	}
 	p.resources.SyncScope.AddRoot(resources.ResourceTypePortal)
 	return NewPortalPlanner(NewBasePlanner(p)), p, &p.resources.Portals[0], &Config{Namespace: namespace}
 }
@@ -66,13 +72,22 @@ func TestPortalChildTraversalErrorPolicy(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			var logs bytes.Buffer
-			root, p, desired, cfg := portalTraversalFixture(t, tt.existing, tt.external, tt.id, state.ClientConfig{}, &logs)
+			root, p, desired, cfg := portalTraversalFixture(
+				t,
+				tt.existing,
+				tt.external,
+				tt.id,
+				state.ClientConfig{},
+				&logs,
+			)
 			p.desiredPortalIPAllowLists = []resources.PortalIPAllowListResource{
 				{Ref: "allow-list", Portal: desired.Ref, AllowedIPs: []string{"192.0.2.1"}},
 			}
 			p.desiredPortalCustomDomains = []resources.PortalCustomDomainResource{{
 				Ref: "domain", Portal: desired.Ref,
-				CreatePortalCustomDomainRequest: kkComps.CreatePortalCustomDomainRequest{Hostname: "portal.example.com"},
+				CreatePortalCustomDomainRequest: kkComps.CreatePortalCustomDomainRequest{
+					Hostname: "portal.example.com",
+				},
 			}}
 			plan := NewPlan("1", "test", PlanModeApply)
 			err := root.PlanChanges(t.Context(), cfg, plan)
@@ -129,7 +144,11 @@ func TestPortalChildTraversalScope(t *testing.T) {
 						}
 					}
 					if tt.scoped {
-						p.resources.SyncScope.AddChild(resources.ResourceTypePortal, desired.Ref, resources.ResourceTypePortalSnippet)
+						p.resources.SyncScope.AddChild(
+							resources.ResourceTypePortal,
+							desired.Ref,
+							resources.ResourceTypePortalSnippet,
+						)
 					}
 					plan := NewPlan("1", "test", tt.mode)
 					require.NoError(t, root.PlanChanges(t.Context(), cfg, plan))
@@ -204,7 +223,8 @@ func TestPortalChildTraversalNestedAssets(t *testing.T) {
 			}
 			var assetKinds []string
 			for _, change := range plan.Changes {
-				if change.ResourceType == ResourceTypePortalAssetLogo || change.ResourceType == ResourceTypePortalAssetFavicon {
+				if change.ResourceType == ResourceTypePortalAssetLogo ||
+					change.ResourceType == ResourceTypePortalAssetFavicon {
 					assetKinds = append(assetKinds, change.ResourceType)
 				}
 			}

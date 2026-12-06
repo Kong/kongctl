@@ -91,7 +91,10 @@ func TestSavedPlanBatchTwoRecovery(t *testing.T) {
 								if !ok {
 									t.Fatalf("unsupported replan input: %q", input)
 								}
-								expectedInputs = append(expectedInputs, filepath.Join(dir, "steps", step.Name, "inputs", rel))
+								expectedInputs = append(
+									expectedInputs,
+									filepath.Join(dir, "steps", step.Name, "inputs", rel),
+								)
 							}
 							inputsJSON, err := json.Marshal(expectedInputs)
 							if err != nil {
@@ -99,7 +102,12 @@ func TestSavedPlanBatchTwoRecovery(t *testing.T) {
 							}
 							cli := &harness.CLI{
 								BinPath: bin, TestDir: dir, Timeout: 5 * time.Second,
-								Env: append(os.Environ(), "STATE="+dir, "OUTCOME="+outcome, "EXPECT_INPUTS="+string(inputsJSON)),
+								Env: append(
+									os.Environ(),
+									"STATE="+dir,
+									"OUTCOME="+outcome,
+									"EXPECT_INPUTS="+string(inputsJSON),
+								),
 							}
 							d := newScenarioDiagnostics(filepath.Join(dir, "diagnostics.json"), path)
 							err = executeScenario(t, path, sc, cli, d)

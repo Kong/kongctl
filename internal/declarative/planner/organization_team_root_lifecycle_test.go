@@ -121,7 +121,10 @@ func TestOrganizationTeamRootLifecycleExplicitDelete(t *testing.T) {
 			protectedRole.Team = "protected"
 			p.resources = &resources.ResourceSet{
 				OrganizationTeams: []resources.OrganizationTeamResource{
-					teamRootDesired("protected", true), teamRootDesired("missing", false), teamRootDesired("team", false),
+					teamRootDesired(
+						"protected",
+						true,
+					), teamRootDesired("missing", false), teamRootDesired("team", false),
 				},
 				OrganizationTeamRoles: []resources.OrganizationTeamRoleResource{protectedRole, teamRootRole()},
 			}
@@ -129,7 +132,11 @@ func TestOrganizationTeamRootLifecycleExplicitDelete(t *testing.T) {
 			err := NewOrganizationTeamPlanner(NewBasePlanner(p)).PlanChanges(t.Context(), NewConfig("default"), plan)
 			require.Equal(t, 1, calls)
 			require.Len(t, plan.Warnings, 1)
-			require.Equal(t, `organization_team "missing" not found in Konnect, skipping delete`, plan.Warnings[0].Message)
+			require.Equal(
+				t,
+				`organization_team "missing" not found in Konnect, skipping delete`,
+				plan.Warnings[0].Message,
+			)
 			if fail {
 				require.ErrorIs(t, err, failure)
 				require.Empty(t, plan.Changes)

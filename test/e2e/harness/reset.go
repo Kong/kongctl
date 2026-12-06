@@ -563,8 +563,16 @@ func executeReset(baseURL, token string, policy HTTPRetryPolicy) (result resetRe
 		defer identitySession.Close()
 		identityStarted := time.Now()
 		identityCounts := &identityResetCounts{}
-		_, identityErr := resetIdentityDirectories(ctx,
-			identityResetClient{session: identitySession, baseURL: baseURL, token: token, counts: identityCounts}, false)
+		_, identityErr := resetIdentityDirectories(
+			ctx,
+			identityResetClient{
+				session: identitySession,
+				baseURL: baseURL,
+				token:   token,
+				counts:  identityCounts,
+			},
+			false,
+		)
 		identitySession.metrics.Duration = time.Since(identityStarted)
 		if errors.Is(identityErr, errIdentityResetUnavailable) {
 			identityErr = nil
@@ -1067,7 +1075,13 @@ func retryDeleteOne(
 		session.recordEvent("delete", atry+1, duration, err)
 		if err == nil {
 			if atry > 0 {
-				Warnf("reset: delete %s/%s succeeded on attempt %d/%d after earlier failures", endpoint, id, atry+1, attempts)
+				Warnf(
+					"reset: delete %s/%s succeeded on attempt %d/%d after earlier failures",
+					endpoint,
+					id,
+					atry+1,
+					attempts,
+				)
 			}
 			return nil
 		}

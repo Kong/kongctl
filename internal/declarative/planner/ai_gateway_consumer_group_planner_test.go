@@ -128,7 +128,11 @@ func TestAIGatewayConsumerGroupPlannerDependsOnPolicyCreate(t *testing.T) {
 	require.Contains(t, policyCreate.DependsOn, gatewayCreate.ID)
 	require.Contains(t, groupCreate.DependsOn, policyCreate.ID)
 	require.Equal(t, resources.UnknownReferenceID, groupCreate.References[FieldPolicies+".0"].ID)
-	require.Equal(t, tags.RefPlaceholderPrefix+"mask-sensitive-data#name", groupCreate.References[FieldPolicies+".0"].Ref)
+	require.Equal(
+		t,
+		tags.RefPlaceholderPrefix+"mask-sensitive-data#name",
+		groupCreate.References[FieldPolicies+".0"].Ref,
+	)
 }
 
 func TestAIGatewayConsumerGroupPlannerResolvesExistingPolicyRef(t *testing.T) {
@@ -161,7 +165,10 @@ func TestAIGatewayConsumerGroupPlannerPolicyRefNoopForExistingGroup(t *testing.T
 	for _, currentPolicyRef := range []string{"policy-id", "mask-sensitive-data"} {
 		t.Run(currentPolicyRef, func(t *testing.T) {
 			policy := testAIGatewayPolicyResource(t)
-			group := testAIGatewayConsumerGroupResource(t, []string{tags.RefPlaceholderPrefix + "mask-sensitive-data#id"})
+			group := testAIGatewayConsumerGroupResource(
+				t,
+				[]string{tags.RefPlaceholderPrefix + "mask-sensitive-data#id"},
+			)
 			client := state.NewClient(state.ClientConfig{
 				AIGatewayAPI: &testAIGatewayAPI{
 					gateways: []kkComps.AIGateway{testAIGateway()},
@@ -189,7 +196,10 @@ func TestAIGatewayConsumerGroupPlannerPolicyRefNoopForExistingGroup(t *testing.T
 }
 
 func TestAIGatewayConsumerGroupPlannerConsumerMembershipNoopForExistingGroup(t *testing.T) {
-	group := testAIGatewayConsumerGroupResourceWithConsumers(t, []string{tags.RefPlaceholderPrefix + "support-user#name"})
+	group := testAIGatewayConsumerGroupResourceWithConsumers(
+		t,
+		[]string{tags.RefPlaceholderPrefix + "support-user#name"},
+	)
 	client := state.NewClient(state.ClientConfig{
 		AIGatewayAPI: &testAIGatewayAPI{
 			gateways: []kkComps.AIGateway{testAIGateway()},
@@ -218,7 +228,10 @@ func TestAIGatewayConsumerGroupPlannerConsumerMembershipNoopForExistingGroup(t *
 }
 
 func TestAIGatewayConsumerGroupPlannerPlansConsumerMembershipUpdate(t *testing.T) {
-	group := testAIGatewayConsumerGroupResourceWithConsumers(t, []string{tags.RefPlaceholderPrefix + "support-user#name"})
+	group := testAIGatewayConsumerGroupResourceWithConsumers(
+		t,
+		[]string{tags.RefPlaceholderPrefix + "support-user#name"},
+	)
 	client := state.NewClient(state.ClientConfig{
 		AIGatewayAPI: &testAIGatewayAPI{
 			gateways: []kkComps.AIGateway{testAIGateway()},

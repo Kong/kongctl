@@ -36,12 +36,19 @@ func TestAIGatewayConditionalACLPlans(t *testing.T) {
 				})
 				rs := testAIGatewayAgentResourceSet(agent)
 				rs.AIGatewayModels = []resources.AIGatewayModelResource{model}
-				plan, err := NewPlanner(client, slog.Default()).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeApply})
+				plan, err := NewPlanner(
+					client,
+					slog.Default(),
+				).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeApply})
 				require.NoError(t, err)
 				require.Len(t, plan.Changes, 2)
 				for _, change := range plan.Changes {
 					require.Equal(t, action, change.Action)
-					require.Contains(t, []string{ResourceTypeAIGatewayModel, ResourceTypeAIGatewayAgent}, change.ResourceType)
+					require.Contains(
+						t,
+						[]string{ResourceTypeAIGatewayModel, ResourceTypeAIGatewayAgent},
+						change.ResourceType,
+					)
 					require.Equal(t, acls, change.Fields[FieldAccess].(map[string]any)[FieldACLS])
 					if action == ActionUpdate {
 						require.Contains(t, change.ChangedFields, FieldAccess)

@@ -255,7 +255,11 @@ func TestAIGatewayPlannerNameIsAuthoritative(t *testing.T) {
 					for _, change := range plan.Changes {
 						actions[change.Action] = change.Fields[FieldName].(string)
 					}
-					require.Equal(t, map[ActionType]string{ActionCreate: "new-name", ActionDelete: "existing-name"}, actions)
+					require.Equal(
+						t,
+						map[ActionType]string{ActionCreate: "new-name", ActionDelete: "existing-name"},
+						actions,
+					)
 				case PlanModeDelete:
 					require.Empty(t, plan.Changes)
 					require.Len(t, plan.Warnings, 1)

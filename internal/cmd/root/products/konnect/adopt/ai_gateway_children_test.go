@@ -402,7 +402,11 @@ func TestAIChildAdoptionIsRecognizedByFreshPlan(t *testing.T) {
 		},
 		planner.Options{Mode: planner.PlanModeApply})
 	require.NoError(t, err)
-	require.Empty(t, plan.Changes, "fresh plan must match the adopted child without recreation or payload reconciliation")
+	require.Empty(
+		t,
+		plan.Changes,
+		"fresh plan must match the adopted child without recreation or payload reconciliation",
+	)
 }
 
 func TestAIChildAdoptionCommandSelectors(t *testing.T) {
@@ -468,7 +472,13 @@ func TestAIChildAdoptionRejectsChangesAfterPreflight(t *testing.T) {
 	current[planner.FieldManagedBy] = map[string]any{
 		resources.ChildNamespaceKey: "team-a", resources.ChildProtectedKey: "invalid",
 	}
-	_, err = family.prepare(t.Context(), adoptionGatewayID, childCandidate{adoptionChildID, "team-child"}, "team-a", true)
+	_, err = family.prepare(
+		t.Context(),
+		adoptionGatewayID,
+		childCandidate{adoptionChildID, "team-child"},
+		"team-a",
+		true,
+	)
 	require.ErrorContains(t, err, "invalid protection")
 }
 

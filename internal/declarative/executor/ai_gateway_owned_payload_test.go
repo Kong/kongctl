@@ -56,8 +56,10 @@ func TestOwnedChildUnprotectPreservesOmittedLabels(t *testing.T) {
 	desired[planner.FieldManagedBy] = requestedMetadata
 	change := planner.PlannedChange{
 		Namespace: "team-a", Fields: desired,
-		ChangedFields: map[string]planner.FieldChange{planner.FieldManagedBy: {Old: currentMetadata, New: requestedMetadata}},
-		Protection:    planner.ProtectionChange{Old: true, New: false},
+		ChangedFields: map[string]planner.FieldChange{
+			planner.FieldManagedBy: {Old: currentMetadata, New: requestedMetadata},
+		},
+		Protection: planner.ProtectionChange{Old: true, New: false},
 	}
 	payload, err := prepareOwnedMappedChildUpdate("AI Gateway policy", current, desired, NewExecutionContext(&change))
 	require.NoError(t, err)

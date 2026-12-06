@@ -106,7 +106,8 @@ func (r *ExternalTagResolver) Resolve(node *yaml.Node) (any, error) {
 	// Explicit type metadata supplies the context missing from arbitrary payload
 	// locations. Without resource_type, all keys retain legacy selector meaning.
 	if resourceType, ok := lookup.MatchFields["resource_type"]; ok {
-		if slices.Contains(lookup.SensitiveFields, "resource_type") || slices.Contains(lookup.SensitiveFields, "parent_ref") {
+		if slices.Contains(lookup.SensitiveFields, "resource_type") ||
+			slices.Contains(lookup.SensitiveFields, "parent_ref") {
 			return nil, fmt.Errorf("%s resource_type and parent_ref must be literal strings", r.tag)
 		}
 		lookup.ResourceType = resourceType

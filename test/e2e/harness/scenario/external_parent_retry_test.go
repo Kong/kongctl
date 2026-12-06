@@ -140,7 +140,9 @@ else:
 				t.Fatalf("expected creation and deletion recovery, got %d", recovered)
 			}
 			for _, step := range []string{"002-sync-version-under-external-api", "004-sync-delete-children-under-external-api"} {
-				matches, err := filepath.Glob(filepath.Join(dir, "steps", step, "commands", "*", "attempts", "000", "stdout.txt"))
+				matches, err := filepath.Glob(
+					filepath.Join(dir, "steps", step, "commands", "*", "attempts", "000", "stdout.txt"),
+				)
 				if err != nil || len(matches) != 1 {
 					t.Fatalf("missing first attempt in %s: %v %v", step, matches, err)
 				}

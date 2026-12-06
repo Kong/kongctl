@@ -229,7 +229,11 @@ func TestResolveAuditLogLimit(t *testing.T) {
 		want       int
 	}{
 		{name: "bare command", want: defaultAuditLogLimit},
-		{name: "type filter only", options: pullAuditLogsOptions{EventType: "authorization"}, want: defaultAuditLogLimit},
+		{
+			name:    "type filter only",
+			options: pullAuditLogsOptions{EventType: "authorization"},
+			want:    defaultAuditLogLimit,
+		},
 		{name: "explicit limit", limitValue: "100", want: 100},
 		{name: "explicit unlimited", limitValue: "0", want: 0},
 		{name: "relative time window", options: pullAuditLogsOptions{Since: 24 * time.Hour}, want: 0},
@@ -418,11 +422,14 @@ func TestDefaultAuditLogRowsCoverEveryEventType(t *testing.T) {
 			`{"type":"authorization","principal_id":"user-2","action":"gateway.read","granted":false,`+
 				`"ts":"2026-08-24T10:00:01Z","trace_id":"trace-2"}`,
 		)))
-	require.Equal(t, []string{"2026-08-24T10:00:02Z", "gateway_access", "user-3", "POST /v2/services", "201", "trace-3"},
+	require.Equal(
+		t,
+		[]string{"2026-08-24T10:00:02Z", "gateway_access", "user-3", "POST /v2/services", "201", "trace-3"},
 		defaultAuditLogRow(json.RawMessage(
 			`{"type":"gateway_access","principal_id":"user-3","method":"POST","uri":"/v2/services",`+
 				`"status_code":201,"ts":"2026-08-24T10:00:02Z","trace_id":"trace-3"}`,
-		)))
+		)),
+	)
 }
 
 func TestDeduplicateAuditLogRecordsUsesSignature(t *testing.T) {
