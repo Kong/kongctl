@@ -31,6 +31,7 @@ The CLI ships with:
   - [Authentication Options](#authentication-options)
   - [Color Themes](#color-themes)
 - [Command Structure](#command-structure)
+- [Development formatting](#development-formatting)
 - [Support](#support)
 - [Security](#security)
 
