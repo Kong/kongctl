@@ -64,7 +64,16 @@ func TestScenarioRecoveryShard(t *testing.T) {
 			}
 			if name == "native" {
 				for resetName, count := range map[string]int{"native-rerun-reset": 3, "recovery-reset": 1} {
-					pattern := filepath.Join(dir, "tests", "*"+resetName, "steps", "reset", "commands", "*", "observation.json")
+					pattern := filepath.Join(
+						dir,
+						"tests",
+						"*"+resetName,
+						"steps",
+						"reset",
+						"commands",
+						"*",
+						"observation.json",
+					)
 					observations, err := filepath.Glob(pattern)
 					if err != nil || len(observations) != count {
 						t.Fatalf("%s reset evidence: got %v, want %d: %v\n%s", resetName, observations, count, err, out)

@@ -151,7 +151,9 @@ func TestAIGatewaySNICreateRejectsInvalidCertificateReference(t *testing.T) {
 				require.NoError(t, err)
 				rs.AddSecretSource("cert", "/key", envSecretExpression("RUNTIME_PRIVATE_KEY"), false)
 				rs.AIGatewayCertificates = []resources.AIGatewayCertificateResource{{
-					BaseResource: resources.BaseResource{Ref: "cert"}, AIGateway: "shared", Name: "cert", Cert: "public-cert",
+					BaseResource: resources.BaseResource{
+						Ref: "cert",
+					}, AIGateway: "shared", Name: "cert", Cert: "public-cert",
 					Key: placeholder,
 				}}
 				rs.AIGatewaySNIs = []resources.AIGatewaySNIResource{{

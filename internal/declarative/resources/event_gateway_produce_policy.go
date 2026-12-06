@@ -155,7 +155,13 @@ func (e EventGatewayProducePolicyResource) GetParentRef() *ResourceRef {
 // are included. Without this, the embedded union type's MarshalJSON is promoted
 // and drops our metadata fields.
 func (e EventGatewayProducePolicyResource) MarshalJSON() ([]byte, error) {
-	return marshalEventGatewayPolicy(e.EventGatewayProducePolicyCreate, "produce", e.Ref, e.VirtualCluster, e.EventGateway)
+	return marshalEventGatewayPolicy(
+		e.EventGatewayProducePolicyCreate,
+		"produce",
+		e.Ref,
+		e.VirtualCluster,
+		e.EventGateway,
+	)
 }
 
 // UnmarshalJSON handles the union type correctly.

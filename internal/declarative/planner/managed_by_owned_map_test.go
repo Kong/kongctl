@@ -68,12 +68,18 @@ func TestOwnedChildrenReconcileWholeManagedByMap(t *testing.T) {
 				require.Len(t, change.ChangedFields, 1, drift)
 				old := childManagedByField(map[string]any{FieldManagedBy: change.ChangedFields[FieldManagedBy].Old})
 				require.Equal(t, metadata, old)
-				require.Equal(t, resources.BuildChildManagedBy("team-a", false, "dev"), childManagedByField(change.Fields))
+				require.Equal(
+					t,
+					resources.BuildChildManagedBy("team-a", false, "dev"),
+					childManagedByField(change.Fields),
+				)
 			}
 			metadata = resources.BuildChildManagedBy("team-a", true, "older")
 			metadata["outside"] = "remove"
 			observed[FieldManagedBy] = metadata
-			meta, _ := resources.IndependentChildMetadata(rs.AllResourcesByType(resources.ResourceType(tc.ResourceType))[0])
+			meta, _ := resources.IndependentChildMetadata(
+				rs.AllResourcesByType(resources.ResourceType(tc.ResourceType))[0],
+			)
 			meta.Protected = new(true)
 			plan, err = p.GeneratePlan(t.Context(), rs, Options{Mode: PlanModeApply})
 			require.ErrorContains(t, err, "protected")
@@ -82,7 +88,11 @@ func TestOwnedChildrenReconcileWholeManagedByMap(t *testing.T) {
 			plan, err = p.GeneratePlan(t.Context(), rs, Options{Mode: PlanModeApply})
 			require.NoError(t, err)
 			require.Len(t, plan.Changes, 1)
-			require.Equal(t, resources.BuildChildManagedBy("team-a", false, "dev"), childManagedByField(plan.Changes[0].Fields))
+			require.Equal(
+				t,
+				resources.BuildChildManagedBy("team-a", false, "dev"),
+				childManagedByField(plan.Changes[0].Fields),
+			)
 		})
 	}
 }
@@ -94,7 +104,9 @@ func TestCredentialManagedByDriftDoesNotRotateCredential(t *testing.T) {
 	credential.ManagedBy = map[string]string{"tool": "kongctl", "version": "older", "outside": "remove"}
 	desired := testAIGatewayConsumerCredentialResource(t, "key", "Key", "create")
 	api := &testAIGatewayConsumerAPI{
-		consumers: []kkComps.AIGatewayConsumer{consumer}, credentials: []kkComps.AIGatewayConsumerCredential{credential},
+		consumers: []kkComps.AIGatewayConsumer{
+			consumer,
+		}, credentials: []kkComps.AIGatewayConsumerCredential{credential},
 	}
 	p := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayConsumersAPI: api}), slog.Default())
 	p.resources = &resources.ResourceSet{

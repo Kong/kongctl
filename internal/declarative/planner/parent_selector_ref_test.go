@@ -126,18 +126,25 @@ portals:
     slug: repro
     content: "# Repro"
 `, parent, selector), 0o600))
-					rs, err := loader.New().LoadFromSources([]loader.Source{{Path: path, Type: loader.SourceTypeFile}}, false)
+					rs, err := loader.New().
+						LoadFromSources([]loader.Source{{Path: path, Type: loader.SourceTypeFile}}, false)
 					require.NoError(t, err)
 					api := new(MockPortalAPI)
 					api.On("ListPortals", mock.Anything, mock.Anything).Return(&kkOps.ListPortalsResponse{
 						StatusCode: 200,
 						ListPortalsResponse: &kkComps.ListPortalsResponse{Data: []kkComps.ListPortalsResponsePortal{
-							newListPortal("portal-id", "kongctl-repro-portal", map[string]string{labels.NamespaceKey: "kongctl-repro"}),
+							newListPortal(
+								"portal-id",
+								"kongctl-repro-portal",
+								map[string]string{labels.NamespaceKey: "kongctl-repro"},
+							),
 						}},
 					}, nil)
 					pages := &stubPortalPageAPI{
 						listData: []kkComps.PortalPageInfo{{ID: "page-id", Slug: "repro"}},
-						getData:  map[string]kkComps.PortalPageResponse{"page-id": {ID: "page-id", Slug: "repro", Content: "# Existing"}},
+						getData: map[string]kkComps.PortalPageResponse{
+							"page-id": {ID: "page-id", Slug: "repro", Content: "# Existing"},
+						},
 					}
 					plan, err := NewPlanner(state.NewClient(state.ClientConfig{
 						PortalAPI: api, PortalPageAPI: pages,
@@ -150,7 +157,12 @@ portals:
 					requirePlanChange(t, plan, ResourceTypePortalPage, ActionUpdate)
 					for _, change := range plan.Changes {
 						if change.ResourceType == ResourceTypePortalPage {
-							require.Equal(t, ActionUpdate, change.Action, "declared live page must be updated, never deleted")
+							require.Equal(
+								t,
+								ActionUpdate,
+								change.Action,
+								"declared live page must be updated, never deleted",
+							)
 							require.Equal(t, "page-id", change.ResourceID)
 						}
 					}
@@ -221,7 +233,8 @@ portal_team_roles:
 			requirePlanChange(t, plan, ResourceTypePortalTeamGroupMapping, ActionUpdate)
 			requirePlanChange(t, plan, ResourceTypePortalTeamRole, ActionCreate)
 			for _, change := range plan.Changes {
-				if change.ResourceType == ResourceTypePortalTeamGroupMapping || change.ResourceType == ResourceTypePortalTeamRole {
+				if change.ResourceType == ResourceTypePortalTeamGroupMapping ||
+					change.ResourceType == ResourceTypePortalTeamRole {
 					require.Equal(t, "portal-team", change.References[FieldTeamID].Ref)
 					require.Equal(t, "Readers", change.References[FieldTeamID].LookupFields[FieldName])
 					require.Contains(t, change.DependsOn, teamChangeID)

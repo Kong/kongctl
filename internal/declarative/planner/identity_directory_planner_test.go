@@ -30,7 +30,11 @@ func TestIdentityDirectoryPlanningDoesNotReadUnrelatedCollections(t *testing.T) 
 		p.resources = &resources.ResourceSet{Identity: identity}
 		directoryPlanner := &identityDirectoryPlanner{BasePlanner: NewBasePlanner(p)}
 		for _, mode := range []PlanMode{PlanModeApply, PlanModeDelete} {
-			err := directoryPlanner.PlanChanges(t.Context(), NewConfig("default"), NewPlan(CurrentPlanVersion, "test", mode))
+			err := directoryPlanner.PlanChanges(
+				t.Context(),
+				NewConfig("default"),
+				NewPlan(CurrentPlanVersion, "test", mode),
+			)
 			require.NoError(t, err)
 			require.Zero(t, api.Lists, "unrelated manifests must not require directory API access")
 		}
@@ -42,7 +46,9 @@ func TestIdentityDirectoryControlPlaneReferencesAndScope(t *testing.T) {
 		cpAPI := helpers.NewMockControlPlaneAPI(t)
 		cpAPI.EXPECT().ListControlPlanes(mock.Anything, mock.Anything).
 			Return(newListControlPlaneResponse(nil, 0), nil).Maybe()
-		client := state.NewClient(state.ClientConfig{ControlPlaneAPI: cpAPI, IdentityDirectoriesAPI: &fixture.DirectoryAPI{}})
+		client := state.NewClient(
+			state.ClientConfig{ControlPlaneAPI: cpAPI, IdentityDirectoriesAPI: &fixture.DirectoryAPI{}},
+		)
 		desired := directoryResource()
 		desired.AllowedControlPlanes = []string{"__REF__:gateway#id"}
 		cp := resources.ControlPlaneResource{
@@ -77,7 +83,9 @@ func TestIdentityDirectoryControlPlaneReferencesAndScope(t *testing.T) {
 		}
 	}
 
-	api := &fixture.DirectoryAPI{Directories: []kkComps.KongDirectory{fixture.Directory("people", "identity-team", false)}}
+	api := &fixture.DirectoryAPI{
+		Directories: []kkComps.KongDirectory{fixture.Directory("people", "identity-team", false)},
+	}
 	api.Directories[0].VaultEnabled = new(true)
 	api.Current = api.Directories[0]
 	for _, scoped := range []bool{false, true} {
@@ -109,7 +117,9 @@ func TestIdentityDirectoryControlPlaneLookup(t *testing.T) {
 	rs := &resources.ResourceSet{Identity: &resources.IdentityResource{
 		Directories: []resources.IdentityDirectoryResource{desired},
 	}}
-	client := state.NewClient(state.ClientConfig{ControlPlaneAPI: cpAPI, IdentityDirectoriesAPI: &fixture.DirectoryAPI{}})
+	client := state.NewClient(
+		state.ClientConfig{ControlPlaneAPI: cpAPI, IdentityDirectoriesAPI: &fixture.DirectoryAPI{}},
+	)
 	plan, err := NewPlanner(client, slog.Default()).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeApply})
 	require.NoError(t, err)
 	require.Len(t, plan.Changes, 1)
@@ -138,7 +148,11 @@ func TestIdentityDirectoryLifecycle(t *testing.T) {
 	require.Len(t, plan.Changes, 1)
 	require.Equal(t, ActionCreate, plan.Changes[0].Action)
 	require.NotContains(t, plan.Changes[0].Fields, FieldLabels)
-	require.Equal(t, resources.BuildChildManagedBy("identity-team", false, "dev"), plan.Changes[0].Fields[FieldManagedBy])
+	require.Equal(
+		t,
+		resources.BuildChildManagedBy("identity-team", false, "dev"),
+		plan.Changes[0].Fields[FieldManagedBy],
+	)
 	plan, err = directoryPlan(t, []kkComps.KongDirectory{current},
 		[]resources.IdentityDirectoryResource{desired}, PlanModeApply)
 	require.NoError(t, err)

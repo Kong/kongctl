@@ -178,7 +178,8 @@ func TestDiagnosticsLinkRecoveredAndFinalAttemptLogs(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if attempts[0].HTTPRequests[0].Outcome != "unfinished" || attempts[1].HTTPRequests[0].Outcome != "response_headers" {
+	if attempts[0].HTTPRequests[0].Outcome != "unfinished" ||
+		attempts[1].HTTPRequests[0].Outcome != "response_headers" {
 		t.Fatalf("lost per-process trace evidence: %+v", attempts)
 	}
 	if d.Failure.Cause != "unknown" || d.Failure.Phase != "assertion" {

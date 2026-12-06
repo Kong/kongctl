@@ -138,7 +138,10 @@ func TestAIGatewaySemanticDatastorePreservesModelChanges(t *testing.T) {
 		t.Run(tc.new, func(t *testing.T) {
 			_, current, rs := semanticDatastoreModelFixture(t)
 			var model resources.AIGatewayModelResource
-			require.NoError(t, json.Unmarshal([]byte(strings.Replace(semanticDatastoreModelJSON, tc.old, tc.new, 1)), &model))
+			require.NoError(
+				t,
+				json.Unmarshal([]byte(strings.Replace(semanticDatastoreModelJSON, tc.old, tc.new, 1)), &model),
+			)
 			model.Ref, model.AIGateway = "semantic-model", "gateway"
 			update, fields, changed, err := (&Planner{resources: rs}).shouldUpdateAIGatewayModel(
 				state.AIGatewayModel{AIGatewayModel: current}, model,
@@ -192,7 +195,8 @@ func TestAIGatewaySemanticDatastoreDumpRoundTrip(t *testing.T) {
 			}
 			path := filepath.Join(t.TempDir(), "dump.yaml")
 			require.NoError(t, os.WriteFile(path, input, 0o600))
-			reloaded, err := loader.New().LoadFromSources([]loader.Source{{Path: path, Type: loader.SourceTypeFile}}, false)
+			reloaded, err := loader.New().
+				LoadFromSources([]loader.Source{{Path: path, Type: loader.SourceTypeFile}}, false)
 			require.NoError(t, err)
 			require.Len(t, reloaded.AIGatewayModels, 1)
 			update, _, changed, err := (&Planner{resources: reloaded}).shouldUpdateAIGatewayModel(

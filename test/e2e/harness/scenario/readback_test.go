@@ -46,7 +46,18 @@ printf '[{"id":"cp-id","labels":{"KONGCTL-namespace":"%s"}}]' "$namespace"
 				Select: "[?id=='cp-id'] | [0]",
 				Expect: Expect{Fields: map[string]any{`labels."KONGCTL-namespace"`: "new"}},
 			}}}
-			err = executeAssertions(cli, "scenario.yaml", Scenario{}, Step{}, command, nil, dir, "overwrite", "adopt", nil)
+			err = executeAssertions(
+				cli,
+				"scenario.yaml",
+				Scenario{},
+				Step{},
+				command,
+				nil,
+				dir,
+				"overwrite",
+				"adopt",
+				nil,
+			)
 			wantReads := "3"
 			if converges {
 				require.NoError(t, err)

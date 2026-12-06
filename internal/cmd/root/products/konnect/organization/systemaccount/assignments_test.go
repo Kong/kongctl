@@ -38,7 +38,10 @@ func TestSystemAccountRolesGetAndViewHonorPageSize(t *testing.T) {
 				require.NoError(t, err)
 				roles := make([]kkComps.AssignedRole, 0)
 				for i := (page - 1) * size; i < min(page*size, 11); i++ {
-					roles = append(roles, kkComps.AssignedRole{ID: new(fmt.Sprintf("role-%d", i)), RoleName: new("Viewer")})
+					roles = append(
+						roles,
+						kkComps.AssignedRole{ID: new(fmt.Sprintf("role-%d", i)), RoleName: new("Viewer")},
+					)
 				}
 				w.Header().Set("Content-Type", "application/json")
 				require.NoError(t, json.NewEncoder(w).Encode(kkComps.AssignedRoleCollection{
@@ -71,7 +74,11 @@ func TestSystemAccountRolesGetAndViewHonorPageSize(t *testing.T) {
 			require.Len(t, roles, 11)
 			require.Equal(t, (11+size-1)/size, calls)
 			calls = 0
-			view, err := loadSystemAccountRolesForSystemAccount(t.Context(), helper, kkComps.SystemAccount{ID: new("account-1")})
+			view, err := loadSystemAccountRolesForSystemAccount(
+				t.Context(),
+				helper,
+				kkComps.SystemAccount{ID: new("account-1")},
+			)
 			require.NoError(t, err)
 			require.Len(t, view.Rows, 11)
 			require.Equal(t, (11+size-1)/size, calls)

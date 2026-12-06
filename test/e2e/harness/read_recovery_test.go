@@ -29,7 +29,12 @@ func TestReadRecoveryProcess(t *testing.T) {
 			InitialIntervalMS: 1, MaxIntervalMS: 1, BackoffFactor: 2, RetryReadErrors: true,
 		}, logger,
 	)
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, os.Getenv("KONGCTL_TEST_READ_RECOVERY_URL"), nil)
+	req, err := http.NewRequestWithContext(
+		t.Context(),
+		http.MethodGet,
+		os.Getenv("KONGCTL_TEST_READ_RECOVERY_URL"),
+		nil,
+	)
 	if err != nil {
 		t.Fatal(err)
 	}

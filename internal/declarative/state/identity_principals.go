@@ -132,7 +132,10 @@ func (c *Client) ReplaceIdentityPrincipal(ctx context.Context, directoryID, id s
 			return fmt.Errorf("principal %s was updated but active state could not be verified: %w", id, err)
 		}
 		if current == nil || current.Active == nil || *current.Active != *request.Active {
-			return fmt.Errorf("principal %s was updated but the API did not retain observable requested active state (Q10)", id)
+			return fmt.Errorf(
+				"principal %s was updated but the API did not retain observable requested active state (Q10)",
+				id,
+			)
 		}
 	}
 	return nil

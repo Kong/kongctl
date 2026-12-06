@@ -283,7 +283,10 @@ func SetCurrent(name string) error {
 
 	p, ok := palettes[name]
 	if !ok {
-		return fmt.Errorf("unknown color theme %q; run 'kongctl list themes --color-theme auto' for available themes", name)
+		return fmt.Errorf(
+			"unknown color theme %q; run 'kongctl list themes --color-theme auto' for available themes",
+			name,
+		)
 	}
 	current = p
 	return nil
@@ -361,7 +364,10 @@ func (f *Flag) Set(v string) error {
 		name = AutoName
 	}
 	if !Exists(name) && !IsRemoved(name) {
-		return fmt.Errorf("invalid color theme %q; run 'kongctl list themes --color-theme auto' for available themes", v)
+		return fmt.Errorf(
+			"invalid color theme %q; run 'kongctl list themes --color-theme auto' for available themes",
+			v,
+		)
 	}
 	f.value = name
 	return nil

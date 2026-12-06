@@ -208,7 +208,9 @@ func TestTeamRecoveryAbsentIsBounded(t *testing.T) {
 }
 
 func TestCreateTimeoutPreservesMetadata(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { <-r.Context().Done() }))
+	server := httptest.NewServer(
+		http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { <-r.Context().Done() }),
+	)
 	defer server.Close()
 	t.Setenv("KONGCTL_E2E_KONNECT_BASE_URL", server.URL)
 	t.Setenv("KONGCTL_E2E_KONNECT_PAT", "secret")

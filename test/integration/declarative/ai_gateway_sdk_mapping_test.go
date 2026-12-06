@@ -98,7 +98,10 @@ func mapAIGatewayScenarioCreatePayloads(t *testing.T, resourceSet *resources.Res
 		require.NoError(t, err)
 		fields[planner.FieldAIGatewayID] = "gateway-id"
 		var request kkComps.CreateAIGatewayModelProviderRequest
-		require.NoError(t, executor.NewAIGatewayProviderAdapter(nil).MapCreateFields(t.Context(), nil, fields, &request))
+		require.NoError(
+			t,
+			executor.NewAIGatewayProviderAdapter(nil).MapCreateFields(t.Context(), nil, fields, &request),
+		)
 	}
 	for _, resource := range resourceSet.AIGatewayAuthStrategies {
 		fields, err := resource.MutablePayloadMap()
@@ -129,7 +132,10 @@ func mapAIGatewayScenarioCreatePayloads(t *testing.T, resourceSet *resources.Res
 		require.NoError(t, err)
 		fields[planner.FieldAIGatewayID] = "gateway-id"
 		var request kkComps.CreateAIGatewayConsumerRequest
-		require.NoError(t, executor.NewAIGatewayConsumerAdapter(nil).MapCreateFields(t.Context(), nil, fields, &request))
+		require.NoError(
+			t,
+			executor.NewAIGatewayConsumerAdapter(nil).MapCreateFields(t.Context(), nil, fields, &request),
+		)
 	}
 	for _, resource := range resourceSet.AIGatewayConsumerCredentials {
 		fields, err := resource.MutablePayloadMap()
@@ -164,7 +170,10 @@ func mapAIGatewayScenarioCreatePayloads(t *testing.T, resourceSet *resources.Res
 		require.NoError(t, err)
 		fields[planner.FieldAIGatewayID] = "gateway-id"
 		var request kkComps.CreateAIGatewayMCPServerRequest
-		require.NoError(t, executor.NewAIGatewayMCPServerAdapter(nil).MapCreateFields(t.Context(), nil, fields, &request))
+		require.NoError(
+			t,
+			executor.NewAIGatewayMCPServerAdapter(nil).MapCreateFields(t.Context(), nil, fields, &request),
+		)
 	}
 	for _, resource := range resourceSet.AIGatewayVaults {
 		fields, err := resource.MutablePayloadMap()

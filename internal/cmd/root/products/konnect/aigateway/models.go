@@ -152,7 +152,9 @@ func (h aiGatewayModelsHandler) run(args []string) error {
 func (h aiGatewayModelsHandler) validate(args []string, cfg config.Hook) error {
 	if len(args) > 1 {
 		return &cmd.ConfigurationError{
-			Err: fmt.Errorf("too many arguments. Listing AI Gateway models requires 0 or 1 arguments (model ID or name)"),
+			Err: fmt.Errorf(
+				"too many arguments. Listing AI Gateway models requires 0 or 1 arguments (model ID or name)",
+			),
 		}
 	}
 

@@ -253,9 +253,12 @@ func TestAdoptionExportFileFailureStillReportsAdoptedResource(t *testing.T) {
 		func(value childCandidate) (preparedChildAdoption,
 			error,
 		) {
-			require.NoError(t, prepareDeclarativeChild(setup.Helper.GetContext(), resources.ResourceTypeAIGatewayConsumerGroup,
-				value.id, value.id, "team-a", false, map[string]any{"name": "group", "display_name": "Group"},
-				adoptionParent{Kind: resources.ResourceTypeAIGateway, ID: adoptionGatewayID}))
+			require.NoError(
+				t,
+				prepareDeclarativeChild(setup.Helper.GetContext(), resources.ResourceTypeAIGatewayConsumerGroup,
+					value.id, value.id, "team-a", false, map[string]any{"name": "group", "display_name": "Group"},
+					adoptionParent{Kind: resources.ResourceTypeAIGateway, ID: adoptionGatewayID}),
+			)
 			return func() (*adoptCommon.AdoptResult, error) {
 				require.NoError(t, export.File.Close())
 				return finishDeclarativeChild(setup.Helper.GetContext(),
@@ -303,7 +306,10 @@ func TestAdoptionExportKeepsLastSnapshotOnLaterFileFailure(t *testing.T) {
 	second := "6078f559-063b-4f10-9098-9e6553b21d9b"
 	require.NoError(t, add(second, "second"))
 	require.NoError(t, export.File.Close())
-	result, err := finishDeclarativeChild(ctx, &adoptCommon.AdoptResult{ID: second, Name: "second", Namespace: "team-a"})
+	result, err := finishDeclarativeChild(
+		ctx,
+		&adoptCommon.AdoptResult{ID: second, Name: "second", Namespace: "team-a"},
+	)
 	require.ErrorContains(t, err, "was adopted but declarative output")
 	require.Equal(t, second, result.ID)
 	after, err := os.ReadFile(export.Path)

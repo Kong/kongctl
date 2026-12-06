@@ -37,11 +37,28 @@ test-smoke:
 	fi
 	bash test/smoke/smoke_test.sh
 
+# Keep formatter versions in .tool-versions for both mise and make users.
+FORMATTER_VERSION_FILE := $(dir $(abspath $(lastword $(MAKEFILE_LIST)))).tool-versions
+GOFUMPT_VERSION := $(shell awk '$$1 == "gofumpt" { print $$2 }' "$(FORMATTER_VERSION_FILE)")
+GOLINES_VERSION := $(shell awk '$$1 == "golines" { print $$2 }' "$(FORMATTER_VERSION_FILE)")
+FORMATTER_BIN := $(CURDIR)/.cache/formatters/$(GOFUMPT_VERSION)-$(GOLINES_VERSION)/bin
+
+$(FORMATTER_BIN)/gofumpt:
+	CGO_ENABLED=0 GOBIN="$(FORMATTER_BIN)" go install mvdan.cc/gofumpt@v$(GOFUMPT_VERSION)
+
+$(FORMATTER_BIN)/golines:
+	CGO_ENABLED=0 GOBIN="$(FORMATTER_BIN)" go install github.com/segmentio/golines@v$(GOLINES_VERSION)
+
 .PHONY: format fmt
-format:
-	gofumpt -l -w .
-	golines -m 120 -w --base-formatter=gofumpt .
+format: $(FORMATTER_BIN)/gofumpt $(FORMATTER_BIN)/golines
+	"$(FORMATTER_BIN)/gofumpt" -l -w .
+	git ls-files -z -- '*.go' | PATH="$(FORMATTER_BIN):$$PATH" \
+		xargs -0 "$(FORMATTER_BIN)/golines" -m 120 -w --no-reformat-tags --base-formatter=gofumpt
 fmt: format
+
+.PHONY: test-format
+test-format: $(FORMATTER_BIN)/gofumpt $(FORMATTER_BIN)/golines
+	FORMATTER_BIN="$(FORMATTER_BIN)" node --test scripts/tests/test-format.mjs
 
 .PHONY: test-gh-aw
 test-gh-aw:

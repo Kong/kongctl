@@ -119,7 +119,9 @@ func TestOrganizationMembershipReconciliation(t *testing.T) {
 						) (*kkOps.ListUserTeamsResponse, error) {
 							require.Equal(t, "owner-id", req.UserID)
 							queries++
-							return &kkOps.ListUserTeamsResponse{UserTeamMembershipCollection: userTeamMembershipCollection(observed...)}, nil
+							return &kkOps.ListUserTeamsResponse{
+								UserTeamMembershipCollection: userTeamMembershipCollection(observed...),
+							}, nil
 						},
 					}
 				} else {
@@ -180,8 +182,11 @@ func TestOrganizationMembershipReconciliation(t *testing.T) {
 					ref := tc.refs[desiredIndex]
 					require.Equal(t, ActionCreate, change.Action)
 					require.Equal(t, fmt.Sprintf("membership-%d", desiredIndex), change.ResourceRef)
-					require.Equal(t, ReferenceInfo{Ref: ref, ID: tc.createID, LookupFields: map[string]string{FieldName: ref}},
-						change.References[FieldTeamID])
+					require.Equal(
+						t,
+						ReferenceInfo{Ref: ref, ID: tc.createID, LookupFields: map[string]string{FieldName: ref}},
+						change.References[FieldTeamID],
+					)
 					if tc.createID == "" {
 						require.Equal(t, []string{"create-" + ref}, change.DependsOn)
 					} else {

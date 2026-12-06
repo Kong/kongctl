@@ -77,6 +77,12 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Check formatting
+        run: |
+          make test-format
+          make format
+          git diff --exit-code
+
       - name: Use local private SDK module
         shell: bash
         run: |

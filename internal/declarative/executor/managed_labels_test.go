@@ -78,9 +78,13 @@ func TestProtectableAdaptersMapProtectionOnlyLabelUpdates(t *testing.T) {
 	})
 	t.Run("organization_team", func(t *testing.T) {
 		covered[resources.ResourceTypeOrganizationTeam] = true
-		verifyPointerManagedLabels(t, NewOrganizationTeamAdapter(nil), func(update *kkComps.UpdateTeam) map[string]*string {
-			return update.Labels
-		})
+		verifyPointerManagedLabels(
+			t,
+			NewOrganizationTeamAdapter(nil),
+			func(update *kkComps.UpdateTeam) map[string]*string {
+				return update.Labels
+			},
+		)
 	})
 
 	assertAllProtectableResourcesCovered(t, covered)

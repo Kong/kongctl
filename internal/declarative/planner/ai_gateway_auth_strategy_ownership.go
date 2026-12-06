@@ -47,7 +47,11 @@ func (p *Planner) reconcileOwnedAIGatewayAuthStrategies(
 			continue
 		}
 		if declared[strategy.Name] {
-			return fmt.Errorf("duplicate desired AI Gateway auth strategy name %q on gateway %q", strategy.Name, gatewayRef)
+			return fmt.Errorf(
+				"duplicate desired AI Gateway auth strategy name %q on gateway %q",
+				strategy.Name,
+				gatewayRef,
+			)
 		}
 		declared[strategy.Name] = true
 	}

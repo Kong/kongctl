@@ -1017,7 +1017,9 @@ func TestSystemAccountDumpHonorsPageSizeAndReadsEveryRole(t *testing.T) {
 					context.Context, kkOps.GetSystemAccountsAccountIDTeamsRequest, ...kkOps.Option,
 				) (*kkOps.GetSystemAccountsAccountIDTeamsResponse, error) {
 					return &kkOps.GetSystemAccountsAccountIDTeamsResponse{TeamCollection: &kkComps.TeamCollection{
-						Data: []kkComps.Team{{ID: new("team-1")}}, Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
+						Data: []kkComps.Team{
+							{ID: new("team-1")},
+						}, Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
 					}}, nil
 				}},
 				SystemAccountRolesAPI: &helpers.SystemAccountRolesAPIImpl{

@@ -369,7 +369,9 @@ func MapIdentityDirectory(value kkComps.KongDirectory) declresources.IdentityDir
 			Kongctl: KongctlMetaFromLabels(declresources.NormalizedChildOwnership(value.ManagedBy)),
 		},
 		Name: value.Name, Description: &value.Description,
-		AllowedControlPlanes: slices.Clone(value.AllowedControlPlanes), AllowAllControlPlanes: value.AllowAllControlPlanes,
+		AllowedControlPlanes: slices.Clone(
+			value.AllowedControlPlanes,
+		), AllowAllControlPlanes: value.AllowAllControlPlanes,
 		TTLSecs: value.TTLSecs, NegativeTTLSecs: value.NegativeTTLSecs,
 		IdentityDirectoryVault: declresources.IdentityDirectoryVault{VaultEnabled: value.VaultEnabled},
 		Labels:                 decllabels.GetUserLabels(value.Labels),

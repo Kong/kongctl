@@ -138,7 +138,13 @@ func (e EventGatewayConsumePolicyResource) GetParentRef() *ResourceRef {
 // MarshalJSON ensures consume policy metadata (ref, virtual_cluster, event_gateway)
 // are included in the serialized output.
 func (e EventGatewayConsumePolicyResource) MarshalJSON() ([]byte, error) {
-	return marshalEventGatewayPolicy(e.EventGatewayConsumePolicyCreate, "consume", e.Ref, e.VirtualCluster, e.EventGateway)
+	return marshalEventGatewayPolicy(
+		e.EventGatewayConsumePolicyCreate,
+		"consume",
+		e.Ref,
+		e.VirtualCluster,
+		e.EventGateway,
+	)
 }
 
 // UnmarshalJSON handles the union type correctly.

@@ -42,7 +42,10 @@ func TestChildScenarioPlansAgainstExistingDefaultDirectory(t *testing.T) {
 			script, err := filepath.Abs(filepath.Join("../../scenarios/identity", tc.name, "fixtures.py"))
 			require.NoError(t, err)
 			if tc.name == "declarative-basic-auth" {
-				require.NoError(t, os.WriteFile(filepath.Join(work, "initial.yaml"), []byte(defaultBasicAuthManifest), 0o600))
+				require.NoError(
+					t,
+					os.WriteFile(filepath.Join(work, "initial.yaml"), []byte(defaultBasicAuthManifest), 0o600),
+				)
 			} else {
 				output, err := exec.CommandContext(t.Context(), "python3", script, "prepare", work, "default").CombinedOutput()
 				require.NoError(t, err, string(output))

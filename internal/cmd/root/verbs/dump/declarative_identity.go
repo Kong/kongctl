@@ -111,7 +111,9 @@ func identityDirectoryCollector() declarativeCollector {
 					}
 					seen[ref] = true
 					principalRefs[current.ID] = ref
-					principal, err := declexport.ProjectAs[resources.IdentityPrincipalResource](current.IdentityPrincipal)
+					principal, err := declexport.ProjectAs[resources.IdentityPrincipalResource](
+						current.IdentityPrincipal,
+					)
 					if err != nil {
 						return err
 					}

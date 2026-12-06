@@ -1130,8 +1130,11 @@ func TestOrganizationTeamRolePlanRecognizesAllPages(t *testing.T) {
 			}
 			plan := NewPlan(CurrentPlanVersion, "test", mode)
 			teamPlanner := NewOrganizationTeamPlanner(NewBasePlanner(p)).(*OrganizationTeamPlannerImpl)
-			require.NoError(t, teamPlanner.planOrganizationTeamRoleChanges(t.Context(), "default", p.resources.OrganizationTeams,
-				map[string]state.OrganizationTeam{}, plan))
+			require.NoError(
+				t,
+				teamPlanner.planOrganizationTeamRoleChanges(t.Context(), "default", p.resources.OrganizationTeams,
+					map[string]state.OrganizationTeam{}, plan),
+			)
 			require.Empty(t, plan.Changes)
 		})
 	}
@@ -1162,7 +1165,10 @@ func TestOrganizationSystemAccountRolePlanRecognizesAllPages(t *testing.T) {
 				pages = append(pages, page)
 				roles := make([]kkComps.AssignedRole, 0)
 				for i := (page - 1) * 10; i < min(page*10, 29); i++ {
-					roles = append(roles, assignedRole(fmt.Sprintf("role-%d", i), "Viewer", fmt.Sprintf("portal-%d", i), "Portals"))
+					roles = append(
+						roles,
+						assignedRole(fmt.Sprintf("role-%d", i), "Viewer", fmt.Sprintf("portal-%d", i), "Portals"),
+					)
 				}
 				w.Header().Set("Content-Type", "application/json")
 				require.NoError(t, json.NewEncoder(w).Encode(kkComps.AssignedRoleCollection{
@@ -1183,7 +1189,9 @@ func TestOrganizationSystemAccountRolePlanRecognizesAllPages(t *testing.T) {
 			}}
 			// Existing assignments from the first and last pages must both be recognized.
 			for _, i := range []int{0, 28} {
-				portal := resources.PortalResource{BaseResource: resources.BaseResource{Ref: fmt.Sprintf("portal-%d", i)}}
+				portal := resources.PortalResource{
+					BaseResource: resources.BaseResource{Ref: fmt.Sprintf("portal-%d", i)},
+				}
 				portal.SetKonnectID(fmt.Sprintf("portal-%d", i))
 				p.resources.Portals = append(p.resources.Portals, portal)
 				p.resources.OrganizationSystemAccountRoles = append(p.resources.OrganizationSystemAccountRoles,

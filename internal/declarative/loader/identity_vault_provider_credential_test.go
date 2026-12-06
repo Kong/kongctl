@@ -54,7 +54,10 @@ func TestVaultCredentialNestedGroupedValidationAndDeferredSources(t *testing.T) 
 				if invalid == "duplicate" {
 					values = append(values, map[string]any{"ref": "another", "selector": "false", "priority": 0})
 				}
-				identity := map[string]any{"directories": []any{parent}, "vault": map[string]any{"providers": []any{provider}}}
+				identity := map[string]any{
+					"directories": []any{parent},
+					"vault":       map[string]any{"providers": []any{provider}},
+				}
 				if grouped {
 					for _, value := range values {
 						value.(map[string]any)["provider"] = "billing"

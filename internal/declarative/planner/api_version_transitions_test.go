@@ -27,7 +27,10 @@ func TestAPIVersionTransitionDependencies(t *testing.T) {
 				},
 				{
 					ID: "other-api", ResourceType: ResourceTypeAPIVersion, Action: ActionDelete,
-					Parent: &ParentInfo{Ref: "bookings", ID: "different-api"}, Fields: map[string]any{FieldVersion: "beta.1"},
+					Parent: &ParentInfo{
+						Ref: "bookings",
+						ID:  "different-api",
+					}, Fields: map[string]any{FieldVersion: "beta.1"},
 				},
 				{
 					ID: "other-version", ResourceType: ResourceTypeAPIVersion, Action: ActionDelete,

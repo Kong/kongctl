@@ -618,7 +618,14 @@ func TestSelectLayoutColumns(t *testing.T) {
 					settings := textoutput.Settings{Layout: layout, IDFormat: textoutput.IDFormatCompact}
 					headers, rows := selectLayoutColumns(compactHeaders, compactRows, sources, settings, width, tty)
 					settings.NoTrunc = true
-					fullHeaders, fullRows := selectLayoutColumns(compactHeaders, compactRows, sources, settings, width, tty)
+					fullHeaders, fullRows := selectLayoutColumns(
+						compactHeaders,
+						compactRows,
+						sources,
+						settings,
+						width,
+						tty,
+					)
 					require.Equal(t, headers, fullHeaders)
 					require.Equal(t, rows, fullRows)
 				}

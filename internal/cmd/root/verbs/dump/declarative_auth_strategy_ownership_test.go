@@ -55,7 +55,9 @@ func TestAuthStrategyDumpWarnsAboutProtectionWithoutOwnership(t *testing.T) {
 			sdk := &helpers.KonnectSDK{SDK: kkSDK.New(
 				kkSDK.WithServerURL("https://example.test"), kkSDK.WithClient(httpClient),
 			)}
-			client := state.NewClient(state.ClientConfig{AIGatewayAuthStrategiesAPI: sdk.GetAIGatewayAuthStrategiesAPI()})
+			client := state.NewClient(
+				state.ClientConfig{AIGatewayAuthStrategiesAPI: sdk.GetAIGatewayAuthStrategiesAPI()},
+			)
 			var logs bytes.Buffer
 			logger := slog.New(slog.NewTextHandler(&logs, nil))
 			strategies, err := buildAIGatewayAuthStrategies(t.Context(), logger, client, "gateway-id", "Gateway")

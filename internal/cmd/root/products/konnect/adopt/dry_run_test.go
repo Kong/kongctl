@@ -33,7 +33,10 @@ func TestRootAdoptionDryRunsNeverWrite(t *testing.T) {
 	_, err = adoptEventGatewayControlPlane(helper, egw, cfg, "team-a", false, adoptionChildID)
 	require.NoError(t, err)
 	require.Zero(t, egw.updateCalls)
-	ai := &adoptAIGatewayAPIStub{t: t, gateways: []kkComps.AIGateway{{ID: adoptionChildID, Name: "ai", DisplayName: "AI"}}}
+	ai := &adoptAIGatewayAPIStub{
+		t:        t,
+		gateways: []kkComps.AIGateway{{ID: adoptionChildID, Name: "ai", DisplayName: "AI"}},
+	}
 	_, err = adoptAIGateway(helper, ai, cfg, "team-a", false, adoptionChildID)
 	require.NoError(t, err)
 	require.Empty(t, ai.updateID)
@@ -107,7 +110,15 @@ func TestIdentityAdoptionDryRunsNeverWrite(t *testing.T) {
 	principal := &fixture.PrincipalAPI{Directories: map[string][]kkComps.KongPrincipal{
 		adoptionGatewayID: {{ID: adoptionChildID}},
 	}}
-	_, err = adoptIdentityPrincipal(ctx, principal, adoptionGatewayID, adoptionChildID, "principal-ref", "team-a", false)
+	_, err = adoptIdentityPrincipal(
+		ctx,
+		principal,
+		adoptionGatewayID,
+		adoptionChildID,
+		"principal-ref",
+		"team-a",
+		false,
+	)
 	require.NoError(t, err)
 	require.Empty(t, principal.Writes)
 	identityValue := kkComps.CreateKongPrincipalIdentityCustom(kkComps.KongPrincipalIdentityCustomResponse{

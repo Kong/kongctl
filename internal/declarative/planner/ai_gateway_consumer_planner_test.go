@@ -67,7 +67,11 @@ func TestAIGatewayConsumerPlannerNameIsAuthoritative(t *testing.T) {
 
 			rs := testAIGatewayConsumerResourceSet(consumer)
 			rs.EnsureSyncScope().AddRoot(resources.ResourceTypeAIGateway)
-			rs.SyncScope.AddChild(resources.ResourceTypeAIGateway, "support-gateway", resources.ResourceTypeAIGatewayConsumer)
+			rs.SyncScope.AddChild(
+				resources.ResourceTypeAIGateway,
+				"support-gateway",
+				resources.ResourceTypeAIGatewayConsumer,
+			)
 			plan, err = NewPlanner(client, slog.Default()).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeSync})
 			require.NoError(t, err)
 			require.Len(t, plan.Changes, 2)
@@ -75,7 +79,11 @@ func TestAIGatewayConsumerPlannerNameIsAuthoritative(t *testing.T) {
 			for _, change := range plan.Changes {
 				actions[change.Action] = change.Fields[FieldName].(string)
 			}
-			require.Equal(t, map[ActionType]string{ActionCreate: "second-consumer", ActionDelete: "support-user"}, actions)
+			require.Equal(
+				t,
+				map[ActionType]string{ActionCreate: "second-consumer", ActionDelete: "support-user"},
+				actions,
+			)
 		})
 	}
 }
@@ -270,7 +278,12 @@ func TestAIGatewayConsumerPlannerCreatesCredentialAfterNewConsumer(t *testing.T)
 
 func TestAIGatewayConsumerPlannerReplacesCredentialWhenMetadataChanges(t *testing.T) {
 	consumer := testAIGatewayConsumerResource(t, nil)
-	credential := testAIGatewayConsumerCredentialResource(t, "support-user-key", "Support User API Key Updated", "update")
+	credential := testAIGatewayConsumerCredentialResource(
+		t,
+		"support-user-key",
+		"Support User API Key Updated",
+		"update",
+	)
 	client := state.NewClient(state.ClientConfig{
 		AIGatewayAPI: &testAIGatewayAPI{
 			gateways: []kkComps.AIGateway{testAIGateway()},

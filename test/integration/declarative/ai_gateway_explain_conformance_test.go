@@ -57,7 +57,11 @@ func validateAIGatewayScenarioExplainSchemas(t *testing.T, resourceSet *resource
 		)
 	}
 	for i := range resourceSet.AIGatewayAgents {
-		validateResourceAgainstExplainSchema(t, string(resources.ResourceTypeAIGatewayAgent), &resourceSet.AIGatewayAgents[i])
+		validateResourceAgainstExplainSchema(
+			t,
+			string(resources.ResourceTypeAIGatewayAgent),
+			&resourceSet.AIGatewayAgents[i],
+		)
 	}
 	for i := range resourceSet.AIGatewayConsumers {
 		validateResourceAgainstExplainSchema(
@@ -81,7 +85,11 @@ func validateAIGatewayScenarioExplainSchemas(t *testing.T, resourceSet *resource
 		)
 	}
 	for i := range resourceSet.AIGatewayModels {
-		validateResourceAgainstExplainSchema(t, string(resources.ResourceTypeAIGatewayModel), &resourceSet.AIGatewayModels[i])
+		validateResourceAgainstExplainSchema(
+			t,
+			string(resources.ResourceTypeAIGatewayModel),
+			&resourceSet.AIGatewayModels[i],
+		)
 	}
 	for i := range resourceSet.AIGatewayMCPServers {
 		validateResourceAgainstExplainSchema(
@@ -91,7 +99,11 @@ func validateAIGatewayScenarioExplainSchemas(t *testing.T, resourceSet *resource
 		)
 	}
 	for i := range resourceSet.AIGatewayVaults {
-		validateResourceAgainstExplainSchema(t, string(resources.ResourceTypeAIGatewayVault), &resourceSet.AIGatewayVaults[i])
+		validateResourceAgainstExplainSchema(
+			t,
+			string(resources.ResourceTypeAIGatewayVault),
+			&resourceSet.AIGatewayVaults[i],
+		)
 	}
 	for i := range resourceSet.AIGatewayConfigStores {
 		validateResourceAgainstExplainSchema(

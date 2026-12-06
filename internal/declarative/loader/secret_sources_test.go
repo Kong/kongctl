@@ -20,7 +20,10 @@ func TestLoaderPreservesExplicitSecretWithoutResolvingEnvironment(t *testing.T) 
 	require.Len(t, declaration.Expression.Parts, 1)
 	assert.False(t, declaration.DeprecatedBareEnv)
 	assert.Equal(t, "UNAVAILABLE_PORTAL_SECRET", declaration.Expression.Parts[0].Source.Reference)
-	assert.True(t, tags.IsSecretPlaceholder(*rs.PortalIdentityProviders[0].Config.OIDCIdentityProviderConfig.ClientSecret))
+	assert.True(
+		t,
+		tags.IsSecretPlaceholder(*rs.PortalIdentityProviders[0].Config.OIDCIdentityProviderConfig.ClientSecret),
+	)
 }
 
 func TestLoaderPreservesSecretComposition(t *testing.T) {

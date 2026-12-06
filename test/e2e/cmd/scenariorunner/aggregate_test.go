@@ -125,7 +125,11 @@ func TestAggregatorPassFailSkip(t *testing.T) {
 		testEvent{Action: "skip", Test: scenarioTwoTest, Elapsed: 0},
 
 		testEvent{Action: "run", Test: scenarioThreeTest},
-		testEvent{Action: "output", Test: scenarioThreeTest, Output: "    run.go:120: step 4: expected exit code 0, got 1\n"},
+		testEvent{
+			Action: "output",
+			Test:   scenarioThreeTest,
+			Output: "    run.go:120: step 4: expected exit code 0, got 1\n",
+		},
 		testEvent{Action: "output", Test: scenarioThreeTest, Output: "--- FAIL: " + scenarioThreeTest + " (23.39s)\n"},
 		testEvent{Action: "fail", Test: scenarioThreeTest, Elapsed: 23.39},
 

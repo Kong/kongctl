@@ -104,7 +104,10 @@ func TestConsumeOrderSavedPlanExecution(t *testing.T) {
 	for _, parent := range []string{"", "parent-new-id"} {
 		for _, fail := range []bool{false, true} {
 			t.Run(parent+"/fail="+map[bool]string{false: "false", true: "true"}[fail], func(t *testing.T) {
-				api := &consumeOrderingAPI{chain: []string{"extra-a", "second-new-id", "extra-b", "first-new-id"}, fail: fail}
+				api := &consumeOrderingAPI{
+					chain: []string{"extra-a", "second-new-id", "extra-b", "first-new-id"},
+					fail:  fail,
+				}
 				for _, item := range []struct{ id, name string }{
 					{"extra-a", "extra-a"}, {"second-new-id", "second"}, {"extra-b", "extra-b"}, {"first-new-id", "first"},
 				} {
