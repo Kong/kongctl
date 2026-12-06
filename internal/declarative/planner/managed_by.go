@@ -35,7 +35,11 @@ func stampPlanManagedBy(ctx context.Context, plan *Plan) error {
 		default:
 			return fmt.Errorf("%s %q managed_by must be an object", change.ResourceType, change.ResourceRef)
 		}
-		prepared, err := resources.PrepareManagedBy(resources.ResourceType(change.ResourceType), metadata, build.Version(ctx))
+		prepared, err := resources.PrepareManagedBy(
+			resources.ResourceType(change.ResourceType),
+			metadata,
+			build.Version(ctx),
+		)
 		if err != nil {
 			return fmt.Errorf("%s %q: %w", change.ResourceType, change.ResourceRef, err)
 		}

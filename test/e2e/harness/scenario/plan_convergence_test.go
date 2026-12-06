@@ -146,7 +146,16 @@ func TestReadAssertionWithoutNewCaptureDirectory(t *testing.T) {
 					if kind == "plan" {
 						source = AssertionSrc{Plan: []string{"-f", "config.yaml"}}
 					}
-					value, err := resolveAssertionSource(cli, Assertion{Source: source}, nil, "read", 0, parent, nil, nil)
+					value, err := resolveAssertionSource(
+						cli,
+						Assertion{Source: source},
+						nil,
+						"read",
+						0,
+						parent,
+						nil,
+						nil,
+					)
 					if outcome == "failure" {
 						if err == nil || !strings.Contains(err.Error(), "source."+kind+" failed: exit status 7") {
 							t.Fatalf("command error masked: %v", err)

@@ -228,8 +228,10 @@ func (p *Planner) prepareIdentityVaultCredentialChanges(ctx context.Context, pla
 			}
 		}
 		for _, other := range plan.Changes {
-			createsProvider := other.ResourceType == ResourceTypeIdentityVaultProvider && other.ResourceRef == provider.Ref
-			createsDirectory := other.ResourceType == ResourceTypeIdentityDirectory && other.ResourceRef == directory.Ref
+			createsProvider := other.ResourceType == ResourceTypeIdentityVaultProvider &&
+				other.ResourceRef == provider.Ref
+			createsDirectory := other.ResourceType == ResourceTypeIdentityDirectory &&
+				other.ResourceRef == directory.Ref
 			if other.Action == ActionCreate && (createsProvider || createsDirectory) {
 				change.DependsOn = appendDependsOn(change.DependsOn, other.ID)
 			}

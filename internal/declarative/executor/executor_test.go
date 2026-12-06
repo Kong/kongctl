@@ -70,7 +70,11 @@ func TestExecutorRejectsRemovedAICostManagementPlansBeforeExecution(t *testing.T
 			require.Equal(t, 1, result.FailureCount)
 			require.Zero(t, result.SuccessCount)
 			require.Len(t, result.Errors, 1)
-			require.Contains(t, result.Errors[0].Error, `resource type "ai_cost_management_tags" is no longer supported`)
+			require.Contains(
+				t,
+				result.Errors[0].Error,
+				`resource type "ai_cost_management_tags" is no longer supported`,
+			)
 		})
 	}
 }

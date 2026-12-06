@@ -105,13 +105,22 @@ func (p *Planner) bindPayloadReferences(plan *Plan, rs *resources.ResourceSet) e
 			if resolved != expression {
 				return resolved, nil
 			}
-			binding := PayloadReference{Path: path, ResourceType: string(target.GetType()), Ref: ref, Selector: selector}
+			binding := PayloadReference{
+				Path:         path,
+				ResourceType: string(target.GetType()),
+				Ref:          ref,
+				Selector:     selector,
+			}
 			creation := slices.IndexFunc(plan.Changes, func(candidate PlannedChange) bool {
 				return candidate.ResourceType == binding.ResourceType && candidate.ResourceRef == ref &&
 					candidate.Action == ActionCreate
 			})
 			if creation < 0 {
-				return nil, fmt.Errorf("reference %q selector %q has no resolved value or creation operation", ref, selector)
+				return nil, fmt.Errorf(
+					"reference %q selector %q has no resolved value or creation operation",
+					ref,
+					selector,
+				)
 			}
 			dependency := plan.Changes[creation].ID
 			if !slices.Contains(change.DependsOn, dependency) {

@@ -14,7 +14,11 @@ import (
 
 // IdentityDirectoriesAPI is the management API used by directory declarations.
 type IdentityDirectoriesAPI interface {
-	CreateDirectory(context.Context, kkComps.CreateDirectoryBody, ...kkOps.Option) (*kkOps.CreateDirectoryResponse, error)
+	CreateDirectory(
+		context.Context,
+		kkComps.CreateDirectoryBody,
+		...kkOps.Option,
+	) (*kkOps.CreateDirectoryResponse, error)
 	ListKongDirectories(context.Context, *kkComps.CursorPageParameters, *string,
 		...kkOps.Option) (*kkOps.ListKongDirectoriesResponse, error)
 	GetDirectory(context.Context, string, ...kkOps.Option) (*kkOps.GetDirectoryResponse, error)

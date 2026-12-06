@@ -42,7 +42,11 @@ func TestAdoptionManagedByOwnershipGuard(t *testing.T) {
 			before := maps.Clone(current)
 			metadata, err := adoptionManagedBy(current, "team-a", overwrite, "test")
 			require.NoError(t, err)
-			require.Equal(t, resources.BuildChildManagedBy("team-a", resources.IsChildProtected(current), "test"), metadata)
+			require.Equal(
+				t,
+				resources.BuildChildManagedBy("team-a", resources.IsChildProtected(current), "test"),
+				metadata,
+			)
 			require.Equal(t, before, current)
 		}
 	}
@@ -184,7 +188,10 @@ func TestChildNamePatternsTreatSlashAsOrdinaryCharacter(t *testing.T) {
 		{"?", "界"},
 	} {
 		t.Run(tc.pattern+"/"+tc.name, func(t *testing.T) {
-			selected, err := selectChildren([]childCandidate{{id: "id", name: tc.name}}, childSelection{pattern: tc.pattern})
+			selected, err := selectChildren(
+				[]childCandidate{{id: "id", name: tc.name}},
+				childSelection{pattern: tc.pattern},
+			)
 			require.NoError(t, err)
 			require.Len(t, selected, 1)
 		})
@@ -193,7 +200,11 @@ func TestChildNamePatternsTreatSlashAsOrdinaryCharacter(t *testing.T) {
 
 func TestChildAdoptionConfirmedOutputFailureIsNotReportedAsUncertain(t *testing.T) {
 	setup, out := childTestSetup(t, false, cmdCommon.JSON)
-	values := []childCandidate{{id: "first", name: "first"}, {id: "second", name: "second"}, {id: "third", name: "third"}}
+	values := []childCandidate{
+		{id: "first", name: "first"},
+		{id: "second", name: "second"},
+		{id: "third", name: "third"},
+	}
 	writes := 0
 	err := runChildAdoptions(setup, values, func(value childCandidate) (preparedChildAdoption, error) {
 		return func() (*adoptCommon.AdoptResult, error) {

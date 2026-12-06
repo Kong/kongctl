@@ -21,7 +21,12 @@ type IdentityAuthServerScopesAPI interface {
 	UpdateAuthServerScope(context.Context, kkOps.UpdateAuthServerScopeRequest, ...kkOps.Option) (
 		*kkOps.UpdateAuthServerScopeResponse, error,
 	)
-	DeleteAuthServerScope(context.Context, string, string, ...kkOps.Option) (*kkOps.DeleteAuthServerScopeResponse, error)
+	DeleteAuthServerScope(
+		context.Context,
+		string,
+		string,
+		...kkOps.Option,
+	) (*kkOps.DeleteAuthServerScopeResponse, error)
 }
 
 type IdentityAuthServerClientsReader interface {
@@ -60,7 +65,12 @@ type IdentityAuthServerClaimsAPI interface {
 	UpdateAuthServerClaim(context.Context, kkOps.UpdateAuthServerClaimRequest, ...kkOps.Option) (
 		*kkOps.UpdateAuthServerClaimResponse, error,
 	)
-	DeleteAuthServerClaim(context.Context, string, string, ...kkOps.Option) (*kkOps.DeleteAuthServerClaimResponse, error)
+	DeleteAuthServerClaim(
+		context.Context,
+		string,
+		string,
+		...kkOps.Option,
+	) (*kkOps.DeleteAuthServerClaimResponse, error)
 }
 
 // List operations must return no usable partial inventory on any failed page.

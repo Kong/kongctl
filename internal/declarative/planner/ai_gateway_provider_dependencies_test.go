@@ -80,8 +80,11 @@ func TestAIGatewayProviderModelSyncOrdering(t *testing.T) {
 			}
 
 			rawProvider := map[string]any{
-				"managed_by": map[string]string{resources.ChildNamespaceKey: "default", resources.ChildProtectedKey: "false"},
-				"id":         "provider-id", "name": "support-openai", "display_name": "OpenAI", "type": "openai",
+				"managed_by": map[string]string{
+					resources.ChildNamespaceKey: "default",
+					resources.ChildProtectedKey: "false",
+				},
+				"id": "provider-id", "name": "support-openai", "display_name": "OpenAI", "type": "openai",
 				"config":     map[string]any{"auth": map[string]any{"type": "basic"}},
 				"created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z",
 			}

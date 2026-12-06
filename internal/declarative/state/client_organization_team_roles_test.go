@@ -48,7 +48,10 @@ func TestListOrganizationTeamRolesPaginates(t *testing.T) {
 				for i := (page - 1) * scenario.pageSize; i < min(page*scenario.pageSize, scenario.total); i++ {
 					data = append(data, map[string]string{
 						"id": fmt.Sprintf("role-%d", i), "role_name": "Viewer",
-						"entity_id": fmt.Sprintf("cp-%d", i), "entity_type_name": "Control Planes", "entity_region": "eu",
+						"entity_id": fmt.Sprintf(
+							"cp-%d",
+							i,
+						), "entity_type_name": "Control Planes", "entity_region": "eu",
 					})
 				}
 				w.Header().Set("Content-Type", "application/json")

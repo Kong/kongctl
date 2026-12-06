@@ -26,7 +26,12 @@ func TestPayloadBindingsHydrateSavedPlanAndRetry(t *testing.T) {
 				"list": []any{map[string]any{"a/b~c": "__REF__:gateway#id"}},
 			}},
 			PayloadReferences: []planner.PayloadReference{
-				{Path: "/config/a.b/0", ResourceType: planner.ResourceTypeAIGateway, Ref: "gateway", Selector: planner.FieldID},
+				{
+					Path:         "/config/a.b/0",
+					ResourceType: planner.ResourceTypeAIGateway,
+					Ref:          "gateway",
+					Selector:     planner.FieldID,
+				},
 				{
 					Path: "/config/list/0/a~1b~0c", ResourceType: planner.ResourceTypeAIGateway,
 					Ref: "gateway", Selector: planner.FieldID,

@@ -41,7 +41,8 @@ func collectAICostRules(ctx context.Context, d *declarativeDumpContext, budgets 
 				return err
 			}
 			metadata := rule.GetManagedBy()
-			if metadata[resources.ManagedByToolKey] != resources.ManagedByTool || metadata[resources.ChildNamespaceKey] == "" {
+			if metadata[resources.ManagedByToolKey] != resources.ManagedByTool ||
+				metadata[resources.ChildNamespaceKey] == "" {
 				return nil
 			}
 			var config resources.AICostRuleConfig

@@ -47,7 +47,10 @@ func TestRootAdoptionDeclarativeExports(t *testing.T) {
 		{
 			resources.ResourceTypeEventGatewayControlPlane,
 			func(t *testing.T, s adoptCommon.AdoptRunSetup) (*adoptCommon.AdoptResult, error) {
-				api := &egwControlPlaneAPIStub{t: t, fetchResponse: &kkComps.EventGatewayInfo{ID: adoptionChildID, Name: "egw"}}
+				api := &egwControlPlaneAPIStub{
+					t:             t,
+					fetchResponse: &kkComps.EventGatewayInfo{ID: adoptionChildID, Name: "egw"},
+				}
 				return adoptEventGatewayControlPlane(s.Helper, api, cfg, "team-a", false, adoptionChildID)
 			},
 		},
@@ -80,10 +83,13 @@ func TestRootAdoptionDeclarativeExports(t *testing.T) {
 		{
 			resources.ResourceTypeDCRProvider,
 			func(t *testing.T, s adoptCommon.AdoptRunSetup) (*adoptCommon.AdoptResult, error) {
-				api := &dcrProviderAPIStub{t: t, listPayloads: &helpers.DCRProviderListPayload{Total: 1, Data: []any{map[string]any{
-					"id": adoptionChildID, "name": "dcr", "provider_type": "auth0", "issuer": "https://issuer.example.com",
-					"dcr_config": map[string]any{"dcr_token": "never-export-this"},
-				}}}}
+				api := &dcrProviderAPIStub{
+					t: t,
+					listPayloads: &helpers.DCRProviderListPayload{Total: 1, Data: []any{map[string]any{
+						"id": adoptionChildID, "name": "dcr", "provider_type": "auth0", "issuer": "https://issuer.example.com",
+						"dcr_config": map[string]any{"dcr_token": "never-export-this"},
+					}}},
+				}
 				return adoptDCRProvider(s.Helper, api, cfg, "team-a", false, "dcr")
 			},
 		},

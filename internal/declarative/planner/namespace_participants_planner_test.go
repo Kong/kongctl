@@ -36,9 +36,12 @@ portals:
 `), 0o600))
 	rs, err := loader.New().LoadFromSources([]loader.Source{{Type: loader.SourceTypeFile, Path: file}}, false)
 	require.NoError(t, err)
-	require.NoError(t, validator.NewNamespaceValidator().ValidateNamespaceRequirement(rs, validator.NamespaceRequirement{
-		Mode: validator.NamespaceRequirementSpecific, AllowedNamespaces: []string{"platform"},
-	}))
+	require.NoError(
+		t,
+		validator.NewNamespaceValidator().ValidateNamespaceRequirement(rs, validator.NamespaceRequirement{
+			Mode: validator.NamespaceRequirementSpecific, AllowedNamespaces: []string{"platform"},
+		}),
+	)
 
 	portalAPI := new(MockPortalAPI)
 	portalAPI.On("ListPortals", mock.Anything, mock.Anything).Return(&kkOps.ListPortalsResponse{

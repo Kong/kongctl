@@ -23,7 +23,16 @@ func (a *VaultProvidersAPI) CreateVaultProviderCredential(
 	value := helpers.IdentityVaultProviderCredential{
 		ID: fmt.Sprintf("731559d3-39bd-48c7-b33c-%012d", a.Counter), CredentialType: "shared", Status: "active",
 		Selector: r.SetVaultProviderCredentialBody.Selector, Priority: r.SetVaultProviderCredentialBody.Priority,
-		CreatedAt: time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC), UpdatedAt: time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC),
+		CreatedAt: time.Date(
+			2026,
+			10,
+			31,
+			12,
+			0,
+			0,
+			0,
+			time.UTC,
+		), UpdatedAt: time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC),
 	}
 	a.Credentials[r.ProviderID] = append(a.Credentials[r.ProviderID], value)
 	a.CredentialWrites++

@@ -111,9 +111,17 @@ func TestAIGatewayPolicyDeleteOrdering(t *testing.T) {
 				require.Contains(t, plan.Changes[1].DependsOn, "user-change")
 				result, err := NewDependencyResolver().ResolveDependenciesWithGroups(plan.Changes)
 				require.NoError(t, err)
-				require.Less(t, indexOf(result.ExecutionOrder, "user-change"), indexOf(result.ExecutionOrder, "delete-policy"))
+				require.Less(
+					t,
+					indexOf(result.ExecutionOrder, "user-change"),
+					indexOf(result.ExecutionOrder, "delete-policy"),
+				)
 				if tt.action == ActionUpdate {
-					require.Less(t, indexOf(result.ExecutionOrder, "create-policy"), indexOf(result.ExecutionOrder, "user-change"))
+					require.Less(
+						t,
+						indexOf(result.ExecutionOrder, "create-policy"),
+						indexOf(result.ExecutionOrder, "user-change"),
+					)
 				}
 				for i := range plan.Changes {
 					plan.Changes[i].DependsOn = result.FullDepsMap[plan.Changes[i].ID]
@@ -140,7 +148,10 @@ func TestAIGatewayPolicyDeleteInspectsOutOfScopeResources(t *testing.T) {
 			rs := &resources.ResourceSet{
 				AIGateways: []resources.AIGatewayResource{testAIGatewayResource()}, SyncScope: scope,
 			}
-			_, err := NewPlanner(state.NewClient(cfg), slog.Default()).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeSync})
+			_, err := NewPlanner(
+				state.NewClient(cfg),
+				slog.Default(),
+			).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeSync})
 			require.ErrorContains(t, err, "still references it")
 			require.ErrorContains(t, err, kind)
 		})
@@ -168,7 +179,10 @@ func TestAIGatewayPolicyDeleteObservationRequired(t *testing.T) {
 			}
 			p := NewPlanner(state.NewClient(cfg), slog.Default())
 			plan := NewPlan(CurrentPlanVersion, "test", PlanModeSync)
-			require.NoError(t, p.resolveAIGatewayPolicyDeletes(t.Context(), "default", "support-gateway", "gateway-id", plan))
+			require.NoError(
+				t,
+				p.resolveAIGatewayPolicyDeletes(t.Context(), "default", "support-gateway", "gateway-id", plan),
+			)
 			plan.AddChange(PlannedChange{
 				ID: "delete-policy", ResourceType: ResourceTypeAIGatewayPolicy, Action: ActionDelete,
 				Namespace: "default", Parent: &ParentInfo{Ref: "support-gateway"},
@@ -356,7 +370,9 @@ func TestAIGatewayPolicyFullDetachFromDesiredPayload(t *testing.T) {
 					needsUpdate, fields, changed, err = p.shouldUpdateAIGatewayModel(observed, desired)
 				case ResourceTypeAIGatewayMCPServer:
 					payload[FieldType] = "conversion-only"
-					payload[FieldTools] = []any{map[string]any{FieldName: "tool", FieldDescription: "Lookup", "method": "GET"}}
+					payload[FieldTools] = []any{
+						map[string]any{FieldName: "tool", FieldDescription: "Lookup", "method": "GET"},
+					}
 					payload[FieldConfig] = map[string]any{"url": "https://example.com"}
 					data, marshalErr := json.Marshal(payload)
 					require.NoError(t, marshalErr)
@@ -382,7 +398,10 @@ func TestAIGatewayPolicyFullDetachFromDesiredPayload(t *testing.T) {
 					Fields: fields, ChangedFields: changed,
 					Namespace: "default", Parent: &ParentInfo{Ref: "support-gateway"},
 				})
-				require.NoError(t, p.resolveAIGatewayPolicyDeletes(t.Context(), "default", "support-gateway", "gateway-id", plan))
+				require.NoError(
+					t,
+					p.resolveAIGatewayPolicyDeletes(t.Context(), "default", "support-gateway", "gateway-id", plan),
+				)
 				require.Contains(t, plan.Changes[0].DependsOn, "detach-user")
 			})
 		}

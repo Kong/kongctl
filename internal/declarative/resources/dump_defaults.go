@@ -366,7 +366,11 @@ func applyDumpDefaultRules(resourceType ResourceType, schema *dumpSchema, rules 
 			switch rule.kind {
 			case dumpDefaultRuleExclusion:
 				if field.defaultValue == nil {
-					return fmt.Errorf("dump default exclusion for %s.%s does not match an SDK default", resourceType, path)
+					return fmt.Errorf(
+						"dump default exclusion for %s.%s does not match an SDK default",
+						resourceType,
+						path,
+					)
 				}
 				if field.defaultExclusions == nil {
 					field.defaultExclusions = make(map[ResourceType]bool)

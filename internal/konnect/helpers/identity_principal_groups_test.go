@@ -23,7 +23,11 @@ func TestPrincipalGroupsPreserveProjectionAndKeepCursorRequestsScoped(t *testing
 	calls, host := 0, ""
 	sdk := identityGroupTestSDK(func(request *http.Request) (*http.Response, error) {
 		calls++
-		require.Equal(t, "/v2/directories/"+identityDirectory+"/principals/"+identityPrincipal+"/groups", request.URL.Path)
+		require.Equal(
+			t,
+			"/v2/directories/"+identityDirectory+"/principals/"+identityPrincipal+"/groups",
+			request.URL.Path,
+		)
 		require.Equal(t, "1", request.URL.Query().Get("page[size]"))
 		require.False(t, request.URL.Query().Has("size"))
 		if calls == 1 {
@@ -67,7 +71,11 @@ func TestPrincipalGroupSelectionUsesGroupIdentityAndRejectsAmbiguity(t *testing.
 		calls := 0
 		sdk := identityGroupTestSDK(func(request *http.Request) (*http.Response, error) {
 			calls++
-			return groupJSONResponse(t, request, groupCollection([]any{principalGroupFixture(identityGroupOne, true)}, nil)), nil
+			return groupJSONResponse(
+				t,
+				request,
+				groupCollection([]any{principalGroupFixture(identityGroupOne, true)}, nil),
+			), nil
 		})
 		value, err := helpers.ResolveIdentityPrincipalGroup(t.Context(), sdk.GetIdentityPrincipalGroupsReader(),
 			identityDirectory, identityPrincipal, selector, 1)

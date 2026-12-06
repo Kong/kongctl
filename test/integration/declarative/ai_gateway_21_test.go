@@ -52,7 +52,11 @@ func TestAIGateway21FieldsSurviveDeclarativeMapping(t *testing.T) {
 			config := payload["targets"].([]any)[0].(map[string]any)["config"].(map[string]any)
 			require.Equal(t, []any{map[string]any{"modal": "text", "cost": 2.5}}, config["input_cost_list"])
 			require.Equal(t, []any{map[string]any{"modal": "audio", "cost": float64(10)}}, config["output_cost_list"])
-			require.Equal(t, []any{map[string]any{"modal": "image", "cost": float64(0)}}, config["cache_read_cost_list"])
+			require.Equal(
+				t,
+				[]any{map[string]any{"modal": "image", "cost": float64(0)}},
+				config["cache_read_cost_list"],
+			)
 		}
 		check(fields)
 		adapter := executor.NewAIGatewayModelAdapter(nil)

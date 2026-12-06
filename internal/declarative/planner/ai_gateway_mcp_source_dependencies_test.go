@@ -38,8 +38,10 @@ func TestMCPSourceRenamePlan(t *testing.T) {
 			desiredListener := mcpLifecycleDesired(t, listener)
 			desiredListener.AIGatewayMCPServerListener.Sources = []string{"renamed"}
 			api := &mcpLifecycleAPI{
-				testAIGatewayMCPServerAPI: testAIGatewayMCPServerAPI{servers: []kkComps.AIGatewayMCPServer{source, listener}},
-				detail:                    &listener,
+				testAIGatewayMCPServerAPI: testAIGatewayMCPServerAPI{
+					servers: []kkComps.AIGatewayMCPServer{source, listener},
+				},
+				detail: &listener,
 			}
 			client := state.NewClient(state.ClientConfig{
 				AIGatewayAPI:           &testAIGatewayAPI{gateways: []kkComps.AIGateway{testAIGateway()}},

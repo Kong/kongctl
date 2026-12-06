@@ -81,7 +81,8 @@ func TestDeckMultiFilePartialApplyRecovery(t *testing.T) {
 			}
 			if fault == "apply-transient" {
 				for _, command := range d.Commands {
-					if command.Command == "002-apply-plan-file" && (len(command.Attempts) != 3 || command.AttemptLimit != 3) {
+					if command.Command == "002-apply-plan-file" &&
+						(len(command.Attempts) != 3 || command.AttemptLimit != 3) {
 						t.Fatalf("replans changed apply attempt accounting: %+v", command)
 					}
 				}
@@ -186,7 +187,8 @@ func TestCommandRetryPlanValidation(t *testing.T) {
 			if (err != nil) != tc.wantError {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if tc.name == "valid" && strings.Join(plan.args, " ") != "plan --mode apply --output-file p.json -f inputs/a.yaml" {
+			if tc.name == "valid" &&
+				strings.Join(plan.args, " ") != "plan --mode apply --output-file p.json -f inputs/a.yaml" {
 				t.Fatalf("unexpected replan args: %v", plan.args)
 			}
 		})

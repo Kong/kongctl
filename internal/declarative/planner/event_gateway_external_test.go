@@ -511,7 +511,9 @@ func externalEventGatewayResourceSet() *resources.ResourceSet {
 						Ref:                         "virtual-cluster-ref",
 						CreateVirtualClusterRequest: kkComps.CreateVirtualClusterRequest{Name: "external-vc"},
 						External: &resources.ExternalBlock{
-							Selector: &resources.ExternalSelector{MatchFields: map[string]string{"name": "external-vc"}},
+							Selector: &resources.ExternalSelector{
+								MatchFields: map[string]string{"name": "external-vc"},
+							},
 						},
 						ClusterPolicies: []resources.EventGatewayClusterPolicyResource{
 							{

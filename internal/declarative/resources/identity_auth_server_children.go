@@ -200,7 +200,9 @@ func ensureIdentityClaimSlice(rs *ResourceSet) *[]IdentityAuthServerClaimResourc
 
 func init() {
 	registerResourceTypeWithSliceAccessors(
-		ResourceTypeIdentityAuthServerScope, identityScopeSlice, ensureIdentityScopeSlice,
+		ResourceTypeIdentityAuthServerScope,
+		identityScopeSlice,
+		ensureIdentityScopeSlice,
 		AutoExplain[IdentityAuthServerScopeResource](
 			WithExplainAliases("identity.scopes", "identity.auth_servers.scopes", "auth-server-scopes"),
 			WithExplainRecommendedFields("ref", "auth_server", "name"),
@@ -211,8 +213,11 @@ func init() {
 		WithNamespaceFrom(func(rs *ResourceSet, s *IdentityAuthServerScopeResource) *IdentityAuthServerResource {
 			return identityAuthServerByRef(rs, s.AuthServer)
 		}),
-		WithChildSyncScope(ResourceTypeIdentityAuthServer), withReferenceValidation(110),
-		WithExternalUnsupportedReason("scopes inherit managed auth-server ownership; use UUIDs for read-only scope links"),
+		WithChildSyncScope(ResourceTypeIdentityAuthServer),
+		withReferenceValidation(110),
+		WithExternalUnsupportedReason(
+			"scopes inherit managed auth-server ownership; use UUIDs for read-only scope links",
+		),
 		withChildLoad(ResourceTypeIdentityAuthServerScope, ensureIdentityScopeSlice,
 			childLoad[IdentityAuthServerScopeResource, IdentityAuthServerResource]{
 				family: ResourceTypeIdentityAuthServer, extractOrder: 10, validateOrder: 10, validatePhase: 250,

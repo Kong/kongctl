@@ -27,7 +27,9 @@ func TestFinalGatewayDependenciesAcrossNamespacesAndAliases(t *testing.T) {
 				require.NoError(t, err)
 				var model kkComps.AIGatewayModel
 				require.NoError(t, json.Unmarshal(data, &model))
-				api := &providerOrderModelAPI{testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{model}}}
+				api := &providerOrderModelAPI{
+					testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{model}},
+				}
 				p := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayModelAPI: api}), slog.Default())
 				p.resourceCache = newPlanningResourceCache()
 				plan := &Plan{Changes: []PlannedChange{{
@@ -88,9 +90,17 @@ func TestFinalGatewayDependenciesAcrossNamespacesAndAliases(t *testing.T) {
 				require.NoError(t, json.Unmarshal(data, &saved))
 				order, err := NewDependencyResolver().ResolveDependenciesWithGroups(saved.Changes)
 				require.NoError(t, err)
-				require.Less(t, indexOf(order.ExecutionOrder, "model-change"), indexOf(order.ExecutionOrder, "delete-old"))
+				require.Less(
+					t,
+					indexOf(order.ExecutionOrder, "model-change"),
+					indexOf(order.ExecutionOrder, "delete-old"),
+				)
 				if action == ActionUpdate {
-					require.Less(t, indexOf(order.ExecutionOrder, "create-replacement"), indexOf(order.ExecutionOrder, "model-change"))
+					require.Less(
+						t,
+						indexOf(order.ExecutionOrder, "create-replacement"),
+						indexOf(order.ExecutionOrder, "model-change"),
+					)
 				}
 			})
 		}

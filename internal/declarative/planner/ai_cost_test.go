@@ -25,7 +25,11 @@ func TestAICostChannelDeletePlanningReusesRuleObservation(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprintf(w, `{"budget":{"id":%q},"channels":[{"id":"referenced"}],"thresholds":[],"managed_by":{}}`, budgetID)
+		fmt.Fprintf(
+			w,
+			`{"budget":{"id":%q},"channels":[{"id":"referenced"}],"thresholds":[],"managed_by":{}}`,
+			budgetID,
+		)
 	}))
 	defer server.Close()
 	api := state.NewAICostAPI(&helpers.KonnectSDK{
@@ -39,7 +43,12 @@ func TestAICostChannelDeletePlanningReusesRuleObservation(t *testing.T) {
 		{FieldID: budgetID, FieldAICostEffect: "limit"},
 	}
 	plan := &Plan{Changes: []PlannedChange{
-		{ID: "rule", Action: ActionDelete, ResourceType: string(resources.ResourceTypeAICostRule), ResourceID: budgetID},
+		{
+			ID:           "rule",
+			Action:       ActionDelete,
+			ResourceType: string(resources.ResourceTypeAICostRule),
+			ResourceID:   budgetID,
+		},
 		{
 			ID: "channel1", Action: ActionDelete, ResourceType: string(resources.ResourceTypeAICostChannel),
 			ResourceID: "referenced",

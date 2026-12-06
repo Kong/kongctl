@@ -126,7 +126,9 @@ func TestProviderAliasesShareOneCompleteReconciliation(t *testing.T) {
 	alias.Ref = "alias-b"
 	rs.AIGateways = append(rs.AIGateways, alias)
 	api := &nameIdentityProviderAPI{children: []kkComps.AIGatewayModelProvider{observedA, observedB}}
-	client := state.NewClient(state.ClientConfig{AIGatewayProvidersAPI: api, AIGatewayModelAPI: &providerOrderModelAPI{}})
+	client := state.NewClient(
+		state.ClientConfig{AIGatewayProvidersAPI: api, AIGatewayModelAPI: &providerOrderModelAPI{}},
+	)
 	plan, err := NewPlanner(client, slog.Default()).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeSync})
 	require.NoError(t, err)
 	require.Empty(t, plan.Changes)

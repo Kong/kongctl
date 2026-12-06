@@ -29,9 +29,15 @@ func TestBackendClusterAWSIAMAuthentication(t *testing.T) {
 			require.JSONEq(t, body, string(encoded), "PUT payload must preserve IAM configuration")
 
 			desired.BackendClusterAuthenticationSaslAwsIam.SaslAwsIam = components.CreateSaslAwsIamAssumeRole(
-				components.BackendClusterAuthenticationSaslAwsIamAssumeRole{Arn: "arn:aws:iam::123456789012:role/other"},
+				components.BackendClusterAuthenticationSaslAwsIamAssumeRole{
+					Arn: "arn:aws:iam::123456789012:role/other",
+				},
 			)
-			require.False(t, compareAuthenticationSchemes(current, desired), "changed IAM configuration needs an update")
+			require.False(
+				t,
+				compareAuthenticationSchemes(current, desired),
+				"changed IAM configuration needs an update",
+			)
 		})
 	}
 }

@@ -127,7 +127,9 @@ func identityAPIKeyWriteObservation(response *http.Response, expectedID string) 
 	}
 	if !util.IsValidUUID(raw.ID) || expectedID != "" && raw.ID != expectedID ||
 		len(raw.ExpiresAt) == 0 || len(raw.ManagedBy) == 0 || raw.CreatedAt.IsZero() || raw.UpdatedAt.IsZero() {
-		return nil, fmt.Errorf("missing or inconsistent API-key identity, expiration, management metadata or timestamps")
+		return nil, fmt.Errorf(
+			"missing or inconsistent API-key identity, expiration, management metadata or timestamps",
+		)
 	}
 	value := &IdentityAPIKey{ID: raw.ID, Name: raw.Name, CreatedAt: raw.CreatedAt, UpdatedAt: raw.UpdatedAt}
 	if err := json.Unmarshal(raw.ExpiresAt, &value.ExpiresAt); err != nil {
@@ -275,7 +277,9 @@ func (c *IdentityAPIKeyClient) CreateWithReservedCapture(ctx context.Context,
 		}
 	}
 	if options.Secret != nil && issued.Secret != *options.Secret {
-		return nil, fmt.Errorf("API-key creation succeeded but differs from supplied material; inspect the issued record")
+		return nil, fmt.Errorf(
+			"API-key creation succeeded but differs from supplied material; inspect the issued record",
+		)
 	}
 	created, err := identityAPIKeyWriteObservation(raw, issued.ID)
 	if err != nil {

@@ -32,8 +32,18 @@ func TestAIGatewayRootLifecycleRuntimeIsolation(t *testing.T) {
 				for _, change := range plan.Changes {
 					refs = append(refs, change.ResourceRef)
 				}
-				require.Equal(t,
-					[]string{"first-ref", "first-store", "blocked-store", "external-store", "new-ref", "new-store"}, refs)
+				require.Equal(
+					t,
+					[]string{
+						"first-ref",
+						"first-store",
+						"blocked-store",
+						"external-store",
+						"new-ref",
+						"new-store",
+					},
+					refs,
+				)
 				update, child := plan.Changes[0], plan.Changes[1]
 				require.Equal(t, ActionUpdate, update.Action)
 				require.Equal(t, ProtectionChange{Old: false, New: protect}, update.Protection)
@@ -46,7 +56,11 @@ func TestAIGatewayRootLifecycleRuntimeIsolation(t *testing.T) {
 					require.Equal(t, []string{update.ID}, child.DependsOn)
 				}
 				require.Equal(t, "blocked-id", plan.Changes[2].Parent.ID)
-				require.Empty(t, plan.Changes[2].DependsOn, "blocked updates must not reuse a prior gateway's update ID")
+				require.Empty(
+					t,
+					plan.Changes[2].DependsOn,
+					"blocked updates must not reuse a prior gateway's update ID",
+				)
 				require.Equal(t, "external-id", plan.Changes[3].Parent.ID)
 				require.Empty(t, plan.Changes[3].DependsOn)
 				require.Equal(t, ActionCreate, plan.Changes[4].Action)
@@ -143,7 +157,10 @@ func aiRootLifecycleFixture(direction string, protect bool) (*Planner, *aiRootLi
 			resources.ResourceTypeAIGateway, gateway.Ref, resources.ResourceTypeAIGatewayConfigStore,
 		)
 	}
-	p := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayAPI: api, AIGatewayConfigStoresAPI: api}), slog.Default())
+	p := NewPlanner(
+		state.NewClient(state.ClientConfig{AIGatewayAPI: api, AIGatewayConfigStoresAPI: api}),
+		slog.Default(),
+	)
 	p.resources = rs
 	return p, api
 }

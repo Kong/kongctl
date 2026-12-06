@@ -603,7 +603,11 @@ func TestOIDCExplicitHeaderPlansUpdateFromUnconfiguredObservedState(t *testing.T
 			require.True(t, changed)
 			require.Contains(t, changes, FieldConfig)
 			require.NotContains(t, changes, FieldDisplayName)
-			require.Equal(t, "authorization:bearer", fields[FieldConfig].(map[string]any)["upstream_access_token_header"])
+			require.Equal(
+				t,
+				"authorization:bearer",
+				fields[FieldConfig].(map[string]any)["upstream_access_token_header"],
+			)
 		})
 	}
 }

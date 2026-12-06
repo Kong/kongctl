@@ -5911,7 +5911,12 @@ func (c *Client) ListOrganizationSystemAccountRolesWithPageSize(
 		return nil, err
 	}
 
-	assignedRoles, err := helpers.ListAllOrganizationSystemAccountRoles(ctx, c.systemAccountRolesAPI, accountID, pageSize)
+	assignedRoles, err := helpers.ListAllOrganizationSystemAccountRoles(
+		ctx,
+		c.systemAccountRolesAPI,
+		accountID,
+		pageSize,
+	)
 	if err != nil {
 		return nil, WrapAPIError(err, "list organization system account roles", &ErrorWrapperOptions{
 			ResourceType: string(resources.ResourceTypeOrganizationSystemAccountRole),
