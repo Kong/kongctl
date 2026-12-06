@@ -210,6 +210,9 @@ var (
 )
 
 func (c *getRouteCmd) validate(helper cmd.Helper) error {
+	if err := common.ValidateWorkspace(helper); err != nil {
+		return err
+	}
 	if len(helper.GetArgs()) > 1 {
 		return &cmd.ConfigurationError{
 			Err: fmt.Errorf("too many arguments. Listing gateway routes requires 0 or 1 arguments (name or ID)"),
@@ -229,7 +232,13 @@ func (c *getRouteCmd) runListByName(
 ) error {
 	requestPageSize := int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath))
 
-	allData, err := helpers.GetAllGatewayRoutes(helper.GetContext(), requestPageSize, cpID, kkClient)
+	allData, err := helpers.GetAllGatewayRoutes(
+		helper.GetContext(),
+		requestPageSize,
+		cpID,
+		kkClient,
+		common.Workspace(helper),
+	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
 		return cmd.PrepareExecutionError("Failed to list Gateway Routes", err, helper.GetCmd(), attrs...)
@@ -264,6 +273,7 @@ func (c *getRouteCmd) runGet(
 ) error {
 	res, err := kkClient.Routes.GetRoute(helper.GetContext(), operations.GetRouteRequest{
 		ControlPlaneID: cpID,
+		Workspace:      common.Workspace(helper),
 		RouteID:        id,
 	})
 	if err != nil {
@@ -301,7 +311,13 @@ func (c *getRouteCmd) runList(
 ) error {
 	requestPageSize := int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath))
 
-	allData, err := helpers.GetAllGatewayRoutes(helper.GetContext(), requestPageSize, cpID, kkClient)
+	allData, err := helpers.GetAllGatewayRoutes(
+		helper.GetContext(),
+		requestPageSize,
+		cpID,
+		kkClient,
+		common.Workspace(helper),
+	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
 		return cmd.PrepareExecutionError("Failed to list Gateway Routes", err, helper.GetCmd(), attrs...)
@@ -451,6 +467,7 @@ func newGetRouteCmd(verb verbs.VerbValue,
 		}
 		return nil
 	}
+	common.AddWorkspaceFlag(baseCmd)
 	baseCmd.RunE = rv.runE
 
 	return &rv

@@ -82,7 +82,7 @@ func registerResourceCleanup(t *testing.T, cli *harness.CLI, specs []CleanupReso
 		//nolint:exhaustive
 		switch resources.ResourceType(spec.Resource) {
 		case resources.ResourceTypeIdentityDirectory, resources.ResourceTypeControlPlane,
-			resources.ResourceTypeIdentityAuthServer:
+			resources.ResourceTypeIdentityAuthServer, resources.ResourceTypeAPI:
 		default:
 			return fmt.Errorf("unsupported cleanup resource %q", spec.Resource)
 		}
@@ -180,6 +180,8 @@ func cleanupResource(ctx context.Context, cli *harness.CLI, target cleanupTarget
 	// Only explicitly supported, independently named resources participate.
 	//nolint:exhaustive
 	switch target.kind {
+	case resources.ResourceTypeAPI:
+		args, endpoint = []string{"get", "apis"}, "/v3/apis/"
 	case resources.ResourceTypeIdentityAuthServer:
 		args, endpoint = []string{"get", "identity", "auth-servers"}, "/v1/auth-servers/"
 	case resources.ResourceTypeIdentityDirectory:

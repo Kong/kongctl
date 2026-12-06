@@ -14,7 +14,7 @@ type GatewayServiceAPI interface {
 		opts ...kkOps.Option) (*kkOps.ListServiceResponse, error)
 }
 
-func GetAllGatewayServices(ctx context.Context, requestPageSize int64, cpID string, kkClient *kk.SDK,
+func GetAllGatewayServices(ctx context.Context, requestPageSize int64, cpID string, kkClient *kk.SDK, workspace string,
 ) ([]kkComps.Service, error) {
 	var allData []kkComps.Service
 
@@ -23,6 +23,7 @@ func GetAllGatewayServices(ctx context.Context, requestPageSize int64, cpID stri
 		req := kkOps.ListServiceRequest{
 			Size:           new(requestPageSize),
 			ControlPlaneID: cpID,
+			Workspace:      workspace,
 			Offset:         new(offset),
 		}
 

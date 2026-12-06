@@ -57,6 +57,9 @@ var (
 )
 
 func (c *getConsumerCmd) validate(helper cmd.Helper) error {
+	if err := common.ValidateWorkspace(helper); err != nil {
+		return err
+	}
 	if len(helper.GetArgs()) > 1 {
 		return &cmd.ConfigurationError{
 			Err: fmt.Errorf("too many arguments. Listing gateway consumers requires 0 or 1 arguments (name or ID)"),
@@ -138,7 +141,7 @@ func (c *getConsumerCmd) runE(cobraCmd *cobra.Command, args []string) error {
 		return renderConsumers(helper, outType, printer, []kkComps.Consumer{*consumer})
 	}
 
-	consumers, err := fetchAllConsumers(helper, cfg, internalSDK, cpID)
+	consumers, err := fetchAllConsumers(helper, cfg, internalSDK, cpID, common.Workspace(helper))
 	if err != nil {
 		return err
 	}
@@ -177,14 +180,21 @@ func newGetConsumerCmd(verb verbs.VerbValue,
 		}
 		return nil
 	}
+	common.AddWorkspaceFlag(baseCmd)
 	baseCmd.RunE = rv.runE
 
 	return &rv
 }
 
-func fetchAllConsumers(helper cmd.Helper, cfg config.Hook, sdk *kk.SDK, cpID string) ([]kkComps.Consumer, error) {
+func fetchAllConsumers(
+	helper cmd.Helper,
+	cfg config.Hook,
+	sdk *kk.SDK,
+	cpID string,
+	workspace string,
+) ([]kkComps.Consumer, error) {
 	requestPageSize := int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath))
-	return helpers.GetAllGatewayConsumers(helper.GetContext(), requestPageSize, cpID, sdk)
+	return helpers.GetAllGatewayConsumers(helper.GetContext(), requestPageSize, cpID, sdk, workspace)
 }
 
 func findConsumerByUsername(
@@ -194,7 +204,7 @@ func findConsumerByUsername(
 	cpID string,
 	username string,
 ) (*kkComps.Consumer, error) {
-	consumers, err := fetchAllConsumers(helper, cfg, sdk, cpID)
+	consumers, err := fetchAllConsumers(helper, cfg, sdk, cpID, common.Workspace(helper))
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
 		return nil, cmd.PrepareExecutionError("Failed to list Gateway Consumers", err, helper.GetCmd(), attrs...)
@@ -215,6 +225,7 @@ func findConsumerByUsername(
 func fetchConsumerByID(helper cmd.Helper, sdk *kk.SDK, cpID, id string) (*kkComps.Consumer, error) {
 	res, err := sdk.Consumers.GetConsumer(helper.GetContext(), operations.GetConsumerRequest{
 		ControlPlaneID: cpID,
+		Workspace:      common.Workspace(helper),
 		ConsumerID:     id,
 	})
 	if err != nil {

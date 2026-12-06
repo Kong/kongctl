@@ -355,6 +355,7 @@ type ControlPlane struct {
 
 // GatewayService represents a gateway service for internal use.
 type GatewayService struct {
+	Workspace      string `json:"workspace"`
 	ID             string
 	Name           string
 	ControlPlaneID string
@@ -1128,12 +1129,20 @@ func (c *Client) RemoveControlPlaneGroupMemberships(ctx context.Context, groupID
 	return nil
 }
 
-// ListGatewayServices returns all gateway services for the provided control plane.
-func (c *Client) ListGatewayServices(ctx context.Context, controlPlaneID string) ([]GatewayService, error) {
+// ListGatewayServices returns gateway services in one control plane and workspace.
+func (c *Client) ListGatewayServices(
+	ctx context.Context,
+	controlPlaneID string,
+	workspace string,
+) ([]GatewayService, error) {
 	if err := ValidateAPIClient(c.gatewayServiceAPI, "Gateway Service API"); err != nil {
 		return nil, err
 	}
 
+	if workspace == "" {
+		workspace = "default"
+	}
+	seenOffsets := make(map[string]bool)
 	const defaultPageSize int64 = 100
 	pageSize := defaultPageSize
 	var (
@@ -1145,6 +1154,7 @@ func (c *Client) ListGatewayServices(ctx context.Context, controlPlaneID string)
 	for {
 		req := kkOps.ListServiceRequest{
 			ControlPlaneID: controlPlaneID,
+			Workspace:      workspace,
 			Size:           &pageSize,
 		}
 
@@ -1158,7 +1168,7 @@ func (c *Client) ListGatewayServices(ctx context.Context, controlPlaneID string)
 		}
 
 		if resp == nil || resp.Object == nil {
-			break
+			return nil, fmt.Errorf("failed to list gateway services in workspace %s: missing response", workspace)
 		}
 
 		for _, svc := range resp.Object.Data {
@@ -1176,12 +1186,17 @@ func (c *Client) ListGatewayServices(ctx context.Context, controlPlaneID string)
 				ID:             id,
 				Name:           name,
 				ControlPlaneID: controlPlaneID,
+				Workspace:      workspace,
 				Service:        svc,
 			})
 		}
 
-		if resp.Object.Offset != nil && strings.TrimSpace(*resp.Object.Offset) != "" && len(resp.Object.Data) > 0 {
+		if resp.Object.Offset != nil && strings.TrimSpace(*resp.Object.Offset) != "" {
 			offsetVal = strings.TrimSpace(*resp.Object.Offset)
+			if seenOffsets[offsetVal] {
+				return nil, fmt.Errorf("failed to list gateway services: repeated pagination offset")
+			}
+			seenOffsets[offsetVal] = true
 			hasOffset = true
 			continue
 		}

@@ -87,6 +87,8 @@ func addControlPlaneChildCommands(
 		consumer.NewConsumerCmd,
 	}
 
+	baseCmd.AddCommand(newWorkspacesCmd(verb, addParentFlags, parentPreRun))
+
 	for _, newChildCommand := range childCommandConstructors {
 		childCmd, err := newChildCommand(verb, addParentFlags, parentPreRun)
 		if err != nil {

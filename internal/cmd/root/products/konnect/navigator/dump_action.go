@@ -9,19 +9,22 @@ import (
 	cmdpkg "github.com/kong/kongctl/internal/cmd"
 	"github.com/kong/kongctl/internal/cmd/output/tableview"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
+	gatewaycommon "github.com/kong/kongctl/internal/cmd/root/products/konnect/gateway/common"
 	"github.com/kong/kongctl/internal/cmd/root/verbs/dump"
 )
 
 var dumpResourceByViewParent = map[string]string{
-	common.ViewParentAPI:                "apis",
-	common.ViewParentAnalyticsDashboard: "analytics.dashboards",
-	common.ViewParentAIGateway:          "ai_gateways",
-	common.ViewParentAuthStrategy:       "application_auth_strategies",
-	common.ViewParentControlPlane:       "control_planes",
-	common.ViewParentDCRProvider:        "dcr_providers",
-	common.ViewParentEventGateway:       "event_gateways",
-	common.ViewParentPortal:             "portals",
-	common.ViewParentTeam:               "organization.teams",
+	common.ViewParentAPI:                   "apis",
+	common.ViewParentAnalyticsDashboard:    "analytics.dashboards",
+	common.ViewParentAIGateway:             "ai_gateways",
+	common.ViewParentAuthStrategy:          "application_auth_strategies",
+	common.ViewParentControlPlane:          "control_planes",
+	common.ViewParentWorkspaceControlPlane: "control_planes",
+	common.ViewParentWorkspace:             "control_planes",
+	common.ViewParentDCRProvider:           "dcr_providers",
+	common.ViewParentEventGateway:          "event_gateways",
+	common.ViewParentPortal:                "portals",
+	common.ViewParentTeam:                  "organization.teams",
 }
 
 var dumpResourceByNavigatorLabel = map[string]string{
@@ -45,6 +48,11 @@ func newDumpSelectionAction(helper cmdpkg.Helper) tableview.SelectionAction {
 			}
 
 			resourceID := stringField(selection.Parent, "ID", "Id")
+			workspace := ""
+			if scope, ok := selection.Parent.(*gatewaycommon.ControlPlaneScope); ok && scope != nil {
+				resourceID = scope.ControlPlaneID
+				workspace = scope.Workspace
+			}
 			if selection.Parent != nil && resourceID == "" {
 				return tableview.SelectionActionCommand{}, fmt.Errorf("selected resource has no resolvable id")
 			}
@@ -66,6 +74,7 @@ func newDumpSelectionAction(helper cmdpkg.Helper) tableview.SelectionAction {
 						DefaultNamespace:      values.DefaultNamespace,
 						IncludeChildResources: values.IncludeChildren,
 						FilterID:              resourceID,
+						Workspace:             workspace,
 					})
 				},
 			}, nil

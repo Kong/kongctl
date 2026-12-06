@@ -25,6 +25,7 @@ const (
 	FieldIssuer                     = "issuer"
 	FieldClaim                      = "claim"
 	FieldConsumerID                 = "consumer_id"
+	FieldWorkspace                  = "workspace"
 	FieldWorkspaceID                = "workspace_id"
 	FieldAudience                   = "audience"
 	FieldAuthServerID               = "auth_server_id"

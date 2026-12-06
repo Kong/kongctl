@@ -25,6 +25,11 @@ func init() {
 		loadControlPlaneConsumerGroups,
 	)
 	tableview.RegisterChildLoader(
+		kkCommon.ViewParentWorkspace,
+		kkCommon.ViewFieldConsumerGroups,
+		loadControlPlaneConsumerGroups,
+	)
+	tableview.RegisterChildLoader(
 		kkCommon.ViewParentConsumerGroup,
 		kkCommon.ViewFieldConsumers,
 		loadConsumerGroupConsumers,
@@ -32,10 +37,12 @@ func init() {
 }
 
 func loadControlPlaneConsumerGroups(_ context.Context, helper cmd.Helper, parent any) (tableview.ChildView, error) {
-	controlPlaneID, err := controlPlaneIDFromParent(parent)
+	scope, err := gatewaycommon.ControlPlaneScopeFromParent(parent)
 	if err != nil {
 		return tableview.ChildView{}, err
 	}
+
+	controlPlaneID := scope.ControlPlaneID
 
 	cfg, err := helper.GetConfig()
 	if err != nil {
@@ -63,6 +70,7 @@ func loadControlPlaneConsumerGroups(_ context.Context, helper cmd.Helper, parent
 		requestPageSize,
 		controlPlaneID,
 		konnectSDK.SDK,
+		scope.Workspace,
 	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
@@ -103,6 +111,7 @@ func loadControlPlaneConsumerGroups(_ context.Context, helper cmd.Helper, parent
 			}
 			return &gatewaycommon.ConsumerGroupContext{
 				ControlPlaneID:  controlPlaneID,
+				Workspace:       scope.Workspace,
 				ConsumerGroupID: groupID,
 			}
 		},
@@ -142,6 +151,7 @@ func loadConsumerGroupConsumers(_ context.Context, helper cmd.Helper, parent any
 		ctx.ControlPlaneID,
 		ctx.ConsumerGroupID,
 		konnectSDK.SDK,
+		ctx.Workspace,
 	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
@@ -245,29 +255,6 @@ func consumerGroupDetailView(group *kkComps.ConsumerGroup) string {
 	fmt.Fprintf(&b, "updated_at: %s\n", updated)
 
 	return b.String()
-}
-
-func controlPlaneIDFromParent(parent any) (string, error) {
-	if parent == nil {
-		return "", fmt.Errorf("control plane parent is nil")
-	}
-
-	switch cp := parent.(type) {
-	case *kkComps.ControlPlane:
-		id := strings.TrimSpace(cp.ID)
-		if id == "" {
-			return "", fmt.Errorf("control plane identifier is missing")
-		}
-		return id, nil
-	case kkComps.ControlPlane:
-		id := strings.TrimSpace(cp.ID)
-		if id == "" {
-			return "", fmt.Errorf("control plane identifier is missing")
-		}
-		return id, nil
-	default:
-		return "", fmt.Errorf("unexpected parent type %T", parent)
-	}
 }
 
 type consumerListDisplayRecord struct {

@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"charm.land/bubbles/v2/table"
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 
 	"github.com/kong/kongctl/internal/cmd"
 	"github.com/kong/kongctl/internal/cmd/output/tableview"
@@ -21,13 +20,16 @@ func init() {
 		kkCommon.ViewFieldConsumers,
 		loadControlPlaneConsumers,
 	)
+	tableview.RegisterChildLoader(kkCommon.ViewParentWorkspace, kkCommon.ViewFieldConsumers, loadControlPlaneConsumers)
 }
 
 func loadControlPlaneConsumers(_ context.Context, helper cmd.Helper, parent any) (tableview.ChildView, error) {
-	controlPlaneID, err := controlPlaneIDFromParent(parent)
+	scope, err := gatewaycommon.ControlPlaneScopeFromParent(parent)
 	if err != nil {
 		return tableview.ChildView{}, err
 	}
+
+	controlPlaneID := scope.ControlPlaneID
 
 	cfg, err := helper.GetConfig()
 	if err != nil {
@@ -49,7 +51,7 @@ func loadControlPlaneConsumers(_ context.Context, helper cmd.Helper, parent any)
 		return tableview.ChildView{}, fmt.Errorf("konnect SDK is not available")
 	}
 
-	consumers, err := fetchAllConsumers(helper, cfg, konnectSDK.SDK, controlPlaneID)
+	consumers, err := fetchAllConsumers(helper, cfg, konnectSDK.SDK, controlPlaneID, scope.Workspace)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
 		return tableview.ChildView{}, cmd.PrepareExecutionError(
@@ -89,6 +91,7 @@ func loadControlPlaneConsumers(_ context.Context, helper cmd.Helper, parent any)
 			}
 			return &gatewaycommon.ConsumerContext{
 				ControlPlaneID: controlPlaneID,
+				Workspace:      scope.Workspace,
 				ConsumerID:     consumerID,
 			}
 		},
@@ -96,25 +99,9 @@ func loadControlPlaneConsumers(_ context.Context, helper cmd.Helper, parent any)
 }
 
 func controlPlaneIDFromParent(parent any) (string, error) {
-	if parent == nil {
-		return "", fmt.Errorf("control plane parent is nil")
+	scope, err := gatewaycommon.ControlPlaneScopeFromParent(parent)
+	if err != nil {
+		return "", err
 	}
-
-	var id string
-	switch cp := parent.(type) {
-	case *kkComps.ControlPlane:
-		if cp == nil {
-			return "", fmt.Errorf("control plane parent is nil")
-		}
-		id = strings.TrimSpace(cp.ID)
-	case kkComps.ControlPlane:
-		id = strings.TrimSpace(cp.ID)
-	default:
-		return "", fmt.Errorf("unexpected parent type %T", parent)
-	}
-
-	if id == "" {
-		return "", fmt.Errorf("control plane identifier is missing")
-	}
-	return id, nil
+	return scope.ControlPlaneID, nil
 }

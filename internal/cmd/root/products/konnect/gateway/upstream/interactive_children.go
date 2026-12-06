@@ -23,14 +23,17 @@ func init() {
 		kkCommon.ViewFieldUpstreams,
 		loadControlPlaneUpstreams,
 	)
+	tableview.RegisterChildLoader(kkCommon.ViewParentWorkspace, kkCommon.ViewFieldUpstreams, loadControlPlaneUpstreams)
 	tableview.RegisterChildLoader(kkCommon.ViewParentUpstream, kkCommon.ViewFieldTargets, loadUpstreamTargets)
 }
 
 func loadControlPlaneUpstreams(_ context.Context, helper cmd.Helper, parent any) (tableview.ChildView, error) {
-	controlPlaneID, err := controlPlaneIDFromParent(parent)
+	scope, err := gatewaycommon.ControlPlaneScopeFromParent(parent)
 	if err != nil {
 		return tableview.ChildView{}, err
 	}
+
+	controlPlaneID := scope.ControlPlaneID
 
 	cfg, err := helper.GetConfig()
 	if err != nil {
@@ -58,6 +61,7 @@ func loadControlPlaneUpstreams(_ context.Context, helper cmd.Helper, parent any)
 		requestPageSize,
 		controlPlaneID,
 		konnectSDK.SDK,
+		scope.Workspace,
 	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
@@ -98,6 +102,7 @@ func loadControlPlaneUpstreams(_ context.Context, helper cmd.Helper, parent any)
 			}
 			return &gatewaycommon.UpstreamContext{
 				ControlPlaneID: controlPlaneID,
+				Workspace:      scope.Workspace,
 				UpstreamID:     upstreamID,
 			}
 		},
@@ -137,6 +142,7 @@ func loadUpstreamTargets(_ context.Context, helper cmd.Helper, parent any) (tabl
 		ctx.ControlPlaneID,
 		ctx.UpstreamID,
 		konnectSDK.SDK,
+		ctx.Workspace,
 	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
@@ -342,27 +348,4 @@ func targetDetailView(target *kkComps.Target) string {
 	fmt.Fprintf(&b, "updated_at: %s\n", updated)
 
 	return b.String()
-}
-
-func controlPlaneIDFromParent(parent any) (string, error) {
-	if parent == nil {
-		return "", fmt.Errorf("control plane parent is nil")
-	}
-
-	switch cp := parent.(type) {
-	case *kkComps.ControlPlane:
-		id := strings.TrimSpace(cp.ID)
-		if id == "" {
-			return "", fmt.Errorf("control plane identifier is missing")
-		}
-		return id, nil
-	case kkComps.ControlPlane:
-		id := strings.TrimSpace(cp.ID)
-		if id == "" {
-			return "", fmt.Errorf("control plane identifier is missing")
-		}
-		return id, nil
-	default:
-		return "", fmt.Errorf("unexpected parent type %T", parent)
-	}
 }

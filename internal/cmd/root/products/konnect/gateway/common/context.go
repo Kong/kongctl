@@ -3,29 +3,74 @@ package common
 import (
 	"fmt"
 	"strings"
+
+	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 )
 
+// ControlPlaneScope carries the workspace selected in the resource viewer.
+type ControlPlaneScope struct {
+	Workspaces     []kkComps.Workspace
+	ControlPlaneID string
+	Workspace      string
+}
+
+func ControlPlaneScopeFromParent(parent any) (*ControlPlaneScope, error) {
+	var scope ControlPlaneScope
+	switch value := parent.(type) {
+	case *ControlPlaneScope:
+		if value == nil {
+			return nil, fmt.Errorf("control plane parent is nil")
+		}
+		scope = *value
+	case *kkComps.ControlPlane:
+		if value == nil {
+			return nil, fmt.Errorf("control plane parent is nil")
+		}
+		scope.ControlPlaneID = value.ID
+	case kkComps.ControlPlane:
+		scope.ControlPlaneID = value.ID
+	default:
+		return nil, fmt.Errorf("unexpected control plane parent type %T", parent)
+	}
+	scope.ControlPlaneID = strings.TrimSpace(scope.ControlPlaneID)
+	if scope.ControlPlaneID == "" {
+		return nil, fmt.Errorf("control plane identifier is missing")
+	}
+	if scope.Workspace != strings.TrimSpace(scope.Workspace) {
+		return nil, fmt.Errorf("workspace scope must not contain leading or trailing whitespace")
+	}
+	if scope.Workspace == "" {
+		scope.Workspace = "default"
+	}
+	return &scope, nil
+}
+
 type ServiceContext struct {
+	Workspace      string
 	ControlPlaneID string
 	ServiceID      string
 }
 
 type RouteContext struct {
+	Workspace      string
 	ControlPlaneID string
 	RouteID        string
 }
 
 type ConsumerContext struct {
+	Workspace      string
 	ControlPlaneID string
 	ConsumerID     string
 }
 
 type ConsumerGroupContext struct {
+	Workspace       string
 	ControlPlaneID  string
 	ConsumerGroupID string
 }
 
 type UpstreamContext struct {
+	Workspace      string
 	ControlPlaneID string
 	UpstreamID     string
 }
@@ -45,6 +90,7 @@ func ServiceContextFromParent(parent any) (*ServiceContext, error) {
 	}
 	return &ServiceContext{
 		ControlPlaneID: controlPlaneID,
+		Workspace:      ctx.Workspace,
 		ServiceID:      serviceID,
 	}, nil
 }
@@ -64,6 +110,7 @@ func RouteContextFromParent(parent any) (*RouteContext, error) {
 	}
 	return &RouteContext{
 		ControlPlaneID: controlPlaneID,
+		Workspace:      ctx.Workspace,
 		RouteID:        routeID,
 	}, nil
 }
@@ -83,6 +130,7 @@ func ConsumerContextFromParent(parent any) (*ConsumerContext, error) {
 	}
 	return &ConsumerContext{
 		ControlPlaneID: controlPlaneID,
+		Workspace:      ctx.Workspace,
 		ConsumerID:     consumerID,
 	}, nil
 }
@@ -102,6 +150,7 @@ func ConsumerGroupContextFromParent(parent any) (*ConsumerGroupContext, error) {
 	}
 	return &ConsumerGroupContext{
 		ControlPlaneID:  controlPlaneID,
+		Workspace:       ctx.Workspace,
 		ConsumerGroupID: groupID,
 	}, nil
 }
@@ -121,6 +170,7 @@ func UpstreamContextFromParent(parent any) (*UpstreamContext, error) {
 	}
 	return &UpstreamContext{
 		ControlPlaneID: controlPlaneID,
+		Workspace:      ctx.Workspace,
 		UpstreamID:     upstreamID,
 	}, nil
 }

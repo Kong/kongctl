@@ -30,7 +30,7 @@ func BuildListView(helper cmd.Helper) (tableview.ChildView, error) {
 		return tableview.ChildView{}, err
 	}
 
-	return buildControlPlaneChildView(cps), nil
+	return buildWorkspaceAwareControlPlaneView(helper, cps), nil
 }
 
 func init() {

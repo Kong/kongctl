@@ -14,6 +14,7 @@ import (
 type ChildLoader func(ctx context.Context, helper cmd.Helper, parent any) (ChildView, error)
 
 type ChildView struct {
+	RowLoader      RowLoader
 	Headers        []string
 	Rows           []table.Row
 	DetailRenderer DetailRenderer

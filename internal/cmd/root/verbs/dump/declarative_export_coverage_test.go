@@ -125,7 +125,7 @@ func TestControlPlaneChildExportTraversal(t *testing.T) {
 		warning     string
 	}{
 		{name: "services precede certificates"},
-		{name: "service failure continues", failurePath: servicesPath, warning: "failed to load gateway services"},
+		{name: "service failure aborts incomplete export", failurePath: servicesPath},
 		{
 			name: "certificate failure retains output", failurePath: certificatesPath,
 			warning: "failed to load data plane certificates",
@@ -184,9 +184,15 @@ func TestControlPlaneChildExportTraversal(t *testing.T) {
 			}
 			var logs bytes.Buffer
 			logger := slog.New(slog.NewTextHandler(&logs, nil))
-			populateControlPlaneChildren(t.Context(), logger, nil, planes)
+			require.NoError(t, populateControlPlaneChildren(t.Context(), logger, nil, planes, "default"))
 			require.Empty(t, calls, "nil clients must skip traversal")
-			populateControlPlaneChildren(t.Context(), logger, client, planes)
+			err := populateControlPlaneChildren(t.Context(), logger, client, planes, "default")
+			if tt.failurePath == servicesPath {
+				require.ErrorContains(t, err, "workspace default")
+				require.Equal(t, []string{servicesPath}, calls)
+				return
+			}
+			require.NoError(t, err)
 			require.Equal(t, []string{servicesPath, certificatesPath}, calls, logs.String())
 			cp := planes[1]
 			if tt.empty || tt.failurePath == servicesPath {

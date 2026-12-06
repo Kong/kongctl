@@ -129,6 +129,7 @@ type SecretWriteIntent struct {
 
 // PostResolutionTarget represents a resource that must be resolved after a change executes.
 type PostResolutionTarget struct {
+	Workspace        string                `json:"workspace,omitempty"`
 	ResourceType     string                `json:"resource_type"`
 	ResourceRef      string                `json:"resource_ref"`
 	ControlPlaneRef  string                `json:"control_plane_ref,omitempty"`
@@ -237,8 +238,9 @@ type ExternalToolDependency struct {
 
 // ExternalToolGatewayTarget represents a gateway service selector tied to a deck run.
 type ExternalToolGatewayTarget struct {
-	Ref      string                `json:"ref"`
-	Selector *ExternalToolSelector `json:"selector,omitempty"`
+	Workspace string                `json:"workspace,omitempty"`
+	Ref       string                `json:"ref"`
+	Selector  *ExternalToolSelector `json:"selector,omitempty"`
 }
 
 // ExternalToolSelector represents selector match fields for external tool dependencies.
@@ -383,8 +385,9 @@ func gatewayTargetsFromPostResolutionTargets(targets []PostResolutionTarget) []E
 			continue
 		}
 		out = append(out, ExternalToolGatewayTarget{
-			Ref:      target.ResourceRef,
-			Selector: cloneExternalToolSelector(target.Selector),
+			Ref:       target.ResourceRef,
+			Workspace: target.Workspace,
+			Selector:  cloneExternalToolSelector(target.Selector),
 		})
 	}
 	if len(out) == 0 {
@@ -414,7 +417,8 @@ func gatewayTargetsFromFields(fields map[string]any) []ExternalToolGatewayTarget
 			if ref == "" {
 				continue
 			}
-			out = append(out, ExternalToolGatewayTarget{Ref: ref, Selector: selector})
+			workspace, _ := entry[FieldWorkspace].(string)
+			out = append(out, ExternalToolGatewayTarget{Ref: ref, Selector: selector, Workspace: workspace})
 		}
 		return out
 	case []any:
@@ -429,7 +433,8 @@ func gatewayTargetsFromFields(fields map[string]any) []ExternalToolGatewayTarget
 			if ref == "" {
 				continue
 			}
-			out = append(out, ExternalToolGatewayTarget{Ref: ref, Selector: selector})
+			workspace, _ := entry[FieldWorkspace].(string)
+			out = append(out, ExternalToolGatewayTarget{Ref: ref, Selector: selector, Workspace: workspace})
 		}
 		return out
 	}

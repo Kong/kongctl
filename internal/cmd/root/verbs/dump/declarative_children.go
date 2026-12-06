@@ -89,9 +89,10 @@ func populateControlPlaneChildren(
 	logger *slog.Logger,
 	client *declstate.Client,
 	controlPlanes []declresources.ControlPlaneResource,
-) {
+	workspace string,
+) error {
 	if client == nil {
-		return
+		return nil
 	}
 
 	for i := range controlPlanes {
@@ -102,8 +103,13 @@ func populateControlPlaneChildren(
 		}
 
 		// Services are exported before managed children but do not have managed sync scope.
-		if gatewayServices, err := buildGatewayServices(ctx, client, controlPlaneID); err != nil {
-			logWarn(logger, "failed to load gateway services", controlPlaneID, cp.Name, err)
+		if gatewayServices, err := buildGatewayServices(ctx, client, controlPlaneID, workspace); err != nil {
+			return fmt.Errorf(
+				"export Gateway service references for control plane %s workspace %s: %w",
+				cp.Name,
+				workspace,
+				err,
+			)
 		} else if len(gatewayServices) > 0 {
 			cp.GatewayServices = gatewayServices
 		}
@@ -117,6 +123,7 @@ func populateControlPlaneChildren(
 			}
 		}
 	}
+	return nil
 }
 
 func populateEventGatewayChildren(
@@ -2196,8 +2203,9 @@ func buildGatewayServices(
 	ctx context.Context,
 	client *declstate.Client,
 	controlPlaneID string,
+	workspace string,
 ) ([]declresources.GatewayServiceResource, error) {
-	services, err := client.ListGatewayServices(ctx, controlPlaneID)
+	services, err := client.ListGatewayServices(ctx, controlPlaneID, workspace)
 	if err != nil {
 		return nil, err
 	}
@@ -2205,6 +2213,10 @@ func buildGatewayServices(
 		return nil, nil
 	}
 
+	exportedWorkspace := workspace
+	if exportedWorkspace == "default" {
+		exportedWorkspace = ""
+	}
 	results := make([]declresources.GatewayServiceResource, 0, len(services))
 	for _, svc := range services {
 		ref := strings.TrimSpace(svc.ID)
@@ -2218,7 +2230,8 @@ func buildGatewayServices(
 			}
 			ref = buildChildRef("gateway-service", controlPlaneID, name)
 			res := declresources.GatewayServiceResource{
-				Ref: ref,
+				Ref:       ref,
+				Workspace: exportedWorkspace,
 				External: &declresources.ExternalBlock{
 					Selector: &declresources.ExternalSelector{
 						MatchFields: map[string]string{"name": name},
@@ -2230,7 +2243,8 @@ func buildGatewayServices(
 		}
 
 		res := declresources.GatewayServiceResource{
-			Ref: ref,
+			Ref:       ref,
+			Workspace: exportedWorkspace,
 			External: &declresources.ExternalBlock{
 				ID: ref,
 			},
