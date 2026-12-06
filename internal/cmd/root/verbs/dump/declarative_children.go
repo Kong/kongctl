@@ -1677,6 +1677,19 @@ func buildPortalIntegration(
 	}, nil
 }
 
+func portalIdentityProviderClaimMappings(
+	mapping *kkComps.OIDCIdentityProviderClaimMappings,
+) *kkComps.UpdateOIDCIdentityProviderClaimMappings {
+	if mapping == nil {
+		return nil
+	}
+	return &kkComps.UpdateOIDCIdentityProviderClaimMappings{
+		Name:   mapping.Name,
+		Email:  mapping.Email,
+		Groups: mapping.Groups,
+	}
+}
+
 func buildPortalIdentityProviders(
 	ctx context.Context,
 	client *declstate.Client,
@@ -1693,34 +1706,41 @@ func buildPortalIdentityProviders(
 	results := make([]declresources.PortalIdentityProviderResource, 0, len(providers))
 	for _, provider := range providers {
 		providerRes := declresources.PortalIdentityProviderResource{
-			Ref: buildChildRef("portal-identity-provider", provider.ID),
-			CreateIdentityProvider: kkComps.CreateIdentityProvider{
-				Type:    provider.Type.ToPointer(),
+			Ref:  buildChildRef("portal-identity-provider", provider.ID),
+			Type: provider.Type.ToPointer(),
+			PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
 				Enabled: provider.Enabled,
 			},
 		}
 
 		if provider.Config != nil {
 			switch provider.Config.Type {
-			case kkComps.IdentityProviderConfigTypeOIDCIdentityProviderConfigOutput:
-				if provider.Config.OIDCIdentityProviderConfigOutput != nil {
-					providerRes.BackchannelLogoutEnabled = provider.BackchannelLogoutEnabled
-					config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-						kkComps.OIDCIdentityProviderConfig{
-							IssuerURL:     provider.Config.OIDCIdentityProviderConfigOutput.IssuerURL,
-							ClientID:      provider.Config.OIDCIdentityProviderConfigOutput.ClientID,
-							Scopes:        provider.Config.OIDCIdentityProviderConfigOutput.Scopes,
-							ClaimMappings: provider.Config.OIDCIdentityProviderConfigOutput.ClaimMappings,
+			case kkComps.PortalIdentityProviderConfigTypePortalOIDCIdentityProviderConfig:
+				if provider.Config.PortalOIDCIdentityProviderConfig != nil {
+					config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+						kkComps.UpdateOIDCIdentityProviderConfig{
+							IssuerURL: new(provider.Config.PortalOIDCIdentityProviderConfig.IssuerURL),
+							ClientID:  new(provider.Config.PortalOIDCIdentityProviderConfig.ClientID),
+							Scopes:    provider.Config.PortalOIDCIdentityProviderConfig.Scopes,
+							ClaimMappings: portalIdentityProviderClaimMappings(
+								provider.Config.PortalOIDCIdentityProviderConfig.ClaimMappings,
+							),
 						},
 					)
+					if logout := provider.Config.PortalOIDCIdentityProviderConfig.BackchannelLogout; logout != nil &&
+						logout.Enabled != nil {
+						config.UpdateOIDCIdentityProviderConfig.BackchannelLogout = &kkComps.UpdateOIDCIdentityProviderBackChannelLogout{
+							Enabled: logout.Enabled,
+						}
+					}
 					providerRes.Config = &config
 				}
-			case kkComps.IdentityProviderConfigTypeSAMLIdentityProviderConfig:
-				if provider.Config.SAMLIdentityProviderConfig != nil {
-					config := kkComps.CreateCreateIdentityProviderConfigSAMLIdentityProviderConfigInput(
-						kkComps.SAMLIdentityProviderConfigInput{
-							IdpMetadataURL: provider.Config.SAMLIdentityProviderConfig.IdpMetadataURL,
-							IdpMetadataXML: provider.Config.SAMLIdentityProviderConfig.IdpMetadataXML,
+			case kkComps.PortalIdentityProviderConfigTypePortalSAMLIdentityProviderConfig:
+				if provider.Config.PortalSAMLIdentityProviderConfig != nil {
+					config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateSAMLIdentityProviderConfig(
+						kkComps.UpdateSAMLIdentityProviderConfig{
+							IdpMetadataURL: provider.Config.PortalSAMLIdentityProviderConfig.IdpMetadataURL,
+							IdpMetadataXML: provider.Config.PortalSAMLIdentityProviderConfig.IdpMetadataXML,
 						},
 					)
 					providerRes.Config = &config

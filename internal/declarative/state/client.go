@@ -4091,61 +4091,21 @@ func (c *Client) CreatePortalIdentityProvider(
 	return *resp.PortalIdentityProvider.ID, nil
 }
 
-// PortalIdentityProviderUpdate carries portal-only settings absent from the generic SDK request.
-type PortalIdentityProviderUpdate struct {
-	kkComps.UpdateIdentityProvider
-	BackchannelLogoutEnabled *bool
-}
-
-// MarshalJSON uses the portal request shape for executor payload validation.
-func (body PortalIdentityProviderUpdate) MarshalJSON() ([]byte, error) {
-	request, err := body.portalRequest()
-	if err != nil {
-		return nil, err
-	}
-	return json.Marshal(request)
-}
-
-func (body PortalIdentityProviderUpdate) portalRequest() (kkComps.PortalUpdateIdentityProvider, error) {
-	portalUpdate, err := portalUpdateIdentityProviderFromUpdate(body.UpdateIdentityProvider)
-	if err != nil {
-		return kkComps.PortalUpdateIdentityProvider{}, err
-	}
-
-	if body.BackchannelLogoutEnabled != nil {
-		if portalUpdate.Config == nil || portalUpdate.Config.UpdateOIDCIdentityProviderConfig == nil {
-			return kkComps.PortalUpdateIdentityProvider{}, fmt.Errorf("oidc config is required for backchannel_logout")
-		}
-		settings := &kkComps.UpdateOIDCIdentityProviderBackChannelLogout{Enabled: body.BackchannelLogoutEnabled}
-		portalUpdate.Config.UpdateOIDCIdentityProviderConfig.BackchannelLogout = settings
-	}
-	return portalUpdate, nil
-}
-
 // UpdatePortalIdentityProvider updates an identity provider for a portal.
 func (c *Client) UpdatePortalIdentityProvider(
 	ctx context.Context,
 	portalID string,
 	id string,
-	body PortalIdentityProviderUpdate,
+	body kkComps.PortalUpdateIdentityProvider,
 	namespace string,
 ) error {
 	if err := ValidateAPIClient(c.portalIdentityProviderAPI, "portal identity provider API"); err != nil {
 		return err
 	}
 
-	portalUpdate, err := body.portalRequest()
-	if err != nil {
-		return err
-	}
-
-	_, err = c.portalIdentityProviderAPI.UpdatePortalIdentityProvider(
+	_, err := c.portalIdentityProviderAPI.UpdatePortalIdentityProvider(
 		ctx,
-		kkOps.UpdatePortalIdentityProviderRequest{
-			PortalID:                     portalID,
-			ID:                           id,
-			PortalUpdateIdentityProvider: portalUpdate,
-		},
+		kkOps.UpdatePortalIdentityProviderRequest{PortalID: portalID, ID: id, PortalUpdateIdentityProvider: body},
 	)
 	if err != nil {
 		return WrapAPIError(
@@ -4160,63 +4120,6 @@ func (c *Client) UpdatePortalIdentityProvider(
 		)
 	}
 	return nil
-}
-
-func portalUpdateIdentityProviderFromUpdate(
-	body kkComps.UpdateIdentityProvider,
-) (kkComps.PortalUpdateIdentityProvider, error) {
-	converted := kkComps.PortalUpdateIdentityProvider{Enabled: body.Enabled}
-	if body.Config == nil {
-		return converted, nil
-	}
-
-	config, err := portalUpdateIdentityProviderConfigFromUpdate(body.Config)
-	if err != nil {
-		return kkComps.PortalUpdateIdentityProvider{}, err
-	}
-	converted.Config = config
-	return converted, nil
-}
-
-func portalUpdateIdentityProviderConfigFromUpdate(
-	config *kkComps.UpdateIdentityProviderConfig,
-) (*kkComps.PortalUpdateIdentityProviderConfig, error) {
-	switch config.Type {
-	case kkComps.UpdateIdentityProviderConfigTypeOIDCIdentityProviderConfig:
-		if config.OIDCIdentityProviderConfig == nil {
-			return nil, fmt.Errorf("oidc identity provider config is required")
-		}
-		oidc := config.OIDCIdentityProviderConfig
-		updated := kkComps.UpdateOIDCIdentityProviderConfig{
-			IssuerURL:    &oidc.IssuerURL,
-			ClientID:     &oidc.ClientID,
-			ClientSecret: oidc.ClientSecret,
-			Scopes:       oidc.Scopes,
-		}
-		if oidc.ClaimMappings != nil {
-			updated.ClaimMappings = &kkComps.UpdateOIDCIdentityProviderClaimMappings{
-				Name:   oidc.ClaimMappings.Name,
-				Email:  oidc.ClaimMappings.Email,
-				Groups: oidc.ClaimMappings.Groups,
-			}
-		}
-		converted := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(updated)
-		return &converted, nil
-	case kkComps.UpdateIdentityProviderConfigTypeSAMLIdentityProviderConfigInput:
-		if config.SAMLIdentityProviderConfigInput == nil {
-			return nil, fmt.Errorf("saml identity provider config is required")
-		}
-		convertedSAML := kkComps.UpdateSAMLIdentityProviderConfig{
-			IdpMetadataURL: config.SAMLIdentityProviderConfigInput.IdpMetadataURL,
-			IdpMetadataXML: config.SAMLIdentityProviderConfigInput.IdpMetadataXML,
-		}
-		converted := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateSAMLIdentityProviderConfig(
-			convertedSAML,
-		)
-		return &converted, nil
-	default:
-		return nil, fmt.Errorf("identity provider config type is required")
-	}
 }
 
 // DeletePortalIdentityProvider deletes an identity provider from a portal.
@@ -4241,7 +4144,7 @@ func (c *Client) DeletePortalIdentityProvider(ctx context.Context, portalID stri
 }
 
 func normalizePortalIdentityProvider(provider kkComps.PortalIdentityProvider) PortalIdentityProvider {
-	normalized := PortalIdentityProvider{Config: normalizePortalIdentityProviderConfig(provider.Config)}
+	normalized := PortalIdentityProvider{Config: provider.Config}
 	if provider.ID != nil {
 		normalized.ID = *provider.ID
 	}
@@ -4249,51 +4152,8 @@ func normalizePortalIdentityProvider(provider kkComps.PortalIdentityProvider) Po
 		normalized.Type = *provider.Type
 	}
 	normalized.Enabled = provider.Enabled
-	if provider.Config != nil && provider.Config.PortalOIDCIdentityProviderConfig != nil &&
-		provider.Config.PortalOIDCIdentityProviderConfig.BackchannelLogout != nil {
-		normalized.BackchannelLogoutEnabled = provider.Config.PortalOIDCIdentityProviderConfig.BackchannelLogout.Enabled
-	}
+
 	return normalized
-}
-
-func normalizePortalIdentityProviderConfig(
-	config *kkComps.PortalIdentityProviderConfig,
-) *kkComps.IdentityProviderConfig {
-	if config == nil {
-		return nil
-	}
-
-	switch config.Type {
-	case kkComps.PortalIdentityProviderConfigTypePortalOIDCIdentityProviderConfig:
-		if config.PortalOIDCIdentityProviderConfig == nil {
-			return nil
-		}
-		oidc := config.PortalOIDCIdentityProviderConfig
-		converted := kkComps.CreateIdentityProviderConfigOIDCIdentityProviderConfigOutput(
-			kkComps.OIDCIdentityProviderConfigOutput{
-				IssuerURL:     oidc.IssuerURL,
-				ClientID:      oidc.ClientID,
-				Scopes:        oidc.Scopes,
-				ClaimMappings: oidc.ClaimMappings,
-			},
-		)
-		return &converted
-	case kkComps.PortalIdentityProviderConfigTypePortalSAMLIdentityProviderConfig:
-		if config.PortalSAMLIdentityProviderConfig == nil {
-			return nil
-		}
-		convertedSAML := kkComps.SAMLIdentityProviderConfig{
-			IdpMetadataURL: config.PortalSAMLIdentityProviderConfig.IdpMetadataURL,
-			IdpMetadataXML: config.PortalSAMLIdentityProviderConfig.IdpMetadataXML,
-			SpMetadataURL:  config.PortalSAMLIdentityProviderConfig.SpMetadataURL,
-			SpEntityID:     config.PortalSAMLIdentityProviderConfig.SpEntityID,
-			CallbackURL:    config.PortalSAMLIdentityProviderConfig.CallbackURL,
-		}
-		converted := kkComps.CreateIdentityProviderConfigSAMLIdentityProviderConfig(convertedSAML)
-		return &converted
-	default:
-		return nil
-	}
 }
 
 func portalIdentityProviderName(body kkComps.CreateIdentityProvider) string {

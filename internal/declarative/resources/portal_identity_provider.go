@@ -1,6 +1,7 @@
 package resources
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 
@@ -22,66 +23,53 @@ func init() {
 			nested:        func(p *PortalResource) *[]PortalIdentityProviderResource { return &p.IdentityProviders },
 			setParent:     func(r *PortalIdentityProviderResource, ref string) { r.Portal = ref },
 		},
+		WithDumpDefaultExclusion(
+			"config.backchannel_logout.enabled",
+			"Omission leaves the setting unchanged on updates",
+		),
 		WithChildSyncScope(ResourceTypePortal),
 	)
 }
 
 // PortalIdentityProviderResource represents a portal identity provider child resource.
 type PortalIdentityProviderResource struct {
-	kkComps.CreateIdentityProvider `       yaml:",inline"          json:",inline"`
-	Ref                            string `yaml:"ref"              json:"ref"`
-	Portal                         string `yaml:"portal,omitempty" json:"portal,omitempty"`
-
-	// BackchannelLogoutEnabled preserves config.backchannel_logout.enabled, absent from the generic SDK config.
-	BackchannelLogoutEnabled *bool `yaml:"-" json:"-"`
+	kkComps.PortalUpdateIdentityProvider `yaml:",inline" json:",inline"`
+	Type                                 *kkComps.IdentityProviderType `yaml:"type" json:"type"`
+	// LoginPath is retained for manifest compatibility; portal writes do not send it.
+	LoginPath *string `yaml:"login_path,omitempty" json:"login_path,omitempty"`
+	Ref       string  `yaml:"ref" json:"ref"`
+	Portal    string  `yaml:"portal,omitempty" json:"portal,omitempty"`
 
 	konnectID string `yaml:"-" json:"-"`
 }
 
 // MarshalJSON ensures the embedded SDK request and kongctl fields are preserved when serializing.
 func (p PortalIdentityProviderResource) MarshalJSON() ([]byte, error) {
-	encoded, err := json.Marshal(p.portalIdentityProviderAlias())
-	if err != nil || p.BackchannelLogoutEnabled == nil {
-		return encoded, err
-	}
-	var body map[string]any
-	if err := json.Unmarshal(encoded, &body); err != nil {
-		return nil, err
-	}
-	config, ok := body["config"].(map[string]any)
-	if !ok {
-		return nil, fmt.Errorf("oidc config is required for backchannel_logout")
-	}
-	config["backchannel_logout"] = map[string]any{"enabled": *p.BackchannelLogoutEnabled}
-	return json.Marshal(body)
+	return json.Marshal(p.portalIdentityProviderAlias())
 }
 
 // MarshalYAML ensures YAML output mirrors the custom JSON encoding.
 func (p PortalIdentityProviderResource) MarshalYAML() (any, error) {
-	encoded, err := p.MarshalJSON()
-	if err != nil {
-		return nil, err
-	}
-	var body map[string]any
-	if err := json.Unmarshal(encoded, &body); err != nil {
-		return nil, err
-	}
-	return body, nil
+	return p.portalIdentityProviderAlias(), nil
 }
 
 type portalIdentityProviderAlias struct {
-	portalIdentityProviderCreateAlias `       yaml:",inline"`
-	Ref                               string `yaml:"ref"              json:"ref"`
-	Portal                            string `yaml:"portal,omitempty" json:"portal,omitempty"`
+	portalIdentityProviderUpdateAlias `yaml:",inline"`
+
+	Type      *kkComps.IdentityProviderType `yaml:"type" json:"type"`
+	LoginPath *string                       `yaml:"login_path,omitempty" json:"login_path,omitempty"`
+	Ref       string                        `yaml:"ref"              json:"ref"`
+	Portal    string                        `yaml:"portal,omitempty" json:"portal,omitempty"`
 }
 
-type portalIdentityProviderCreateAlias kkComps.CreateIdentityProvider
+type portalIdentityProviderUpdateAlias kkComps.PortalUpdateIdentityProvider
 
 func (p PortalIdentityProviderResource) portalIdentityProviderAlias() portalIdentityProviderAlias {
 	return portalIdentityProviderAlias{
-		portalIdentityProviderCreateAlias: portalIdentityProviderCreateAlias(p.CreateIdentityProvider),
-		Ref:                               p.Ref,
-		Portal:                            p.Portal,
+		portalIdentityProviderUpdateAlias: portalIdentityProviderUpdateAlias(p.PortalUpdateIdentityProvider),
+		Type:                              p.Type, LoginPath: p.LoginPath,
+		Ref:    p.Ref,
+		Portal: p.Portal,
 	}
 }
 
@@ -126,22 +114,26 @@ func (p PortalIdentityProviderResource) Validate() error {
 		return fmt.Errorf("identity provider config is required")
 	}
 
-	if p.BackchannelLogoutEnabled != nil && *p.Type != kkComps.IdentityProviderTypeOidc {
-		return fmt.Errorf("backchannel_logout is only supported for oidc config")
-	}
 	switch p.Config.Type {
-	case kkComps.CreateIdentityProviderConfigTypeOIDCIdentityProviderConfig:
+	case kkComps.PortalUpdateIdentityProviderConfigTypeUpdateOIDCIdentityProviderConfig:
 		if *p.Type != kkComps.IdentityProviderTypeOidc {
 			return fmt.Errorf("identity provider type %q does not match oidc config", *p.Type)
 		}
-		if p.Config.OIDCIdentityProviderConfig == nil {
+		oidc := p.Config.UpdateOIDCIdentityProviderConfig
+		if oidc == nil {
 			return fmt.Errorf("oidc identity provider config is required")
 		}
-	case kkComps.CreateIdentityProviderConfigTypeSAMLIdentityProviderConfigInput:
+		if oidc.IssuerURL == nil || *oidc.IssuerURL == "" {
+			return fmt.Errorf("oidc issuer_url is required")
+		}
+		if oidc.ClientID == nil || *oidc.ClientID == "" {
+			return fmt.Errorf("oidc client_id is required")
+		}
+	case kkComps.PortalUpdateIdentityProviderConfigTypeUpdateSAMLIdentityProviderConfig:
 		if *p.Type != kkComps.IdentityProviderTypeSaml {
 			return fmt.Errorf("identity provider type %q does not match saml config", *p.Type)
 		}
-		if p.Config.SAMLIdentityProviderConfigInput == nil {
+		if p.Config.UpdateSAMLIdentityProviderConfig == nil {
 			return fmt.Errorf("saml identity provider config is required")
 		}
 	default:
@@ -199,8 +191,7 @@ func (p *PortalIdentityProviderResource) UnmarshalJSON(data []byte) error {
 		}
 	}
 
-	p.CreateIdentityProvider = kkComps.CreateIdentityProvider{}
-	p.BackchannelLogoutEnabled = nil
+	p.PortalUpdateIdentityProvider = kkComps.PortalUpdateIdentityProvider{}
 
 	if v, ok := raw[SchemaFieldRef]; ok {
 		if err := json.Unmarshal(v, &p.Ref); err != nil {
@@ -249,43 +240,64 @@ func (p *PortalIdentityProviderResource) UnmarshalJSON(data []byte) error {
 	}
 
 	if v, ok := raw["config"]; ok {
-		var fields map[string]json.RawMessage
-		if err := json.Unmarshal(v, &fields); err != nil {
+		config, err := DecodePortalIdentityProviderConfig(v)
+		if err != nil {
 			return err
 		}
-		if logout, ok := fields["backchannel_logout"]; ok {
-			if p.Type == nil || *p.Type != kkComps.IdentityProviderTypeOidc {
-				return fmt.Errorf("backchannel_logout is only supported for oidc config")
-			}
-			var settings map[string]json.RawMessage
-			if err := json.Unmarshal(logout, &settings); err != nil {
-				return err
-			}
-			for key := range settings {
-				if key != "enabled" {
-					return fmt.Errorf("json: unknown field %q in backchannel_logout", key)
-				}
-			}
-			if enabled, ok := settings["enabled"]; ok {
-				if err := json.Unmarshal(enabled, &p.BackchannelLogoutEnabled); err != nil {
-					return err
-				}
-			}
-			delete(fields, "backchannel_logout")
-			var err error
-			v, err = json.Marshal(fields)
-			if err != nil {
-				return err
-			}
-		}
-		var config kkComps.CreateIdentityProviderConfig
-		if err := json.Unmarshal(v, &config); err != nil {
-			return err
-		}
-		p.Config = &config
+		p.Config = config
 	}
 
 	return nil
+}
+
+// DecodePortalIdentityProviderConfig preserves omission before SDK defaults are applied.
+func DecodePortalIdentityProviderConfig(data []byte) (*kkComps.PortalUpdateIdentityProviderConfig, error) {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return nil, err
+	}
+	// Empty/null logout settings carry no intent. The SDK would default enabled to false.
+	if raw, ok := fields["backchannel_logout"]; ok {
+		type logoutSettings kkComps.UpdateOIDCIdentityProviderBackChannelLogout
+		var settings logoutSettings
+		decoder := json.NewDecoder(bytes.NewReader(raw))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&settings); err != nil {
+			return nil, err
+		}
+		if settings.Enabled == nil {
+			delete(fields, "backchannel_logout")
+		}
+	}
+	// The plan carries a synthetic config discriminator, not an API payload field.
+	delete(fields, "type")
+	encoded, err := json.Marshal(fields)
+	if err != nil {
+		return nil, err
+	}
+	decode := func(target any) error {
+		decoder := json.NewDecoder(bytes.NewReader(encoded))
+		decoder.DisallowUnknownFields()
+		return decoder.Decode(target)
+	}
+	// Aliases bypass SDK custom unmarshallers that accept unknown union properties.
+	type oidcConfig kkComps.UpdateOIDCIdentityProviderConfig
+	var oidc oidcConfig
+	if err := decode(&oidc); err == nil {
+		config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+			kkComps.UpdateOIDCIdentityProviderConfig(oidc),
+		)
+		return &config, nil
+	}
+	type samlConfig kkComps.UpdateSAMLIdentityProviderConfig
+	var saml samlConfig
+	if err := decode(&saml); err != nil {
+		return nil, fmt.Errorf("invalid identity provider config: %w", err)
+	}
+	config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateSAMLIdentityProviderConfig(
+		kkComps.UpdateSAMLIdentityProviderConfig(saml),
+	)
+	return &config, nil
 }
 
 func validatePortalIdentityProviderChildren(_ *ResourceSet, children []PortalIdentityProviderResource) error {

@@ -590,22 +590,30 @@ func TestBuildPortalIdentityProviders_MapsOIDCAndSAMLChildren(t *testing.T) {
 	require.Equal(t, kkComps.IdentityProviderTypeOidc, *resources[0].Type)
 	require.Equal(t, oidcEnabled, *resources[0].Enabled)
 	require.NotNil(t, resources[0].Config)
-	require.Equal(t, kkComps.CreateIdentityProviderConfigTypeOIDCIdentityProviderConfig, resources[0].Config.Type)
-	require.NotNil(t, resources[0].Config.OIDCIdentityProviderConfig)
-	require.Equal(t, "https://issuer.example.test", resources[0].Config.OIDCIdentityProviderConfig.IssuerURL)
-	require.Equal(t, "client-id", resources[0].Config.OIDCIdentityProviderConfig.ClientID)
-	require.Nil(t, resources[0].Config.OIDCIdentityProviderConfig.ClientSecret)
-	require.Equal(t, new(false), resources[0].BackchannelLogoutEnabled)
+	require.Equal(
+		t,
+		kkComps.PortalUpdateIdentityProviderConfigTypeUpdateOIDCIdentityProviderConfig,
+		resources[0].Config.Type,
+	)
+	require.NotNil(t, resources[0].Config.UpdateOIDCIdentityProviderConfig)
+	require.Equal(t, "https://issuer.example.test", *resources[0].Config.UpdateOIDCIdentityProviderConfig.IssuerURL)
+	require.Equal(t, "client-id", *resources[0].Config.UpdateOIDCIdentityProviderConfig.ClientID)
+	require.Nil(t, resources[0].Config.UpdateOIDCIdentityProviderConfig.ClientSecret)
+	require.Equal(t, new(false), resources[0].Config.UpdateOIDCIdentityProviderConfig.BackchannelLogout.Enabled)
 
 	require.Equal(t, kkComps.IdentityProviderTypeSaml, *resources[1].Type)
 	require.Equal(t, samlEnabled, *resources[1].Enabled)
 	require.NotNil(t, resources[1].Config)
-	require.Equal(t, kkComps.CreateIdentityProviderConfigTypeSAMLIdentityProviderConfigInput, resources[1].Config.Type)
-	require.NotNil(t, resources[1].Config.SAMLIdentityProviderConfigInput)
+	require.Equal(
+		t,
+		kkComps.PortalUpdateIdentityProviderConfigTypeUpdateSAMLIdentityProviderConfig,
+		resources[1].Config.Type,
+	)
+	require.NotNil(t, resources[1].Config.UpdateSAMLIdentityProviderConfig)
 	require.Equal(
 		t,
 		"https://issuer.example.test/saml.xml",
-		*resources[1].Config.SAMLIdentityProviderConfigInput.IdpMetadataURL,
+		*resources[1].Config.UpdateSAMLIdentityProviderConfig.IdpMetadataURL,
 	)
 }
 

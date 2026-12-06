@@ -27,6 +27,10 @@ func init() {
 		}),
 		withReferenceValidation(10),
 		WithRootSyncScope(),
+		WithDumpDefaultExclusion(
+			"identity_providers.config.backchannel_logout.enabled",
+			"Omission leaves the setting unchanged on updates",
+		),
 		WithDumpDefaultExclusion("ai.enabled", "Required AI fields must remain explicit in dumps"),
 		WithDumpDefaultExclusion("ai.features.ai_search.enabled", "Required AI fields must remain explicit in dumps"),
 		withCollectionValidation(10, namedCollectionValidation(func(r *PortalResource) string { return r.Name })),

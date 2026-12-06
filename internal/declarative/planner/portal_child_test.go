@@ -1003,18 +1003,19 @@ func TestPlanPortalIdentityProviders_CreateWhenAbsent(t *testing.T) {
 		}},
 	}
 
-	config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(kkComps.OIDCIdentityProviderConfig{
-		IssuerURL: "https://accounts.google.com",
-		ClientID:  "client-id-1",
-		Scopes:    []string{"openid"},
-	})
+	config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://accounts.google.com"),
+			ClientID:  new("client-id-1"),
+			Scopes:    []string{"openid"},
+		},
+	)
 	desired := []resources.PortalIdentityProviderResource{{
 		Ref:    "portal-oidc",
 		Portal: "portal-1",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:      kkComps.IdentityProviderTypeOidc.ToPointer(),
-			LoginPath: new("oidc-login"),
-			Config:    &config,
+		Type:   kkComps.IdentityProviderTypeOidc.ToPointer(), LoginPath: new("oidc-login"),
+		PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
+			Config: &config,
 		},
 	}}
 
@@ -1077,21 +1078,20 @@ func TestPlanPortalIdentityProviders_UpdateWhenStateDiffers(t *testing.T) {
 		}},
 	}
 
-	desiredConfig := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-		kkComps.OIDCIdentityProviderConfig{
-			IssuerURL: "https://accounts.google.com",
-			ClientID:  "client-id-new",
+	desiredConfig := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://accounts.google.com"),
+			ClientID:  new("client-id-new"),
 			Scopes:    []string{"openid", "profile"},
 		},
 	)
 	desired := []resources.PortalIdentityProviderResource{{
 		Ref:    "portal-oidc",
 		Portal: "portal-1",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:      kkComps.IdentityProviderTypeOidc.ToPointer(),
-			Enabled:   new(true),
-			LoginPath: new("oidc-login-updated"),
-			Config:    &desiredConfig,
+		Type:   kkComps.IdentityProviderTypeOidc.ToPointer(), LoginPath: new("oidc-login-updated"),
+		PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
+			Enabled: new(true),
+			Config:  &desiredConfig,
 		},
 	}}
 
@@ -1156,13 +1156,13 @@ func TestPlanPortalIdentityProviders_IgnoresWriteOnlyClientSecret(t *testing.T) 
 		}},
 	}
 
-	desiredConfig := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-		kkComps.OIDCIdentityProviderConfig{
-			IssuerURL:    "https://accounts.google.com",
-			ClientID:     "client-id-1",
+	desiredConfig := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL:    new("https://accounts.google.com"),
+			ClientID:     new("client-id-1"),
 			ClientSecret: new("placeholder"),
 			Scopes:       []string{"openid", "profile"},
-			ClaimMappings: &kkComps.OIDCIdentityProviderClaimMappings{
+			ClaimMappings: &kkComps.UpdateOIDCIdentityProviderClaimMappings{
 				Name:   new("name"),
 				Email:  new("email"),
 				Groups: new("groups"),
@@ -1172,8 +1172,8 @@ func TestPlanPortalIdentityProviders_IgnoresWriteOnlyClientSecret(t *testing.T) 
 	desired := []resources.PortalIdentityProviderResource{{
 		Ref:    "portal-oidc",
 		Portal: "portal-1",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:    kkComps.IdentityProviderTypeOidc.ToPointer(),
+		Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+		PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
 			Enabled: new(true),
 			Config:  &desiredConfig,
 		},
@@ -1227,18 +1227,18 @@ func TestPlanPortalIdentityProviders_IgnoresOIDCScopeOrderChanges(t *testing.T) 
 		}},
 	}
 
-	desiredConfig := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-		kkComps.OIDCIdentityProviderConfig{
-			IssuerURL: "https://accounts.google.com",
-			ClientID:  "client-id-1",
+	desiredConfig := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://accounts.google.com"),
+			ClientID:  new("client-id-1"),
 			Scopes:    []string{"openid", "profile"},
 		},
 	)
 	desired := []resources.PortalIdentityProviderResource{{
 		Ref:    "portal-oidc",
 		Portal: "portal-1",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:    kkComps.IdentityProviderTypeOidc.ToPointer(),
+		Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+		PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
 			Enabled: new(true),
 			Config:  &desiredConfig,
 		},
@@ -1260,15 +1260,15 @@ func TestPlanPortalIdentityProviders_IgnoresOIDCScopeOrderChanges(t *testing.T) 
 func TestPortalIdentityProviderConfigDiffValueFromCreate_OmitsAbsentClientSecret(t *testing.T) {
 	t.Parallel()
 
-	config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-		kkComps.OIDCIdentityProviderConfig{
-			IssuerURL: "https://accounts.google.com",
-			ClientID:  "client-id-1",
+	config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://accounts.google.com"),
+			ClientID:  new("client-id-1"),
 			Scopes:    []string{"openid", "profile"},
 		},
 	)
 
-	diffValue, ok := portalIdentityProviderConfigDiffValueFromCreate(&config, nil).(map[string]any)
+	diffValue, ok := portalIdentityProviderConfigDiffValueFromCreate(&config).(map[string]any)
 	require.True(t, ok)
 	assert.NotContains(t, diffValue, "client_secret")
 }
@@ -1287,22 +1287,31 @@ func TestPortalIdentityProviderBackchannelLogoutDiff(t *testing.T) {
 		{"unset to false", nil, new(false), true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			current := kkComps.CreateIdentityProviderConfigOIDCIdentityProviderConfigOutput(
-				kkComps.OIDCIdentityProviderConfigOutput{
+			current := kkComps.CreatePortalIdentityProviderConfigPortalOIDCIdentityProviderConfig(
+				kkComps.PortalOIDCIdentityProviderConfig{
 					IssuerURL: "https://issuer.test", ClientID: "client",
 				},
 			)
-			desired := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-				kkComps.OIDCIdentityProviderConfig{
-					IssuerURL: "https://issuer.test", ClientID: "client",
+			desired := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+				kkComps.UpdateOIDCIdentityProviderConfig{
+					IssuerURL: new("https://issuer.test"), ClientID: new("client"),
 				},
 			)
+			if tc.current != nil {
+				current.PortalOIDCIdentityProviderConfig.BackchannelLogout = &kkComps.OIDCIdentityProviderBackChannelLogout{
+					Enabled: tc.current,
+				}
+			}
+			if tc.desired != nil {
+				desired.UpdateOIDCIdentityProviderConfig.BackchannelLogout = &kkComps.UpdateOIDCIdentityProviderBackChannelLogout{
+					Enabled: tc.desired,
+				}
+			}
 			p := &Planner{}
 			changed, fields, diffs := p.shouldUpdatePortalIdentityProvider(
-				state.PortalIdentityProvider{Config: &current, BackchannelLogoutEnabled: tc.current},
+				state.PortalIdentityProvider{Config: &current},
 				resources.PortalIdentityProviderResource{
-					BackchannelLogoutEnabled: tc.desired,
-					CreateIdentityProvider:   kkComps.CreateIdentityProvider{Config: &desired},
+					PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{Config: &desired},
 				},
 			)
 			require.Equal(t, tc.wantUpdate, changed)
@@ -1319,24 +1328,29 @@ func TestPortalIdentityProviderBackchannelLogoutDiff(t *testing.T) {
 				)
 			}
 			// A sibling change must still omit the unselected setting from the PATCH.
-			desired.OIDCIdentityProviderConfig.ClientID = "changed"
-			_, fields, _ = p.shouldUpdatePortalIdentityProvider(
-				state.PortalIdentityProvider{Config: &current, BackchannelLogoutEnabled: tc.current},
+			desired.UpdateOIDCIdentityProviderConfig.ClientID = new("changed")
+			_, fields, diffs = p.shouldUpdatePortalIdentityProvider(
+				state.PortalIdentityProvider{Config: &current},
 				resources.PortalIdentityProviderResource{
-					BackchannelLogoutEnabled: tc.desired,
-					CreateIdentityProvider:   kkComps.CreateIdentityProvider{Config: &desired},
+					PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{Config: &desired},
 				},
 			)
 			_, present := fields[FieldConfig].(map[string]any)[FieldBackchannelLogout]
 			require.Equal(t, tc.desired != nil, present)
+			if tc.desired == nil {
+				require.NotContains(t, diffs[FieldConfig].Old, FieldBackchannelLogout)
+				require.NotContains(t, diffs[FieldConfig].New, FieldBackchannelLogout)
+			}
 		})
 	}
 }
 
 func TestPlanPortalIdentityProviderRejectsBackchannelLogoutOnCreate(t *testing.T) {
 	for _, value := range []bool{true, false} {
-		config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-			kkComps.OIDCIdentityProviderConfig{},
+		config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+			kkComps.UpdateOIDCIdentityProviderConfig{
+				BackchannelLogout: &kkComps.UpdateOIDCIdentityProviderBackChannelLogout{Enabled: &value},
+			},
 		)
 		p := &Planner{}
 		plan := &Plan{}
@@ -1347,10 +1361,9 @@ func TestPlanPortalIdentityProviderRejectsBackchannelLogoutOnCreate(t *testing.T
 			"portal",
 			[]resources.PortalIdentityProviderResource{
 				{
-					Ref:                      "oidc",
-					BackchannelLogoutEnabled: &value,
-					CreateIdentityProvider: kkComps.CreateIdentityProvider{
-						Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+					Ref:  "oidc",
+					Type: kkComps.IdentityProviderTypeOidc.ToPointer(),
+					PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
 						Config: &config,
 					},
 				},
@@ -1360,4 +1373,26 @@ func TestPlanPortalIdentityProviderRejectsBackchannelLogoutOnCreate(t *testing.T
 		require.ErrorContains(t, err, "backchannel_logout is update-only")
 		require.Empty(t, plan.Changes)
 	}
+}
+
+func TestPortalIdentityProviderNativePatchPreservesUnselectedClaimMappings(t *testing.T) {
+	current := kkComps.CreatePortalIdentityProviderConfigPortalOIDCIdentityProviderConfig(
+		kkComps.PortalOIDCIdentityProviderConfig{
+			IssuerURL: "https://issuer.test", ClientID: "client",
+			ClaimMappings: &kkComps.OIDCIdentityProviderClaimMappings{
+				Name:   new("name"),
+				Email:  new("email"),
+				Groups: new("teams"),
+			},
+		},
+	)
+	desired := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://issuer.test"), ClientID: new("client"),
+			ClaimMappings: &kkComps.UpdateOIDCIdentityProviderClaimMappings{Groups: new("teams")},
+		},
+	)
+	require.False(t, portalIdentityProviderConfigNeedsUpdate(&current, &desired))
+	desired.UpdateOIDCIdentityProviderConfig.ClaimMappings.Groups = new("changed")
+	require.True(t, portalIdentityProviderConfigNeedsUpdate(&current, &desired))
 }

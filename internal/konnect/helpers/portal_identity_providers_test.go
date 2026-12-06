@@ -117,9 +117,6 @@ func TestPortalIdentityProviderAPIImplCreatePortalIdentityProviderIncludesExplic
 			if !ok {
 				t.Fatalf("expected config object, got %#v", requestBody["config"])
 			}
-			if _, present := configBody["backchannel_logout"]; present {
-				t.Fatal("create must omit backchannel_logout")
-			}
 			if got := configBody["client_id"]; got != "client-id-1" {
 				t.Fatalf("unexpected client_id: %v", got)
 			}

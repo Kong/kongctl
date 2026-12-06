@@ -112,11 +112,11 @@ func TestPortalIdentityProviderAdapterUpdateKeepsPatchPayloadSparse(t *testing.T
 	api := &stubPortalIdentityProviderAPI{}
 	client := state.NewClient(state.ClientConfig{PortalIdentityProviderAPI: api})
 	adapter := NewPortalIdentityProviderAdapter(client)
-	update := state.PortalIdentityProviderUpdate{}
-	config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-		kkComps.OIDCIdentityProviderConfig{
-			IssuerURL: "https://idp.example.test",
-			ClientID:  "client-id",
+	update := kkComps.PortalUpdateIdentityProvider{}
+	config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://idp.example.test"),
+			ClientID:  new("client-id"),
 		},
 	)
 
@@ -217,9 +217,9 @@ func TestPortalIdentityProviderBackchannelLogoutSavedPlan(t *testing.T) {
 			Action: planner.ActionUpdate,
 			Fields: map[string]any{planner.FieldConfig: fields[planner.FieldConfig]},
 		}))
-		var update state.PortalIdentityProviderUpdate
+		var update kkComps.PortalUpdateIdentityProvider
 		require.NoError(t, adapter.MapUpdateFields(t.Context(), nil, fields, &update, nil))
-		require.Equal(t, value, update.BackchannelLogoutEnabled)
+		require.Equal(t, value, update.Config.UpdateOIDCIdentityProviderConfig.GetBackchannelLogout().GetEnabled())
 		execCtx := NewExecutionContext(&planner.PlannedChange{Parent: &planner.ParentInfo{ID: "portal"}})
 		_, err = adapter.Update(t.Context(), "provider", update, "default", execCtx)
 		require.NoError(t, err)

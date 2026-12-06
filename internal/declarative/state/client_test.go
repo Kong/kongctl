@@ -2,7 +2,6 @@ package state
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"log/slog"
 	"testing"
@@ -20,60 +19,6 @@ import (
 func testContextWithLogger() context.Context {
 	logger := slog.Default()
 	return context.WithValue(context.Background(), log.LoggerKey, logger)
-}
-
-func TestPortalUpdateIdentityProviderFromUpdateOmitsLoginPath(t *testing.T) {
-	t.Parallel()
-
-	loginPath := "oidc-login"
-	converted, err := portalUpdateIdentityProviderFromUpdate(kkComps.UpdateIdentityProvider{LoginPath: &loginPath})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if converted.Config != nil {
-		t.Fatalf("expected empty update body, got %#v", converted)
-	}
-}
-
-func TestPortalUpdateIdentityProviderPreservesConfigFields(t *testing.T) {
-	t.Parallel()
-
-	for _, tt := range []struct {
-		name   string
-		input  kkComps.UpdateIdentityProviderConfig
-		config string
-	}{
-		{
-			name: "oidc",
-			input: kkComps.CreateUpdateIdentityProviderConfigOIDCIdentityProviderConfig(
-				kkComps.OIDCIdentityProviderConfig{
-					IssuerURL:     "https://issuer.example.test",
-					ClientID:      "client-id",
-					ClientSecret:  new("secret"),
-					Scopes:        []string{"openid", "email"},
-					ClaimMappings: &kkComps.OIDCIdentityProviderClaimMappings{Groups: new("teams")},
-				},
-			),
-			config: `{"issuer_url":"https://issuer.example.test","client_id":"client-id",` +
-				`"client_secret":"secret","scopes":["openid","email"],"claim_mappings":{"groups":"teams"}}`,
-		},
-		{
-			name: "saml",
-			input: kkComps.CreateUpdateIdentityProviderConfigSAMLIdentityProviderConfigInput(
-				kkComps.SAMLIdentityProviderConfigInput{IdpMetadataURL: new("https://idp.example.test/metadata")},
-			),
-			config: `{"idp_metadata_url":"https://idp.example.test/metadata"}`,
-		},
-	} {
-		t.Run(tt.name, func(t *testing.T) {
-			input := kkComps.UpdateIdentityProvider{Enabled: new(false), Config: &tt.input}
-			converted, err := portalUpdateIdentityProviderFromUpdate(input)
-			require.NoError(t, err)
-			encoded, err := json.Marshal(converted)
-			require.NoError(t, err)
-			assert.JSONEq(t, `{"enabled":false,"config":`+tt.config+`}`, string(encoded))
-		})
-	}
 }
 
 type mockPortalIdentityProviderAPI struct {
@@ -172,15 +117,15 @@ func TestNormalizePortalIdentityProviderConfigPreservesPortalSAMLFields(t *testi
 		},
 	)
 
-	normalized := normalizePortalIdentityProviderConfig(&input)
+	normalized := normalizePortalIdentityProvider(kkComps.PortalIdentityProvider{Config: &input}).Config
 
 	require.NotNil(t, normalized)
-	require.NotNil(t, normalized.SAMLIdentityProviderConfig)
-	assert.Equal(t, &idpMetadataURL, normalized.SAMLIdentityProviderConfig.IdpMetadataURL)
-	assert.Equal(t, &idpMetadataXML, normalized.SAMLIdentityProviderConfig.IdpMetadataXML)
-	assert.Equal(t, &spMetadataURL, normalized.SAMLIdentityProviderConfig.SpMetadataURL)
-	assert.Equal(t, &spEntityID, normalized.SAMLIdentityProviderConfig.SpEntityID)
-	assert.Equal(t, &callbackURL, normalized.SAMLIdentityProviderConfig.CallbackURL)
+	require.NotNil(t, normalized.PortalSAMLIdentityProviderConfig)
+	assert.Equal(t, &idpMetadataURL, normalized.PortalSAMLIdentityProviderConfig.IdpMetadataURL)
+	assert.Equal(t, &idpMetadataXML, normalized.PortalSAMLIdentityProviderConfig.IdpMetadataXML)
+	assert.Equal(t, &spMetadataURL, normalized.PortalSAMLIdentityProviderConfig.SpMetadataURL)
+	assert.Equal(t, &spEntityID, normalized.PortalSAMLIdentityProviderConfig.SpEntityID)
+	assert.Equal(t, &callbackURL, normalized.PortalSAMLIdentityProviderConfig.CallbackURL)
 }
 
 // mockPortalAPI implements helpers.PortalAPI for testing
@@ -855,6 +800,6 @@ func TestPortalIdentityProviderBackchannelLogoutNormalization(t *testing.T) {
 			},
 		)
 		normalized := normalizePortalIdentityProvider(kkComps.PortalIdentityProvider{Config: &config})
-		require.Equal(t, value, normalized.BackchannelLogoutEnabled)
+		require.Equal(t, value, normalized.Config.PortalOIDCIdentityProviderConfig.BackchannelLogout.Enabled)
 	}
 }

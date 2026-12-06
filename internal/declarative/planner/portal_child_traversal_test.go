@@ -3,6 +3,7 @@ package planner
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"testing"
@@ -234,5 +235,25 @@ func TestPortalChildTraversalNestedAssets(t *testing.T) {
 				require.Empty(t, assetKinds)
 			}
 		})
+	}
+}
+
+func TestPortalChildTraversalRejectsBackchannelLogoutOnNewProvider(t *testing.T) {
+	for _, external := range []bool{false, true} {
+		for _, enabled := range []bool{false, true} {
+			var logs bytes.Buffer
+			root, p, desired, cfg := portalTraversalFixture(t, false, external, "", state.ClientConfig{}, &logs)
+			var provider resources.PortalIdentityProviderResource
+			raw := `{"ref":"oidc","type":"oidc","config":{"issuer_url":"https://issuer.test",` +
+				`"client_id":"client","backchannel_logout":{"enabled":` + fmt.Sprint(enabled) + `}}}`
+			require.NoError(t, json.Unmarshal([]byte(raw), &provider))
+			provider.Portal = desired.Ref
+			p.desiredPortalIdentityProviders = []resources.PortalIdentityProviderResource{provider}
+			plan := NewPlan("1", "test", PlanModeApply)
+			err := root.PlanChanges(t.Context(), cfg, plan)
+			require.ErrorContains(t, err, "backchannel_logout is update-only")
+			require.False(t, plan.HasChange(ResourceTypePortalIdentityProvider, provider.Ref))
+			require.NotContains(t, logs.String(), "Failed to plan portal identity providers for new portal")
+		}
 	}
 }

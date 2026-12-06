@@ -167,17 +167,19 @@ func TestPlanPortalIdentityProviderCreate_PreservesDeferredEnvPlaceholders(t *te
 
 	enabled := true
 	clientSecret := "resolved-client-secret"
-	config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(kkComps.OIDCIdentityProviderConfig{
-		IssuerURL:    "https://resolved.example.test/oauth2/default",
-		ClientID:     "resolved-client-id",
-		ClientSecret: &clientSecret,
-		Scopes:       []string{"openid", "profile"},
-	})
+	config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL:    new("https://resolved.example.test/oauth2/default"),
+			ClientID:     new("resolved-client-id"),
+			ClientSecret: &clientSecret,
+			Scopes:       []string{"openid", "profile"},
+		},
+	)
 	provider := resources.PortalIdentityProviderResource{
 		Ref:    "env-portal-idp",
 		Portal: "env-portal",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:    kkComps.IdentityProviderTypeOidc.ToPointer(),
+		Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+		PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
 			Enabled: &enabled,
 			Config:  &config,
 		},
