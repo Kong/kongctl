@@ -493,6 +493,19 @@ Examples:
 - `kongctl get api users-api` - Get specific API details
 - `kongctl delete -f api.yaml` - Delete resources declared in a file
 
+## Development formatting
+
+Run `make format` (or `make fmt`) before submitting changes. Formatter versions
+are pinned in `.tool-versions`: gofumpt v0.12.0 and golines v0.13.0, with a
+120-character line limit. When updating the pins, update this documentation
+and commit any resulting formatting cleanup separately.
+
+The Makefile installs the pinned tools into `.cache/formatters/` on first use;
+it requires Go and access to download their modules. It uses these binaries
+for both formatting passes, including golines' gofumpt subprocess, regardless
+of the versions on `PATH`. CI runs `make format` and `git diff --exit-code`
+before linting to reject formatting drift.
+
 ## Support
 
 - **Issues**: [GitHub Issues](https://github.com/kong/kongctl/issues)
