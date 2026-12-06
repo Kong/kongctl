@@ -925,6 +925,10 @@ func portalIdentityProviderExplainNode(_ ExplainBuildContext) (*ExplainNode, err
 	if err != nil {
 		return nil, err
 	}
+	logout := explainObject(explainField("enabled", explainBoolNode("false"), false, false))
+	logout.Description = "Update only. Create the provider without backchannel_logout, then apply with it. " +
+		"Omission leaves the setting unchanged."
+	explainReplaceField(oidc, explainField("backchannel_logout", logout, false, false))
 	explainReplacePath(oidc, []string{"client_secret"}, explainSecretEnvNode("PORTAL_OIDC_CLIENT_SECRET"))
 	saml, err := autoExplainConcreteNode[kkComps.SAMLIdentityProviderConfigInput](nil)
 	if err != nil {

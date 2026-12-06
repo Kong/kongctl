@@ -856,6 +856,12 @@ func (p *Planner) planPortalIdentityProvidersChanges(
 			continue
 		}
 
+		if provider.BackchannelLogoutEnabled != nil {
+			return fmt.Errorf(
+				"portal_identity_provider %q: backchannel_logout is update-only; create without it, then apply with it",
+				provider.GetRef(),
+			)
+		}
 		p.planPortalIdentityProviderCreate(parentNamespace, provider, portalID, plan)
 	}
 
@@ -912,12 +918,17 @@ func (p *Planner) shouldUpdatePortalIdentityProvider(
 		changedFields[FieldEnabled] = FieldChange{Old: current.Enabled, New: *desired.Enabled}
 	}
 
+	logoutChanged := desired.BackchannelLogoutEnabled != nil &&
+		!reflect.DeepEqual(current.BackchannelLogoutEnabled, desired.BackchannelLogoutEnabled)
 	if desired.Config != nil {
-		if portalIdentityProviderConfigNeedsUpdate(current.Config, desired.Config) {
-			updates[FieldConfig] = portalIdentityProviderConfigDiffValueFromCreate(desired.Config)
+		if portalIdentityProviderConfigNeedsUpdate(current.Config, desired.Config) || logoutChanged {
+			updates[FieldConfig] = portalIdentityProviderConfigDiffValueFromCreate(
+				desired.Config,
+				desired.BackchannelLogoutEnabled,
+			)
 			changedFields[FieldConfig] = FieldChange{
-				Old: portalIdentityProviderConfigDiffValue(current.Config),
-				New: portalIdentityProviderConfigDiffValueFromCreate(desired.Config),
+				Old: portalIdentityProviderConfigDiffValue(current.Config, current.BackchannelLogoutEnabled),
+				New: portalIdentityProviderConfigDiffValueFromCreate(desired.Config, desired.BackchannelLogoutEnabled),
 			}
 		}
 	}
@@ -993,7 +1004,10 @@ func (p *Planner) buildAllPortalIdentityProviderFields(
 		fields[FieldEnabled] = *provider.Enabled
 	}
 	if provider.Config != nil {
-		fields[FieldConfig] = portalIdentityProviderConfigDiffValueFromCreate(provider.Config)
+		fields[FieldConfig] = portalIdentityProviderConfigDiffValueFromCreate(
+			provider.Config,
+			provider.BackchannelLogoutEnabled,
+		)
 	}
 	return fields
 }
@@ -1050,18 +1064,22 @@ func portalIdentityProviderConfigNeedsUpdate(
 	}
 }
 
-func portalIdentityProviderConfigDiffValue(config *kkComps.IdentityProviderConfig) any {
+func portalIdentityProviderConfigDiffValue(config *kkComps.IdentityProviderConfig, logout *bool) any {
 	if config == nil {
 		return nil
 	}
 	if config.OIDCIdentityProviderConfigOutput != nil {
-		return map[string]any{
+		diffValue := map[string]any{
 			FieldType:        "oidc",
 			"issuer_url":     config.OIDCIdentityProviderConfigOutput.IssuerURL,
 			FieldClientID:    config.OIDCIdentityProviderConfigOutput.ClientID,
 			"scopes":         config.OIDCIdentityProviderConfigOutput.Scopes,
 			"claim_mappings": config.OIDCIdentityProviderConfigOutput.ClaimMappings,
 		}
+		if logout != nil {
+			diffValue[FieldBackchannelLogout] = map[string]any{FieldEnabled: *logout}
+		}
+		return diffValue
 	}
 	if config.SAMLIdentityProviderConfig != nil {
 		return map[string]any{
@@ -1073,7 +1091,7 @@ func portalIdentityProviderConfigDiffValue(config *kkComps.IdentityProviderConfi
 	return nil
 }
 
-func portalIdentityProviderConfigDiffValueFromCreate(config *kkComps.CreateIdentityProviderConfig) any {
+func portalIdentityProviderConfigDiffValueFromCreate(config *kkComps.CreateIdentityProviderConfig, logout *bool) any {
 	if config == nil {
 		return nil
 	}
@@ -1084,6 +1102,9 @@ func portalIdentityProviderConfigDiffValueFromCreate(config *kkComps.CreateIdent
 			FieldClientID:    config.OIDCIdentityProviderConfig.ClientID,
 			"scopes":         config.OIDCIdentityProviderConfig.Scopes,
 			"claim_mappings": config.OIDCIdentityProviderConfig.ClaimMappings,
+		}
+		if logout != nil {
+			diffValue[FieldBackchannelLogout] = map[string]any{FieldEnabled: *logout}
 		}
 		if config.OIDCIdentityProviderConfig.ClientSecret != nil {
 			diffValue["client_secret"] = *config.OIDCIdentityProviderConfig.ClientSecret

@@ -1704,6 +1704,7 @@ func buildPortalIdentityProviders(
 			switch provider.Config.Type {
 			case kkComps.IdentityProviderConfigTypeOIDCIdentityProviderConfigOutput:
 				if provider.Config.OIDCIdentityProviderConfigOutput != nil {
+					providerRes.BackchannelLogoutEnabled = provider.BackchannelLogoutEnabled
 					config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
 						kkComps.OIDCIdentityProviderConfig{
 							IssuerURL:     provider.Config.OIDCIdentityProviderConfigOutput.IssuerURL,

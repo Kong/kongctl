@@ -844,3 +844,17 @@ func newListPortal(id, name string, labels map[string]string) kkComps.ListPortal
 		Labels: labels,
 	}
 }
+
+func TestPortalIdentityProviderBackchannelLogoutNormalization(t *testing.T) {
+	for _, value := range []*bool{nil, new(true), new(false)} {
+		config := kkComps.CreatePortalIdentityProviderConfigPortalOIDCIdentityProviderConfig(
+			kkComps.PortalOIDCIdentityProviderConfig{
+				IssuerURL:         "https://issuer.test",
+				ClientID:          "client",
+				BackchannelLogout: &kkComps.OIDCIdentityProviderBackChannelLogout{Enabled: value},
+			},
+		)
+		normalized := normalizePortalIdentityProvider(kkComps.PortalIdentityProvider{Config: &config})
+		require.Equal(t, value, normalized.BackchannelLogoutEnabled)
+	}
+}

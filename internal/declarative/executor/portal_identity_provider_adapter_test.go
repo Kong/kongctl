@@ -112,7 +112,7 @@ func TestPortalIdentityProviderAdapterUpdateKeepsPatchPayloadSparse(t *testing.T
 	api := &stubPortalIdentityProviderAPI{}
 	client := state.NewClient(state.ClientConfig{PortalIdentityProviderAPI: api})
 	adapter := NewPortalIdentityProviderAdapter(client)
-	update := kkComps.UpdateIdentityProvider{}
+	update := state.PortalIdentityProviderUpdate{}
 	config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
 		kkComps.OIDCIdentityProviderConfig{
 			IssuerURL: "https://idp.example.test",
@@ -194,4 +194,54 @@ func TestExecutorDeleteResourceHandlesPortalIdentityProvider(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "portal-1", api.deleteReq.portalID)
 	assert.Equal(t, providerID, api.deleteReq.id)
+}
+
+func TestPortalIdentityProviderBackchannelLogoutSavedPlan(t *testing.T) {
+	for _, value := range []*bool{nil, new(true), new(false)} {
+		fields := map[string]any{
+			planner.FieldType:   "oidc",
+			planner.FieldConfig: map[string]any{"issuer_url": "https://issuer.test", "client_id": "client"},
+		}
+		if value != nil {
+			fields[planner.FieldConfig].(map[string]any)[planner.FieldBackchannelLogout] = map[string]any{
+				planner.FieldEnabled: *value,
+			}
+		}
+		encoded, err := json.Marshal(fields)
+		require.NoError(t, err)
+		require.NoError(t, json.Unmarshal(encoded, &fields))
+		api := &stubPortalIdentityProviderAPI{}
+		adapter := NewPortalIdentityProviderAdapter(state.NewClient(state.ClientConfig{PortalIdentityProviderAPI: api}))
+		executor := NewBaseExecutor(adapter, nil, false)
+		require.NoError(t, executor.ValidatePayload(t.Context(), planner.PlannedChange{
+			Action: planner.ActionUpdate,
+			Fields: map[string]any{planner.FieldConfig: fields[planner.FieldConfig]},
+		}))
+		var update state.PortalIdentityProviderUpdate
+		require.NoError(t, adapter.MapUpdateFields(t.Context(), nil, fields, &update, nil))
+		require.Equal(t, value, update.BackchannelLogoutEnabled)
+		execCtx := NewExecutionContext(&planner.PlannedChange{Parent: &planner.ParentInfo{ID: "portal"}})
+		_, err = adapter.Update(t.Context(), "provider", update, "default", execCtx)
+		require.NoError(t, err)
+		body, err := json.Marshal(api.updateReq.PortalUpdateIdentityProvider)
+		require.NoError(t, err)
+		var payload map[string]any
+		require.NoError(t, json.Unmarshal(body, &payload))
+		if value != nil {
+			require.Equal(
+				t,
+				*value,
+				payload["config"].(map[string]any)["backchannel_logout"].(map[string]any)["enabled"],
+			)
+		} else {
+			require.NotContains(t, payload["config"], "backchannel_logout")
+		}
+		var create kkComps.CreateIdentityProvider
+		err = adapter.MapCreateFields(t.Context(), nil, fields, &create)
+		if value != nil {
+			require.ErrorContains(t, err, "backchannel_logout is update-only")
+		} else {
+			require.NoError(t, err)
+		}
+	}
 }

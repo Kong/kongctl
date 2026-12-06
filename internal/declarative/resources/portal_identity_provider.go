@@ -32,17 +32,41 @@ type PortalIdentityProviderResource struct {
 	Ref                            string `yaml:"ref"              json:"ref"`
 	Portal                         string `yaml:"portal,omitempty" json:"portal,omitempty"`
 
+	// BackchannelLogoutEnabled preserves config.backchannel_logout.enabled, absent from the generic SDK config.
+	BackchannelLogoutEnabled *bool `yaml:"-" json:"-"`
+
 	konnectID string `yaml:"-" json:"-"`
 }
 
 // MarshalJSON ensures the embedded SDK request and kongctl fields are preserved when serializing.
 func (p PortalIdentityProviderResource) MarshalJSON() ([]byte, error) {
-	return json.Marshal(p.portalIdentityProviderAlias())
+	encoded, err := json.Marshal(p.portalIdentityProviderAlias())
+	if err != nil || p.BackchannelLogoutEnabled == nil {
+		return encoded, err
+	}
+	var body map[string]any
+	if err := json.Unmarshal(encoded, &body); err != nil {
+		return nil, err
+	}
+	config, ok := body["config"].(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("oidc config is required for backchannel_logout")
+	}
+	config["backchannel_logout"] = map[string]any{"enabled": *p.BackchannelLogoutEnabled}
+	return json.Marshal(body)
 }
 
 // MarshalYAML ensures YAML output mirrors the custom JSON encoding.
 func (p PortalIdentityProviderResource) MarshalYAML() (any, error) {
-	return p.portalIdentityProviderAlias(), nil
+	encoded, err := p.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	var body map[string]any
+	if err := json.Unmarshal(encoded, &body); err != nil {
+		return nil, err
+	}
+	return body, nil
 }
 
 type portalIdentityProviderAlias struct {
@@ -102,6 +126,9 @@ func (p PortalIdentityProviderResource) Validate() error {
 		return fmt.Errorf("identity provider config is required")
 	}
 
+	if p.BackchannelLogoutEnabled != nil && *p.Type != kkComps.IdentityProviderTypeOidc {
+		return fmt.Errorf("backchannel_logout is only supported for oidc config")
+	}
 	switch p.Config.Type {
 	case kkComps.CreateIdentityProviderConfigTypeOIDCIdentityProviderConfig:
 		if *p.Type != kkComps.IdentityProviderTypeOidc {
@@ -173,6 +200,7 @@ func (p *PortalIdentityProviderResource) UnmarshalJSON(data []byte) error {
 	}
 
 	p.CreateIdentityProvider = kkComps.CreateIdentityProvider{}
+	p.BackchannelLogoutEnabled = nil
 
 	if v, ok := raw[SchemaFieldRef]; ok {
 		if err := json.Unmarshal(v, &p.Ref); err != nil {
@@ -221,6 +249,35 @@ func (p *PortalIdentityProviderResource) UnmarshalJSON(data []byte) error {
 	}
 
 	if v, ok := raw["config"]; ok {
+		var fields map[string]json.RawMessage
+		if err := json.Unmarshal(v, &fields); err != nil {
+			return err
+		}
+		if logout, ok := fields["backchannel_logout"]; ok {
+			if p.Type == nil || *p.Type != kkComps.IdentityProviderTypeOidc {
+				return fmt.Errorf("backchannel_logout is only supported for oidc config")
+			}
+			var settings map[string]json.RawMessage
+			if err := json.Unmarshal(logout, &settings); err != nil {
+				return err
+			}
+			for key := range settings {
+				if key != "enabled" {
+					return fmt.Errorf("json: unknown field %q in backchannel_logout", key)
+				}
+			}
+			if enabled, ok := settings["enabled"]; ok {
+				if err := json.Unmarshal(enabled, &p.BackchannelLogoutEnabled); err != nil {
+					return err
+				}
+			}
+			delete(fields, "backchannel_logout")
+			var err error
+			v, err = json.Marshal(fields)
+			if err != nil {
+				return err
+			}
+		}
 		var config kkComps.CreateIdentityProviderConfig
 		if err := json.Unmarshal(v, &config); err != nil {
 			return err

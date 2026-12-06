@@ -39,6 +39,11 @@ func (p *PortalIdentityProviderAdapter) MapCreateFields(
 	if err != nil {
 		return err
 	}
+	if rawConfig, ok := fields[planner.FieldConfig].(map[string]any); ok {
+		if _, present := rawConfig[planner.FieldBackchannelLogout]; present {
+			return fmt.Errorf("backchannel_logout is update-only; create without it, then apply with it")
+		}
+	}
 	create.Config = config
 	return nil
 }
@@ -48,7 +53,7 @@ func (p *PortalIdentityProviderAdapter) MapUpdateFields(
 	_ context.Context,
 	_ *ExecutionContext,
 	fields map[string]any,
-	update *kkComps.UpdateIdentityProvider,
+	update *state.PortalIdentityProviderUpdate,
 	_ map[string]string,
 ) error {
 	if enabled, ok := fields[planner.FieldEnabled].(bool); ok {
@@ -62,6 +67,31 @@ func (p *PortalIdentityProviderAdapter) MapUpdateFields(
 		updateConfig, err := updateIdentityProviderConfigFromCreate(config)
 		if err != nil {
 			return err
+		}
+		if configFields, ok := rawConfig.(map[string]any); ok {
+			if rawLogout, present := configFields[planner.FieldBackchannelLogout]; present {
+				settings, ok := rawLogout.(map[string]any)
+				if !ok {
+					return fmt.Errorf("backchannel_logout must be an object")
+				}
+				for key := range settings {
+					if key != planner.FieldEnabled {
+						return fmt.Errorf("unknown backchannel_logout field %q", key)
+					}
+				}
+				if len(settings) == 0 {
+					update.Config = updateConfig
+					return nil
+				}
+				logout, ok := settings[planner.FieldEnabled].(bool)
+				if !ok {
+					return fmt.Errorf("backchannel_logout.enabled must be a boolean")
+				}
+				if updateConfig.OIDCIdentityProviderConfig == nil {
+					return fmt.Errorf("backchannel_logout is only supported for oidc config")
+				}
+				update.BackchannelLogoutEnabled = &logout
+			}
 		}
 		update.Config = updateConfig
 	}
@@ -82,7 +112,7 @@ func (p *PortalIdentityProviderAdapter) Create(
 
 // Update updates an existing portal identity provider.
 func (p *PortalIdentityProviderAdapter) Update(
-	ctx context.Context, id string, req kkComps.UpdateIdentityProvider, namespace string, execCtx *ExecutionContext,
+	ctx context.Context, id string, req state.PortalIdentityProviderUpdate, namespace string, execCtx *ExecutionContext,
 ) (string, error) {
 	portalID, err := p.getPortalID(execCtx)
 	if err != nil {
@@ -167,7 +197,13 @@ func createIdentityProviderConfigFromField(raw any) (*kkComps.CreateIdentityProv
 	case *kkComps.CreateIdentityProviderConfig:
 		return config, nil
 	case map[string]any:
-		encoded, err := json.Marshal(config)
+		genericConfig := make(map[string]any, len(config))
+		for key, value := range config {
+			if key != planner.FieldBackchannelLogout {
+				genericConfig[key] = value
+			}
+		}
+		encoded, err := json.Marshal(genericConfig)
 		if err != nil {
 			return nil, fmt.Errorf("failed to encode identity provider config: %w", err)
 		}

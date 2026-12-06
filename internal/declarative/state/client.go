@@ -4091,19 +4091,50 @@ func (c *Client) CreatePortalIdentityProvider(
 	return *resp.PortalIdentityProvider.ID, nil
 }
 
+// PortalIdentityProviderUpdate carries portal-only settings absent from the generic SDK request.
+type PortalIdentityProviderUpdate struct {
+	kkComps.UpdateIdentityProvider
+	BackchannelLogoutEnabled *bool
+}
+
+// MarshalJSON uses the portal request shape for executor payload validation.
+func (body PortalIdentityProviderUpdate) MarshalJSON() ([]byte, error) {
+	request, err := body.portalRequest()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(request)
+}
+
+func (body PortalIdentityProviderUpdate) portalRequest() (kkComps.PortalUpdateIdentityProvider, error) {
+	portalUpdate, err := portalUpdateIdentityProviderFromUpdate(body.UpdateIdentityProvider)
+	if err != nil {
+		return kkComps.PortalUpdateIdentityProvider{}, err
+	}
+
+	if body.BackchannelLogoutEnabled != nil {
+		if portalUpdate.Config == nil || portalUpdate.Config.UpdateOIDCIdentityProviderConfig == nil {
+			return kkComps.PortalUpdateIdentityProvider{}, fmt.Errorf("oidc config is required for backchannel_logout")
+		}
+		settings := &kkComps.UpdateOIDCIdentityProviderBackChannelLogout{Enabled: body.BackchannelLogoutEnabled}
+		portalUpdate.Config.UpdateOIDCIdentityProviderConfig.BackchannelLogout = settings
+	}
+	return portalUpdate, nil
+}
+
 // UpdatePortalIdentityProvider updates an identity provider for a portal.
 func (c *Client) UpdatePortalIdentityProvider(
 	ctx context.Context,
 	portalID string,
 	id string,
-	body kkComps.UpdateIdentityProvider,
+	body PortalIdentityProviderUpdate,
 	namespace string,
 ) error {
 	if err := ValidateAPIClient(c.portalIdentityProviderAPI, "portal identity provider API"); err != nil {
 		return err
 	}
 
-	portalUpdate, err := portalUpdateIdentityProviderFromUpdate(body)
+	portalUpdate, err := body.portalRequest()
 	if err != nil {
 		return err
 	}
@@ -4218,6 +4249,10 @@ func normalizePortalIdentityProvider(provider kkComps.PortalIdentityProvider) Po
 		normalized.Type = *provider.Type
 	}
 	normalized.Enabled = provider.Enabled
+	if provider.Config != nil && provider.Config.PortalOIDCIdentityProviderConfig != nil &&
+		provider.Config.PortalOIDCIdentityProviderConfig.BackchannelLogout != nil {
+		normalized.BackchannelLogoutEnabled = provider.Config.PortalOIDCIdentityProviderConfig.BackchannelLogout.Enabled
+	}
 	return normalized
 }
 

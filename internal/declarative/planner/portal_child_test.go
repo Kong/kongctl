@@ -1268,7 +1268,96 @@ func TestPortalIdentityProviderConfigDiffValueFromCreate_OmitsAbsentClientSecret
 		},
 	)
 
-	diffValue, ok := portalIdentityProviderConfigDiffValueFromCreate(&config).(map[string]any)
+	diffValue, ok := portalIdentityProviderConfigDiffValueFromCreate(&config, nil).(map[string]any)
 	require.True(t, ok)
 	assert.NotContains(t, diffValue, "client_secret")
+}
+
+func TestPortalIdentityProviderBackchannelLogoutDiff(t *testing.T) {
+	for _, tc := range []struct {
+		name             string
+		current, desired *bool
+		wantUpdate       bool
+	}{
+		{"omitted", new(true), nil, false},
+		{"enable", new(false), new(true), true},
+		{"disable", new(true), new(false), true},
+		{"unchanged true", new(true), new(true), false},
+		{"unchanged false", new(false), new(false), false},
+		{"unset to false", nil, new(false), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			current := kkComps.CreateIdentityProviderConfigOIDCIdentityProviderConfigOutput(
+				kkComps.OIDCIdentityProviderConfigOutput{
+					IssuerURL: "https://issuer.test", ClientID: "client",
+				},
+			)
+			desired := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
+				kkComps.OIDCIdentityProviderConfig{
+					IssuerURL: "https://issuer.test", ClientID: "client",
+				},
+			)
+			p := &Planner{}
+			changed, fields, diffs := p.shouldUpdatePortalIdentityProvider(
+				state.PortalIdentityProvider{Config: &current, BackchannelLogoutEnabled: tc.current},
+				resources.PortalIdentityProviderResource{
+					BackchannelLogoutEnabled: tc.desired,
+					CreateIdentityProvider:   kkComps.CreateIdentityProvider{Config: &desired},
+				},
+			)
+			require.Equal(t, tc.wantUpdate, changed)
+			if changed {
+				require.Equal(
+					t,
+					*tc.desired,
+					fields[FieldConfig].(map[string]any)[FieldBackchannelLogout].(map[string]any)[FieldEnabled],
+				)
+				require.Equal(
+					t,
+					*tc.desired,
+					diffs[FieldConfig].New.(map[string]any)[FieldBackchannelLogout].(map[string]any)[FieldEnabled],
+				)
+			}
+			// A sibling change must still omit the unselected setting from the PATCH.
+			desired.OIDCIdentityProviderConfig.ClientID = "changed"
+			_, fields, _ = p.shouldUpdatePortalIdentityProvider(
+				state.PortalIdentityProvider{Config: &current, BackchannelLogoutEnabled: tc.current},
+				resources.PortalIdentityProviderResource{
+					BackchannelLogoutEnabled: tc.desired,
+					CreateIdentityProvider:   kkComps.CreateIdentityProvider{Config: &desired},
+				},
+			)
+			_, present := fields[FieldConfig].(map[string]any)[FieldBackchannelLogout]
+			require.Equal(t, tc.desired != nil, present)
+		})
+	}
+}
+
+func TestPlanPortalIdentityProviderRejectsBackchannelLogoutOnCreate(t *testing.T) {
+	for _, value := range []bool{true, false} {
+		config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
+			kkComps.OIDCIdentityProviderConfig{},
+		)
+		p := &Planner{}
+		plan := &Plan{}
+		err := p.planPortalIdentityProvidersChanges(
+			t.Context(),
+			"default",
+			"",
+			"portal",
+			[]resources.PortalIdentityProviderResource{
+				{
+					Ref:                      "oidc",
+					BackchannelLogoutEnabled: &value,
+					CreateIdentityProvider: kkComps.CreateIdentityProvider{
+						Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+						Config: &config,
+					},
+				},
+			},
+			plan,
+		)
+		require.ErrorContains(t, err, "backchannel_logout is update-only")
+		require.Empty(t, plan.Changes)
+	}
 }
