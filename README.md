@@ -504,7 +504,10 @@ The Makefile installs the pinned tools into `.cache/formatters/` on first use;
 it requires Go and access to download their modules. It uses these binaries
 for both formatting passes, including golines' gofumpt subprocess, regardless
 of the versions on `PATH`. CI runs `make format` and `git diff --exit-code`
-before linting to reject formatting drift.
+before linting to reject formatting drift. Golines receives tracked Go files
+explicitly so linked Git worktrees and regular checkouts format the same
+files. Run `make test-format` to check this behavior with both checkout types.
+Tag realignment is disabled because it can exceed the 120-character lint limit.
 
 ## Support
 

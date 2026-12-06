@@ -52,8 +52,13 @@ $(FORMATTER_BIN)/golines:
 .PHONY: format fmt
 format: $(FORMATTER_BIN)/gofumpt $(FORMATTER_BIN)/golines
 	"$(FORMATTER_BIN)/gofumpt" -l -w .
-	PATH="$(FORMATTER_BIN):$$PATH" "$(FORMATTER_BIN)/golines" -m 120 -w --base-formatter=gofumpt .
+	git ls-files -z -- '*.go' | PATH="$(FORMATTER_BIN):$$PATH" \
+		xargs -0 "$(FORMATTER_BIN)/golines" -m 120 -w --no-reformat-tags --base-formatter=gofumpt
 fmt: format
+
+.PHONY: test-format
+test-format: $(FORMATTER_BIN)/gofumpt $(FORMATTER_BIN)/golines
+	FORMATTER_BIN="$(FORMATTER_BIN)" node --test scripts/tests/test-format.mjs
 
 .PHONY: test-gh-aw
 test-gh-aw:

@@ -79,6 +79,7 @@ jobs:
 
       - name: Check formatting
         run: |
+          make test-format
           make format
           git diff --exit-code
 
