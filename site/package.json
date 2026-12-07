@@ -24,7 +24,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@playwright/test": "1.65.1",
-    "@types/node": "26.6.7",
+    "@types/node": "26.6.10",
     "jsdom": "31.0.1",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
