@@ -5,6 +5,9 @@ commands and manifests continue to use `default` when workspace is omitted.
 Workspace selection is explicit in flags and manifests; there is no
 profile-wide workspace setting.
 
+For a complete declarative workflow, see the
+[workspace example](examples/declarative/workspaces/README.md).
+
 ## Discover and read
 
 ```sh
