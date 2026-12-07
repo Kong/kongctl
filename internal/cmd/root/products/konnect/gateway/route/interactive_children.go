@@ -19,14 +19,17 @@ import (
 
 func init() {
 	tableview.RegisterChildLoader(kkCommon.ViewParentControlPlane, kkCommon.ViewFieldRoutes, loadControlPlaneRoutes)
+	tableview.RegisterChildLoader(kkCommon.ViewParentWorkspace, kkCommon.ViewFieldRoutes, loadControlPlaneRoutes)
 	tableview.RegisterChildLoader(kkCommon.ViewParentGatewayService, kkCommon.ViewFieldRoutes, loadServiceRoutes)
 }
 
 func loadControlPlaneRoutes(_ context.Context, helper cmd.Helper, parent any) (tableview.ChildView, error) {
-	controlPlaneID, err := controlPlaneIDFromParent(parent)
+	scope, err := gatewaycommon.ControlPlaneScopeFromParent(parent)
 	if err != nil {
 		return tableview.ChildView{}, err
 	}
+
+	controlPlaneID := scope.ControlPlaneID
 
 	cfg, err := helper.GetConfig()
 	if err != nil {
@@ -49,7 +52,13 @@ func loadControlPlaneRoutes(_ context.Context, helper cmd.Helper, parent any) (t
 	}
 
 	requestPageSize := int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath))
-	routes, err := helpers.GetAllGatewayRoutes(helper.GetContext(), requestPageSize, controlPlaneID, konnectSDK.SDK)
+	routes, err := helpers.GetAllGatewayRoutes(
+		helper.GetContext(),
+		requestPageSize,
+		controlPlaneID,
+		konnectSDK.SDK,
+		scope.Workspace,
+	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
 		return tableview.ChildView{}, cmd.PrepareExecutionError(
@@ -92,6 +101,7 @@ func loadControlPlaneRoutes(_ context.Context, helper cmd.Helper, parent any) (t
 			}
 			return &gatewaycommon.RouteContext{
 				ControlPlaneID: controlPlaneID,
+				Workspace:      scope.Workspace,
 				RouteID:        routeID,
 			}
 		},
@@ -131,6 +141,7 @@ func loadServiceRoutes(_ context.Context, helper cmd.Helper, parent any) (tablev
 		ctx.ControlPlaneID,
 		ctx.ServiceID,
 		konnectSDK.SDK,
+		ctx.Workspace,
 	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
@@ -168,32 +179,15 @@ func loadServiceRoutes(_ context.Context, helper cmd.Helper, parent any) (tablev
 			if index < 0 || index >= len(routes) {
 				return nil
 			}
-			return &routes[index]
+			routeID := ""
+			if routes[index].RouteJSON != nil && routes[index].RouteJSON.ID != nil {
+				routeID = *routes[index].RouteJSON.ID
+			}
+			return &gatewaycommon.RouteContext{
+				ControlPlaneID: ctx.ControlPlaneID, Workspace: ctx.Workspace, RouteID: routeID,
+			}
 		},
 	}, nil
-}
-
-func controlPlaneIDFromParent(parent any) (string, error) {
-	if parent == nil {
-		return "", fmt.Errorf("control plane parent is nil")
-	}
-
-	switch cp := parent.(type) {
-	case *kkComps.ControlPlane:
-		id := strings.TrimSpace(cp.ID)
-		if id == "" {
-			return "", fmt.Errorf("control plane identifier is missing")
-		}
-		return id, nil
-	case kkComps.ControlPlane:
-		id := strings.TrimSpace(cp.ID)
-		if id == "" {
-			return "", fmt.Errorf("control plane identifier is missing")
-		}
-		return id, nil
-	default:
-		return "", fmt.Errorf("unexpected parent type %T", parent)
-	}
 }
 
 func listGatewayRoutesForService(
@@ -201,7 +195,7 @@ func listGatewayRoutesForService(
 	requestPageSize int64,
 	controlPlaneID string,
 	serviceID string,
-	kkClient *kk.SDK,
+	kkClient *kk.SDK, workspace string,
 ) ([]kkComps.Route, error) {
 	var allData []kkComps.Route
 	offset := ""
@@ -209,6 +203,7 @@ func listGatewayRoutesForService(
 	for {
 		req := kkOps.ListRouteWithServiceRequest{
 			ControlPlaneID: controlPlaneID,
+			Workspace:      workspace,
 			ServiceID:      serviceID,
 			Size:           new(requestPageSize),
 		}

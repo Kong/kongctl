@@ -19,6 +19,7 @@ import (
 	declresources "github.com/kong/kongctl/internal/declarative/resources"
 	declstate "github.com/kong/kongctl/internal/declarative/state"
 	"github.com/kong/kongctl/internal/konnect/helpers"
+	"github.com/kong/kongctl/internal/util"
 	"github.com/kong/kongctl/internal/util/i18n"
 	"github.com/kong/kongctl/internal/util/normalizers"
 	"github.com/kong/kongctl/internal/util/pagination"
@@ -26,6 +27,7 @@ import (
 )
 
 type declarativeOptions struct {
+	workspace             string
 	resources             []string
 	outputFile            string
 	defaultNamespace      string
@@ -36,6 +38,7 @@ type declarativeOptions struct {
 
 // DeclarativeDumpOptions configures a declarative resource dump outside Cobra flag parsing.
 type DeclarativeDumpOptions struct {
+	Workspace             string
 	Resources             []string
 	OutputFile            string
 	DefaultNamespace      string
@@ -64,6 +67,9 @@ func newDeclarativeCmd() *cobra.Command {
 			"Export existing Konnect resources as kongctl declarative configuration.")),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			helper := cmdpkg.BuildHelper(cmd, args)
+			if strings.TrimSpace(opts.workspace) == "" {
+				return fmt.Errorf("workspace must not be empty")
+			}
 			resourcesFlag := cmd.Flags().Lookup("resources").Value.String()
 			normalized, err := normalizeResourceList(resourcesFlag, declarativeAllowedResources)
 			if err != nil {
@@ -84,6 +90,9 @@ func newDeclarativeCmd() *cobra.Command {
 		"Comma separated list of resource types to dump ("+
 			strings.Join(slices.Sorted(maps.Keys(declarativeAllowedResources)), ", ")+").")
 	_ = cmd.MarkFlagRequired("resources")
+
+	cmd.Flags().StringVar(&opts.workspace, "workspace", "default",
+		"Workspace whose Gateway service references are exported with control-plane children; other workspaces are excluded.")
 
 	cmd.Flags().BoolVar(&opts.includeChildResources, "include-child-resources", false,
 		"Include child resources in the dump.")
@@ -163,6 +172,7 @@ func RunDeclarativeDump(helper cmdpkg.Helper, opts DeclarativeDumpOptions) error
 
 	declarativeOpts := declarativeOptions{
 		resources:             resources,
+		workspace:             opts.Workspace,
 		outputFile:            strings.TrimSpace(opts.OutputFile),
 		defaultNamespace:      strings.TrimSpace(opts.DefaultNamespace),
 		includeChildResources: opts.IncludeChildResources,
@@ -183,6 +193,13 @@ func RunDeclarativeDump(helper cmdpkg.Helper, opts DeclarativeDumpOptions) error
 }
 
 func runDeclarativeDump(helper cmdpkg.Helper, opts declarativeOptions) error {
+	if opts.workspace == "" {
+		opts.workspace = "default"
+	}
+	if err := util.ValidateWorkspaceName(opts.workspace); err != nil {
+		return err
+	}
+
 	logger, err := helper.GetLogger()
 	if err != nil {
 		return err
@@ -323,7 +340,7 @@ func runDeclarativeDump(helper cmdpkg.Helper, opts declarativeOptions) error {
 
 	dumpContext := &declarativeDumpContext{
 		sdk: sdk, stateClient: stateClient, logger: logger, pageSize: requestPageSize,
-		filter: opts.filter, includeChildren: opts.includeChildResources,
+		filter: opts.filter, includeChildren: opts.includeChildResources, workspace: opts.workspace,
 	}
 	for _, resource := range opts.resources {
 		if collector, ok := declarativeCollectors[resource]; ok {

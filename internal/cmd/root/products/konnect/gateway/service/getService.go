@@ -178,6 +178,9 @@ var (
 )
 
 func (c *getServiceCmd) validate(helper cmd.Helper) error {
+	if err := common.ValidateWorkspace(helper); err != nil {
+		return err
+	}
 	if len(helper.GetArgs()) > 1 {
 		return &cmd.ConfigurationError{
 			Err: fmt.Errorf("too many arguments. Listing gateway services requires 0 or 1 arguments (name or ID)"),
@@ -208,9 +211,19 @@ func (c *getServiceCmd) runListByName(
 	printer cli.PrintFlusher,
 	outputFormat cmdCommon.OutputFormat,
 ) error {
+	workspace, err := common.Workspace(helper)
+	if err != nil {
+		return err
+	}
 	requestPageSize := int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath))
 
-	allData, err := helpers.GetAllGatewayServices(helper.GetContext(), requestPageSize, cpID, kkClient)
+	allData, err := helpers.GetAllGatewayServices(
+		helper.GetContext(),
+		requestPageSize,
+		cpID,
+		kkClient,
+		workspace,
+	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
 		return cmd.PrepareExecutionError("Failed to list Gateway Services", err, helper.GetCmd(), attrs...)
@@ -243,8 +256,13 @@ func (c *getServiceCmd) runGet(
 	printer cli.PrintFlusher,
 	outputFormat cmdCommon.OutputFormat,
 ) error {
+	workspace, err := common.Workspace(helper)
+	if err != nil {
+		return err
+	}
 	res, err := kkClient.Services.GetService(helper.GetContext(), operations.GetServiceRequest{
 		ControlPlaneID: cpID,
+		Workspace:      workspace,
 		ServiceID:      id,
 	})
 	if err != nil {
@@ -273,11 +291,21 @@ func (c *getServiceCmd) runList(
 	printer cli.PrintFlusher,
 	outputFormat cmdCommon.OutputFormat,
 ) error {
+	workspace, err := common.Workspace(helper)
+	if err != nil {
+		return err
+	}
 	requestPageSize := int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath))
 
 	// TODO: Explore streaming of data. We can expect some large data sets, especially for GW entities.
 	//		   Right now these functions are loading all data into memory before printing.
-	allData, err := helpers.GetAllGatewayServices(helper.GetContext(), requestPageSize, cpID, kkClient)
+	allData, err := helpers.GetAllGatewayServices(
+		helper.GetContext(),
+		requestPageSize,
+		cpID,
+		kkClient,
+		workspace,
+	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
 		return cmd.PrepareExecutionError("Failed to list Gateway Services", err, helper.GetCmd(), attrs...)
@@ -427,6 +455,7 @@ func newGetServiceCmd(verb verbs.VerbValue,
 		}
 		return nil
 	}
+	common.AddWorkspaceFlag(baseCmd)
 	baseCmd.RunE = rv.runE
 
 	return &rv

@@ -1,0 +1,37 @@
+control_planes:
+  - ref: workspace-cp
+    _external:
+      selector:
+        matchFields:
+          name: !env KONGCTL_E2E_WORKSPACE_CP_NAME
+gateway_services:
+  - ref: default-payments
+    control_plane: workspace-cp
+    _external:
+      selector:
+        matchFields:
+          name: payments
+  - ref: finance-payments
+    control_plane: workspace-cp
+    workspace: finance
+    _external:
+      selector:
+        matchFields:
+          name: payments
+apis:
+  - ref: workspace-api
+    _external:
+      selector:
+        matchFields:
+          name: !env KONGCTL_E2E_WORKSPACE_API_NAME
+api_implementations:
+  - ref: default-implementation
+    api: workspace-api
+    service:
+      control_plane_id: !ref workspace-cp#id
+      id: !ref default-payments#id
+  - ref: finance-implementation
+    api: workspace-api
+    service:
+      control_plane_id: !ref workspace-cp#id
+      id: !ref finance-payments#id

@@ -1603,6 +1603,11 @@ func matchExternalEventGatewayControlPlane(
 	return match, nil
 }
 
+type gatewayServiceScope struct {
+	controlPlaneID string
+	workspace      string
+}
+
 func (p *Planner) resolveGatewayServiceIdentities(
 	ctx context.Context,
 	services []resources.GatewayServiceResource,
@@ -1625,7 +1630,7 @@ func (p *Planner) resolveGatewayServiceIdentities(
 		}
 	}
 
-	serviceCache := make(map[string][]state.GatewayService)
+	serviceCache := make(map[gatewayServiceScope][]state.GatewayService)
 
 	for i := range services {
 		service := &services[i]
@@ -1654,14 +1659,15 @@ func (p *Planner) resolveGatewayServiceIdentities(
 				continue
 			}
 
-			available, ok := serviceCache[cpID]
+			cacheKey := gatewayServiceScope{controlPlaneID: cpID, workspace: service.WorkspaceName()}
+			available, ok := serviceCache[cacheKey]
 			if !ok {
-				list, err := p.client.ListGatewayServices(ctx, cpID)
+				list, err := p.client.ListGatewayServices(ctx, cpID, service.WorkspaceName())
 				if err != nil {
 					return fmt.Errorf("failed to list gateway services for control plane %s: %w", cpID, err)
 				}
 				available = list
-				serviceCache[cpID] = available
+				serviceCache[cacheKey] = available
 			}
 
 			match, err := p.matchGatewayService(service, available)
@@ -1692,14 +1698,15 @@ func (p *Planner) resolveGatewayServiceIdentities(
 			continue
 		}
 
-		available, ok := serviceCache[cpID]
+		cacheKey := gatewayServiceScope{controlPlaneID: cpID, workspace: service.WorkspaceName()}
+		available, ok := serviceCache[cacheKey]
 		if !ok {
-			list, err := p.client.ListGatewayServices(ctx, cpID)
+			list, err := p.client.ListGatewayServices(ctx, cpID, service.WorkspaceName())
 			if err != nil {
 				return fmt.Errorf("failed to list gateway services for control plane %s: %w", cpID, err)
 			}
 			available = list
-			serviceCache[cpID] = available
+			serviceCache[cacheKey] = available
 		}
 
 		match, err := p.matchGatewayService(service, available)

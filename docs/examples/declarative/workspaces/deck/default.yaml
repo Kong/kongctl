@@ -1,0 +1,11 @@
+_format_version: "3.0"
+_workspace: default
+_info:
+  select_tags:
+    - kongctl-workspaces-example
+
+services:
+  - name: payments
+    url: https://default.example.com
+    tags:
+      - kongctl-workspaces-example

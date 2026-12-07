@@ -18,6 +18,7 @@ type declarativeDumpContext struct {
 	pageSize        int64
 	filter          filterOptions
 	includeChildren bool
+	workspace       string
 }
 
 type declarativeCollector struct {
@@ -99,8 +100,7 @@ func buildDeclarativeCollectors() map[string]declarativeCollector {
 			},
 			func(rs *declresources.ResourceSet) *[]declresources.ControlPlaneResource { return &rs.ControlPlanes },
 			func(ctx context.Context, d *declarativeDumpContext, values []declresources.ControlPlaneResource) error {
-				populateControlPlaneChildren(ctx, d.logger, d.stateClient, values)
-				return nil
+				return populateControlPlaneChildren(ctx, d.logger, d.stateClient, values, d.workspace)
 			},
 			childExportKinds(controlPlaneChildCollectors)...,
 		),

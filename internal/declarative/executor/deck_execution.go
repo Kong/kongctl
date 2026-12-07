@@ -131,7 +131,7 @@ func (e *Executor) executeDeckStep(ctx context.Context, change *planner.PlannedC
 				cpRef, svc.Ref)
 		}
 
-		serviceID, err := e.resolveGatewayServiceByName(ctx, cpID, svc.SelectorName)
+		serviceID, err := e.resolveGatewayServiceByName(ctx, cpID, svc.SelectorName, svc.Workspace)
 		if err != nil {
 			return err
 		}
@@ -260,6 +260,7 @@ func parseDeckFiles(raw any) ([]string, error) {
 }
 
 type deckGatewayServiceRef struct {
+	Workspace    string
 	Ref          string
 	SelectorName string
 }
@@ -294,6 +295,7 @@ func deckGatewayServicesFromTargets(targets []planner.PostResolutionTarget) []de
 		services = append(services, deckGatewayServiceRef{
 			Ref:          target.ResourceRef,
 			SelectorName: name,
+			Workspace:    target.Workspace,
 		})
 	}
 
@@ -345,7 +347,8 @@ func deckGatewayServicesFromFields(fields map[string]any) ([]deckGatewayServiceR
 
 func deckGatewayServiceFromEntry(entry map[string]any) deckGatewayServiceRef {
 	svc := deckGatewayServiceRef{
-		Ref: stringField(entry, "ref"),
+		Ref:       stringField(entry, "ref"),
+		Workspace: stringField(entry, planner.FieldWorkspace),
 	}
 
 	if name := stringField(entry, "selector_name"); name != "" {
@@ -422,7 +425,11 @@ func (e *Executor) resolveGatewayServiceByName(
 	ctx context.Context,
 	controlPlaneID string,
 	selectorName string,
+	workspace string,
 ) (string, error) {
+	if workspace == "" {
+		workspace = "default"
+	}
 	if strings.TrimSpace(controlPlaneID) == "" {
 		return "", fmt.Errorf("control plane ID is required to resolve gateway services")
 	}
@@ -430,7 +437,7 @@ func (e *Executor) resolveGatewayServiceByName(
 		return "", fmt.Errorf("state client is required to resolve gateway services")
 	}
 
-	services, err := e.client.ListGatewayServices(ctx, controlPlaneID)
+	services, err := e.client.ListGatewayServices(ctx, controlPlaneID, workspace)
 	if err != nil {
 		return "", fmt.Errorf("failed to list gateway services: %w", err)
 	}
@@ -448,9 +455,10 @@ func (e *Executor) resolveGatewayServiceByName(
 
 	if matchID == "" {
 		return "", fmt.Errorf(
-			"gateway_service not found with name %q in control plane %s",
+			"gateway_service not found with name %q in control plane %s workspace %s",
 			selectorName,
 			controlPlaneID,
+			workspace,
 		)
 	}
 

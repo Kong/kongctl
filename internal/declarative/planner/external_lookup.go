@@ -19,7 +19,15 @@ type externalLookupRequest struct {
 	MatchFields     map[string]string
 	SensitiveFields []string
 	ParentID        string
+	Workspace       string
 	Source          string
+}
+
+type externalLookupCacheKey struct {
+	resourceType resources.ResourceType
+	parentID     string
+	workspace    string
+	selectors    string
 }
 
 type externalLookupCacheEntry struct {
@@ -45,7 +53,7 @@ type inlineLookupParent struct {
 // externalLookupResolver owns all remote identity lookups for one plan generation.
 type externalLookupResolver struct {
 	planner          *Planner
-	cache            map[string]externalLookupCacheEntry
+	cache            map[externalLookupCacheKey]externalLookupCacheEntry
 	adapters         map[resources.ResourceType]externalLookupAdapter
 	hasInlineParents bool
 }
@@ -53,7 +61,7 @@ type externalLookupResolver struct {
 func newExternalLookupResolver(planner *Planner) *externalLookupResolver {
 	r := &externalLookupResolver{
 		planner: planner,
-		cache:   make(map[string]externalLookupCacheEntry),
+		cache:   make(map[externalLookupCacheKey]externalLookupCacheEntry),
 	}
 	r.adapters = map[resources.ResourceType]externalLookupAdapter{
 		resources.ResourceTypeAICostBudget:      r.lookupAICost,
@@ -194,7 +202,10 @@ func (r *externalLookupResolver) resolve(ctx context.Context, req externalLookup
 		)
 	}
 
-	key := string(req.ResourceType) + "|" + req.ParentID + "|" + tags.ExternalLookupKey(req.MatchFields)
+	key := externalLookupCacheKey{
+		resourceType: req.ResourceType, parentID: req.ParentID,
+		workspace: req.Workspace, selectors: tags.ExternalLookupKey(req.MatchFields),
+	}
 	if cached, ok := r.cache[key]; ok {
 		return cached.id, cached.err
 	}
@@ -282,9 +293,16 @@ func (r *externalLookupResolver) resolveScopedDeclarations(ctx context.Context, 
 			if deferred {
 				continue
 			}
-			id, err := r.resolve(ctx, externalRequest(
-				item.GetType(), external.GetExternalBlock(), parentID, externalDeclarationSource(item),
-			))
+			req := externalRequest(
+				item.GetType(),
+				external.GetExternalBlock(),
+				parentID,
+				externalDeclarationSource(item),
+			)
+			if service, ok := item.(*resources.GatewayServiceResource); ok {
+				req.Workspace = service.WorkspaceName()
+			}
+			id, err := r.resolve(ctx, req)
 			if err != nil {
 				if service, ok := item.(*resources.GatewayServiceResource); ok &&
 					controlPlaneHasDeck(service, deckControlPlanes) {
@@ -733,7 +751,7 @@ func (r *externalLookupResolver) lookupControlPlane(ctx context.Context, req ext
 }
 
 func (r *externalLookupResolver) lookupGatewayService(ctx context.Context, req externalLookupRequest) (string, error) {
-	items, err := r.planner.client.ListGatewayServices(ctx, req.ParentID)
+	items, err := r.planner.client.ListGatewayServices(ctx, req.ParentID, req.Workspace)
 	if err != nil {
 		return "", fmt.Errorf("%s: list gateway services: %w", req.Source, err)
 	}

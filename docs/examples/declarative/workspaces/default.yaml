@@ -1,0 +1,14 @@
+_defaults:
+  kongctl:
+    namespace: workspaces-example
+
+control_planes:
+  - ref: workspace-cp
+    name: workspaces-example
+    cluster_type: CLUSTER_TYPE_CONTROL_PLANE
+    _deck:
+      files:
+        - deck/default.yaml
+      flags:
+        - --workspace=default
+        - --analytics=false

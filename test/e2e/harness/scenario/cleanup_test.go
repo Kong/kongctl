@@ -119,6 +119,29 @@ func TestResourceCleanupConfiguration(t *testing.T) {
 	require.NoError(t, registerResourceCleanup(t, cli, nil, nil), "unconfigured scenarios remain unchanged")
 }
 
+func TestAPIFixtureCleanupPreservesOtherAPIs(t *testing.T) {
+	cli, dir := cleanupFixtureCLI(t)
+	t.Run("scenario", func(t *testing.T) {
+		vars := map[string]any{}
+		require.NoError(t, registerResourceCleanup(t, cli, []CleanupResource{{
+			Resource: string(resources.ResourceTypeAPI), NameVar: "api_name", NameEnv: "TEST_API_NAME",
+		}}, vars))
+		data, err := json.Marshal([]map[string]string{
+			{"id": "c0b37b67-06c8-49fb-b51b-2c8f49b20fb1", "name": vars["api_name"].(string)},
+			{"id": "c0b37b67-06c8-49fb-b51b-2c8f49b20fb2", "name": "retained-api"},
+		})
+		require.NoError(t, err)
+		require.NoError(t, os.WriteFile(filepath.Join(dir, "resources.json"), data, 0o600))
+	})
+	data, err := os.ReadFile(filepath.Join(dir, "resources.json"))
+	require.NoError(t, err)
+	require.Contains(t, string(data), "retained-api")
+	require.NotContains(t, string(data), "c0b37b67-06c8-49fb-b51b-2c8f49b20fb1")
+	deleted, err := os.ReadFile(filepath.Join(dir, "deleted"))
+	require.NoError(t, err)
+	require.Equal(t, "/v3/apis/c0b37b67-06c8-49fb-b51b-2c8f49b20fb1\n", string(deleted))
+}
+
 func TestResourceCleanupPreservesUnmarkedPrincipalInTestDirectory(t *testing.T) {
 	cli, dir := cleanupFixtureCLI(t)
 	data := `[

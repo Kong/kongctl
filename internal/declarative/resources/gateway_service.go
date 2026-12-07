@@ -40,6 +40,7 @@ type GatewayServiceResource struct {
 	// inline fields are present in the configuration.
 	Service      *kkComps.Service `yaml:"-"                       json:"-"`
 	Ref          string           `yaml:"ref"                     json:"ref"`
+	Workspace    string           `yaml:"workspace,omitempty" json:"workspace,omitempty"`
 	ControlPlane string           `yaml:"control_plane,omitempty" json:"control_plane,omitempty"`
 	External     *ExternalBlock   `yaml:"_external,omitempty"     json:"_external,omitempty"`
 
@@ -47,6 +48,14 @@ type GatewayServiceResource struct {
 	konnectID             string `yaml:"-" json:"-"`
 	controlPlaneKonnectID string `yaml:"-" json:"-"`
 	// deckBaseDir removed (deck config is now control-plane scoped).
+}
+
+// WorkspaceName returns the selected workspace, preserving legacy default scope.
+func (s GatewayServiceResource) WorkspaceName() string {
+	if s.Workspace == "" {
+		return "default"
+	}
+	return s.Workspace
 }
 
 // GetType returns the resource type.
@@ -91,6 +100,10 @@ func (s GatewayServiceResource) Validate() error {
 		return fmt.Errorf("invalid gateway_service ref: %w", err)
 	}
 
+	if err := util.ValidateWorkspaceName(s.Workspace); err != nil {
+		return fmt.Errorf("gateway_service: %w", err)
+	}
+
 	if s.ControlPlane == "" {
 		return fmt.Errorf("gateway_service control_plane is required")
 	}
@@ -128,6 +141,7 @@ func (s *GatewayServiceResource) UnmarshalYAML(unmarshal func(any) error) error 
 	type alias struct {
 		Ref          string         `yaml:"ref"`
 		ControlPlane string         `yaml:"control_plane"`
+		Workspace    string         `yaml:"workspace"`
 		External     *ExternalBlock `yaml:"_external"`
 		Kongctl      *KongctlMeta   `yaml:"kongctl"`
 		Inline       map[string]any `yaml:",inline"`
@@ -140,12 +154,14 @@ func (s *GatewayServiceResource) UnmarshalYAML(unmarshal func(any) error) error 
 
 	s.Ref = raw.Ref
 	s.ControlPlane = raw.ControlPlane
+	s.Workspace = raw.Workspace
 	s.External = raw.External
 	// Kongctl metadata is stored via dedicated field on resource set when needed; ignore here.
 
 	// Remove known non-service fields that might appear in Inline map if not declared explicitly.
 	delete(raw.Inline, "ref")
 	delete(raw.Inline, "control_plane")
+	delete(raw.Inline, "workspace")
 	delete(raw.Inline, "_external")
 	delete(raw.Inline, "kongctl")
 

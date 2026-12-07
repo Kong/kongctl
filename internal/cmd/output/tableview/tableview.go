@@ -2833,6 +2833,7 @@ type detailView struct {
 }
 
 type childViewState struct {
+	rowLoader      RowLoader
 	headers        []string
 	rows           []table.Row
 	detailRenderer DetailRenderer
@@ -2850,6 +2851,7 @@ func newChildViewState(view ChildView) childViewState {
 	}
 
 	return childViewState{
+		rowLoader:      view.RowLoader,
 		headers:        append([]string(nil), view.Headers...),
 		rows:           rows,
 		detailRenderer: view.DetailRenderer,
@@ -3730,6 +3732,9 @@ func (m *bubbleModel) activateDetailSelection() (bool, tea.Cmd) {
 	}
 	detail := &m.detailStack[len(m.detailStack)-1]
 	if detail.child != nil {
+		if detail.child.rowLoader != nil {
+			return m.openNestedRow(detail)
+		}
 		return m.openChildRowDetail(detail), nil
 	}
 	if detail.table == nil || len(detail.items) == 0 {
@@ -4768,7 +4773,15 @@ func (m *bubbleModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) { //nolint:iretur
 				m.setStatus(message)
 			} else {
 				label := formatRequestLabel(pr.label)
-				if detail != nil && key.itemIndex >= 0 && key.itemIndex < len(detail.items) {
+				validRow := detail != nil && key.itemIndex >= 0
+				if validRow {
+					if detail.child != nil && detail.child.rowLoader != nil {
+						validRow = key.itemIndex < len(detail.child.rows)
+					} else {
+						validRow = key.itemIndex < len(detail.items)
+					}
+				}
+				if validRow {
 					label = formatRequestLabel(m.presentDetailChild(detail, key.itemIndex, key.child, key.label))
 				}
 				m.setStatus(formatChildLoadedStatus(label, key.child, duration))
@@ -5063,4 +5076,34 @@ func (m *bubbleModel) View() tea.View {
 	v := tea.NewView(lipgloss.JoinVertical(lipgloss.Left, sections...))
 	v.AltScreen = m.useAltScreen
 	return v
+}
+
+// openNestedRow supports asynchronous discovery when entering a child row.
+func (m *bubbleModel) openNestedRow(detail *detailView) (bool, tea.Cmd) {
+	if m.pendingRequest.active || detail.table == nil {
+		return false, nil
+	}
+	row := detail.table.Cursor()
+	if row < 0 || row >= len(detail.child.rows) {
+		return false, nil
+	}
+	label := detail.child.labelForIndex(row)
+	requestID, tick := m.beginRequest(requestKindDetail, label, -1, detail.id, row)
+	if requestID == "" {
+		return false, nil
+	}
+	loader := detail.child.rowLoader
+	detailID := detail.id
+	run := func() tea.Msg {
+		child, err := loader(row)
+		return detailChildLoadedMsg{
+			requestID: requestID,
+			detailID:  detailID,
+			itemIndex: row,
+			child:     child,
+			err:       err,
+			label:     label,
+		}
+	}
+	return true, tea.Batch(tick, run)
 }

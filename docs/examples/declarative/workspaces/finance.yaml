@@ -1,0 +1,16 @@
+_defaults:
+  kongctl:
+    namespace: workspaces-example
+
+control_planes:
+  - ref: workspace-cp
+    _external:
+      selector:
+        matchFields:
+          name: workspaces-example
+    _deck:
+      files:
+        - deck/finance.yaml
+      flags:
+        - --workspace=finance
+        - --analytics=false

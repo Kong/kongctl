@@ -8,7 +8,7 @@ import (
 	kkOps "github.com/Kong/sdk-konnect-go/models/operations"
 )
 
-func GetAllGatewayPlugins(ctx context.Context, requestPageSize int64, cpID string, kkClient *kk.SDK,
+func GetAllGatewayPlugins(ctx context.Context, requestPageSize int64, cpID string, kkClient *kk.SDK, workspace string,
 ) ([]kkComps.Plugin, error) {
 	var allData []kkComps.Plugin
 
@@ -17,6 +17,7 @@ func GetAllGatewayPlugins(ctx context.Context, requestPageSize int64, cpID strin
 		req := kkOps.ListPluginRequest{
 			Size:           new(requestPageSize),
 			ControlPlaneID: cpID,
+			Workspace:      workspace,
 			Offset:         new(offset),
 		}
 
@@ -46,7 +47,7 @@ func GetAllGatewayServicePlugins(
 	requestPageSize int64,
 	cpID string,
 	serviceID string,
-	kkClient *kk.SDK,
+	kkClient *kk.SDK, workspace string,
 ) ([]kkComps.Plugin, error) {
 	var allData []kkComps.Plugin
 
@@ -54,6 +55,7 @@ func GetAllGatewayServicePlugins(
 	for {
 		req := kkOps.ListPluginWithServiceRequest{
 			ControlPlaneID: cpID,
+			Workspace:      workspace,
 			ServiceID:      serviceID,
 			Size:           new(requestPageSize),
 		}
@@ -87,7 +89,7 @@ func GetAllGatewayRoutePlugins(
 	requestPageSize int64,
 	cpID string,
 	routeID string,
-	kkClient *kk.SDK,
+	kkClient *kk.SDK, workspace string,
 ) ([]kkComps.Plugin, error) {
 	var allData []kkComps.Plugin
 
@@ -95,6 +97,7 @@ func GetAllGatewayRoutePlugins(
 	for {
 		req := kkOps.ListPluginWithRouteRequest{
 			ControlPlaneID: cpID,
+			Workspace:      workspace,
 			RouteID:        routeID,
 			Size:           new(requestPageSize),
 		}
@@ -128,7 +131,7 @@ func GetAllGatewayConsumerPlugins(
 	requestPageSize int64,
 	cpID string,
 	consumerID string,
-	kkClient *kk.SDK,
+	kkClient *kk.SDK, workspace string,
 ) ([]kkComps.Plugin, error) {
 	var allData []kkComps.Plugin
 
@@ -136,6 +139,7 @@ func GetAllGatewayConsumerPlugins(
 	for {
 		req := kkOps.ListPluginWithConsumerRequest{
 			ControlPlaneID:              cpID,
+			Workspace:                   workspace,
 			ConsumerIDForNestedEntities: consumerID,
 			Size:                        new(requestPageSize),
 		}
@@ -169,7 +173,7 @@ func GetAllGatewayConsumerGroupPlugins(
 	requestPageSize int64,
 	cpID string,
 	groupID string,
-	kkClient *kk.SDK,
+	kkClient *kk.SDK, workspace string,
 ) ([]kkComps.Plugin, error) {
 	var allData []kkComps.Plugin
 
@@ -177,6 +181,7 @@ func GetAllGatewayConsumerGroupPlugins(
 	for {
 		req := kkOps.ListPluginWithConsumerGroupRequest{
 			ControlPlaneID:  cpID,
+			Workspace:       workspace,
 			ConsumerGroupID: groupID,
 			Size:            new(requestPageSize),
 		}
