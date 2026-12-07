@@ -2,9 +2,9 @@ package common
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/kong/kongctl/internal/cmd"
+	"github.com/kong/kongctl/internal/util"
 	"github.com/spf13/cobra"
 )
 
@@ -52,19 +52,22 @@ func AddWorkspaceFlag(c *cobra.Command) {
 	c.Flags().String(WorkspaceFlagName, "default", "Gateway workspace name to read.")
 }
 
-// Workspace returns explicit command scope, or the legacy default.
-func Workspace(helper cmd.Helper) string {
+// Workspace returns the registered command scope, including its default.
+func Workspace(helper cmd.Helper) (string, error) {
 	value, err := helper.GetCmd().Flags().GetString(WorkspaceFlagName)
 	if err != nil {
-		return "default"
+		return "", fmt.Errorf("read workspace flag: %w", err)
 	}
-	return value
+	if value == "" {
+		return "", fmt.Errorf("workspace must be non-empty")
+	}
+	if err := util.ValidateWorkspaceName(value); err != nil {
+		return "", err
+	}
+	return value, nil
 }
 
 func ValidateWorkspace(helper cmd.Helper) error {
-	value := Workspace(helper)
-	if value == "" || value != strings.TrimSpace(value) {
-		return fmt.Errorf("workspace must be non-empty without leading or trailing whitespace")
-	}
-	return nil
+	_, err := Workspace(helper)
+	return err
 }

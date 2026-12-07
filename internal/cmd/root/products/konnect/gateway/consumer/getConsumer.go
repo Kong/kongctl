@@ -70,6 +70,10 @@ func (c *getConsumerCmd) validate(helper cmd.Helper) error {
 
 func (c *getConsumerCmd) runE(cobraCmd *cobra.Command, args []string) error {
 	helper := cmd.BuildHelper(cobraCmd, args)
+	workspace, err := common.Workspace(helper)
+	if err != nil {
+		return err
+	}
 	if e := c.validate(helper); e != nil {
 		return e
 	}
@@ -141,7 +145,7 @@ func (c *getConsumerCmd) runE(cobraCmd *cobra.Command, args []string) error {
 		return renderConsumers(helper, outType, printer, []kkComps.Consumer{*consumer})
 	}
 
-	consumers, err := fetchAllConsumers(helper, cfg, internalSDK, cpID, common.Workspace(helper))
+	consumers, err := fetchAllConsumers(helper, cfg, internalSDK, cpID, workspace)
 	if err != nil {
 		return err
 	}
@@ -204,7 +208,11 @@ func findConsumerByUsername(
 	cpID string,
 	username string,
 ) (*kkComps.Consumer, error) {
-	consumers, err := fetchAllConsumers(helper, cfg, sdk, cpID, common.Workspace(helper))
+	workspace, err := common.Workspace(helper)
+	if err != nil {
+		return nil, err
+	}
+	consumers, err := fetchAllConsumers(helper, cfg, sdk, cpID, workspace)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
 		return nil, cmd.PrepareExecutionError("Failed to list Gateway Consumers", err, helper.GetCmd(), attrs...)
@@ -223,9 +231,13 @@ func findConsumerByUsername(
 }
 
 func fetchConsumerByID(helper cmd.Helper, sdk *kk.SDK, cpID, id string) (*kkComps.Consumer, error) {
+	workspace, err := common.Workspace(helper)
+	if err != nil {
+		return nil, err
+	}
 	res, err := sdk.Consumers.GetConsumer(helper.GetContext(), operations.GetConsumerRequest{
 		ControlPlaneID: cpID,
-		Workspace:      common.Workspace(helper),
+		Workspace:      workspace,
 		ConsumerID:     id,
 	})
 	if err != nil {

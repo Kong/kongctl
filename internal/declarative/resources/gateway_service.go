@@ -100,8 +100,8 @@ func (s GatewayServiceResource) Validate() error {
 		return fmt.Errorf("invalid gateway_service ref: %w", err)
 	}
 
-	if s.Workspace != strings.TrimSpace(s.Workspace) {
-		return fmt.Errorf("gateway_service workspace must not contain leading or trailing whitespace")
+	if err := util.ValidateWorkspaceName(s.Workspace); err != nil {
+		return fmt.Errorf("gateway_service: %w", err)
 	}
 
 	if s.ControlPlane == "" {

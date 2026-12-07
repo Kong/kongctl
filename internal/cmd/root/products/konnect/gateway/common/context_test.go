@@ -3,8 +3,16 @@ package common
 import (
 	"testing"
 
+	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/stretchr/testify/require"
 )
+
+func TestControlPlaneScopeRejectsTypedNilParent(t *testing.T) {
+	var cp *kkComps.ControlPlane
+	scope, err := ControlPlaneScopeFromParent(cp)
+	require.Error(t, err)
+	require.Nil(t, scope)
+}
 
 func TestChildContextsPreserveWorkspace(t *testing.T) {
 	service, err := ServiceContextFromParent(

@@ -3,6 +3,7 @@ package helpers
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
@@ -52,6 +53,20 @@ func TestWorkspaceInventoryRequiresCompletePagination(t *testing.T) {
 	}
 }
 
+func TestWorkspaceInventoryBoundsDistinctPaginationOffsets(t *testing.T) {
+	calls := 0
+	api := workspaceListFunc(func(kkOps.ListWorkspacesRequest) (*kkOps.ListWorkspacesResponse, error) {
+		calls++
+		return &kkOps.ListWorkspacesResponse{ListWorkspacesResponse: &kkComps.ListWorkspacesResponse{
+			Next: new(fmt.Sprintf("/workspaces?offset=page-%d", calls)),
+		}}, nil
+	})
+	values, err := GetAllGatewayWorkspaces(t.Context(), api, "cp", 1)
+	require.ErrorContains(t, err, "pagination exceeded safety limit")
+	require.EqualValues(t, maxPaginationPages, calls)
+	require.Nil(t, values)
+}
+
 type implicitDefaultAPI struct{}
 
 func (implicitDefaultAPI) ListWorkspaces(context.Context, kkOps.ListWorkspacesRequest,
@@ -93,7 +108,7 @@ func TestWorkspaceInventoryFollowsNextURI(t *testing.T) {
 }
 
 func TestWorkspaceInventoryRejectsIncompleteOrAmbiguousResponses(t *testing.T) {
-	for _, mode := range []string{"nil", "next-without-offset", "duplicate", "missing-name"} {
+	for _, mode := range []string{"nil", "next-without-offset", "next-blank-offset", "duplicate", "missing-name"} {
 		t.Run(mode, func(t *testing.T) {
 			api := workspaceListFunc(func(kkOps.ListWorkspacesRequest) (*kkOps.ListWorkspacesResponse, error) {
 				if mode == "nil" {
@@ -103,6 +118,8 @@ func TestWorkspaceInventoryRejectsIncompleteOrAmbiguousResponses(t *testing.T) {
 				switch mode {
 				case "next-without-offset":
 					page.Next = new("/workspaces?page=2")
+				case "next-blank-offset":
+					page.Next = new("/workspaces?offset=%20")
 				case "duplicate":
 					page.Data = append(page.Data, page.Data[0])
 				case "missing-name":

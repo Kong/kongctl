@@ -84,7 +84,18 @@ kongctl dump declarative --resources control_planes \
 This exports control-plane configuration and external service references from
 `finance`, preserving their workspace for subsequent use. Other workspaces
 are excluded. Omission selects `default`; it does not select every workspace.
-Service discovery errors abort the export, including permission failures.
+If service discovery fails for any selected control plane, the entire dump
+fails before writing YAML, including resources already collected from other
+control planes. The error identifies the control plane and workspace. This
+applies to permission failures and API errors, including when workspace is
+omitted and `default` is selected.
+
+This intentionally replaces the previous warning-and-partial-export behavior
+for Gateway service discovery. A successful dump must include the requested
+service references; inaccessible scope must not look empty. To export an
+accessible subset, select those control planes using `--filter-name` or
+`--filter-id`. Omitting `--include-child-resources` skips service discovery.
+Other child-resource collectors retain their existing warning behavior.
 
 This is not a full Gateway configuration export. Use `deck gateway dump` for
 the services' configuration, routes, plugins, and other Gateway entities.

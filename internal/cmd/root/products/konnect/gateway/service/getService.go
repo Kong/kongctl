@@ -211,6 +211,10 @@ func (c *getServiceCmd) runListByName(
 	printer cli.PrintFlusher,
 	outputFormat cmdCommon.OutputFormat,
 ) error {
+	workspace, err := common.Workspace(helper)
+	if err != nil {
+		return err
+	}
 	requestPageSize := int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath))
 
 	allData, err := helpers.GetAllGatewayServices(
@@ -218,7 +222,7 @@ func (c *getServiceCmd) runListByName(
 		requestPageSize,
 		cpID,
 		kkClient,
-		common.Workspace(helper),
+		workspace,
 	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
@@ -252,9 +256,13 @@ func (c *getServiceCmd) runGet(
 	printer cli.PrintFlusher,
 	outputFormat cmdCommon.OutputFormat,
 ) error {
+	workspace, err := common.Workspace(helper)
+	if err != nil {
+		return err
+	}
 	res, err := kkClient.Services.GetService(helper.GetContext(), operations.GetServiceRequest{
 		ControlPlaneID: cpID,
-		Workspace:      common.Workspace(helper),
+		Workspace:      workspace,
 		ServiceID:      id,
 	})
 	if err != nil {
@@ -283,6 +291,10 @@ func (c *getServiceCmd) runList(
 	printer cli.PrintFlusher,
 	outputFormat cmdCommon.OutputFormat,
 ) error {
+	workspace, err := common.Workspace(helper)
+	if err != nil {
+		return err
+	}
 	requestPageSize := int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath))
 
 	// TODO: Explore streaming of data. We can expect some large data sets, especially for GW entities.
@@ -292,7 +304,7 @@ func (c *getServiceCmd) runList(
 		requestPageSize,
 		cpID,
 		kkClient,
-		common.Workspace(helper),
+		workspace,
 	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)

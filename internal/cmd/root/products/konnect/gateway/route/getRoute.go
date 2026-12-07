@@ -230,6 +230,10 @@ func (c *getRouteCmd) runListByName(
 	printer cli.PrintFlusher,
 	outputFormat cmdCommon.OutputFormat,
 ) error {
+	workspace, err := common.Workspace(helper)
+	if err != nil {
+		return err
+	}
 	requestPageSize := int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath))
 
 	allData, err := helpers.GetAllGatewayRoutes(
@@ -237,7 +241,7 @@ func (c *getRouteCmd) runListByName(
 		requestPageSize,
 		cpID,
 		kkClient,
-		common.Workspace(helper),
+		workspace,
 	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
@@ -271,9 +275,13 @@ func (c *getRouteCmd) runGet(
 	printer cli.PrintFlusher,
 	outputFormat cmdCommon.OutputFormat,
 ) error {
+	workspace, err := common.Workspace(helper)
+	if err != nil {
+		return err
+	}
 	res, err := kkClient.Routes.GetRoute(helper.GetContext(), operations.GetRouteRequest{
 		ControlPlaneID: cpID,
-		Workspace:      common.Workspace(helper),
+		Workspace:      workspace,
 		RouteID:        id,
 	})
 	if err != nil {
@@ -309,6 +317,10 @@ func (c *getRouteCmd) runList(
 	printer cli.PrintFlusher,
 	outputFormat cmdCommon.OutputFormat,
 ) error {
+	workspace, err := common.Workspace(helper)
+	if err != nil {
+		return err
+	}
 	requestPageSize := int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath))
 
 	allData, err := helpers.GetAllGatewayRoutes(
@@ -316,7 +328,7 @@ func (c *getRouteCmd) runList(
 		requestPageSize,
 		cpID,
 		kkClient,
-		common.Workspace(helper),
+		workspace,
 	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)

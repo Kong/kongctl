@@ -19,6 +19,7 @@ import (
 	declresources "github.com/kong/kongctl/internal/declarative/resources"
 	declstate "github.com/kong/kongctl/internal/declarative/state"
 	"github.com/kong/kongctl/internal/konnect/helpers"
+	"github.com/kong/kongctl/internal/util"
 	"github.com/kong/kongctl/internal/util/i18n"
 	"github.com/kong/kongctl/internal/util/normalizers"
 	"github.com/kong/kongctl/internal/util/pagination"
@@ -195,8 +196,8 @@ func runDeclarativeDump(helper cmdpkg.Helper, opts declarativeOptions) error {
 	if opts.workspace == "" {
 		opts.workspace = "default"
 	}
-	if opts.workspace != strings.TrimSpace(opts.workspace) {
-		return fmt.Errorf("workspace must not contain leading or trailing whitespace")
+	if err := util.ValidateWorkspaceName(opts.workspace); err != nil {
+		return err
 	}
 
 	logger, err := helper.GetLogger()

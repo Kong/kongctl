@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
+	"github.com/kong/kongctl/internal/util"
 )
 
 // ControlPlaneScope carries the workspace selected in the resource viewer.
@@ -36,8 +37,8 @@ func ControlPlaneScopeFromParent(parent any) (*ControlPlaneScope, error) {
 	if scope.ControlPlaneID == "" {
 		return nil, fmt.Errorf("control plane identifier is missing")
 	}
-	if scope.Workspace != strings.TrimSpace(scope.Workspace) {
-		return nil, fmt.Errorf("workspace scope must not contain leading or trailing whitespace")
+	if err := util.ValidateWorkspaceName(scope.Workspace); err != nil {
+		return nil, fmt.Errorf("control plane scope: %w", err)
 	}
 	if scope.Workspace == "" {
 		scope.Workspace = "default"

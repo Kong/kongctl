@@ -97,11 +97,3 @@ func loadControlPlaneConsumers(_ context.Context, helper cmd.Helper, parent any)
 		},
 	}, nil
 }
-
-func controlPlaneIDFromParent(parent any) (string, error) {
-	scope, err := gatewaycommon.ControlPlaneScopeFromParent(parent)
-	if err != nil {
-		return "", err
-	}
-	return scope.ControlPlaneID, nil
-}

@@ -26,7 +26,10 @@ func GetAllGatewayWorkspaces(
 	seen := make(map[string]bool)
 	names := make(map[string]bool)
 	var offset *string
-	for {
+	for pageNumber := int64(1); ; pageNumber++ {
+		if pageNumber > maxPaginationPages {
+			return nil, fmt.Errorf("list workspaces: pagination exceeded safety limit of %d pages", maxPaginationPages)
+		}
 		response, err := api.ListWorkspaces(ctx, kkOps.ListWorkspacesRequest{
 			ControlPlaneID: cpID, Size: new(pageSize), Offset: offset,
 		})
@@ -47,8 +50,8 @@ func GetAllGatewayWorkspaces(
 			names[workspace.Name] = true
 		}
 		result = append(result, page.Data...)
-		next := page.Offset
-		if (next == nil || strings.TrimSpace(*next) == "") && page.Next != nil && strings.TrimSpace(*page.Next) != "" {
+		next, hasNext := nextOffsetToken(page.Offset)
+		if !hasNext && page.Next != nil && strings.TrimSpace(*page.Next) != "" {
 			uri, err := url.Parse(*page.Next)
 			if err != nil {
 				return nil, fmt.Errorf("list workspaces: invalid next page: %w", err)
@@ -58,12 +61,12 @@ func GetAllGatewayWorkspaces(
 				return nil, fmt.Errorf("list workspaces: invalid next-page query: %w", err)
 			}
 			value := query.Get("offset")
-			if value == "" {
+			next, hasNext = nextOffsetToken(&value)
+			if !hasNext {
 				return nil, fmt.Errorf("list workspaces: next page has no offset")
 			}
-			next = &value
 		}
-		if next == nil || strings.TrimSpace(*next) == "" {
+		if !hasNext {
 			// A control plane without explicit workspaces has an implicit default
 			// workspace, which the API omits until a named workspace is created.
 			if len(result) == 0 {
@@ -71,10 +74,10 @@ func GetAllGatewayWorkspaces(
 			}
 			return result, nil
 		}
-		if seen[*next] {
+		if seen[next] {
 			return nil, fmt.Errorf("list workspaces: repeated pagination offset")
 		}
-		seen[*next] = true
-		offset = next
+		seen[next] = true
+		offset = &next
 	}
 }
