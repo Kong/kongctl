@@ -2211,22 +2211,6 @@ resources:
         type: boolean
         value: true
         source: sdk
-      - path: identity_providers.config.claim_mappings.email
-        type: string
-        value: email
-        source: sdk
-      - path: identity_providers.config.claim_mappings.groups
-        type: string
-        value: groups
-        source: sdk
-      - path: identity_providers.config.claim_mappings.name
-        type: string
-        value: name
-        source: sdk
-      - path: identity_providers.enabled
-        type: boolean
-        value: false
-        source: sdk
       - path: navigations.groups.links.expanded
         type: boolean
         value: false
@@ -2257,6 +2241,8 @@ resources:
         reason: Required AI fields must remain explicit in dumps
       - path: ai.features.ai_search.enabled
         reason: Required AI fields must remain explicit in dumps
+      - path: identity_providers.config.backchannel_logout.enabled
+        reason: Omission leaves the setting unchanged on updates
   - resource_type: portal_asset_favicon
     defaults: []
     overrides: []
@@ -2334,25 +2320,11 @@ resources:
     overrides: []
     exclusions: []
   - resource_type: portal_identity_provider
-    defaults:
-      - path: config.claim_mappings.email
-        type: string
-        value: email
-        source: sdk
-      - path: config.claim_mappings.groups
-        type: string
-        value: groups
-        source: sdk
-      - path: config.claim_mappings.name
-        type: string
-        value: name
-        source: sdk
-      - path: enabled
-        type: boolean
-        value: false
-        source: sdk
+    defaults: []
     overrides: []
-    exclusions: []
+    exclusions:
+      - path: config.backchannel_logout.enabled
+        reason: Omission leaves the setting unchanged on updates
   - resource_type: portal_integration
     defaults: []
     overrides: []

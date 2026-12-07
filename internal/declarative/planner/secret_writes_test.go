@@ -733,9 +733,9 @@ func TestResolveSecretResourceIDLooksUpAIGatewayConfigStoreSecretByKey(t *testin
 func TestSecretResourceFieldsUsesPortalIdentityProviderUpdateContract(t *testing.T) {
 	providerType := kkComps.IdentityProviderTypeOidc
 	provider := resources.PortalIdentityProviderResource{
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{Type: &providerType},
-		Ref:                    "identity-provider",
-		Portal:                 "portal",
+		Type:   &providerType,
+		Ref:    "identity-provider",
+		Portal: "portal",
 	}
 
 	fields, err := secretResourceFields(t.Context(), &provider, ActionUpdate)

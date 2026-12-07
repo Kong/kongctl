@@ -22,7 +22,7 @@ func TestLoaderPreservesExplicitSecretWithoutResolvingEnvironment(t *testing.T) 
 	assert.Equal(t, "UNAVAILABLE_PORTAL_SECRET", declaration.Expression.Parts[0].Source.Reference)
 	assert.True(
 		t,
-		tags.IsSecretPlaceholder(*rs.PortalIdentityProviders[0].Config.OIDCIdentityProviderConfig.ClientSecret),
+		tags.IsSecretPlaceholder(*rs.PortalIdentityProviders[0].Config.UpdateOIDCIdentityProviderConfig.ClientSecret),
 	)
 }
 

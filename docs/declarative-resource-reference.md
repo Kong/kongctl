@@ -1523,6 +1523,8 @@ portals:
          client_id: string # OIDC
          client_secret: string # OIDC
          scopes: array[string] # OIDC
+         backchannel_logout: # OIDC; update only
+           enabled: boolean
          claim_mappings: # OIDC
            name: string
            email: string
@@ -1612,6 +1614,12 @@ Use plain refs or nested children until you use a release containing the
 fix for [issue #2633](https://github.com/Kong/kongctl/issues/2633).
 API relationship fields such as `portal_id` should continue to use `!ref`.
 
+OIDC `config.backchannel_logout.enabled` supports explicit `true` and `false` on
+updates. Omission leaves the remote setting unchanged. Konnect does not accept
+this field on create: first apply the provider without it, then add it and
+apply again. Plans reject this field for new providers. Dumps retain the field
+for updates to existing providers; remove it before provisioning a new one.
+
 ```yaml
 portal_identity_providers:
  - ref: string
@@ -1623,6 +1631,8 @@ portal_identity_providers:
      client_id: string # OIDC
      client_secret: string # OIDC
      scopes: array[string] # OIDC
+     backchannel_logout: # OIDC; update only
+       enabled: boolean
      claim_mappings: # OIDC
        name: string
        email: string

@@ -1056,14 +1056,18 @@ func TestLoader_validateResourceSet_RejectsDeprecatedPortalAuthSettingsFields(t 
 
 func TestLoader_validateResourceSet_RejectsDuplicatePortalIdentityProviderTypesPerPortal(t *testing.T) {
 	loader := New()
-	configA := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(kkComps.OIDCIdentityProviderConfig{
-		IssuerURL: "https://accounts.google.com",
-		ClientID:  "client-id-a",
-	})
-	configB := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(kkComps.OIDCIdentityProviderConfig{
-		IssuerURL: "https://login.microsoftonline.com/common/v2.0",
-		ClientID:  "client-id-b",
-	})
+	configA := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://accounts.google.com"),
+			ClientID:  new("client-id-a"),
+		},
+	)
+	configB := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://login.microsoftonline.com/common/v2.0"),
+			ClientID:  new("client-id-b"),
+		},
+	)
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{{
 			BaseResource: resources.BaseResource{Ref: "portal-1"},
@@ -1073,16 +1077,16 @@ func TestLoader_validateResourceSet_RejectsDuplicatePortalIdentityProviderTypesP
 			{
 				Ref:    "portal-oidc-a",
 				Portal: "portal-1",
-				CreateIdentityProvider: kkComps.CreateIdentityProvider{
-					Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+				Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+				PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
 					Config: &configA,
 				},
 			},
 			{
 				Ref:    "portal-oidc-b",
 				Portal: "portal-1",
-				CreateIdentityProvider: kkComps.CreateIdentityProvider{
-					Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+				Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+				PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
 					Config: &configB,
 				},
 			},
@@ -1100,13 +1104,13 @@ func TestLoader_validateResourceSet_RejectsDuplicatePortalIdentityProviderTypesP
 
 func TestLoader_validateResourceSet_RejectsDuplicatePortalIdentityProviderSAMLTypesPerPortal(t *testing.T) {
 	loader := New()
-	configA := kkComps.CreateCreateIdentityProviderConfigSAMLIdentityProviderConfigInput(
-		kkComps.SAMLIdentityProviderConfigInput{
+	configA := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateSAMLIdentityProviderConfig(
+		kkComps.UpdateSAMLIdentityProviderConfig{
 			IdpMetadataURL: new("https://example-a.test/saml.xml"),
 		},
 	)
-	configB := kkComps.CreateCreateIdentityProviderConfigSAMLIdentityProviderConfigInput(
-		kkComps.SAMLIdentityProviderConfigInput{
+	configB := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateSAMLIdentityProviderConfig(
+		kkComps.UpdateSAMLIdentityProviderConfig{
 			IdpMetadataURL: new("https://example-b.test/saml.xml"),
 		},
 	)
@@ -1119,16 +1123,16 @@ func TestLoader_validateResourceSet_RejectsDuplicatePortalIdentityProviderSAMLTy
 			{
 				Ref:    "portal-saml-a",
 				Portal: "portal-1",
-				CreateIdentityProvider: kkComps.CreateIdentityProvider{
-					Type:   kkComps.IdentityProviderTypeSaml.ToPointer(),
+				Type:   kkComps.IdentityProviderTypeSaml.ToPointer(),
+				PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
 					Config: &configA,
 				},
 			},
 			{
 				Ref:    "portal-saml-b",
 				Portal: "portal-1",
-				CreateIdentityProvider: kkComps.CreateIdentityProvider{
-					Type:   kkComps.IdentityProviderTypeSaml.ToPointer(),
+				Type:   kkComps.IdentityProviderTypeSaml.ToPointer(),
+				PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
 					Config: &configB,
 				},
 			},
@@ -1146,14 +1150,14 @@ func TestLoader_validateResourceSet_RejectsDuplicatePortalIdentityProviderSAMLTy
 
 func TestLoader_validateResourceSet_AllowsMixedPortalIdentityProviderTypesPerPortal(t *testing.T) {
 	loader := New()
-	oidcConfig := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-		kkComps.OIDCIdentityProviderConfig{
-			IssuerURL: "https://accounts.google.com",
-			ClientID:  "client-id-a",
+	oidcConfig := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://accounts.google.com"),
+			ClientID:  new("client-id-a"),
 		},
 	)
-	samlConfig := kkComps.CreateCreateIdentityProviderConfigSAMLIdentityProviderConfigInput(
-		kkComps.SAMLIdentityProviderConfigInput{
+	samlConfig := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateSAMLIdentityProviderConfig(
+		kkComps.UpdateSAMLIdentityProviderConfig{
 			IdpMetadataURL: new("https://example.test/saml.xml"),
 		},
 	)
@@ -1166,16 +1170,16 @@ func TestLoader_validateResourceSet_AllowsMixedPortalIdentityProviderTypesPerPor
 			{
 				Ref:    "portal-oidc",
 				Portal: "portal-1",
-				CreateIdentityProvider: kkComps.CreateIdentityProvider{
-					Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+				Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+				PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
 					Config: &oidcConfig,
 				},
 			},
 			{
 				Ref:    "portal-saml",
 				Portal: "portal-1",
-				CreateIdentityProvider: kkComps.CreateIdentityProvider{
-					Type:   kkComps.IdentityProviderTypeSaml.ToPointer(),
+				Type:   kkComps.IdentityProviderTypeSaml.ToPointer(),
+				PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
 					Config: &samlConfig,
 				},
 			},

@@ -130,6 +130,8 @@ const (
 	FieldKey                   = "key"
 	FieldValue                 = "value"
 	FieldAPIKey                = "api_key"
+	FieldClaimMappings         = "claim_mappings"
+	FieldBackchannelLogout     = "backchannel_logout"
 	FieldClientID              = "client_id"
 	FieldTemplateName          = "template_name"
 	FieldCredentialType        = "credential_type" //nolint:gosec // API field name, not credential material.

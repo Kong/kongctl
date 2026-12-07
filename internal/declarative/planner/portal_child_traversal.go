@@ -96,15 +96,15 @@ func (p *portalPlannerImpl) planPortalChildren(
 	identityProviders := portalChildrenForRef(planner.desiredPortalIdentityProviders, desired.Ref,
 		func(item *resources.PortalIdentityProviderResource) *string { return &item.Portal })
 	if childInScope(resources.ResourceTypePortalIdentityProvider, len(identityProviders) > 0) {
-		if err := handleChildError(planner.planPortalIdentityProvidersChanges(
+		if err := planner.planPortalIdentityProvidersChanges(
 			ctx,
 			parentNamespace,
 			portalID,
 			desired.Ref,
 			identityProviders,
 			plan,
-		), "identity provider", "identity providers"); err != nil {
-			return err
+		); err != nil {
+			return fmt.Errorf("failed to plan portal identity provider changes: %w", err)
 		}
 	}
 

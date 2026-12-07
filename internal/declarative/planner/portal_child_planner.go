@@ -856,6 +856,13 @@ func (p *Planner) planPortalIdentityProvidersChanges(
 			continue
 		}
 
+		if provider.Config != nil && provider.Config.UpdateOIDCIdentityProviderConfig != nil &&
+			provider.Config.UpdateOIDCIdentityProviderConfig.BackchannelLogout != nil {
+			return fmt.Errorf(
+				"portal_identity_provider %q: backchannel_logout is update-only; create without it, then apply with it",
+				provider.GetRef(),
+			)
+		}
 		p.planPortalIdentityProviderCreate(parentNamespace, provider, portalID, plan)
 	}
 
@@ -912,14 +919,26 @@ func (p *Planner) shouldUpdatePortalIdentityProvider(
 		changedFields[FieldEnabled] = FieldChange{Old: current.Enabled, New: *desired.Enabled}
 	}
 
-	if desired.Config != nil {
-		if portalIdentityProviderConfigNeedsUpdate(current.Config, desired.Config) {
-			updates[FieldConfig] = portalIdentityProviderConfigDiffValueFromCreate(desired.Config)
-			changedFields[FieldConfig] = FieldChange{
-				Old: portalIdentityProviderConfigDiffValue(current.Config),
-				New: portalIdentityProviderConfigDiffValueFromCreate(desired.Config),
+	if desired.Config != nil && portalIdentityProviderConfigNeedsUpdate(current.Config, desired.Config) {
+		payload := portalIdentityProviderConfigDiffValueFromCreate(desired.Config)
+		old := portalIdentityProviderConfigDiffValue(current.Config)
+		// Omitted PATCH fields remain unchanged; keep that intent out of the preview.
+		if newConfig, ok := payload.(map[string]any); ok {
+			if _, selected := newConfig[FieldBackchannelLogout]; !selected {
+				if oldConfig, ok := old.(map[string]any); ok {
+					delete(oldConfig, FieldBackchannelLogout)
+				}
 			}
 		}
+		if desiredOIDC := desired.Config.UpdateOIDCIdentityProviderConfig; desiredOIDC != nil &&
+			current.Config != nil && current.Config.PortalOIDCIdentityProviderConfig != nil {
+			oldConfig := old.(map[string]any)
+			oldConfig[FieldClaimMappings] = portalIdentityProviderSelectedClaimMappings(
+				current.Config.PortalOIDCIdentityProviderConfig.ClaimMappings, desiredOIDC.ClaimMappings,
+			)
+		}
+		updates[FieldConfig] = payload
+		changedFields[FieldConfig] = FieldChange{Old: old, New: payload}
 	}
 
 	return len(updates) > 0, updates, changedFields
@@ -998,9 +1017,29 @@ func (p *Planner) buildAllPortalIdentityProviderFields(
 	return fields
 }
 
+// Project observed claims onto selected PATCH fields so omitted mappings do not appear removed.
+func portalIdentityProviderSelectedClaimMappings(
+	current *kkComps.OIDCIdentityProviderClaimMappings, desired *kkComps.UpdateOIDCIdentityProviderClaimMappings,
+) *kkComps.UpdateOIDCIdentityProviderClaimMappings {
+	if desired == nil {
+		return nil
+	}
+	selected := *desired
+	if selected.Name != nil {
+		selected.Name = current.GetName()
+	}
+	if selected.Email != nil {
+		selected.Email = current.GetEmail()
+	}
+	if selected.Groups != nil {
+		selected.Groups = current.GetGroups()
+	}
+	return &selected
+}
+
 func portalIdentityProviderConfigNeedsUpdate(
-	current *kkComps.IdentityProviderConfig,
-	desired *kkComps.CreateIdentityProviderConfig,
+	current *kkComps.PortalIdentityProviderConfig,
+	desired *kkComps.PortalUpdateIdentityProviderConfig,
 ) bool {
 	if desired == nil {
 		return false
@@ -1010,16 +1049,17 @@ func portalIdentityProviderConfigNeedsUpdate(
 	}
 
 	switch desired.Type {
-	case kkComps.CreateIdentityProviderConfigTypeOIDCIdentityProviderConfig:
-		if current.Type != kkComps.IdentityProviderConfigTypeOIDCIdentityProviderConfigOutput {
+	case kkComps.PortalUpdateIdentityProviderConfigTypeUpdateOIDCIdentityProviderConfig:
+		if current.Type != kkComps.PortalIdentityProviderConfigTypePortalOIDCIdentityProviderConfig {
 			return true
 		}
-		desiredOIDC := desired.OIDCIdentityProviderConfig
-		currentOIDC := current.OIDCIdentityProviderConfigOutput
+		desiredOIDC := desired.UpdateOIDCIdentityProviderConfig
+		currentOIDC := current.PortalOIDCIdentityProviderConfig
 		if desiredOIDC == nil || currentOIDC == nil {
 			return true
 		}
-		if currentOIDC.IssuerURL != desiredOIDC.IssuerURL || currentOIDC.ClientID != desiredOIDC.ClientID {
+		if currentOIDC.IssuerURL != getString(desiredOIDC.IssuerURL) ||
+			currentOIDC.ClientID != getString(desiredOIDC.ClientID) {
 			return true
 		}
 		currentScopes := slices.Clone(currentOIDC.Scopes)
@@ -1029,17 +1069,27 @@ func portalIdentityProviderConfigNeedsUpdate(
 		if !slices.Equal(currentScopes, desiredScopes) {
 			return true
 		}
-		if !reflect.DeepEqual(currentOIDC.ClaimMappings, desiredOIDC.ClaimMappings) {
+		if desiredOIDC.BackchannelLogout != nil && desiredOIDC.BackchannelLogout.Enabled != nil &&
+			!reflect.DeepEqual(currentOIDC.GetBackchannelLogout().GetEnabled(), desiredOIDC.BackchannelLogout.Enabled) {
 			return true
+		}
+		for _, values := range [][2]*string{
+			{currentOIDC.ClaimMappings.GetName(), desiredOIDC.ClaimMappings.GetName()},
+			{currentOIDC.ClaimMappings.GetEmail(), desiredOIDC.ClaimMappings.GetEmail()},
+			{currentOIDC.ClaimMappings.GetGroups(), desiredOIDC.ClaimMappings.GetGroups()},
+		} {
+			if values[1] != nil && !reflect.DeepEqual(values[0], values[1]) {
+				return true
+			}
 		}
 		// client_secret is write-only and is never returned by the API, so it is skipped.
 		return false
-	case kkComps.CreateIdentityProviderConfigTypeSAMLIdentityProviderConfigInput:
-		if current.Type != kkComps.IdentityProviderConfigTypeSAMLIdentityProviderConfig {
+	case kkComps.PortalUpdateIdentityProviderConfigTypeUpdateSAMLIdentityProviderConfig:
+		if current.Type != kkComps.PortalIdentityProviderConfigTypePortalSAMLIdentityProviderConfig {
 			return true
 		}
-		desiredSAML := desired.SAMLIdentityProviderConfigInput
-		currentSAML := current.SAMLIdentityProviderConfig
+		desiredSAML := desired.UpdateSAMLIdentityProviderConfig
+		currentSAML := current.PortalSAMLIdentityProviderConfig
 		if desiredSAML == nil || currentSAML == nil {
 			return true
 		}
@@ -1050,51 +1100,58 @@ func portalIdentityProviderConfigNeedsUpdate(
 	}
 }
 
-func portalIdentityProviderConfigDiffValue(config *kkComps.IdentityProviderConfig) any {
+func portalIdentityProviderConfigDiffValue(config *kkComps.PortalIdentityProviderConfig) any {
 	if config == nil {
 		return nil
 	}
-	if config.OIDCIdentityProviderConfigOutput != nil {
-		return map[string]any{
-			FieldType:        "oidc",
-			"issuer_url":     config.OIDCIdentityProviderConfigOutput.IssuerURL,
-			FieldClientID:    config.OIDCIdentityProviderConfigOutput.ClientID,
-			"scopes":         config.OIDCIdentityProviderConfigOutput.Scopes,
-			"claim_mappings": config.OIDCIdentityProviderConfigOutput.ClaimMappings,
+	if config.PortalOIDCIdentityProviderConfig != nil {
+		diffValue := map[string]any{
+			FieldType:          "oidc",
+			"issuer_url":       config.PortalOIDCIdentityProviderConfig.IssuerURL,
+			FieldClientID:      config.PortalOIDCIdentityProviderConfig.ClientID,
+			"scopes":           config.PortalOIDCIdentityProviderConfig.Scopes,
+			FieldClaimMappings: config.PortalOIDCIdentityProviderConfig.ClaimMappings,
 		}
+		if logout := config.PortalOIDCIdentityProviderConfig.BackchannelLogout; logout != nil && logout.Enabled != nil {
+			diffValue[FieldBackchannelLogout] = map[string]any{FieldEnabled: *logout.Enabled}
+		}
+		return diffValue
 	}
-	if config.SAMLIdentityProviderConfig != nil {
+	if config.PortalSAMLIdentityProviderConfig != nil {
 		return map[string]any{
 			FieldType:          "saml",
-			"idp_metadata_url": config.SAMLIdentityProviderConfig.IdpMetadataURL,
-			"idp_metadata_xml": config.SAMLIdentityProviderConfig.IdpMetadataXML,
+			"idp_metadata_url": config.PortalSAMLIdentityProviderConfig.IdpMetadataURL,
+			"idp_metadata_xml": config.PortalSAMLIdentityProviderConfig.IdpMetadataXML,
 		}
 	}
 	return nil
 }
 
-func portalIdentityProviderConfigDiffValueFromCreate(config *kkComps.CreateIdentityProviderConfig) any {
+func portalIdentityProviderConfigDiffValueFromCreate(config *kkComps.PortalUpdateIdentityProviderConfig) any {
 	if config == nil {
 		return nil
 	}
-	if config.OIDCIdentityProviderConfig != nil {
+	if config.UpdateOIDCIdentityProviderConfig != nil {
 		diffValue := map[string]any{
-			FieldType:        "oidc",
-			"issuer_url":     config.OIDCIdentityProviderConfig.IssuerURL,
-			FieldClientID:    config.OIDCIdentityProviderConfig.ClientID,
-			"scopes":         config.OIDCIdentityProviderConfig.Scopes,
-			"claim_mappings": config.OIDCIdentityProviderConfig.ClaimMappings,
+			FieldType:          "oidc",
+			"issuer_url":       getString(config.UpdateOIDCIdentityProviderConfig.IssuerURL),
+			FieldClientID:      getString(config.UpdateOIDCIdentityProviderConfig.ClientID),
+			"scopes":           config.UpdateOIDCIdentityProviderConfig.Scopes,
+			FieldClaimMappings: config.UpdateOIDCIdentityProviderConfig.ClaimMappings,
 		}
-		if config.OIDCIdentityProviderConfig.ClientSecret != nil {
-			diffValue["client_secret"] = *config.OIDCIdentityProviderConfig.ClientSecret
+		if logout := config.UpdateOIDCIdentityProviderConfig.BackchannelLogout; logout != nil && logout.Enabled != nil {
+			diffValue[FieldBackchannelLogout] = map[string]any{FieldEnabled: *logout.Enabled}
+		}
+		if config.UpdateOIDCIdentityProviderConfig.ClientSecret != nil {
+			diffValue["client_secret"] = *config.UpdateOIDCIdentityProviderConfig.ClientSecret
 		}
 		return diffValue
 	}
-	if config.SAMLIdentityProviderConfigInput != nil {
+	if config.UpdateSAMLIdentityProviderConfig != nil {
 		return map[string]any{
 			FieldType:          "saml",
-			"idp_metadata_url": config.SAMLIdentityProviderConfigInput.IdpMetadataURL,
-			"idp_metadata_xml": config.SAMLIdentityProviderConfigInput.IdpMetadataXML,
+			"idp_metadata_url": config.UpdateSAMLIdentityProviderConfig.IdpMetadataURL,
+			"idp_metadata_xml": config.UpdateSAMLIdentityProviderConfig.IdpMetadataXML,
 		}
 	}
 	return nil

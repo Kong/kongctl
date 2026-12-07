@@ -7,6 +7,7 @@ import (
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/planner"
+	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/state"
 )
 
@@ -35,6 +36,11 @@ func (p *PortalIdentityProviderAdapter) MapCreateFields(
 		create.Enabled = &enabled
 	}
 
+	if rawConfig, ok := fields[planner.FieldConfig].(map[string]any); ok {
+		if _, present := rawConfig[planner.FieldBackchannelLogout]; present {
+			return fmt.Errorf("backchannel_logout is update-only; create without it, then apply with it")
+		}
+	}
 	config, err := createIdentityProviderConfigFromField(fields[planner.FieldConfig])
 	if err != nil {
 		return err
@@ -48,22 +54,22 @@ func (p *PortalIdentityProviderAdapter) MapUpdateFields(
 	_ context.Context,
 	_ *ExecutionContext,
 	fields map[string]any,
-	update *kkComps.UpdateIdentityProvider,
+	update *kkComps.PortalUpdateIdentityProvider,
 	_ map[string]string,
 ) error {
 	if enabled, ok := fields[planner.FieldEnabled].(bool); ok {
 		update.Enabled = &enabled
 	}
 	if rawConfig, ok := fields[planner.FieldConfig]; ok {
-		config, err := createIdentityProviderConfigFromField(rawConfig)
+		encoded, err := json.Marshal(rawConfig)
 		if err != nil {
-			return err
+			return fmt.Errorf("failed to encode identity provider config: %w", err)
 		}
-		updateConfig, err := updateIdentityProviderConfigFromCreate(config)
+		config, err := resources.DecodePortalIdentityProviderConfig(encoded)
 		if err != nil {
-			return err
+			return fmt.Errorf("failed to decode identity provider config: %w", err)
 		}
-		update.Config = updateConfig
+		update.Config = config
 	}
 	return nil
 }
@@ -82,7 +88,11 @@ func (p *PortalIdentityProviderAdapter) Create(
 
 // Update updates an existing portal identity provider.
 func (p *PortalIdentityProviderAdapter) Update(
-	ctx context.Context, id string, req kkComps.UpdateIdentityProvider, namespace string, execCtx *ExecutionContext,
+	ctx context.Context,
+	id string,
+	req kkComps.PortalUpdateIdentityProvider,
+	namespace string,
+	execCtx *ExecutionContext,
 ) (string, error) {
 	portalID, err := p.getPortalID(execCtx)
 	if err != nil {
@@ -179,35 +189,6 @@ func createIdentityProviderConfigFromField(raw any) (*kkComps.CreateIdentityProv
 		return &decoded, nil
 	default:
 		return nil, fmt.Errorf("config is required")
-	}
-}
-
-func updateIdentityProviderConfigFromCreate(
-	config *kkComps.CreateIdentityProviderConfig,
-) (*kkComps.UpdateIdentityProviderConfig, error) {
-	if config == nil {
-		return nil, nil
-	}
-
-	switch config.Type {
-	case kkComps.CreateIdentityProviderConfigTypeOIDCIdentityProviderConfig:
-		if config.OIDCIdentityProviderConfig == nil {
-			return nil, fmt.Errorf("oidc identity provider config is required")
-		}
-		converted := kkComps.CreateUpdateIdentityProviderConfigOIDCIdentityProviderConfig(
-			*config.OIDCIdentityProviderConfig,
-		)
-		return &converted, nil
-	case kkComps.CreateIdentityProviderConfigTypeSAMLIdentityProviderConfigInput:
-		if config.SAMLIdentityProviderConfigInput == nil {
-			return nil, fmt.Errorf("saml identity provider config is required")
-		}
-		converted := kkComps.CreateUpdateIdentityProviderConfigSAMLIdentityProviderConfigInput(
-			*config.SAMLIdentityProviderConfigInput,
-		)
-		return &converted, nil
-	default:
-		return nil, fmt.Errorf("identity provider config type is required")
 	}
 }
 

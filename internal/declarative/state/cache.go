@@ -183,7 +183,7 @@ type PortalIdentityProvider struct {
 	ID      string
 	Type    kkComps.IdentityProviderType
 	Enabled *bool
-	Config  *kkComps.IdentityProviderConfig
+	Config  *kkComps.PortalIdentityProviderConfig
 }
 
 // PortalTeam represents a portal team (developer team)
