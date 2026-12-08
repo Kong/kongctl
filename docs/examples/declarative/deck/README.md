@@ -35,6 +35,25 @@ Run in sync mode to reconcile the scoped resources in the namespace (use with ca
 kongctl sync -f control-plane.yaml -f api.yaml
 ```
 
+Verify the configured plugin instances after applying:
+
+```bash
+kongctl get gw cp plugins --control-plane-name example-cp
+kongctl get gw cp plugins --control-plane-name example-cp -o json
+```
+
+The text table includes each plugin's ID, name, enabled state, and scope.
+Scopes show `global` or the attached service, route, consumer, or consumer
+group IDs. Multiple instances of the same plugin remain separate rows.
+Use `--text-id-format full` to display full UUIDs in text output, or use
+JSON/YAML output to retain the complete API fields, including plugin config.
+For example, filter rate-limiting instances with:
+
+```bash
+kongctl get gw cp plugins --control-plane-name example-cp -o json \
+  --jq '[.[] | select(.name == "rate-limiting")]'
+```
+
 ## Notes
 
 - `gateway-services.yaml` must remain in the same directory as `control-plane.yaml`, or update the
