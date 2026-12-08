@@ -115,6 +115,77 @@ apis:
         extract: info.contact.email
 ```
 
+### Extracting OpenAPI content with `!oas`
+
+Use `!oas` to extract OpenAPI definitions for MCP tool `parameters`,
+`request_body`, and `responses`, expanding the references they need:
+
+```yaml
+ai_gateway_mcp_servers:
+  - ref: widget-tools
+    ai_gateway: example-gateway
+    name: widget-tools
+    display_name: Widget tools
+    type: conversion-only
+    config:
+      url: https://example.com
+    tools:
+      - name: list-widgets
+        method: GET
+        path: /widgets
+        parameters: !oas ./openapi.yaml#paths./widgets.get.parameters
+        responses: !oas
+          path: ./openapi.yaml
+          extract: paths./widgets.get.responses
+```
+
+Both forms require a path and extraction selector. `!oas` supports OpenAPI
+3.0.x and 3.1.x entry documents in YAML or JSON. It parses the source but does
+not perform full-document OpenAPI validation. Only selected content and
+references on its extraction route are expanded; unrelated broken references
+and recursive schemas do not block extraction. The resulting kongctl manifest
+still undergoes normal declarative validation. `!file` keeps its existing
+behavior and does not expand references.
+
+The `extract` selector uses dot-separated field names and numeric array
+indexes. Field names containing dots cannot be selected with this syntax.
+References use URI/JSON Pointer syntax, such as
+`#/components/parameters/TraceId` or `./parameters.yaml#/TraceId`. Pointer
+segments use `/`; `~1` escapes `/`, `~0` escapes `~`, and URI percent escapes
+are supported. References can select array elements or entire component files.
+External component files may contain YAML or JSON without an OpenAPI header;
+they are interpreted using the entry document's version.
+
+Relative references resolve from the file containing each reference. All
+files must remain within the configured base directory, including symlink
+targets, and be regular files of at most 10MB. Absolute paths and remote
+references are rejected. Files are loaded once within each extraction; the
+processor does not scan directories or fetch URLs. Extraction is limited to
+128 documents, 32MB of total input, 256 nesting/reference levels, and 100,000
+visited values.
+
+OpenAPI structure determines which `$ref` values are expanded. Literal data
+inside examples, defaults, enums, and extension payloads is preserved. An
+Example Object reference is expanded, but `$ref` inside its `value` is literal.
+For OpenAPI 3.0 Reference Objects, sibling fields are ignored. For 3.1 Reference
+Objects, applicable `summary` and `description` fields override the target;
+other siblings are ignored. For 3.1 schemas, sibling constraints are preserved
+and the expanded target is added to `allOf`, rather than overwriting fields.
+Path Item references with siblings are rejected because their combination is
+ambiguous. To navigate through a 3.1 schema reference with siblings, select its
+containing schema instead.
+
+This initial implementation supports file-relative JSON Pointer references,
+not schema `$id` base changes, anchors, or dynamic references. Encountering
+`$id`, `$anchor`, `$dynamicRef`, or `$dynamicAnchor` in selected schemas fails
+explicitly. Custom schema dialects are rejected; the standard OpenAPI 3.1
+schema dialect is accepted. Swagger 2.0 and OpenAPI 3.2 are not supported.
+
+Missing files or targets, malformed pointers, and reference cycles cause clear
+loading errors. Cycle errors include the reference chain. Recursive schemas
+reachable from the extraction are rejected because they cannot be fully
+inlined. Nested kongctl tags inside loaded OpenAPI files are not evaluated.
+
 <a id="principal-csv"></a>
 
 ## Principal collections from CSV
