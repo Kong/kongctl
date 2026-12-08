@@ -68,6 +68,9 @@ steps:
           - e2e-deck-env-cp
           - -o
           - json
+        recordVar:
+          name: serviceID
+          responsePath: "[?name=='e2e-deck-env-svc'] | [0].id"
         assertions:
           - select: "[?name=='e2e-deck-env-svc'] | [0]"
             expect:
@@ -75,16 +78,26 @@ steps:
                 name: e2e-deck-env-svc
       - name: 002-get-gateway-plugins
         run:
-          - api
           - get
-          - "/v2/control-planes/{{ .vars.controlPlaneID }}/core-entities/plugins"
+          - gw
+          - cp
+          - plugins
+          - --control-plane-id
+          - "{{ .vars.controlPlaneID }}"
           - -o
           - json
         assertions:
-          - select: "data[?name=='rate-limiting'] | [0]"
+          - select: "[?name=='rate-limiting']"
             expect:
               fields:
+                "length(@)": 1
+          - select: "[?name=='rate-limiting'] | [0]"
+            expect:
+              fields:
+                "id != `null`": true
                 name: rate-limiting
+                enabled: true
+                service.id: "{{ .vars.serviceID }}"
                 config.minute: 11
 
   - name: 003-delete-cleanup
