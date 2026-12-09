@@ -164,8 +164,11 @@ they are interpreted using the entry document's version.
 Relative references resolve from the file containing each reference. All
 files must remain within the configured base directory, including symlink
 targets, and be regular files of at most 10MB. Absolute paths and remote
-references are rejected. Files are loaded once within each extraction; the
-processor does not scan directories or fetch URLs. Extraction is limited to
+references are rejected. Parsed source documents are reused across `!oas` tags
+in the same manifest.
+The cache retains at most 128 documents and 32MB of source input, evicting older
+entries when necessary. Returned values are independent copies. The processor
+does not scan directories or fetch URLs. Each extraction is limited to
 128 documents, 32MB of total input, 256 nesting/reference levels, and 100,000
 visited values.
 
@@ -180,11 +183,12 @@ Path Item references with siblings are rejected because their combination is
 ambiguous. To navigate through a 3.1 schema reference with siblings, select its
 containing schema instead.
 
-This initial implementation supports file-relative JSON Pointer references,
-not schema `$id` base changes, anchors, or dynamic references. Encountering
-`$id`, `$anchor`, `$dynamicRef`, or `$dynamicAnchor` in selected schemas fails
-explicitly. Custom schema dialects are rejected; the standard OpenAPI 3.1
-schema dialect is accepted. Swagger 2.0 and OpenAPI 3.2 are not supported.
+This initial implementation supports file-relative JSON Pointer references, not
+schema `$id` base changes, anchors, or dynamic references. Encountering `$id`,
+`$anchor`, `$dynamicRef`, or `$dynamicAnchor` in selected schemas fails
+explicitly. Custom schema dialects are rejected; the standard OpenAPI 3.1 and
+JSON Schema 2020-12 dialects are accepted. Swagger 2.0 and OpenAPI 3.2 are not
+supported.
 
 Missing files or targets, malformed pointers, and reference cycles cause clear
 loading errors. Cycle errors include the reference chain. Recursive schemas

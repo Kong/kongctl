@@ -18,17 +18,21 @@ valid operation and an unrelated schema referencing a missing component.
   local references can remain in the result.
 
 Neither full-document loading entry point directly provides scoped extraction
-with the required error behavior. The implementation uses kin-openapi's model
-as structural context and a focused extraction adapter over raw YAML/JSON
-values. The model identifies reference-capable objects, schema children, and
-literal payloads. The adapter owns extraction, bounded file reads, JSON Pointer
-lookup, cycle detection, and version-specific expansion. It does not call the
-library's eager full-document loader or full-document validator.
+with the required error behavior. The implementation uses kin-openapi's model as
+a parsed, typed projection of the extraction route and selected content. The
+model identifies reference-capable objects, schema children, and literal
+payloads. Projection excludes unrelated fields before typed parsing; references
+stop projection until they have been followed in their owning source file. The
+adapter owns extraction, bounded file reads, JSON Pointer lookup, cycle
+detection, and version-specific expansion. It does not call the library's eager
+full-document loader or full-document validator.
 
 Raw values preserve explicit fields and examples without normalization through
-model serialization. The model adapter handles reference wrappers, embedded
-Header/Parameter fields, map-like Paths/Responses/Callbacks, and boolean/schema
-unions. Changes to the pinned library should retain the context tests.
+model serialization. Traversal uses the library's JSON lookup and concrete
+reference wrappers, retaining wrapper types where JSON lookup flattens them.
+There is no inference from Go struct names, field names, or JSON tags. Accesses
+to wrapper fields are checked by the compiler. Changes to the pinned library
+should retain the context tests.
 
 ## Verification and rule decisions
 
@@ -46,26 +50,31 @@ siblings retain their original scope, with the expanded target appended to
 `allOf`. Tests check conflicting length constraints and existing composition
 using a schema evaluator. The pinned kin-openapi evaluator did not enforce
 `unevaluatedProperties` in the probe. That regression test instead uses the
-already pinned pb33f/jsonschema Draft 2020-12 evaluator to verify that properties
-from the expanded target are accepted and unevaluated properties are rejected.
+already pinned pb33f/jsonschema Draft 2020-12 evaluator to verify that
+properties from the expanded target are accepted and unevaluated properties are
+rejected.
 
 Path Item references with siblings are rejected because their combination is
 ambiguous. Navigating below a 3.1 schema reference with siblings is rejected;
 selecting the containing schema preserves both sets of constraints instead.
 Schema identifiers, anchors, dynamic references, and custom dialects are
-explicitly unsupported in this first version. Unsupported schema scope on an
-ancestor of a pointer target is checked before extracting that target.
+explicitly unsupported in this first version. Both the OpenAPI 3.1 base dialect
+and standard JSON Schema 2020-12 dialect are accepted. Unsupported schema scope
+on an ancestor of a pointer target is checked before extracting that target.
 
 The file adapter reuses existing directory and symlink checks and bounded
 regular-file reading. Tests exercise traversal, symlink escapes, oversized
 files, and directories. There is no default library filesystem or HTTP reader,
 so extraction cannot scan directories or initiate network requests.
 
-Each extraction caches parsed documents by resolved path. Repeated references
-read a document once; independent extractions have independent state. Input
-bytes, document count, reference/nesting depth, and visited values are bounded.
-Tests exercise nesting and work limits, cycles, missing targets, and malformed
-references. Shared targets are expanded into independent output values.
+An extractor is scoped to the manifest's file policy and shares parsed sources
+across tags. Its FIFO cache retains at most 128 documents and 32MB of source
+input. Selection state, cycles, document/input budgets, and expansion budgets
+remain independent; cache hits still count toward selection limits. Extraction
+is serialized for safe cache access. Tests cover concurrent reuse, eviction,
+fresh budgets, cached-input limits, and independent mutable results in addition
+to nesting, cycles, missing targets, and malformed references. Metadata copies
+are allocated only when a supported override is actually applied.
 
 This is `$ref` expansion, not a general OpenAPI bundler or schema simplifier.
 Other URI-valued fields such as Link `operationRef` and discriminator mappings

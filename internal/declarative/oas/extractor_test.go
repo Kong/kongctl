@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -357,4 +358,222 @@ components:
 			"type": "string",
 		}, "B": map[string]any{"type": "string"}, "Base": map[string]any{"type": "string"},
 	}, result)
+}
+
+func TestExtractorSharesDocumentsAndIsolatesResults(t *testing.T) {
+	root := t.TempDir()
+	reads := map[string]int{}
+	x := NewExtractor(func(path string) ([]byte, error) {
+		reads[filepath.Base(path)]++
+		if filepath.Base(path) == "shared.yaml" {
+			return []byte(`Trace: {name: trace, in: header, description: Shared, schema: {type: string}}`), nil
+		}
+		return []byte(`openapi: 3.1.0
+components:
+  parameters:
+    Local: {$ref: './shared.yaml#/Trace', description: Local}
+    Plain: {$ref: './shared.yaml#/Trace'}
+    Broken: {$ref: '#/components/parameters/Broken'}
+`), nil
+	})
+	extract := func(selector string) any {
+		t.Helper()
+		result, err := x.Extract(filepath.Join(root, "spec.yaml"), selector)
+		require.NoError(t, err)
+		return result
+	}
+	local := extract("components.parameters.Local").(map[string]any)
+	require.Equal(t, "Local", local["description"])
+	local["schema"].(map[string]any)["type"] = "integer"
+	plain := extract("components.parameters.Plain").(map[string]any)
+	require.Equal(t, "Shared", plain["description"])
+	require.Equal(t, "string", plain["schema"].(map[string]any)["type"])
+	_, err := x.Extract(filepath.Join(root, "spec.yaml"), "components.parameters.Broken")
+	require.ErrorContains(t, err, "circular OpenAPI $ref")
+	require.Equal(t, plain, extract("components.parameters.Plain"))
+	require.Equal(t, map[string]int{"spec.yaml": 1, "shared.yaml": 1}, reads)
+}
+
+func TestExtractorConcurrentSelections(t *testing.T) {
+	reads := 0
+	x := NewExtractor(func(string) ([]byte, error) {
+		reads++
+		return []byte("openapi: 3.1.0\ninfo: {title: Shared}"), nil
+	})
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() {
+			result, err := x.Extract("spec.yaml", "info.title")
+			if err != nil || result != "Shared" {
+				t.Errorf("Extract = %v, %v", result, err)
+			}
+		})
+	}
+	wg.Wait()
+	require.Equal(t, 1, reads)
+}
+
+func TestExtractorLimitsRemainPerSelection(t *testing.T) {
+	t.Run("work budget resets", func(t *testing.T) {
+		source := "openapi: 3.1.0\nx-data: [" + strings.Repeat("0,", maxValues/2) + "0]"
+		x := NewExtractor(func(string) ([]byte, error) { return []byte(source), nil })
+		for range 2 {
+			result, err := x.Extract("spec.yaml", "x-data")
+			require.NoError(t, err)
+			require.Len(t, result, maxValues/2+1)
+		}
+	})
+	t.Run("cached sources count toward document limit", func(t *testing.T) {
+		root := t.TempDir()
+		x := NewExtractor(func(path string) ([]byte, error) {
+			var i int
+			_, err := fmt.Sscanf(filepath.Base(path), "spec-%d.yaml", &i)
+			if err != nil {
+				return nil, err
+			}
+			return fmt.Appendf(nil, `openapi: 3.1.0
+info: {title: Shared}
+components: {schemas: {A: {$ref: './spec-%d.yaml#/components/schemas/A'}}}
+`, i+1), nil
+		})
+		for i := range maxDocuments {
+			_, err := x.Extract(filepath.Join(root, fmt.Sprintf("spec-%d.yaml", i)), "info.title")
+			require.NoError(t, err)
+		}
+		_, err := x.Extract(filepath.Join(root, "spec-0.yaml"), "components.schemas.A")
+		require.ErrorContains(t, err, "document limit")
+	})
+	t.Run("cache evicts old documents", func(t *testing.T) {
+		reads := map[string]int{}
+		x := NewExtractor(func(path string) ([]byte, error) {
+			reads[path]++
+			return []byte("openapi: 3.1.0\ninfo: {title: Shared}"), nil
+		})
+		for i := range maxDocuments + 1 {
+			_, err := x.Extract(fmt.Sprintf("spec-%d.yaml", i), "info.title")
+			require.NoError(t, err)
+		}
+		_, err := x.Extract("spec-0.yaml", "info.title")
+		require.NoError(t, err)
+		path, err := filepath.Abs("spec-0.yaml")
+		require.NoError(t, err)
+		require.Equal(t, 2, reads[path])
+	})
+}
+
+func TestStandardSchemaDialects(t *testing.T) {
+	for _, dialect := range []string{
+		"https://spec.openapis.org/oas/3.1/dialect/base",
+		"https://json-schema.org/draft/2020-12/schema",
+		"https://json-schema.org/draft/2020-12/schema#",
+	} {
+		t.Run(dialect, func(t *testing.T) {
+			files := map[string]string{
+				"spec.yaml": "openapi: 3.1.0\njsonSchemaDialect: '" + dialect + `'
+components:
+  schemas:
+    Local: {$schema: '` + dialect + `', type: string}
+    Whole: {$ref: './schema.json'}
+    Fragment: {$ref: './schema.json#/$defs/Name'}
+`,
+				"schema.json": `{"$schema":"` + dialect + `",
+ "$defs":{"Name":{"type":"string"}},
+ "properties":{"name":{"$ref":"#/$defs/Name"}}
+}`,
+			}
+			for _, name := range []string{"Local", "Whole", "Fragment"} {
+				result, err := extractFixture(t, files, "components.schemas."+name)
+				require.NoError(t, err)
+				if name == "Whole" {
+					require.Equal(
+						t,
+						map[string]any{"name": map[string]any{"type": "string"}},
+						result.(map[string]any)["properties"],
+					)
+				} else {
+					require.Equal(t, "string", result.(map[string]any)["type"])
+				}
+			}
+		})
+	}
+	_, err := extractFixture(t, map[string]string{
+		"spec.yaml":   "openapi: 3.1.0\ncomponents: {schemas: {A: {$ref: './schema.json#/properties/name'}}}",
+		"schema.json": `{"$schema":"https://json-schema.org/draft-07/schema", "properties":{"name":{"type":"string"}}}`,
+	}, "components.schemas.A")
+	require.ErrorContains(t, err, "unsupported schema dialect")
+}
+
+func TestTypedModelProjectionScopesParsing(t *testing.T) {
+	files := map[string]string{"spec.yaml": `openapi: 3.1.0
+paths:
+  /widgets: {$ref: './paths.yaml'}
+components: {schemas: {Unrelated: 42}}
+`, "paths.yaml": `get: {parameters: [{name: trace, in: header, schema: {type: string}}]}
+post: {responses: 42}
+`}
+	result, err := extractFixture(t, files, "paths./widgets.get.parameters")
+	require.NoError(t, err)
+	require.Equal(
+		t,
+		[]any{map[string]any{"name": "trace", "in": "header", "schema": map[string]any{"type": "string"}}},
+		result,
+	)
+}
+
+func TestTypedModelProjectionPreservesRefNamedSchemas(t *testing.T) {
+	result, err := extractFixture(t, map[string]string{"spec.yaml": `openapi: 3.1.0
+components:
+  schemas:
+    '$ref': {type: string}
+    Unrelated: 42
+`}, "components.schemas.$ref")
+	require.NoError(t, err)
+	require.Equal(t, map[string]any{"type": "string"}, result)
+}
+
+func TestTypedModelNullTraversalReturnsError(t *testing.T) {
+	_, err := extractFixture(t, map[string]string{"spec.yaml": `openapi: 3.1.0
+components: {schemas: {A: null}}
+`}, "components.schemas.A.properties")
+	require.ErrorContains(t, err, "cannot traverse value")
+}
+
+func TestTypedReferenceContexts(t *testing.T) {
+	files := map[string]string{"spec.yaml": `openapi: 3.1.0
+components:
+  schemas:
+    Text: {type: string}
+  examples:
+    Shared: {summary: Shared, value: {$ref: literal}}
+    Local: {$ref: '#/components/examples/Shared', summary: Local}
+  links:
+    Shared: {operationId: get-widget, description: Shared}
+    Local: {$ref: '#/components/links/Shared', description: Local}
+  securitySchemes:
+    Shared: {type: http, scheme: bearer, description: Shared}
+    Local: {$ref: '#/components/securitySchemes/Shared', description: Local}
+  callbacks:
+    Shared:
+      '{$request.query.callbackUrl}':
+        post:
+          requestBody:
+            content:
+              application/json:
+                schema: {$ref: '#/components/schemas/Text'}
+          responses: {'200': {description: OK}}
+    Local: {$ref: '#/components/callbacks/Shared'}
+`}
+	result, err := extractFixture(t, files, "components.examples.Local")
+	require.NoError(t, err)
+	require.Equal(t, map[string]any{"summary": "Local", "value": map[string]any{"$ref": "literal"}}, result)
+	for _, kind := range []string{"links", "securitySchemes"} {
+		result, err = extractFixture(t, files, "components."+kind+".Local")
+		require.NoError(t, err)
+		require.Equal(t, "Local", result.(map[string]any)["description"])
+	}
+	result, err = extractFixture(t, files, "components.callbacks.Local")
+	require.NoError(t, err)
+	operation := result.(map[string]any)["{$request.query.callbackUrl}"].(map[string]any)["post"].(map[string]any)
+	media := operation["requestBody"].(map[string]any)["content"].(map[string]any)["application/json"].(map[string]any)
+	require.Equal(t, map[string]any{"type": "string"}, media["schema"])
 }
