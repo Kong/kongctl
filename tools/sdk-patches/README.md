@@ -172,9 +172,14 @@ partial-update schema; the create schema keeps its `false` default.
 `konggroupmember.go`'s generated discriminator (SDK v0.90.0) requires the new
 `entity_type` field and rejects legacy group-membership responses that only
 send the deprecated `type`. A targeted replacement falls back to `type` when
-`entity_type` is absent, so both response shapes keep decoding. Remove this
-replacement once upstream guarantees `entity_type` is always present, or once
-this repo no longer needs to read data from before its rollout.
+`entity_type` is absent, so both response shapes keep decoding. The selected
+variant's own generated `UnmarshalJSON`
+(`kongprincipalentitygroupmember.go`/`konggroupentitygroupmember.go`) also
+hardcodes `entity_type` and `kind` as required fields; a second targeted
+replacement drops both from that list, keeping only `id` required, since
+legacy responses have neither. Remove these replacements once upstream
+guarantees `entity_type`/`kind` are always present, or once this repo no
+longer needs to read data from before their rollout.
 
 ## Prepare and generate a patched SDK
 

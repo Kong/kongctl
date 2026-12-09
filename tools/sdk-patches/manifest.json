@@ -427,6 +427,16 @@
       "file": "models/components/konggroupmember.go",
       "before": "\ttype discriminator struct {\n\t\tEntityType string `json:\"entity_type\"`\n\t}\n\n\tdis := new(discriminator)\n\tif err := json.Unmarshal(data, &dis); err != nil {\n\t\treturn fmt.Errorf(\"could not unmarshal discriminator: %w\", err)\n\t}\n\n\tswitch dis.EntityType {",
       "after": "\ttype discriminator struct {\n\t\tEntityType string `json:\"entity_type\"`\n\t\t// Deprecated: legacy responses only send `type`.\n\t\tType string `json:\"type\"`\n\t}\n\n\tdis := new(discriminator)\n\tif err := json.Unmarshal(data, &dis); err != nil {\n\t\treturn fmt.Errorf(\"could not unmarshal discriminator: %w\", err)\n\t}\n\n\tselector := dis.EntityType\n\tif selector == \"\" {\n\t\tselector = dis.Type\n\t}\n\n\tswitch selector {"
+    },
+    {
+      "file": "models/components/kongprincipalentitygroupmember.go",
+      "before": "\tif err := utils.UnmarshalJSON(data, &k, \"\", false, []string{\"id\", \"type\", \"entity_type\", \"kind\"}); err != nil {",
+      "after": "\t// entity_type and kind are absent on legacy group-membership responses.\n\tif err := utils.UnmarshalJSON(data, &k, \"\", false, []string{\"id\"}); err != nil {"
+    },
+    {
+      "file": "models/components/konggroupentitygroupmember.go",
+      "before": "\tif err := utils.UnmarshalJSON(data, &k, \"\", false, []string{\"id\", \"type\", \"entity_type\", \"kind\"}); err != nil {",
+      "after": "\t// entity_type and kind are absent on legacy group-membership responses.\n\tif err := utils.UnmarshalJSON(data, &k, \"\", false, []string{\"id\"}); err != nil {"
     }
   ],
   "tests": {
