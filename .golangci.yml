@@ -91,7 +91,13 @@ linters:
         text: 'SA1019:.*(Oidc|Saml|PortalClaimMappings|OidcConfig).*is deprecated'
       - linters:
           - staticcheck
-        text: 'SA1019:.*(KongGroup|KongPrincipal|ReplaceGroupBody|ReplacePrincipalBody|AIGatewayModelProviderLlama2).*is deprecated'
+        # Named exactly: SDK v0.90.0 marked these specific Identity type/kind
+        # fields and the AI Gateway llama2 provider deprecated. kongctl
+        # deliberately keeps using them pending a separately-scoped
+        # migration (see tools/sdk-patches/v0.90.0-upgrade.md). Word
+        # boundaries keep this from also matching unrelated future
+        # deprecations on other Kong*/Replace* symbols.
+        text: 'SA1019:.*\b(KongGroup|KongGroupType|KongGroupMembershipType|KongGroupMemberRequest|KongGroupEntityGroupMember|KongPrincipal|KongPrincipalType|KongPrincipalEntityGroupMember|ReplaceGroupBody|ReplacePrincipalBody|AIGatewayModelProviderLlama2)\b.*is deprecated'
       - linters:
           - revive
         paths: 

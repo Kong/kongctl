@@ -13,7 +13,8 @@
     "update-dcr-config-http-defaults.yaml",
     "update-portal-audit-log-webhook-patch-defaults.yaml",
     "update-portal-identity-provider-defaults.yaml",
-    "update-portal-patch-defaults.yaml"
+    "update-portal-patch-defaults.yaml",
+    "update-app-auth-strategy-key-auth-import-defaults.yaml"
   ],
   "post_generation": [
     {
@@ -421,6 +422,11 @@
       "file": "docs/models/components/aigatewayauthstrategyopenidconnectresponseconfig.md",
       "before": "| `UpstreamAccessTokenHeader`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `*string`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |",
       "after": "| `UpstreamAccessTokenHeader`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `optionalnullable.OptionalNullable[string]` |"
+    },
+    {
+      "file": "models/components/konggroupmember.go",
+      "before": "\ttype discriminator struct {\n\t\tEntityType string `json:\"entity_type\"`\n\t}\n\n\tdis := new(discriminator)\n\tif err := json.Unmarshal(data, &dis); err != nil {\n\t\treturn fmt.Errorf(\"could not unmarshal discriminator: %w\", err)\n\t}\n\n\tswitch dis.EntityType {",
+      "after": "\ttype discriminator struct {\n\t\tEntityType string `json:\"entity_type\"`\n\t\t// Deprecated: legacy responses only send `type`.\n\t\tType string `json:\"type\"`\n\t}\n\n\tdis := new(discriminator)\n\tif err := json.Unmarshal(data, &dis); err != nil {\n\t\treturn fmt.Errorf(\"could not unmarshal discriminator: %w\", err)\n\t}\n\n\tselector := dis.EntityType\n\tif selector == \"\" {\n\t\tselector = dis.Type\n\t}\n\n\tswitch selector {"
     }
   ],
   "tests": {
@@ -441,7 +447,8 @@
     "tests/ai_gateway_oidc_config_presence_test.go.txt": "kongctl_ai_gateway_oidc_config_presence_test.go",
     "tests/ai_gateway_oidc_config_typed_test.go.txt": "kongctl_ai_gateway_oidc_config_typed_test.go",
     "tests/ai_gateway_oidc_config_baseline.json": "kongctl_oidc_config_baseline.json",
-    "tests/identity_regional_routing_test.go.txt": "identity_regional_routing_kongctl_test.go"
+    "tests/identity_regional_routing_test.go.txt": "identity_regional_routing_kongctl_test.go",
+    "tests/identity_group_member_legacy_decode_test.go.txt": "identity_group_member_legacy_decode_kongctl_test.go"
   },
   "post_generation_doc_sections": [
     {

@@ -1,0 +1,7 @@
+overlay: 1.0.0
+info:
+  title: Omit default from key-auth allow_key_import partial updates
+  version: 0.0.1
+actions:
+  - target: $.components.schemas.PartialAppAuthStrategyConfigKeyAuth.properties.allow_key_import.default
+    remove: true

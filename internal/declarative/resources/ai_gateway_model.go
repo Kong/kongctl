@@ -786,9 +786,11 @@ func aiGatewayModelConfigExplainNode(includeModelConfig bool) *ExplainNode {
 			explainField("payloads", explainBoolNode("false"), false, false),
 		), false, false),
 		explainField("response_streaming", explainStringNode("allow"), false, false),
+		// No literal default: the gateway falls back to the request size limit
+		// the model's providers publish (commonly, but not always, 8 MB).
 		explainField(
 			"max_request_body_size",
-			&ExplainNode{Kind: explainKindInteger, Literal: "8388608"},
+			&ExplainNode{Kind: explainKindInteger},
 			false,
 			false,
 		),
