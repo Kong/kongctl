@@ -11,19 +11,20 @@ import (
 )
 
 func TestGatewayCoreEntityCommandsAreNestedUnderControlPlane(t *testing.T) {
+	entityNames := []string{"service", "services", "route", "routes", "consumer", "consumers", "plugin", "plugins"}
 	for _, verb := range []verbs.VerbValue{verbs.Get, verbs.List} {
 		t.Run(verb.String(), func(t *testing.T) {
 			cmd, err := NewGatewayCmd(verb, nil, nil)
 			require.NoError(t, err)
 
-			for _, name := range []string{"service", "services", "route", "routes", "consumer", "consumers"} {
+			for _, name := range entityNames {
 				assert.False(t, hasDirectSubcommand(cmd, name), "gateway should not expose %q directly", name)
 			}
 
 			controlPlaneCmd := directSubcommand(cmd, "control-plane")
 			require.NotNil(t, controlPlaneCmd)
 
-			for _, name := range []string{"service", "services", "route", "routes", "consumer", "consumers"} {
+			for _, name := range entityNames {
 				assert.True(t, hasDirectSubcommand(controlPlaneCmd, name), "control-plane should expose %q", name)
 			}
 		})
@@ -38,7 +39,7 @@ func TestGatewayCommandAliases(t *testing.T) {
 }
 
 func TestGatewayCoreEntitySiblingPathsFail(t *testing.T) {
-	for _, name := range []string{"services", "routes", "consumers"} {
+	for _, name := range []string{"services", "routes", "consumers", "plugins"} {
 		t.Run(name, func(t *testing.T) {
 			cmd, err := NewGatewayCmd(verbs.Get, nil, nil)
 			require.NoError(t, err)

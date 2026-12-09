@@ -18,6 +18,8 @@ kongctl get gateway control-plane routes \
   --control-plane-name production --workspace finance
 kongctl get gateway control-plane consumers \
   --control-plane-name production --workspace finance
+kongctl get gateway control-plane plugins \
+  --control-plane-name production --workspace finance
 ```
 
 Use `--control-plane-id` instead of `--control-plane-name` when appropriate.
