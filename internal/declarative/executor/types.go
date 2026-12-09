@@ -37,12 +37,13 @@ type ExecutionError struct {
 
 // AppliedChange represents a successfully applied change
 type AppliedChange struct {
-	ChangeID     string `json:"change_id"`
-	ResourceType string `json:"resource_type"`
-	ResourceName string `json:"resource_name"`
-	ResourceRef  string `json:"resource_ref"`
-	Action       string `json:"action"`
-	ResourceID   string `json:"resource_id,omitempty"` // ID of created/updated resource
+	ChangeID       string   `json:"change_id"`
+	ResourceType   string   `json:"resource_type"`
+	ResourceName   string   `json:"resource_name"`
+	ResourceRef    string   `json:"resource_ref"`
+	Action         string   `json:"action"`
+	ResourceID     string   `json:"resource_id,omitempty"` // ID of created/updated resource
+	ProxyHostnames []string `json:"proxy_hostnames,omitempty"`
 }
 
 // ValidationResult represents the validation outcome for a change in dry-run mode

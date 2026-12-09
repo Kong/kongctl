@@ -15,6 +15,7 @@ import (
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/api"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/auditlogs"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/authstrategy"
+	"github.com/kong/kongctl/internal/cmd/root/products/konnect/cloudgateway"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/dcrprovider"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/declarative"
@@ -415,7 +416,7 @@ func NewKonnectCmd(verb verbs.VerbValue) (*cobra.Command, error) {
 
 	// For all other verbs, build the standard command tree
 	if verb == verbs.Get || verb == verbs.List {
-		cmd.AddCommand(aicost.NewCmd(verb, addFlags, preRunE))
+		cmd.AddCommand(aicost.NewCmd(verb, addFlags, preRunE), cloudgateway.NewCmd(verb, addFlags, preRunE))
 		identityCmd, err := identity.NewIdentityCmd(verb, addFlags, preRunE)
 		if err != nil {
 			return nil, err

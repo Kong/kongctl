@@ -40,8 +40,9 @@ type Executor struct {
 	// Unified state cache
 	stateCache *state.Cache
 
-	mu          sync.Mutex
-	concurrency int
+	proxyHostnames map[string][]string
+	mu             sync.Mutex
+	concurrency    int
 
 	deckRunner         deck.Runner
 	konnectToken       string
@@ -141,6 +142,7 @@ func NewWithOptions(client *state.Client, reporter ProgressReporter, dryRun bool
 	e.registerIdentityPrincipalIdentityExecutor()
 	e.registerCatalogServiceExecutor()
 	e.registerAIGatewayExecutors()
+	e.registerCloudGatewayExecutor()
 	e.registerDashboardExecutor()
 	e.registerEventGatewayControlPlaneExecutor()
 	e.registerOrganizationExecutors()
@@ -203,6 +205,7 @@ func (e *Executor) Execute(ctx context.Context, plan *planner.Plan) *ExecutionRe
 	ctx = withExecutorHTTPLogContext(ctx, e.executionMode)
 	e.mu.Lock()
 	clear(e.initiallyProtectedConsumers)
+	clear(e.proxyHostnames)
 	e.mu.Unlock()
 
 	result := &ExecutionResult{
@@ -598,12 +601,13 @@ func (e *Executor) executeChange(ctx context.Context, result *ExecutionResult, c
 	} else {
 		result.SuccessCount++
 		result.ChangesApplied = append(result.ChangesApplied, AppliedChange{
-			ChangeID:     change.ID,
-			ResourceType: change.ResourceType,
-			ResourceName: resourceName,
-			ResourceRef:  change.ResourceRef,
-			Action:       string(change.Action),
-			ResourceID:   resourceID,
+			ChangeID:       change.ID,
+			ResourceType:   change.ResourceType,
+			ResourceName:   resourceName,
+			ResourceRef:    change.ResourceRef,
+			Action:         string(change.Action),
+			ResourceID:     resourceID,
+			ProxyHostnames: e.proxyHostnames[change.ID],
 		})
 
 		// Track created resources for dependencies

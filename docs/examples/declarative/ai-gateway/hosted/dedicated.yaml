@@ -1,0 +1,61 @@
+---
+_defaults:
+  kongctl:
+    namespace: hosted-dedicated-example
+
+ai_gateways:
+  - ref: hosted-dedicated
+    name: hosted-dedicated
+    display_name: OpenAI LLM Gateway
+    deployment_type: managed
+    model_providers:
+      - ref: openai
+        name: openai
+        display_name: OpenAI
+        type: openai
+        config:
+          auth:
+            type: basic
+            headers:
+              - name: Authorization
+                value: !secret
+                  parts:
+                    - "Bearer "
+                    - !env OPENAI_API_KEY
+    models:
+      - ref: my-gpt-4o
+        name: my-gpt-4o
+        display_name: My GPT-4o
+        type: model
+        formats:
+          - type: openai
+        config:
+          route:
+            paths:
+              - /v1
+            model:
+              body_param: model
+              values:
+                - my-gpt-4o
+        targets:
+          - name: gpt-4o
+            provider: openai
+            config:
+              type: openai
+        policies: []
+        capabilities:
+          - generate
+
+cloud_gateways:
+  - ref: hosted-runtime
+    control_plane_id: !ref hosted-dedicated#id
+    control_plane_geo: us
+    kind: dedicated.v0
+    type: ai
+    api_access: public
+    dataplane_groups:
+      - provider: aws
+        region: eu-west-1
+        cloud_gateway_network_id: !lookup
+          name: !env CLOUD_GATEWAY_NETWORK_NAME
+          region: eu-west-1

@@ -47,6 +47,7 @@ type SDKAPI interface {
 	GetControlPlaneGroupsAPI() ControlPlaneGroupsAPI
 	GetPortalAPI() PortalAPI
 	GetAPIAPI() APIFullAPI // TODO: Change to APIAPI once refactoring is complete
+	GetCloudGatewaysAPI() CloudGatewaysAPI
 	GetAIGatewayAPI() AIGatewayAPI
 	GetAIGatewayProvidersAPI() AIGatewayProvidersAPI
 	GetAIGatewayAuthStrategiesAPI() AIGatewayAuthStrategiesAPI

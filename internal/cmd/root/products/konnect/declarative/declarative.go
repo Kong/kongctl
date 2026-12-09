@@ -2273,6 +2273,14 @@ func outputExecutionResult(command *cobra.Command,
 ) error {
 	// Human-readable output already handled by progress reporter
 	if format == "text" {
+		for _, change := range result.ChangesApplied {
+			for _, host := range change.ProxyHostnames {
+				_, err := fmt.Fprintf(command.ErrOrStderr(), "Cloud Gateway proxy (%s): %s\n", change.ResourceRef, host)
+				if err != nil {
+					return err
+				}
+			}
+		}
 		for _, path := range result.GeneratedFiles {
 			if _, err := fmt.Fprintf(command.ErrOrStderr(), "Generated credential file: %s\n", path); err != nil {
 				return err
@@ -2788,6 +2796,7 @@ func createStateClient(kkClient helpers.SDKAPI, cfg config.Hook) *state.Client {
 		GatewayServiceAPI:                 kkClient.GetGatewayServiceAPI(),
 		DataPlaneCertificateAPI:           kkClient.GetDataPlaneCertificateAPI(),
 		CatalogServiceAPI:                 kkClient.GetCatalogServicesAPI(),
+		CloudGatewaysAPI:                  kkClient.GetCloudGatewaysAPI(),
 		AIGatewayAPI:                      kkClient.GetAIGatewayAPI(),
 		AIGatewayProvidersAPI:             kkClient.GetAIGatewayProvidersAPI(),
 		AIGatewayAuthStrategiesAPI:        kkClient.GetAIGatewayAuthStrategiesAPI(),
