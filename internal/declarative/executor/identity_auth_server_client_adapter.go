@@ -281,7 +281,8 @@ func (a *identityAuthServerClientAdapter) Update(ctx context.Context, id string,
 		if current.TokenEndpointAuthMethod == nil {
 			return "", fmt.Errorf("client authentication method is unavailable; cannot preserve it")
 		}
-		request.TokenEndpointAuthMethod = current.TokenEndpointAuthMethod
+		preserved := kkComps.UpdateTokenEndpointAuthMethod(*current.TokenEndpointAuthMethod)
+		request.TokenEndpointAuthMethod = &preserved
 	}
 	freshLabels := labels.GetUserLabels(current.Labels)
 	desiredLabels := freshLabels
@@ -308,7 +309,7 @@ func (a *identityAuthServerClientAdapter) Update(ctx context.Context, id string,
 	if value.Labels[labels.NamespaceKey] != namespace ||
 		labels.IsProtectedResource(value.Labels) != expectedProtected ||
 		value.TokenEndpointAuthMethod == nil ||
-		*value.TokenEndpointAuthMethod != *request.TokenEndpointAuthMethod {
+		kkComps.UpdateTokenEndpointAuthMethod(*value.TokenEndpointAuthMethod) != *request.TokenEndpointAuthMethod {
 		return "", fmt.Errorf("client update did not retain ownership or authentication method; inspect the record")
 	}
 	return value.ID, nil

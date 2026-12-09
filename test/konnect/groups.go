@@ -200,14 +200,25 @@ func (a *GroupAPI) CreateGroupMembershipEntry(_ context.Context, request kkOps.C
 		a.Memberships = make(map[string][]kkComps.KongGroupMembershipEntry)
 	}
 	body := request.CreateGroupMembershipEntryBody.Member
+	memberType := kkComps.KongGroupMembershipTypePrincipal
+	if body.Type != nil {
+		memberType = *body.Type
+	}
 	for _, value := range a.Memberships[request.GroupID] {
-		if value.Member.ID == body.ID && value.Member.Type == body.Type {
+		valueID, valueType, _ := helpers.GroupMemberIdentity(value.Member)
+		if valueID == body.ID && valueType == memberType {
 			return nil, fmt.Errorf("duplicate member")
 		}
 	}
+	member := kkComps.CreateKongGroupMemberPrincipal(
+		kkComps.KongPrincipalEntityGroupMember{ID: body.ID, Type: memberType},
+	)
+	if memberType == kkComps.KongGroupMembershipTypeGroup {
+		member = kkComps.CreateKongGroupMemberGroup(kkComps.KongGroupEntityGroupMember{ID: body.ID, Type: memberType})
+	}
 	value := kkComps.KongGroupMembershipEntry{
 		ID:     uuid.NewString(),
-		Member: kkComps.KongGroupMember{ID: body.ID, Type: body.Type},
+		Member: member,
 	}
 	a.Memberships[request.GroupID] = append(a.Memberships[request.GroupID], value)
 	return &kkOps.CreateGroupMembershipEntryResponse{KongGroupMembershipEntry: &value}, nil

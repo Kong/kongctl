@@ -433,10 +433,16 @@ func setAIGatewayRouteModel(
 		return err
 	}
 	if req.AIGatewayModelAPI != nil {
-		req.AIGatewayModelAPI.Config.Route.Model = &routeModel
+		if req.AIGatewayModelAPI.Config.Route.AIGatewayModelRouteConfig == nil {
+			req.AIGatewayModelAPI.Config.Route.AIGatewayModelRouteConfig = &kkComps.AIGatewayModelRouteConfig{}
+		}
+		req.AIGatewayModelAPI.Config.Route.AIGatewayModelRouteConfig.Model = &routeModel
 	}
 	if req.AIGatewayModelModel != nil {
-		req.AIGatewayModelModel.Config.Route.Model = &routeModel
+		if req.AIGatewayModelModel.Config.Route.AIGatewayModelRouteConfig == nil {
+			req.AIGatewayModelModel.Config.Route.AIGatewayModelRouteConfig = &kkComps.AIGatewayModelRouteConfig{}
+		}
+		req.AIGatewayModelModel.Config.Route.AIGatewayModelRouteConfig.Model = &routeModel
 	}
 	return nil
 }

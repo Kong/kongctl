@@ -58,10 +58,19 @@ func GetIdentityGroupAPIKey(ctx context.Context, api IdentityGroupKeysReader,
 	if err != nil {
 		return nil, identitySecretAPIError("get group API key", err)
 	}
-	if response == nil || response.KongPrincipalKey == nil || response.KongPrincipalKey.ID != id {
+	if response == nil || response.KongGroupKey == nil || response.KongGroupKey.ID != id {
 		return nil, fmt.Errorf("missing or inconsistent group API-key response")
 	}
-	value, err := principalAPIKey(*response.KongPrincipalKey)
+	key := response.KongGroupKey
+	value, err := principalAPIKey(kkComps.KongPrincipalKey{
+		ID:        key.ID,
+		Name:      key.Name,
+		CreatedAt: key.CreatedAt,
+		UpdatedAt: key.UpdatedAt,
+		ExpiresAt: key.ExpiresAt,
+		ManagedBy: key.ManagedBy,
+		Metadata:  key.Metadata,
+	})
 	if err != nil {
 		return nil, err
 	}

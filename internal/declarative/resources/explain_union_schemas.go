@@ -32,7 +32,11 @@ func autoExplainSDKUnionNode(
 			continue
 		}
 		memberType := derefExplainType(field.Type)
-		branch, err := autoExplainNode(memberType, path, hints, stack)
+		// A union member's own type may itself be a union (for example, a
+		// single-member wrapper around an existing route-matcher union).
+		// autoExplainValueNode recurses through autoExplainSDKUnionNode for
+		// struct types, where plain autoExplainNode would not.
+		branch, err := autoExplainValueNode(memberType, path, hints, stack)
 		if err != nil {
 			return nil, true, err
 		}

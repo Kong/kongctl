@@ -102,8 +102,10 @@ func TestPrincipalSavedDeleteRechecksIncomingGroupMemberships(t *testing.T) {
 			groups := &fixture.GroupAPI{Directories: map[string][]helpers.IdentityGroup{directoryID: {group}}}
 			if kind != "empty" {
 				groups.Memberships = map[string][]kkComps.KongGroupMembershipEntry{group.ID: {{
-					ID:     "6078f559-063b-4f10-9098-9e6553b21d9b",
-					Member: kkComps.KongGroupMember{ID: principalID, Type: kkComps.KongGroupMembershipTypePrincipal},
+					ID: "6078f559-063b-4f10-9098-9e6553b21d9b",
+					Member: kkComps.CreateKongGroupMemberPrincipal(kkComps.KongPrincipalEntityGroupMember{
+						ID: principalID, Type: kkComps.KongGroupMembershipTypePrincipal,
+					}),
 				}}}
 			}
 			if kind == "failed" {

@@ -131,7 +131,14 @@ func TestAIGatewayModelViewIncludesEveryPage(t *testing.T) {
 				for i := range count {
 					name := fmt.Sprintf("model-%d-%d", calls, i)
 					body.Data = append(body.Data, kkComps.CreateAIGatewayModelModel(
-						kkComps.AIGatewayModelAIGatewayModelModel{ID: name, Name: name},
+						kkComps.AIGatewayModelAIGatewayModelModel{
+							ID: name, Name: name,
+							Config: kkComps.AIGatewayModelModelConfigOutput{
+								Route: kkComps.CreateAIGatewayModelModelConfigRouteAIGatewayModelRouteConfig(
+									kkComps.AIGatewayModelRouteConfig{},
+								),
+							},
+						},
 					))
 				}
 				return &kkOps.ListAiGatewayModelsResponse{ListAIGatewayModelsResponse: body}, nil

@@ -19,8 +19,36 @@ type IdentityGroupMembershipsReader interface {
 	)
 }
 
+// GroupMemberIdentity extracts the member's ID and deprecated membership type
+// from the KongPrincipalEntityGroupMember/KongGroupEntityGroupMember union,
+// since KongGroupMember itself no longer exposes these fields directly.
+func GroupMemberIdentity(member kkComps.KongGroupMember) (string, kkComps.KongGroupMembershipType, bool) {
+	switch {
+	case member.KongPrincipalEntityGroupMember != nil:
+		return member.KongPrincipalEntityGroupMember.ID, member.KongPrincipalEntityGroupMember.GetType(), true
+	case member.KongGroupEntityGroupMember != nil:
+		return member.KongGroupEntityGroupMember.ID, member.KongGroupEntityGroupMember.GetType(), true
+	default:
+		return "", "", false
+	}
+}
+
+// GroupMemberDisplayName returns the member's display name from whichever
+// union variant is populated, or nil if neither is set.
+func GroupMemberDisplayName(member kkComps.KongGroupMember) *string {
+	switch {
+	case member.KongPrincipalEntityGroupMember != nil:
+		return member.KongPrincipalEntityGroupMember.DisplayName
+	case member.KongGroupEntityGroupMember != nil:
+		return member.KongGroupEntityGroupMember.DisplayName
+	default:
+		return nil
+	}
+}
+
 func validIdentityGroupMembership(value kkComps.KongGroupMembershipEntry) bool {
-	return util.IsValidUUID(value.ID) && util.IsValidUUID(value.Member.ID) && value.Member.Type.IsExact()
+	id, typ, ok := GroupMemberIdentity(value.Member)
+	return ok && util.IsValidUUID(value.ID) && util.IsValidUUID(id) && typ.IsExact()
 }
 
 func ListIdentityGroupMemberships(ctx context.Context, api IdentityGroupMembershipsReader,
@@ -61,13 +89,14 @@ func ListIdentityGroupMemberships(ctx context.Context, api IdentityGroupMembersh
 			if !validIdentityGroupMembership(value) || seen[value.ID] {
 				return nil, fmt.Errorf("identity group membership collection contains an invalid or repeated entry")
 			}
-			if members[value.Member.Type] == nil {
-				members[value.Member.Type] = make(map[string]bool)
+			memberID, memberType, _ := GroupMemberIdentity(value.Member)
+			if members[memberType] == nil {
+				members[memberType] = make(map[string]bool)
 			}
-			if members[value.Member.Type][value.Member.ID] {
+			if members[memberType][memberID] {
 				return nil, fmt.Errorf("identity group membership collection repeats a member")
 			}
-			seen[value.ID], members[value.Member.Type][value.Member.ID] = true, true
+			seen[value.ID], members[memberType][memberID] = true, true
 			result = append(result, value)
 		}
 		cursor, err := tracker.Next(next)
@@ -111,8 +140,10 @@ func GetIdentityGroupMembership(ctx context.Context, api IdentityGroupMembership
 		return nil, fmt.Errorf("missing identity group membership response")
 	}
 	value := response.KongGroupMembershipEntry
+	valueID, valueType, _ := GroupMemberIdentity(value.Member)
+	matchID, matchType, _ := GroupMemberIdentity(match.Member)
 	if !validIdentityGroupMembership(*value) || value.ID != entryID ||
-		value.Member.ID != match.Member.ID || value.Member.Type != match.Member.Type {
+		valueID != matchID || valueType != matchType {
 		return nil, fmt.Errorf("identity group membership changed during lookup")
 	}
 	return value, nil
