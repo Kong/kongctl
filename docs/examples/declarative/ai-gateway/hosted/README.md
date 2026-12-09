@@ -12,15 +12,34 @@ hosted Cloud Gateway configuration. Choose one runtime for your deployment.
 Set `OPENAI_API_KEY` in the environment. Set `control_plane_geo` to the geo
 of your AI Gateway control plane, independently of the data plane region.
 
-Review the plan, then apply the selected file:
+Review the plan, then apply the selected file. Use `dedicated.yaml` in these
+commands if you chose the dedicated runtime.
 
 ```sh
-kongctl plan --mode apply -f dedicated.yaml
-kongctl apply -f dedicated.yaml
+kongctl plan --mode apply -f serverless.yaml
+kongctl apply -f serverless.yaml
 ```
 
-Use the proxy hostname reported when provisioning completes. For the public
-examples, set `PROXY_URL` to the HTTPS URL for that hostname and send a request:
+After `apply` completes, get the AI Gateway using the same kongctl profile.
+
+```sh
+kongctl get aigws hosted-serverless -o json
+```
+
+Use the `protocol`, `host`, and `port` from `proxy_urls` to set `PROXY_URL`.
+If you have `jq`, this command exports the URL from the first entry.
+
+```sh
+PROXY_URL=$(
+  kongctl get aigws hosted-serverless -o json |
+    jq -er '.proxy_urls[0] | select(.host and .protocol and .port) |
+      "\(.protocol)://\(.host):\(.port)"'
+) && export PROXY_URL
+```
+
+For the dedicated example, use `hosted-dedicated` as the gateway name. If
+`proxy_urls` is empty, wait for the data plane to finish provisioning and run
+the `get` command again. Then send a request to the proxy.
 
 ```sh
 curl --fail-with-body "${PROXY_URL}/v1/chat/completions" \
