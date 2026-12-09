@@ -37,6 +37,7 @@ func TestKongctlPatchedBooleansPreserveExplicitValues(t *testing.T) {
 			"portal developers":        {UpdatePortal{AutoApproveDevelopers: value}, "auto_approve_developers"},
 			"portal applications":      {UpdatePortal{AutoApproveApplications: value}, "auto_approve_applications"},
 			"portal PII":               {UpdatePortal{NotificationsDeveloperPiiVisibilityEnabled: value}, "notifications_developer_pii_visibility_enabled"},
+			"key-auth import":          {PartialAppAuthStrategyConfigKeyAuth{AllowKeyImport: value}, "allow_key_import"},
 		} {
 			t.Run(name, func(t *testing.T) {
 				data, err := json.Marshal(test.request)

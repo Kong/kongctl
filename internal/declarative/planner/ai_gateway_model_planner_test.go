@@ -263,8 +263,7 @@ func TestAIGatewayModelPlannerIgnoresAPIDefaults(t *testing.T) {
 			"model": {
 				"name_header": true
 			},
-			"response_streaming": "allow",
-			"max_request_body_size": 8388608
+			"response_streaming": "allow"
 		},
 		"formats": [{"type": "openai"}],
 		"targets": [{
@@ -289,6 +288,54 @@ func TestAIGatewayModelPlannerIgnoresAPIDefaults(t *testing.T) {
 	require.Falsef(t, needsUpdate, "changed fields: %#v", changed)
 	require.Nil(t, fields)
 	require.Nil(t, changed)
+}
+
+// Unlike the agent and MCP server configs, the model's max_request_body_size
+// has no literal SDK default (SDK v0.90.0): the gateway falls back to a
+// value its providers publish, which is commonly but not always 8 MB.
+// Treating an explicit 8388608 as always equivalent to omission would mask
+// a real difference for a provider whose published limit differs.
+func TestAIGatewayModelPlannerFlagsExplicitMaxRequestBodySizeAgainstOmitted(t *testing.T) {
+	model := testAIGatewayModelResource(t)
+	var current kkComps.AIGatewayModel
+	require.NoError(t, json.Unmarshal([]byte(`{
+		"id": "model-id",
+		"type": "model",
+		"name": "support-gpt",
+		"display_name": "Support GPT",
+		"enabled": true,
+		"config": {
+			"route": {
+				"model": {"body_param": "model", "values": ["support-gpt"]}
+			},
+			"model": {
+				"name_header": true
+			},
+			"response_streaming": "allow",
+			"max_request_body_size": 8388608
+		},
+		"formats": [{"type": "openai"}],
+		"targets": [{
+			"name": "gpt-4o",
+			"provider": "support-openai",
+			"weight": 100,
+			"allow_auth_override": false,
+			"config": {"type": "openai"}
+		}],
+		"policies": [],
+		"capabilities": ["generate"],
+		"created_at": "2026-01-01T00:00:00Z",
+		"updated_at": "2026-01-01T00:00:00Z"
+	}`), &current))
+
+	needsUpdate, _, changed, err := (&Planner{}).shouldUpdateAIGatewayModel(
+		state.AIGatewayModel{AIGatewayModel: current},
+		model,
+	)
+
+	require.NoError(t, err)
+	require.Truef(t, needsUpdate, "expected a change for the omitted max_request_body_size")
+	require.Contains(t, changed, FieldConfig)
 }
 
 func TestNormalizeAIGatewayModelSelectorPrunesEmptyRoute(t *testing.T) {
@@ -355,8 +402,7 @@ func TestAIGatewayModelPlannerIgnoresTargetOrderAndAPIDefaults(t *testing.T) {
 				"slots": 10000,
 				"write_timeout": 60000
 			},
-			"response_streaming": "allow",
-			"max_request_body_size": 8388608
+			"response_streaming": "allow"
 		},
 		"formats": [{"type": "openai"}],
 		"targets": [
@@ -528,6 +574,11 @@ func testAIGatewayModel(id string, name string) kkComps.AIGatewayModel {
 			ManagedBy: map[string]string{
 				resources.ModelNamespaceKey: "default",
 				resources.ModelProtectedKey: "false",
+			},
+			Config: kkComps.AIGatewayModelModelConfigOutput{
+				Route: kkComps.CreateAIGatewayModelModelConfigRouteAIGatewayModelRouteConfig(
+					kkComps.AIGatewayModelRouteConfig{},
+				),
 			},
 		},
 	}

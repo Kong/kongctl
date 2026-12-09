@@ -222,28 +222,48 @@ func (c *IdentityAPIKeyClient) CreateWithReservedCapture(ctx context.Context,
 		defer func() { _ = output.Close() }()
 		outputPath = output.Path()
 	}
-	body := kkComps.CreateCreatePrincipalKeyBodyV1(kkComps.CreatePrincipalKeyBodyv1{
-		Name: options.Name, ExpiresAt: options.ExpiresAt, ManagedBy: maps.Clone(options.ManagedBy),
-	})
-	if options.Secret != nil {
-		body = kkComps.CreateCreatePrincipalKeyBodyImported(kkComps.CreatePrincipalKeyBodyImported{
-			Name: options.Name, Secret: *options.Secret, ExpiresAt: options.ExpiresAt, ManagedBy: maps.Clone(options.ManagedBy),
-		})
-	}
 	var issued *kkComps.KongPrincipalKeyWithSecret
 	var raw *http.Response
 	var err error
 	status := 0
 	ctx = httpclient.WithoutRetries(ctx)
 	if c.group != nil {
+		body := kkComps.CreateCreateGroupKeyBodyV1(kkComps.CreateGroupKeyBodyv1{
+			Name: options.Name, ExpiresAt: options.ExpiresAt, ManagedBy: maps.Clone(options.ManagedBy),
+		})
+		if options.Secret != nil {
+			body = kkComps.CreateCreateGroupKeyBodyImported(kkComps.CreateGroupKeyBodyImported{
+				Name: options.Name, Secret: *options.Secret, ExpiresAt: options.ExpiresAt, ManagedBy: maps.Clone(options.ManagedBy),
+			})
+		}
 		response, requestErr := c.group.CreateGroupKey(ctx, kkOps.CreateGroupKeyRequest{
-			DirectoryID: c.directoryID, GroupID: c.parentID, CreatePrincipalKeyBody: body,
+			DirectoryID: c.directoryID, GroupID: c.parentID, CreateGroupKeyBody: body,
 		}, kkOps.WithRetries(retry.Config{Strategy: httpclient.RetryStrategyNone}))
 		err = requestErr
+		if response != nil && response.KongGroupKeyWithSecret != nil {
+			issued = &kkComps.KongPrincipalKeyWithSecret{
+				ID:        response.KongGroupKeyWithSecret.ID,
+				Name:      response.KongGroupKeyWithSecret.Name,
+				CreatedAt: response.KongGroupKeyWithSecret.CreatedAt,
+				UpdatedAt: response.KongGroupKeyWithSecret.UpdatedAt,
+				ExpiresAt: response.KongGroupKeyWithSecret.ExpiresAt,
+				ManagedBy: response.KongGroupKeyWithSecret.ManagedBy,
+				Metadata:  response.KongGroupKeyWithSecret.Metadata,
+				Secret:    response.KongGroupKeyWithSecret.Secret,
+			}
+		}
 		if response != nil {
-			issued, raw, status = response.KongPrincipalKeyWithSecret, response.RawResponse, response.StatusCode
+			raw, status = response.RawResponse, response.StatusCode
 		}
 	} else {
+		body := kkComps.CreateCreatePrincipalKeyBodyV1(kkComps.CreatePrincipalKeyBodyv1{
+			Name: options.Name, ExpiresAt: options.ExpiresAt, ManagedBy: maps.Clone(options.ManagedBy),
+		})
+		if options.Secret != nil {
+			body = kkComps.CreateCreatePrincipalKeyBodyImported(kkComps.CreatePrincipalKeyBodyImported{
+				Name: options.Name, Secret: *options.Secret, ExpiresAt: options.ExpiresAt, ManagedBy: maps.Clone(options.ManagedBy),
+			})
+		}
 		response, requestErr := c.principal.CreatePrincipalKey(ctx, kkOps.CreatePrincipalKeyRequest{
 			DirectoryID: c.directoryID, PrincipalID: c.parentID, CreatePrincipalKeyBody: body,
 		}, kkOps.WithRetries(retry.Config{Strategy: httpclient.RetryStrategyNone}))
@@ -319,22 +339,26 @@ func (c *IdentityAPIKeyClient) Update(ctx context.Context, id string, options Id
 	if !supplied {
 		expiration = current.ExpiresAt
 	}
-	body := kkComps.UpdatePrincipalKeyBody{ExpiresAt: optionalnullable.From(expiration), ManagedBy: options.ManagedBy}
-	if nameSupplied {
-		body.Name = optionalnullable.From(options.Name)
-	}
 	var raw *http.Response
 	status := 0
 	ctx = httpclient.WithoutRetries(ctx)
 	if c.group != nil {
+		body := kkComps.UpdateGroupKeyBody{ExpiresAt: optionalnullable.From(expiration), ManagedBy: options.ManagedBy}
+		if nameSupplied {
+			body.Name = optionalnullable.From(options.Name)
+		}
 		response, requestErr := c.group.UpdateGroupKey(ctx, kkOps.UpdateGroupKeyRequest{
-			DirectoryID: c.directoryID, GroupID: c.parentID, APIKeyID: id, UpdatePrincipalKeyBody: body,
+			DirectoryID: c.directoryID, GroupID: c.parentID, APIKeyID: id, UpdateGroupKeyBody: body,
 		}, kkOps.WithRetries(retry.Config{Strategy: httpclient.RetryStrategyNone}))
 		err = requestErr
 		if response != nil {
 			raw, status = response.RawResponse, response.StatusCode
 		}
 	} else {
+		body := kkComps.UpdatePrincipalKeyBody{ExpiresAt: optionalnullable.From(expiration), ManagedBy: options.ManagedBy}
+		if nameSupplied {
+			body.Name = optionalnullable.From(options.Name)
+		}
 		response, requestErr := c.principal.UpdatePrincipalKey(ctx, kkOps.UpdatePrincipalKeyRequest{
 			DirectoryID: c.directoryID, PrincipalID: c.parentID, APIKeyID: id, UpdatePrincipalKeyBody: body,
 		}, kkOps.WithRetries(retry.Config{Strategy: httpclient.RetryStrategyNone}))

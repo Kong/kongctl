@@ -13,7 +13,8 @@
     "update-dcr-config-http-defaults.yaml",
     "update-portal-audit-log-webhook-patch-defaults.yaml",
     "update-portal-identity-provider-defaults.yaml",
-    "update-portal-patch-defaults.yaml"
+    "update-portal-patch-defaults.yaml",
+    "update-app-auth-strategy-key-auth-import-defaults.yaml"
   ],
   "post_generation": [
     {
@@ -80,12 +81,6 @@
       "file": "models/components/updateclient.go",
       "before": "AllowScopes []string `json:\"allow_scopes,omitempty\"`",
       "after": "AllowScopes []string `json:\"allow_scopes,omitzero\"`",
-      "optional_file": true
-    },
-    {
-      "file": "models/components/updateclient.go",
-      "before": "TokenEndpointAuthMethod *TokenEndpointAuthMethod `default:\"client_secret_post\" json:\"token_endpoint_auth_method\"`",
-      "after": "TokenEndpointAuthMethod *TokenEndpointAuthMethod `json:\"token_endpoint_auth_method,omitempty\"`",
       "optional_file": true
     },
     {
@@ -257,6 +252,42 @@
       "optional_file": true
     },
     {
+      "file": "models/components/creategroupkeybodyv1.go",
+      "before": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"time\"\n)",
+      "after": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\t\"time\"\n)",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/creategroupkeybodyv1.go",
+      "before": "\tExpiresAt *time.Time `json:\"expires_at,omitempty\"`",
+      "after": "\tExpiresAt optionalnullable.OptionalNullable[time.Time] `json:\"expires_at,omitempty\"`",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/creategroupkeybodyv1.go",
+      "before": "func (c *CreateGroupKeyBodyv1) GetExpiresAt() *time.Time {",
+      "after": "func (c *CreateGroupKeyBodyv1) GetExpiresAt() optionalnullable.OptionalNullable[time.Time] {",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/creategroupkeybodyimported.go",
+      "before": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"time\"\n)",
+      "after": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\t\"time\"\n)",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/creategroupkeybodyimported.go",
+      "before": "\tExpiresAt *time.Time `json:\"expires_at,omitempty\"`",
+      "after": "\tExpiresAt optionalnullable.OptionalNullable[time.Time] `json:\"expires_at,omitempty\"`",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/creategroupkeybodyimported.go",
+      "before": "func (c *CreateGroupKeyBodyImported) GetExpiresAt() *time.Time {",
+      "after": "func (c *CreateGroupKeyBodyImported) GetExpiresAt() optionalnullable.OptionalNullable[time.Time] {",
+      "optional_file": true
+    },
+    {
       "file": "models/components/updateprincipalkeybody.go",
       "before": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"time\"\n)",
       "after": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\t\"time\"\n)",
@@ -311,12 +342,6 @@
       "optional_file": true
     },
     {
-      "file": "models/components/createprincipalkeybodyimported.go",
-      "before": "Secret string  `json:\"secret\"`",
-      "after": "Secret string  `json:\"secret\"`\n\t// Management metadata accepted by the Identity API for imported keys.\n\tManagedBy map[string]string `json:\"managed_by,omitempty\"`",
-      "optional_file": true
-    },
-    {
       "file": "models/components/updateprincipalkeybody.go",
       "before": "Name *string `json:\"name,omitempty\"`",
       "after": "Name optionalnullable.OptionalNullable[string] `json:\"name,omitempty\"`",
@@ -326,6 +351,36 @@
       "file": "models/components/updateprincipalkeybody.go",
       "before": "func (u *UpdatePrincipalKeyBody) GetName() *string {",
       "after": "func (u *UpdatePrincipalKeyBody) GetName() optionalnullable.OptionalNullable[string] {",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/updategroupkeybody.go",
+      "before": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"time\"\n)",
+      "after": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\t\"time\"\n)",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/updategroupkeybody.go",
+      "before": "\tExpiresAt *time.Time `json:\"expires_at,omitempty\"`",
+      "after": "\tExpiresAt optionalnullable.OptionalNullable[time.Time] `json:\"expires_at,omitempty\"`",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/updategroupkeybody.go",
+      "before": "func (u *UpdateGroupKeyBody) GetExpiresAt() *time.Time {",
+      "after": "func (u *UpdateGroupKeyBody) GetExpiresAt() optionalnullable.OptionalNullable[time.Time] {",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/updategroupkeybody.go",
+      "before": "Name *string `json:\"name,omitempty\"`",
+      "after": "Name optionalnullable.OptionalNullable[string] `json:\"name,omitempty\"`",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/updategroupkeybody.go",
+      "before": "func (u *UpdateGroupKeyBody) GetName() *string {",
+      "after": "func (u *UpdateGroupKeyBody) GetName() optionalnullable.OptionalNullable[string] {",
       "optional_file": true
     },
     {
@@ -367,6 +422,21 @@
       "file": "docs/models/components/aigatewayauthstrategyopenidconnectresponseconfig.md",
       "before": "| `UpstreamAccessTokenHeader`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `*string`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |",
       "after": "| `UpstreamAccessTokenHeader`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `optionalnullable.OptionalNullable[string]` |"
+    },
+    {
+      "file": "models/components/konggroupmember.go",
+      "before": "\ttype discriminator struct {\n\t\tEntityType string `json:\"entity_type\"`\n\t}\n\n\tdis := new(discriminator)\n\tif err := json.Unmarshal(data, &dis); err != nil {\n\t\treturn fmt.Errorf(\"could not unmarshal discriminator: %w\", err)\n\t}\n\n\tswitch dis.EntityType {",
+      "after": "\ttype discriminator struct {\n\t\tEntityType string `json:\"entity_type\"`\n\t\t// Deprecated: legacy responses only send `type`.\n\t\tType string `json:\"type\"`\n\t}\n\n\tdis := new(discriminator)\n\tif err := json.Unmarshal(data, &dis); err != nil {\n\t\treturn fmt.Errorf(\"could not unmarshal discriminator: %w\", err)\n\t}\n\n\tselector := dis.EntityType\n\tif selector == \"\" {\n\t\tselector = dis.Type\n\t}\n\n\tswitch selector {"
+    },
+    {
+      "file": "models/components/kongprincipalentitygroupmember.go",
+      "before": "\tif err := utils.UnmarshalJSON(data, &k, \"\", false, []string{\"id\", \"type\", \"entity_type\", \"kind\"}); err != nil {",
+      "after": "\t// entity_type and kind are absent on legacy group-membership responses.\n\tif err := utils.UnmarshalJSON(data, &k, \"\", false, []string{\"id\"}); err != nil {"
+    },
+    {
+      "file": "models/components/konggroupentitygroupmember.go",
+      "before": "\tif err := utils.UnmarshalJSON(data, &k, \"\", false, []string{\"id\", \"type\", \"entity_type\", \"kind\"}); err != nil {",
+      "after": "\t// entity_type and kind are absent on legacy group-membership responses.\n\tif err := utils.UnmarshalJSON(data, &k, \"\", false, []string{\"id\"}); err != nil {"
     }
   ],
   "tests": {
@@ -387,7 +457,8 @@
     "tests/ai_gateway_oidc_config_presence_test.go.txt": "kongctl_ai_gateway_oidc_config_presence_test.go",
     "tests/ai_gateway_oidc_config_typed_test.go.txt": "kongctl_ai_gateway_oidc_config_typed_test.go",
     "tests/ai_gateway_oidc_config_baseline.json": "kongctl_oidc_config_baseline.json",
-    "tests/identity_regional_routing_test.go.txt": "identity_regional_routing_kongctl_test.go"
+    "tests/identity_regional_routing_test.go.txt": "identity_regional_routing_kongctl_test.go",
+    "tests/identity_group_member_legacy_decode_test.go.txt": "models/components/identity_group_member_legacy_decode_test.go"
   },
   "post_generation_doc_sections": [
     {
@@ -426,8 +497,8 @@
     {
       "file": "docs/sdks/principalgroup/README.md",
       "section": "UpdateGroupKey",
-      "before": "UpdatePrincipalKeyBody: components.UpdatePrincipalKeyBody{\n            ExpiresAt: types.MustNewTimeFromString(\"2022-11-04T20:10:06.927Z\"),",
-      "after": "UpdatePrincipalKeyBody: components.UpdatePrincipalKeyBody{\n            ExpiresAt: optionalnullable.From(types.MustNewTimeFromString(\"2022-11-04T20:10:06.927Z\")),",
+      "before": "UpdateGroupKeyBody: components.UpdateGroupKeyBody{\n            ExpiresAt: types.MustNewTimeFromString(\"2022-11-04T20:10:06.927Z\"),",
+      "after": "UpdateGroupKeyBody: components.UpdateGroupKeyBody{\n            ExpiresAt: optionalnullable.From(types.MustNewTimeFromString(\"2022-11-04T20:10:06.927Z\")),",
       "imports": [
         "github.com/Kong/sdk-konnect-go/types",
         "github.com/Kong/sdk-konnect-go/optionalnullable"

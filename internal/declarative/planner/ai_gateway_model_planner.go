@@ -204,6 +204,8 @@ func (p *Planner) shouldUpdateAIGatewayModel(
 		currentPayload, desiredPayload, normalizeAIGatewayPayloadsForComparison,
 		func(key string) bool { return key == "password" },
 	)
+	restoreAIGatewayModelMaxRequestBodySize(currentPayload, currentCompare)
+	restoreAIGatewayModelMaxRequestBodySize(desiredPayload, desiredCompare)
 	normalizeAIGateway23References(desiredCompare, p.resources, desired.AIGateway)
 	normalizeAIGatewayModelVectorDBForComparison(currentCompare, desiredCompare)
 	currentCompare, desiredCompare = normalizeAIGatewayModelSelectorForComparison(currentCompare, desiredCompare)
@@ -251,6 +253,31 @@ func normalizeAIGatewayModelSelectorForComparison(
 	delete(currentRoute, FieldModel)
 	pruneEmptyContainersMissingFromPeer(currentPayload, desiredPayload)
 	return currentPayload, desiredPayload
+}
+
+// restoreAIGatewayModelMaxRequestBodySize undoes the shared comparison
+// pruner's 8388608 default for this one key. Unlike the agent and MCP
+// server configs, the model's max_request_body_size has no literal SDK
+// default: the gateway falls back to a value its providers publish, which
+// is commonly but not always 8 MB. Treating an explicit 8388608 as always
+// prunable here could mask a real difference for a provider whose
+// published limit happens to differ.
+func restoreAIGatewayModelMaxRequestBodySize(original, compare map[string]any) {
+	originalConfig, ok := original[FieldConfig].(map[string]any)
+	if !ok {
+		return
+	}
+	value, present := originalConfig["max_request_body_size"]
+	if !present {
+		return
+	}
+	compareConfig, ok := compare[FieldConfig].(map[string]any)
+	if !ok {
+		return
+	}
+	if _, exists := compareConfig["max_request_body_size"]; !exists {
+		compareConfig["max_request_body_size"] = value
+	}
 }
 
 func aiGatewayProviderCreateDependencies(plan *Plan, _ string, gatewayRef string) map[string]string {

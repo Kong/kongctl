@@ -21,12 +21,17 @@ The same rule preserves explicit empty claim `include_in_scopes` arrays in
 PATCH requests. Both patches are optional on SDKs without those APIs.
 
 OAuth client PATCH has the same nil-versus-empty requirement for grant types,
-response types, redirect URIs and allowed scopes. A targeted request patch
-also removes the automatic endpoint-authentication-method default. An omitted
-method must stay omitted in the serialized request; explicit methods remain
-supported. Writers explicitly preserve the fresh current method; this remains valid
-against the corrected development API. Actual SDK wire tests cover empty, omitted and
-populated fields. These patches skip SDKs without auth-server clients.
+response types, redirect URIs and allowed scopes. Actual SDK wire tests cover
+empty, omitted and populated fields. These patches skip SDKs without
+auth-server clients.
+
+SDK v0.90.0 gave `UpdateClient.token_endpoint_auth_method` its own
+`UpdateTokenEndpointAuthMethod` schema, without the `client_secret_post`
+default the shared `TokenEndpointAuthMethod` schema still carries elsewhere.
+Upstream now omits the field natively instead of injecting a default, so the
+request patch that used to strip that default was dropped as obsolete.
+Writers still explicitly preserve the fresh current method; this remains
+valid against the corrected API.
 
 Directory, principal, principal-group, principal-identity, principal API-key,
 basic-auth, password, group, group key, group membership, Trusted IdP,
@@ -158,6 +163,24 @@ backs it. If a future upstream regression reintroduces hardcoded identity
 servers, this test fails and a targeted overlay removing `servers` for the
 affected tags (as previously prototyped) should be reinstated.
 
+Key-auth PATCH (`PartialAppAuthStrategyConfigKeyAuth`, introduced in SDK
+v0.90.0) preserves omitted `allow_key_import`. Updating only `key_names` or
+`ttl` must not reset an existing strategy's import setting to `false`.
+Explicit `true` and `false` remain supported. The overlay only changes the
+partial-update schema; the create schema keeps its `false` default.
+
+`konggroupmember.go`'s generated discriminator (SDK v0.90.0) requires the new
+`entity_type` field and rejects legacy group-membership responses that only
+send the deprecated `type`. A targeted replacement falls back to `type` when
+`entity_type` is absent, so both response shapes keep decoding. The selected
+variant's own generated `UnmarshalJSON`
+(`kongprincipalentitygroupmember.go`/`konggroupentitygroupmember.go`) also
+hardcodes `entity_type` and `kind` as required fields; a second targeted
+replacement drops both from that list, keeping only `id` required, since
+legacy responses have neither. Remove these replacements once upstream
+guarantees `entity_type`/`kind` are always present, or once this repo no
+longer needs to read data from before their rollout.
+
 ## Prepare and generate a patched SDK
 
 Use a separate, clean SDK checkout based on the release being upgraded. Install
@@ -216,7 +239,16 @@ profile and scope cleanup to the scenario's resources.
 
 Development Identity APIs accept `managed_by` when importing principal/group
 keys, and support explicit null for key names on PATCH. Targeted model patches
-add the imported-key map and use `optionalnullable.OptionalNullable[string]`
-for update names. Wire tests verify imported metadata, null-key removal, and
-omitted/null/scalar names. The client retains its existing ownership convention;
-API mutability alone does not authorize adoption or ownership transfer.
+use `optionalnullable.OptionalNullable[string]` for update names on both the
+principal and (since SDK v0.90.0, which split group key updates into their own
+`UpdateGroupKeyBody` schema) group key update bodies. Wire tests verify
+imported metadata, null-key removal, and omitted/null/scalar names. The client
+retains its existing ownership convention; API mutability alone does not
+authorize adoption or ownership transfer.
+
+SDK v0.90.0 added a `managed_by` ownership field natively across most
+Create/Update identity, portal, and cloud-gateway request and response
+bodies (an additive, zero-value-omits field kongctl does not yet set). The
+imported-key `managed_by` request patch this previously required on
+`CreatePrincipalKeyBodyImported` was dropped as obsolete now that upstream
+generates the identical field itself.

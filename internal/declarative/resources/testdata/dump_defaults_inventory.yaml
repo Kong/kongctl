@@ -1,4 +1,4 @@
-sdk_version: v0.89.1-0.20261119142615-3a5f81f45f5d
+sdk_version: v0.90.1-0.20261209045420-97a369b70476
 schema_version: 1
 resources:
   - resource_type: ai_cost_budget
@@ -498,10 +498,6 @@ resources:
       - path: models.config.logging.payloads
         type: boolean
         value: false
-        source: sdk
-      - path: models.config.max_request_body_size
-        type: integer
-        value: 8388608
         source: sdk
       - path: models.config.model.name_header
         type: boolean
@@ -1151,10 +1147,6 @@ resources:
         type: boolean
         value: false
         source: sdk
-      - path: config.max_request_body_size
-        type: integer
-        value: 8388608
-        source: sdk
       - path: config.model.name_header
         type: boolean
         value: true
@@ -1431,6 +1423,10 @@ resources:
     exclusions: []
   - resource_type: application_auth_strategy
     defaults:
+      - path: configs.key-auth.allow_key_import
+        type: boolean
+        value: false
+        source: sdk
       - path: principals.enabled
         type: boolean
         value: false

@@ -266,7 +266,8 @@ func identityDirectoryCollector() declarativeCollector {
 							return err
 						}
 						for _, entry := range entries {
-							if entry.Member.Type != kkComps.KongGroupMembershipTypePrincipal {
+							entryID, entryType, _ := helpers.GroupMemberIdentity(entry.Member)
+							if entryType != kkComps.KongGroupMembershipTypePrincipal {
 								return fmt.Errorf(
 									"group %s has unsupported nested/imported membership; cannot export a managed membership collection (Q32)",
 									current.ID,
@@ -276,14 +277,14 @@ func identityDirectoryCollector() declarativeCollector {
 								return fmt.Errorf("membership ref %q is ambiguous in the dump", entry.ID)
 							}
 							seen[entry.ID] = true
-							memberID := entry.Member.ID
+							memberID := entryID
 							if principalRef, found := principalRefs[memberID]; found {
 								memberID = tags.RefPlaceholderPrefix + principalRef + "#id"
 							}
 							group.Memberships = append(group.Memberships, resources.IdentityGroupMembershipResource{
 								Ref: entry.ID,
 								Member: resources.IdentityGroupMemberResource{
-									Type: string(entry.Member.Type), ID: memberID,
+									Type: string(entryType), ID: memberID,
 								},
 							})
 						}
