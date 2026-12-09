@@ -1,0 +1,21 @@
+{
+  "String": {
+    "type": "string",
+    "minLength": 2
+  },
+  "Widget": {
+    "type": "object",
+    "required": [
+      "id",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "$ref": "#/String"
+      }
+    }
+  }
+}

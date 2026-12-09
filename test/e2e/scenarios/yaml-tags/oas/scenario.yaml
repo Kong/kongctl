@@ -1,0 +1,243 @@
+baseInputsPath: testdata
+env:
+  KONGCTL_LOG_LEVEL: info
+defaults:
+  retry:
+    attempts: 1
+steps:
+- name: clean-own-gateway
+  commands:
+  - name: delete
+    run:
+    - delete
+    - -f
+    - '{{ .workdir }}/kongctl.yaml'
+    - --auto-approve
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          failed: 0
+- name: plan-and-apply
+  commands:
+  - name: plan-create
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/create-plan.json'
+    run:
+    - plan
+    - -f
+    - '{{ .workdir }}/kongctl.yaml'
+    - --mode
+    - apply
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 2
+          by_action.CREATE: 2
+    - select: changes[?resource_type=='ai_gateway'] | [0]
+      expect:
+        fields:
+          fields.description: Reuse OpenAPI definitions in declarative configuration.
+    - select: changes[?resource_type=='ai_gateway_mcp_server' && resource_ref=='widget-tools'] | [0]
+      expect:
+        fields:
+          fields.tools[0].name: create-widget
+          fields.tools[0].description: Create a widget
+          fields.tools[0].parameters[0].name: X-Trace-Id
+          fields.tools[0].parameters[0].in: header
+          fields.tools[0].parameters[0].schema.type: string
+          fields.tools[0].parameters[0].schema.minLength: 1
+          fields.tools[0].request_body.required: true
+          fields.tools[0].request_body.content."application/json".schema.type: object
+          fields.tools[0].request_body.content."application/json".schema.required:
+          - id
+          - name
+          fields.tools[0].request_body.content."application/json".schema.properties.name.type: string
+          fields.tools[0].request_body.content."application/json".schema.properties.name.minLength: 1
+          fields.tools[0].responses."200".content."application/json".schema.properties.name.type: string
+          fields.tools[0].responses."200".content."application/json".schema.properties.name.minLength: 1
+  - name: apply-saved-plan
+    replanOnRetry:
+    - '{{ .workdir }}/kongctl.yaml'
+    run:
+    - apply
+    - --plan
+    - '{{ .workdir }}/create-plan.json'
+    - --auto-approve
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 2
+          failed: 0
+          status: success
+  - name: read-expanded-tool
+    run:
+    - get
+    - ai-gateway
+    - mcp-servers
+    - --gateway-name
+    - OpenAPI Extraction E2E
+    assertions:
+    - select: '[?name==''widget-tools''] | [0]'
+      expect:
+        fields:
+          tools[0].name: create-widget
+          tools[0].description: Create a widget
+          tools[0].parameters[0].name: X-Trace-Id
+          tools[0].parameters[0].in: header
+          tools[0].parameters[0].schema.type: string
+          tools[0].parameters[0].schema.minLength: 1
+          tools[0].request_body.required: true
+          tools[0].request_body.content."application/json".schema.type: object
+          tools[0].request_body.content."application/json".schema.required:
+          - id
+          - name
+          tools[0].request_body.content."application/json".schema.properties.name.type: string
+          tools[0].request_body.content."application/json".schema.properties.name.minLength: 1
+          tools[0].responses."200".content."application/json".schema.properties.name.type: string
+          tools[0].responses."200".content."application/json".schema.properties.name.minLength: 1
+    - select: '[?name==''widget-tools''] | [0].tools'
+      expect:
+        fields:
+          contains(to_string(@), '$ref'): false
+  - name: plan-converged
+    outputFormat: disable
+    run:
+    - plan
+    - -f
+    - '{{ .workdir }}/kongctl.yaml'
+    - --mode
+    - apply
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 0
+- name: update-referenced-schema
+  inputOverlayDirs:
+  - overlays/update
+  commands:
+  - name: plan-update
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/update-plan.json'
+    run:
+    - plan
+    - -f
+    - '{{ .workdir }}/kongctl.yaml'
+    - --mode
+    - apply
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 1
+          by_action.UPDATE: 1
+  - name: apply-saved-update
+    replanOnRetry:
+    - '{{ .workdir }}/kongctl.yaml'
+    run:
+    - apply
+    - --plan
+    - '{{ .workdir }}/update-plan.json'
+    - --auto-approve
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 1
+          failed: 0
+          status: success
+  - name: read-updated-tool
+    run:
+    - get
+    - ai-gateway
+    - mcp-servers
+    - --gateway-name
+    - OpenAPI Extraction E2E
+    assertions:
+    - select: '[?name==''widget-tools''] | [0]'
+      expect:
+        fields:
+          tools[0].name: create-widget
+          tools[0].description: Create a widget
+          tools[0].parameters[0].name: X-Trace-Id
+          tools[0].parameters[0].in: header
+          tools[0].parameters[0].schema.type: string
+          tools[0].parameters[0].schema.minLength: 2
+          tools[0].request_body.required: true
+          tools[0].request_body.content."application/json".schema.type: object
+          tools[0].request_body.content."application/json".schema.required:
+          - id
+          - name
+          tools[0].request_body.content."application/json".schema.properties.name.type: string
+          tools[0].request_body.content."application/json".schema.properties.name.minLength: 2
+          tools[0].responses."200".content."application/json".schema.properties.name.type: string
+          tools[0].responses."200".content."application/json".schema.properties.name.minLength: 2
+    - select: '[?name==''widget-tools''] | [0].tools'
+      expect:
+        fields:
+          contains(to_string(@), '$ref'): false
+  - name: plan-converged
+    outputFormat: disable
+    run:
+    - plan
+    - -f
+    - '{{ .workdir }}/kongctl.yaml'
+    - --mode
+    - apply
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 0
+- name: reject-missing-reference
+  inputOverlayDirs:
+  - overlays/missing
+  commands:
+  - name: plan-missing
+    outputFormat: disable
+    run:
+    - plan
+    - -f
+    - '{{ .workdir }}/kongctl.yaml'
+    expectFailure:
+      exitCode: 1
+      contains: 'JSON Pointer "/Missing": path not found'
+- name: reject-circular-reference
+  inputOverlayDirs:
+  - overlays/cycle
+  commands:
+  - name: plan-cycle
+    outputFormat: disable
+    run:
+    - plan
+    - -f
+    - '{{ .workdir }}/kongctl.yaml'
+    expectFailure:
+      exitCode: 1
+      contains: circular OpenAPI $ref
+- name: cleanup
+  commands:
+  - name: delete-own-gateway
+    run:
+    - delete
+    - -f
+    - '{{ .workdir }}/kongctl.yaml'
+    - --auto-approve
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          failed: 0
+          status: success
+  - name: verify-deleted
+    run:
+    - get
+    - ai-gateways
+    assertions:
+    - select: '[?name==''oas-extraction-e2e''] | length(@)'
+      expect:
+        fields:
+          '@': 0

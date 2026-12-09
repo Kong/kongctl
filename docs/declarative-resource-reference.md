@@ -67,7 +67,8 @@ inheritance, discovery, merge, tag, and sync-scope behavior.
 Use tags in field values to load content or select related resources. Read
 only the relevant language reference when authoring a field:
 
-- [File values](declarative/files.md): `!file`, extraction, and path boundaries.
+- [File values](declarative/files.md): `!file`, `!oas`, extraction,
+  and path boundaries.
 - [Environment values](declarative/environment-values.md): deferred strings,
   stored typed values, and saved-plan behavior.
 - [Write-only secrets](declarative/secrets.md): `!secret`, deferred sources,

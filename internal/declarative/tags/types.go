@@ -11,6 +11,8 @@ const (
 	TagExternal = "!external"
 	// TagFile identifies file-backed values.
 	TagFile = "!file"
+	// TagOAS identifies extracted OpenAPI content with expanded references.
+	TagOAS = "!oas"
 	// TagCSV identifies a principal collection loaded from a bounded local CSV.
 	TagCSV = "!csv"
 	// TagLookup identifies the alias for planner-time external lookups.

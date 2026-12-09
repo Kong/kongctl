@@ -166,7 +166,8 @@ Reuse configuration and understand inheritance and merge rules.
 
 ### [File values and path boundaries](declarative/files.md)
 
-Load file content, extract values, and choose path boundaries.
+Load file content, extract OpenAPI sections with `!oas`, and choose path
+boundaries.
 
 <a id="loading-values-from-environment-variables"></a>
 <a id="env-behavior"></a>
