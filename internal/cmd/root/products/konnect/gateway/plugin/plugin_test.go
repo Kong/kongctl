@@ -191,6 +191,22 @@ func TestPluginScope(t *testing.T) {
 	require.Equal(t, "service=svc-id, route=route-id, consumer=consumer-id, consumer_group=group-id", pluginScope(p))
 }
 
+func TestPluginScopeNormalizesNestedIDsLikeDetails(t *testing.T) {
+	p := &kkComps.Plugin{
+		Service:       &kkComps.PluginService{ID: new(" \t ")},
+		Route:         &kkComps.PluginRoute{ID: new("\n")},
+		Consumer:      &kkComps.PluginConsumer{ID: new("")},
+		ConsumerGroup: &kkComps.PluginConsumerGroup{},
+	}
+	require.Equal(t, "global", pluginScope(p))
+	for _, field := range []string{"service_id", "route_id", "consumer_id", "consumer_group_id"} {
+		require.Contains(t, pluginDetailView(p), field+": n/a\n")
+	}
+	p.Service.ID = new(" svc-id ")
+	require.Equal(t, "service=svc-id", pluginScope(p))
+	require.Contains(t, pluginDetailView(p), "service_id: svc-id\n")
+}
+
 func TestListPluginsFullIDs(t *testing.T) {
 	const id = "6f91e1fb-f846-4127-9571-e8d5d6026fa5"
 	command, out := newPluginTestCommand(t, func(w http.ResponseWriter, _ *http.Request) {

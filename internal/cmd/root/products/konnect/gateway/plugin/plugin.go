@@ -122,23 +122,32 @@ func runListPlugins(helper cmd.Helper) error {
 		}
 		rows = append(rows, table.Row{nestedID(p), p.Name, enabled, pluginScope(p)})
 	}
+	detailFn := func(index int) string {
+		if index < 0 || index >= len(plugins) {
+			return ""
+		}
+		return pluginDetailView(&plugins[index])
+	}
 	return tableview.RenderForFormat(helper, false, outType, printer, helper.GetStreams(),
-		plugins, plugins, "", tableview.WithExactCustomTable([]string{"ID", "NAME", "ENABLED", "SCOPE"}, rows))
+		plugins, plugins, "",
+		tableview.WithExactCustomTable([]string{"ID", "NAME", "ENABLED", "SCOPE"}, rows),
+		tableview.WithDetailRenderer(detailFn),
+		tableview.WithRootLabel(helper.GetCmd().Name()))
 }
 
 func pluginScope(p *kkComps.Plugin) string {
 	var scopes []string
 	for _, scope := range []struct {
 		name string
-		id   *string
+		id   string
 	}{
-		{"service", p.GetService().GetID()},
-		{"route", p.GetRoute().GetID()},
-		{"consumer", p.GetConsumer().GetID()},
-		{"consumer_group", p.GetConsumerGroup().GetID()},
+		{"service", nestedID(p.GetService())},
+		{"route", nestedID(p.GetRoute())},
+		{"consumer", nestedID(p.GetConsumer())},
+		{"consumer_group", nestedID(p.GetConsumerGroup())},
 	} {
-		if scope.id != nil && *scope.id != "" {
-			scopes = append(scopes, scope.name+"="+*scope.id)
+		if scope.id != "n/a" {
+			scopes = append(scopes, scope.name+"="+scope.id)
 		}
 	}
 	if len(scopes) == 0 {
