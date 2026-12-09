@@ -139,6 +139,11 @@ ai_gateway_mcp_servers:
           extract: paths./widgets.get.responses
 ```
 
+A runnable [OpenAPI extraction example][oas-example] includes shared YAML and
+JSON components and commands for planning, applying, and updating them.
+
+[oas-example]: ../examples/declarative/oas/README.md
+
 Both forms require a path and extraction selector. `!oas` supports OpenAPI
 3.0.x and 3.1.x entry documents in YAML or JSON. It parses the source but does
 not perform full-document OpenAPI validation. Only selected content and

@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info:
+  title: Widgets API
+  version: 1.0.0
+  description: Reuse OpenAPI definitions in declarative configuration.
+paths:
+  /widgets:
+    post:
+      summary: Create a widget
+      parameters:
+        - $ref: ./components/parameters.yaml#/TraceId
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Widget'
+      responses:
+        '200':
+          description: Created widget
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Widget'
+components:
+  schemas:
+    Widget:
+      $ref: ./components/schemas.json#/Widget
