@@ -162,3 +162,49 @@ cloud_gateways:
 		})
 	}
 }
+
+func TestCloudGatewayDeleteAfterParentIsGone(t *testing.T) {
+	const manifest = `ai_gateways:
+  - ref: parent
+    name: old-parent
+    deployment_type: managed
+cloud_gateways:
+  - ref: runtime
+    control_plane_id: !ref parent#id
+    control_plane_geo: us
+    kind: dedicated.v0
+    type: ai
+    api_access: public
+    dataplane_groups: []
+`
+	path := filepath.Join(t.TempDir(), "manifest.yaml")
+	require.NoError(t, os.WriteFile(path, []byte(manifest), 0o600))
+	metadata := resources.BuildChildManagedBy("default", false, "")
+	metadata[resources.ManagedByRefKey] = "runtime"
+	cloud := &cloudGatewayPlanAPI{configurations: []components.ConfigurationManifest{
+		{ControlPlaneID: "unrelated"},
+		{
+			ID: "orphan", ControlPlaneID: "missing-parent", ControlPlaneGeo: "us",
+			Kind: new(components.ConfigurationKindDedicatedV0), Type: new(components.ConfigurationTypeAi),
+			ManagedBy: metadata,
+			DataplaneGroups: []components.ConfigurationDataPlaneGroup{
+				{State: components.ConfigurationDataPlaneGroupStateReady},
+			},
+		},
+	}}
+	client := state.NewClient(state.ClientConfig{AIGatewayAPI: &testAIGatewayAPI{}, CloudGatewaysAPI: cloud})
+	generate := func() *Plan {
+		rs, err := loader.New().LoadFile(path)
+		require.NoError(t, err)
+		plan, err := NewPlanner(client, slog.Default()).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeDelete})
+		require.NoError(t, err)
+		return plan
+	}
+	plan := generate()
+	require.Len(t, plan.Changes, 1)
+	require.Equal(t, ActionDelete, plan.Changes[0].Action)
+	require.Equal(t, "orphan", plan.Changes[0].ResourceID)
+	require.Equal(t, "public", plan.Changes[0].Fields[FieldCloudGatewayAPIAccess])
+	cloud.configurations = cloud.configurations[:1]
+	require.Empty(t, generate().Changes)
+}

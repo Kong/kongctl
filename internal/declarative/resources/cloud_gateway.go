@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/Kong/sdk-konnect-go/models/components"
+
 	"github.com/kong/kongctl/internal/declarative/tags"
 	"github.com/kong/kongctl/internal/maturity"
 )
@@ -13,6 +15,7 @@ const (
 	ResourceTypeCloudGatewayNetwork  ResourceType = "cloud_gateway_network"
 	SchemaFieldCloudGatewayNetworkID              = "cloud_gateway_network_id"
 	SchemaFieldDataplaneGroups                    = "dataplane_groups"
+	SchemaFieldControlPlaneID                     = "control_plane_id"
 )
 
 type CloudGatewayNetwork struct {
@@ -78,7 +81,7 @@ func (r CloudGatewayResource) Validate() error {
 	if err := ValidateRef(r.Ref); err != nil {
 		return err
 	}
-	if r.ControlPlaneID == "" || r.Groups == nil || r.Type != "ai" {
+	if r.ControlPlaneID == "" || r.Groups == nil || r.Type != string(components.ConfigurationTypeAi) {
 		return fmt.Errorf("control_plane_id, type: ai, and dataplane_groups are required")
 	}
 	if !slices.Contains([]string{"us", "eu", "au", "me", "in", "sg", "uk"}, r.ControlPlaneGeo) {
@@ -119,7 +122,13 @@ func init() {
 				"kind",
 				ExplainFieldHint{Enum: []any{"dedicated.v0", "serverless.v1"}, Literal: "serverless.v1"},
 			),
-			WithExplainFieldHint("type", ExplainFieldHint{Enum: []any{"ai"}, Literal: "ai"}),
+			WithExplainFieldHint(
+				"type",
+				ExplainFieldHint{
+					Enum:    []any{string(components.ConfigurationTypeAi)},
+					Literal: string(components.ConfigurationTypeAi),
+				},
+			),
 			WithExplainFieldHint("api_access", ExplainFieldHint{
 				Enum: []any{"private", "public"}, Literal: "public",
 				Description: "Exposure of a Dedicated Cloud Gateway. Omit for Serverless.",

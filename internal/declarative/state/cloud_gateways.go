@@ -131,21 +131,51 @@ func (c *Client) ReplaceCloudGatewayConfiguration(
 func CurrentCloudGatewayConfigurations(
 	rows []components.ConfigurationManifest,
 ) (map[[2]string]components.ConfigurationManifest, error) {
+	return ScopedCloudGatewayConfigurations(rows, nil)
+}
+
+// ScopedCloudGatewayConfigurations validates only revisions relevant to the caller.
+func ScopedCloudGatewayConfigurations(
+	rows []components.ConfigurationManifest,
+	include func(components.ConfigurationManifest) bool,
+) (map[[2]string]components.ConfigurationManifest, error) {
 	current := make(map[[2]string]components.ConfigurationManifest)
+	conflicts := make(map[[2]string]bool)
 	for _, row := range rows {
-		if row.ID == "" || row.ControlPlaneID == "" || row.ControlPlaneGeo == "" {
+		if include != nil && !include(row) {
+			continue
+		}
+		if row.ControlPlaneID == "" || row.ControlPlaneGeo == "" {
 			return nil, fmt.Errorf("cloud gateway configuration has incomplete identity")
 		}
 		key := [2]string{row.ControlPlaneID, string(row.ControlPlaneGeo)}
 		prior, exists := current[key]
-		if exists && prior.EntityVersion == row.EntityVersion && prior.ID != row.ID {
-			return nil, fmt.Errorf("ambiguous cloud gateway configuration for control plane %s in %s", key[0], key[1])
-		}
-		if !exists || prior.EntityVersion < row.EntityVersion {
+		switch {
+		case !exists || prior.EntityVersion < row.EntityVersion:
 			current[key] = row
+			delete(conflicts, key)
+		case prior.EntityVersion == row.EntityVersion && prior.ID != row.ID:
+			conflicts[key] = true
+		}
+	}
+	for key, row := range current {
+		if row.ID == "" {
+			return nil, fmt.Errorf(
+				"cloud gateway configuration for control plane %s in %s is missing an ID",
+				key[0],
+				key[1],
+			)
+		}
+		if conflicts[key] {
+			return nil, fmt.Errorf("ambiguous cloud gateway configuration for control plane %s in %s", key[0], key[1])
 		}
 	}
 	return current, nil
+}
+
+// CloudGatewayConfigurationMatches includes incomplete rows that could target the same deployment.
+func CloudGatewayConfigurationMatches(row components.ConfigurationManifest, id, geo string) bool {
+	return row.ControlPlaneID == id && (row.ControlPlaneGeo == "" || geo == "" || string(row.ControlPlaneGeo) == geo)
 }
 
 func (c *Client) ValidateCloudGatewayNetworkPlacement(ctx context.Context, id, provider, region string) error {
@@ -181,7 +211,9 @@ func (c *Client) ValidateCloudGatewayTeardown(ctx context.Context, gatewayID str
 	if err != nil {
 		return err
 	}
-	current, err := CurrentCloudGatewayConfigurations(rows)
+	current, err := ScopedCloudGatewayConfigurations(rows, func(row components.ConfigurationManifest) bool {
+		return CloudGatewayConfigurationMatches(row, gatewayID, "")
+	})
 	if err != nil {
 		return err
 	}

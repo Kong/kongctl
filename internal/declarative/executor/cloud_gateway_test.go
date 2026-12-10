@@ -19,17 +19,30 @@ type cloudGatewayExecutorAPI struct {
 	helpers.CloudGatewaysAPI
 	current *components.ConfigurationManifest
 	writes  []components.CreateConfigurationRequest
+	reads   int
+	extra   []components.ConfigurationManifest
 }
 
 func (a *cloudGatewayExecutorAPI) ListConfigurations(
 	context.Context, operations.ListConfigurationsRequest, ...operations.Option,
 ) (*operations.ListConfigurationsResponse, error) {
 	body := &components.ListConfigurationsResponse{}
+	body.Data = append(body.Data, a.extra...)
 	if a.current != nil {
-		body.Data = []components.ConfigurationManifest{*a.current}
-		body.Meta.Page.Total = 1
+		body.Data = append(body.Data, *a.current)
 	}
+	body.Meta.Page.Total = float64(len(body.Data))
 	return &operations.ListConfigurationsResponse{ListConfigurationsResponse: body}, nil
+}
+
+func (a *cloudGatewayExecutorAPI) GetConfiguration(
+	_ context.Context, id string, _ ...operations.Option,
+) (*operations.GetConfigurationResponse, error) {
+	a.reads++
+	if a.current == nil || id != a.current.ID {
+		return nil, fmt.Errorf("unexpected configuration lookup %q", id)
+	}
+	return &operations.GetConfigurationResponse{ConfigurationManifest: a.current}, nil
 }
 
 func (a *cloudGatewayExecutorAPI) CreateConfiguration(
@@ -62,6 +75,13 @@ func (a *cloudGatewayExecutorAPI) CreateConfiguration(
 			Hostnames: []string{"runtime.example.com"},
 		})
 	}
+	if len(req.DataplaneGroups) > 0 {
+		row.DataplaneGroups[0].CloudGatewayNetworkID = new("reported-serverless-network")
+		row.DataplaneGroups = append(row.DataplaneGroups, components.ConfigurationDataPlaneGroup{
+			Provider: "aws", Region: "other", State: components.ConfigurationDataPlaneGroupStateReady,
+			Hostnames: []string{"retired.example.com"},
+		})
+	}
 	a.current = &row
 	return &operations.CreateConfigurationResponse{ConfigurationManifest: &row}, nil
 }
@@ -77,7 +97,7 @@ func (cloudGatewayExecutorParent) GetAiGateway(
 }
 
 func TestCloudGatewayExecutorVerifiesOwnershipAndRetries(t *testing.T) {
-	api := &cloudGatewayExecutorAPI{}
+	api := &cloudGatewayExecutorAPI{extra: []components.ConfigurationManifest{{ControlPlaneID: "unrelated"}}}
 	client := state.NewClient(state.ClientConfig{CloudGatewaysAPI: api, AIGatewayAPI: &cloudGatewayExecutorParent{}})
 	var hosts []string
 	executor := cloudGatewayExecutor{client: client, recordHostnames: func(_ string, value []string) { hosts = value }}
@@ -115,8 +135,13 @@ func TestCloudGatewayExecutorVerifiesOwnershipAndRetries(t *testing.T) {
 	require.Len(t, api.writes, 1)
 
 	api.current.ManagedBy[resources.ChildProtectedKey] = "false"
+	// A previously provisioned configuration can be removed without an AI Gateway client.
+	executor.client = state.NewClient(state.ClientConfig{CloudGatewaysAPI: api})
 	require.NoError(t, executor.Delete(t.Context(), change))
 	require.Len(t, api.writes, 2)
 	require.NotNil(t, api.writes[1].DataplaneGroups)
 	require.Empty(t, api.writes[1].DataplaneGroups)
+	require.Equal(t, 1, api.reads, "confirm an empty PUT response through GET")
+	require.NoError(t, executor.Delete(t.Context(), change))
+	require.Len(t, api.writes, 2)
 }

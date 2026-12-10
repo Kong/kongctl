@@ -166,7 +166,7 @@ const (
 	FieldAuthStrategyIDs              = "auth_strategy_ids"
 	FieldAuthStrategyType             = "strategy_type"
 	FieldAuditLogDestinationID        = "audit_log_destination_id"
-	FieldControlPlaneID               = "control_plane_id"
+	FieldControlPlaneID               = resources.SchemaFieldControlPlaneID
 	FieldControlPlaneName             = "control_plane_name"
 	FieldControlPlaneRef              = "control_plane_ref"
 	FieldDefaultApplicationStrategyID = "default_application_auth_strategy_id"

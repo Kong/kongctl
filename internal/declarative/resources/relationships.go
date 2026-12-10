@@ -36,7 +36,7 @@ type RelationshipDescriptor struct {
 
 var relationshipDescriptors = map[ResourceType][]RelationshipDescriptor{
 	ResourceTypeCloudGateway: {{
-		FieldPath: "control_plane_id", TargetType: ResourceTypeAIGateway,
+		FieldPath: SchemaFieldControlPlaneID, TargetType: ResourceTypeAIGateway,
 		Kind: RelationshipKindAPIForeignKey, RootOnly: true,
 	}},
 	ResourceTypeAICostRule: {{

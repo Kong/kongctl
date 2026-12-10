@@ -209,7 +209,10 @@ func CloudGatewayObservedAPIAccess(row components.ConfigurationManifest) string 
 	if row.Kind == nil || *row.Kind != components.ConfigurationKindDedicatedV0 {
 		return ""
 	}
-	return getString((*string)(row.APIAccess))
+	if row.APIAccess == nil {
+		return string(components.APIAccessPublic)
+	}
+	return string(*row.APIAccess)
 }
 
 func CloudGatewayObservedConfig(row components.ConfigurationManifest) resources.CloudGatewayResource {
@@ -249,10 +252,6 @@ func (p *Planner) planCloudGateways(ctx context.Context, plan *Plan) error {
 		}
 		return err
 	}
-	current, err := state.CurrentCloudGatewayConfigurations(rows)
-	if err != nil {
-		return err
-	}
 	matched := make(map[[2]string]bool)
 	scopeNamespaces := make(map[string]bool)
 	if p.resources.SyncScope != nil {
@@ -263,11 +262,17 @@ func (p *Planner) planCloudGateways(ctx context.Context, plan *Plan) error {
 	for _, cfg := range desired {
 		namespace := resources.GetNamespace(cfg.Kongctl)
 		scopeNamespaces[namespace] = true
+		if plan.Metadata.Mode == PlanModeDelete {
+			if err := p.planDeclaredCloudGatewayRemoval(plan, cfg, rows); err != nil {
+				return fmt.Errorf("configuration %q: %w", cfg.Ref, err)
+			}
+			continue
+		}
 		id, dependency, err := p.cloudGatewayParent(ctx, cfg, plan)
 		if err != nil {
 			return fmt.Errorf("configuration %q: %w", cfg.Ref, err)
 		}
-		if id != "" && plan.Metadata.Mode != PlanModeDelete &&
+		if id != "" &&
 			slices.ContainsFunc(plan.Changes, func(c PlannedChange) bool {
 				return cloudGatewayParentDelete(c) && c.ResourceID == id
 			}) {
@@ -278,6 +283,12 @@ func (p *Planner) planCloudGateways(ctx context.Context, plan *Plan) error {
 			return fmt.Errorf("multiple cloud gateway configurations target the same control plane and geo")
 		}
 		matched[key] = true
+		current, err := state.ScopedCloudGatewayConfigurations(rows, func(row components.ConfigurationManifest) bool {
+			return id != "" && state.CloudGatewayConfigurationMatches(row, id, cfg.ControlPlaneGeo)
+		})
+		if err != nil {
+			return err
+		}
 		row, exists := current[key]
 		if exists {
 			if err := ValidateCloudGatewayOwnership(row, namespace); err != nil {
@@ -286,14 +297,6 @@ func (p *Planner) planCloudGateways(ctx context.Context, plan *Plan) error {
 			if row.Kind == nil || string(*row.Kind) != cfg.Kind || row.Type == nil || string(*row.Type) != cfg.Type {
 				return fmt.Errorf("cloud gateway configuration %q has incompatible kind or type", cfg.Ref)
 			}
-		}
-		if plan.Metadata.Mode == PlanModeDelete {
-			if exists {
-				if err := p.planCloudGatewayRemoval(plan, row); err != nil {
-					return err
-				}
-			}
-			continue
 		}
 		cfg.Groups = slices.Clone(cfg.Groups)
 		for i := range cfg.Groups {
@@ -356,6 +359,31 @@ func (p *Planner) planCloudGateways(ctx context.Context, plan *Plan) error {
 		change.ID = p.nextChangeID(change.Action, change.ResourceType, change.ResourceRef)
 		plan.AddChange(change)
 	}
+	if !syncing && !deletingParent {
+		return nil
+	}
+	// Select by deployment identity so a historical revision cannot hide the latest owner.
+	parentIDs := make(map[string]bool)
+	for _, change := range plan.Changes {
+		if cloudGatewayParentDelete(change) {
+			parentIDs[change.ResourceID] = true
+		}
+	}
+	scopedKeys := make(map[[2]string]bool)
+	for _, row := range rows {
+		key := [2]string{row.ControlPlaneID, string(row.ControlPlaneGeo)}
+		if syncing && !matched[key] && row.Type != nil && *row.Type == components.ConfigurationTypeAi &&
+			row.ManagedBy[resources.ManagedByToolKey] == resources.ManagedByTool &&
+			scopeNamespaces[row.ManagedBy[resources.ChildNamespaceKey]] {
+			scopedKeys[key] = true
+		}
+	}
+	current, err := state.ScopedCloudGatewayConfigurations(rows, func(row components.ConfigurationManifest) bool {
+		return parentIDs[row.ControlPlaneID] || scopedKeys[[2]string{row.ControlPlaneID, string(row.ControlPlaneGeo)}]
+	})
+	if err != nil {
+		return err
+	}
 	sortedKeys := slices.SortedFunc(maps.Keys(current), func(a, b [2]string) int {
 		return cmp.Or(cmp.Compare(a[0], b[0]), cmp.Compare(a[1], b[1]))
 	})
@@ -367,7 +395,7 @@ func (p *Planner) planCloudGateways(ctx context.Context, plan *Plan) error {
 		owner := row.ManagedBy[resources.ChildNamespaceKey]
 		owned := row.ManagedBy[resources.ManagedByToolKey] == resources.ManagedByTool
 		prune := syncing && !matched[key] &&
-			scopeNamespaces[owner] && owned && row.Type != nil && string(*row.Type) == "ai"
+			scopeNamespaces[owner] && owned && row.Type != nil && *row.Type == components.ConfigurationTypeAi
 		if parentIndex < 0 && !prune {
 			continue
 		}
@@ -382,6 +410,62 @@ func (p *Planner) planCloudGateways(ctx context.Context, plan *Plan) error {
 		}
 	}
 	return nil
+}
+
+func (p *Planner) planDeclaredCloudGatewayRemoval(
+	plan *Plan, cfg resources.CloudGatewayResource, rows []components.ConfigurationManifest,
+) error {
+	id := cfg.ControlPlaneID
+	if ref, field, ok := tags.ParseRefPlaceholder(id); ok {
+		resource, found := p.resources.GetResourceByRef(ref)
+		if !found || field != FieldID || resource.GetType() != resources.ResourceTypeAIGateway {
+			return fmt.Errorf("control_plane_id must reference an AI Gateway ID")
+		}
+		id = resource.GetKonnectID()
+	}
+	namespace := resources.GetNamespace(cfg.Kongctl)
+	ownedRef := func(row components.ConfigurationManifest) bool {
+		return row.ManagedBy[resources.ManagedByToolKey] == resources.ManagedByTool &&
+			row.ManagedBy[resources.ChildNamespaceKey] == namespace &&
+			row.ManagedBy[resources.ManagedByRefKey] == cfg.Ref
+	}
+	orphanIDs := make(map[string]bool)
+	if id == "" {
+		for _, row := range rows {
+			if ownedRef(row) && (row.ControlPlaneGeo == "" || string(row.ControlPlaneGeo) == cfg.ControlPlaneGeo) {
+				orphanIDs[row.ControlPlaneID] = true
+			}
+		}
+	}
+	current, err := state.ScopedCloudGatewayConfigurations(rows, func(row components.ConfigurationManifest) bool {
+		return (id != "" || orphanIDs[row.ControlPlaneID]) &&
+			(id == "" || row.ControlPlaneID == id) &&
+			(row.ControlPlaneGeo == "" || string(row.ControlPlaneGeo) == cfg.ControlPlaneGeo)
+	})
+	if err != nil {
+		return err
+	}
+	var target *components.ConfigurationManifest
+	for _, row := range current {
+		if id == "" && !ownedRef(row) {
+			continue
+		}
+		if target != nil {
+			return fmt.Errorf("multiple cloud gateway configurations match managed ref %q", cfg.Ref)
+		}
+		target = &row
+	}
+	if target == nil {
+		return nil
+	}
+	if err := ValidateCloudGatewayOwnership(*target, namespace); err != nil {
+		return err
+	}
+	if target.Kind == nil || string(*target.Kind) != cfg.Kind ||
+		target.Type == nil || string(*target.Type) != cfg.Type {
+		return fmt.Errorf("cloud gateway configuration %q has incompatible kind or type", cfg.Ref)
+	}
+	return p.planCloudGatewayRemoval(plan, *target)
 }
 
 func cloudGatewayParentDelete(change PlannedChange) bool {

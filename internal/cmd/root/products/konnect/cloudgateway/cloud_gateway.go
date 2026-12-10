@@ -113,7 +113,9 @@ func read(ctx context.Context, client *state.Client, args []string, pageSize int
 	if err != nil {
 		return nil, nil, err
 	}
-	current, err := state.CurrentCloudGatewayConfigurations(rows)
+	current, err := state.ScopedCloudGatewayConfigurations(rows, func(row components.ConfigurationManifest) bool {
+		return row.ID != "" && row.ControlPlaneID != "" && row.ControlPlaneGeo != ""
+	})
 	if err != nil {
 		return nil, nil, err
 	}

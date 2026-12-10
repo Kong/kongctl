@@ -62,19 +62,23 @@ func (e cloudGatewayExecutor) write(ctx context.Context, change planner.PlannedC
 	if err != nil {
 		return "", err
 	}
-	gateway, err := e.client.GetAIGatewayByID(ctx, cfg.ControlPlaneID)
-	if err != nil {
-		return "", err
-	}
-	if gateway == nil || gateway.DeploymentType == nil ||
-		string(*gateway.DeploymentType) != planner.CloudGatewayDeploymentType(cfg.Kind) {
-		return "", fmt.Errorf("incompatible AI Gateway deployment type for %q", cfg.ControlPlaneID)
+	if len(cfg.Groups) != 0 {
+		gateway, err := e.client.GetAIGatewayByID(ctx, cfg.ControlPlaneID)
+		if err != nil {
+			return "", err
+		}
+		if gateway == nil || gateway.DeploymentType == nil ||
+			string(*gateway.DeploymentType) != planner.CloudGatewayDeploymentType(cfg.Kind) {
+			return "", fmt.Errorf("incompatible AI Gateway deployment type for %q", cfg.ControlPlaneID)
+		}
 	}
 	rows, err := e.client.ListCloudGatewayConfigurations(ctx, 0)
 	if err != nil {
 		return "", err
 	}
-	current, err := state.CurrentCloudGatewayConfigurations(rows)
+	current, err := state.ScopedCloudGatewayConfigurations(rows, func(row components.ConfigurationManifest) bool {
+		return state.CloudGatewayConfigurationMatches(row, cfg.ControlPlaneID, cfg.ControlPlaneGeo)
+	})
 	if err != nil {
 		return "", err
 	}
@@ -101,7 +105,7 @@ func (e cloudGatewayExecutor) write(ctx context.Context, change planner.PlannedC
 		delete(existingMetadata, resources.ManagedByVersionKey)
 		delete(metadata, resources.ManagedByVersionKey)
 		if same && maps.Equal(existingMetadata, metadata) {
-			return e.wait(ctx, change.ID, row, cfg.Groups)
+			return e.wait(ctx, change.ID, row, cfg)
 		}
 		if change.Action == planner.ActionCreate || change.ResourceID != row.ID {
 			return "", fmt.Errorf("cloud gateway configuration changed since planning; replan before applying")
@@ -112,6 +116,8 @@ func (e cloudGatewayExecutor) write(ctx context.Context, change planner.PlannedC
 				return "", fmt.Errorf("cloud gateway configuration %q is protected", row.ID)
 			}
 		}
+	} else if change.Action == planner.ActionDelete {
+		return change.ResourceID, nil
 	} else if change.Action != planner.ActionCreate {
 		return "", fmt.Errorf("cloud gateway configuration disappeared since planning; replan before applying")
 	}
@@ -142,40 +148,45 @@ func (e cloudGatewayExecutor) write(ctx context.Context, change planner.PlannedC
 	if err != nil {
 		return "", err
 	}
-	return e.wait(ctx, change.ID, *submitted, cfg.Groups)
+	return e.wait(ctx, change.ID, *submitted, cfg)
 }
 
 func (e cloudGatewayExecutor) wait(
 	ctx context.Context,
 	changeID string,
 	row components.ConfigurationManifest,
-	desired []resources.CloudGatewayGroup,
+	cfg resources.CloudGatewayResource,
 ) (string, error) {
 	waitCtx, cancel := context.WithTimeout(ctx, 15*time.Minute)
 	defer cancel()
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
+	if len(cfg.Groups) == 0 && !state.CloudGatewayConfigurationActive(row) {
+		observed, err := e.client.GetCloudGatewayConfiguration(waitCtx, row.ID)
+		if err != nil {
+			return "", err
+		}
+		row = *observed
+	}
 	for {
-		ready := make(map[resources.CloudGatewayGroup]bool)
-		var hosts []string
+		ready := make(map[resources.CloudGatewayGroup][]string)
 		for _, g := range row.DataplaneGroups {
-			if g.State == components.ConfigurationDataPlaneGroupStateTerminated {
+			if g.State != components.ConfigurationDataPlaneGroupStateReady || len(g.Hostnames) == 0 {
 				continue
 			}
-			if g.State == components.ConfigurationDataPlaneGroupStateReady && len(g.Hostnames) != 0 {
-				networkID := ""
-				if g.CloudGatewayNetworkID != nil {
-					networkID = *g.CloudGatewayNetworkID
-				}
-				ready[resources.CloudGatewayGroup{Provider: string(g.Provider), Region: g.Region, NetworkID: networkID}] = true
-				hosts = append(hosts, g.Hostnames...)
+			group := resources.CloudGatewayGroup{Provider: string(g.Provider), Region: g.Region}
+			if cfg.Kind == string(components.ConfigurationKindDedicatedV0) && g.CloudGatewayNetworkID != nil {
+				group.NetworkID = *g.CloudGatewayNetworkID
 			}
+			ready[group] = append(ready[group], g.Hostnames...)
 		}
-		allReady := len(desired) > 0
-		for _, group := range desired {
-			allReady = allReady && ready[group]
+		allReady := len(cfg.Groups) > 0
+		var hosts []string
+		for _, group := range cfg.Groups {
+			allReady = allReady && len(ready[group]) > 0
+			hosts = append(hosts, ready[group]...)
 		}
-		if allReady || (len(desired) == 0 && cloudGatewayTerminated(row)) {
+		if allReady || (len(cfg.Groups) == 0 && !state.CloudGatewayConfigurationActive(row)) {
 			if len(hosts) > 0 && e.recordHostnames != nil {
 				slices.Sort(hosts)
 				e.recordHostnames(changeID, slices.Compact(hosts))
@@ -197,15 +208,6 @@ func (e cloudGatewayExecutor) wait(
 		}
 		row = *observed
 	}
-}
-
-func cloudGatewayTerminated(row components.ConfigurationManifest) bool {
-	for _, g := range row.DataplaneGroups {
-		if g.State != components.ConfigurationDataPlaneGroupStateTerminated {
-			return false
-		}
-	}
-	return true
 }
 
 func (e *Executor) registerCloudGatewayExecutor() {
