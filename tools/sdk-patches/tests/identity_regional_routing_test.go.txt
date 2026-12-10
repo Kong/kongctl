@@ -34,13 +34,13 @@ func TestKongctlIdentityRegionalRouting(t *testing.T) {
 		count int
 	}{
 		{"KongIdentityDirectories", 6},
-		{"KongPrincipal", 8},
+		{"KongPrincipal", 10},
 		{"KongPrincipalCredential", 18},
 		{"KongPrincipalIdentity", 6},
 		{"PrincipalGroup", 15},
 		{"TrustedIDPs", 7},
 		{"TokenVaultKeys", 5},
-		{"TokenVaultProviders", 13},
+		{"TokenVaultProviders", 14},
 		{"TokenVaultCredentials", 3},
 	} {
 		t.Run(group.field, func(t *testing.T) {
@@ -126,12 +126,15 @@ func identityRoutingArgument(typ reflect.Type) reflect.Value {
 			case reflect.TypeFor[components.CreatePrincipalKeyBody]():
 				key := components.CreateCreatePrincipalKeyBodyV1(components.CreatePrincipalKeyBodyv1{})
 				field.Set(reflect.ValueOf(key))
-			case reflect.TypeFor[components.CreateGroupKeyBody]():
-				groupKey := components.CreateCreateGroupKeyBodyV1(components.CreateGroupKeyBodyv1{})
-				field.Set(reflect.ValueOf(groupKey))
 			case reflect.TypeFor[components.KongPrincipalIdentityBody]():
 				identity := components.CreateKongPrincipalIdentityBodyCustom(components.KongPrincipalIdentityCustom{})
 				field.Set(reflect.ValueOf(identity))
+			case reflect.TypeFor[components.CreateGroupKeyBody]():
+				key := components.CreateCreateGroupKeyBodyV1(components.CreateGroupKeyBodyv1{})
+				field.Set(reflect.ValueOf(key))
+			case reflect.TypeFor[components.LookupPrincipalBody]():
+				lookup := components.LookupPrincipalBody{FetchBy: components.CreateLookupByCustom(components.LookupByCustom{})}
+				field.Set(reflect.ValueOf(lookup))
 			}
 			if value.Type().Field(k).Tag.Get("pathParam") != "" &&
 				field.Kind() == reflect.String {

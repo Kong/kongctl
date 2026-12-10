@@ -2,6 +2,7 @@ package components
 
 import (
 	"encoding/json"
+	"reflect"
 	"testing"
 )
 
@@ -16,6 +17,34 @@ func TestKongctlEmptyAuditWebhookPatchStaysEmpty(t *testing.T) {
 	}
 	if len(body) != 0 {
 		t.Fatalf("empty PATCH added fields: %v", body)
+	}
+}
+
+func TestKongctlAIGatewayModelListedPreservesOmission(t *testing.T) {
+	if _, ok := reflect.TypeFor[Model]().FieldByName("Listed"); !ok {
+		t.Skip("SDK predates model visibility")
+	}
+	for _, input := range []string{`{}`, `{"listed":false}`, `{"listed":true}`} {
+		var model Model
+		if err := json.Unmarshal([]byte(input), &model); err != nil {
+			t.Fatal(err)
+		}
+		data, err := json.Marshal(model)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got, want struct {
+			Listed *bool `json:"listed"`
+		}
+		if err := json.Unmarshal(data, &got); err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal([]byte(input), &want); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("marshal %s = %s, want the same listed value", input, data)
+		}
 	}
 }
 
@@ -37,6 +66,7 @@ func TestKongctlPatchedBooleansPreserveExplicitValues(t *testing.T) {
 			"portal developers":        {UpdatePortal{AutoApproveDevelopers: value}, "auto_approve_developers"},
 			"portal applications":      {UpdatePortal{AutoApproveApplications: value}, "auto_approve_applications"},
 			"portal PII":               {UpdatePortal{NotificationsDeveloperPiiVisibilityEnabled: value}, "notifications_developer_pii_visibility_enabled"},
+			"key-auth import":          {PartialAppAuthStrategyConfigKeyAuth{AllowKeyImport: value}, "allow_key_import"},
 		} {
 			t.Run(name, func(t *testing.T) {
 				data, err := json.Marshal(test.request)

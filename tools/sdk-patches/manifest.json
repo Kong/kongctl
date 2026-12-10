@@ -4,7 +4,6 @@
     "ai-gateway-pgvector-connection-defaults.yaml",
     "ai-gateway-update-runtime-defaults.yaml",
     "backend-cluster-tls-defaults.yaml",
-    "internal-sdk-name-stabilization.yaml",
     "organization-team-konnect-managed-defaults.yaml",
     "patch-custom-portal-email-template-defaults.yaml",
     "portal-ai-settings-patch-defaults.yaml",
@@ -14,9 +13,16 @@
     "update-dcr-config-http-defaults.yaml",
     "update-portal-audit-log-webhook-patch-defaults.yaml",
     "update-portal-identity-provider-defaults.yaml",
-    "update-portal-patch-defaults.yaml"
+    "update-portal-patch-defaults.yaml",
+    "update-app-auth-strategy-key-auth-import-defaults.yaml"
   ],
   "post_generation": [
+    {
+      "file": "models/components/aigatewaymodelmodelconfigoutput.go",
+      "optional_field": "Listed",
+      "before": "Listed *bool `default:\"true\" json:\"listed\"`",
+      "after": "Listed *bool `json:\"listed,omitempty\"`"
+    },
     {
       "file": "models/components/aigatewayauthstrategykeyauthresponse.go",
       "before": "IdentityRealms []IdentityRealms `json:\"identity_realms,omitempty\"`",
@@ -452,6 +458,21 @@
       "file": "docs/models/components/aigatewayauthstrategyopenidconnectresponseconfig.md",
       "before": "| `UpstreamAccessTokenHeader`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `*string`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |",
       "after": "| `UpstreamAccessTokenHeader`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `optionalnullable.OptionalNullable[string]` |"
+    },
+    {
+      "file": "models/components/konggroupmember.go",
+      "before": "\ttype discriminator struct {\n\t\tEntityType string `json:\"entity_type\"`\n\t}\n\n\tdis := new(discriminator)\n\tif err := json.Unmarshal(data, &dis); err != nil {\n\t\treturn fmt.Errorf(\"could not unmarshal discriminator: %w\", err)\n\t}\n\n\tswitch dis.EntityType {",
+      "after": "\ttype discriminator struct {\n\t\tEntityType string `json:\"entity_type\"`\n\t\t// Deprecated: legacy responses only send `type`.\n\t\tType string `json:\"type\"`\n\t}\n\n\tdis := new(discriminator)\n\tif err := json.Unmarshal(data, &dis); err != nil {\n\t\treturn fmt.Errorf(\"could not unmarshal discriminator: %w\", err)\n\t}\n\n\tselector := dis.EntityType\n\tif selector == \"\" {\n\t\tselector = dis.Type\n\t}\n\n\tswitch selector {"
+    },
+    {
+      "file": "models/components/kongprincipalentitygroupmember.go",
+      "before": "\tif err := utils.UnmarshalJSON(data, &k, \"\", false, []string{\"id\", \"type\", \"entity_type\", \"kind\"}); err != nil {",
+      "after": "\t// entity_type and kind are absent on legacy group-membership responses.\n\tif err := utils.UnmarshalJSON(data, &k, \"\", false, []string{\"id\"}); err != nil {"
+    },
+    {
+      "file": "models/components/konggroupentitygroupmember.go",
+      "before": "\tif err := utils.UnmarshalJSON(data, &k, \"\", false, []string{\"id\", \"type\", \"entity_type\", \"kind\"}); err != nil {",
+      "after": "\t// entity_type and kind are absent on legacy group-membership responses.\n\tif err := utils.UnmarshalJSON(data, &k, \"\", false, []string{\"id\"}); err != nil {"
     }
   ],
   "tests": {
@@ -472,7 +493,8 @@
     "tests/ai_gateway_oidc_config_presence_test.go.txt": "kongctl_ai_gateway_oidc_config_presence_test.go",
     "tests/ai_gateway_oidc_config_typed_test.go.txt": "kongctl_ai_gateway_oidc_config_typed_test.go",
     "tests/ai_gateway_oidc_config_baseline.json": "kongctl_oidc_config_baseline.json",
-    "tests/identity_regional_routing_test.go.txt": "identity_regional_routing_kongctl_test.go"
+    "tests/identity_regional_routing_test.go.txt": "identity_regional_routing_kongctl_test.go",
+    "tests/identity_group_member_legacy_decode_test.go.txt": "models/components/identity_group_member_legacy_decode_test.go"
   },
   "post_generation_doc_sections": [
     {

@@ -93,6 +93,11 @@ Explicit values, including values equal to API defaults, remain supported.
 The planner separately accounts for datastore-expanded response fields and
 inline API defaults.
 
+AI Gateway model requests preserve omitted `config.model.listed` for gateways
+that predate the field. The API supplies the default of `true` when supported.
+The SDK sends explicit `false` and `true`, and the planner treats `true` as
+equivalent to omission for comparison.
+
 AI Gateway OpenID Connect auth strategies patch only
 `upstream_access_token_header` in the generated request and response config
 structs. That field uses `optionalnullable.OptionalNullable[string]` with
@@ -194,6 +199,12 @@ version rather than whichever executable happens to be on the shell's PATH.
 
 In a linked SDK worktree, Speakeasy may require fetching the baseline generation
 snapshot recorded in the release's workflow lockfile before generation.
+
+For a public AI Gateway prerelease preview, pin a Platform API revision and
+set `info.x-latest-public-runtime-version` in the local AI Gateway spec to the
+target runtime. Run Platform API's public `tools/gen_go_sdk.sh`, then apply
+this patch bundle in an `sdk-konnect-go` checkout. Push the result to a preview
+branch and require its pseudo-version directly in kongctl.
 
 Commit the snapshot, workflow changes, generated SDK code, and regression tests
 to `patch/v<VERSION>/targeted-patch-defaults`, then push the SDK branch. Update
