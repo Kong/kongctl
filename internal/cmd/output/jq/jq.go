@@ -511,7 +511,7 @@ func MaybeColorizeOutput(raw []byte, formatted, theme string) string {
 	if lexer == nil {
 		return formatted
 	}
-	iterator, err := lexer.Tokenise(nil, formatted)
+	iterator, err := lexer.Tokenise(formatted)
 	if err != nil {
 		return formatted
 	}
