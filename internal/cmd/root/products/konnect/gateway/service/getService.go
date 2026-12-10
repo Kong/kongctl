@@ -49,7 +49,7 @@ type textDisplayRecord struct {
 }
 
 func serviceToDisplayRecord(s *kkComps.Service) textDisplayRecord {
-	missing := "n/a"
+	const missing = "n/a"
 
 	name := missing
 	if s.Name != nil {
@@ -103,7 +103,7 @@ func serviceDetailView(s *kkComps.Service) string {
 		return ""
 	}
 
-	missing := "n/a"
+	const missing = "n/a"
 	name := missing
 	if s.Name != nil && *s.Name != "" {
 		name = *s.Name

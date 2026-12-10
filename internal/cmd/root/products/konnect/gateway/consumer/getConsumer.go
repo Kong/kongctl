@@ -41,7 +41,7 @@ type consumerDisplayRecord struct {
 var (
 	getConsumerShort = i18n.T("root.products.konnect.gateway.consumer.getConsumerShort",
 		"List or get Konnect Kong Gateway Consumers")
-	getConsumerLong = i18n.T("root.products.konnect.gateway.service.getServiceLong",
+	getConsumerLong = i18n.T("root.products.konnect.gateway.consumer.getConsumerLong",
 		`Use the get verb with the consumer command to query Konnect Kong Gateway Consumers.`)
 	getConsumerExamples = normalizers.Examples(
 		i18n.T("root.products.konnect.gateway.consumer.getConsumerExamples",

@@ -13,9 +13,7 @@ import (
 
 func (p *Planner) planAIGatewayModelChanges(
 	ctx context.Context,
-	namespace string,
 	gatewayRef string,
-	gatewayName string,
 	gatewayID string,
 	gatewayChangeID string,
 	providerCreateDepsByName map[string]string,
@@ -33,9 +31,8 @@ func (p *Planner) planAIGatewayModelChanges(
 
 	if gatewayID == "" {
 		p.planAIGatewayModelCreatesForNewGateway(
-			ctx, namespace,
+			ctx,
 			gatewayRef,
-			gatewayName,
 			gatewayChangeID,
 			providerCreateDepsByName,
 			policyCreateDepsByName,
@@ -57,7 +54,7 @@ func (p *Planner) planAIGatewayModelChanges(
 		return fmt.Errorf("failed to list AI Gateway models for gateway %s: %w", gatewayID, err)
 	}
 
-	if err := p.reconcileOwnedAIGatewayModels(ctx, gatewayRef, gatewayName, gatewayID,
+	if err := p.reconcileOwnedAIGatewayModels(ctx, gatewayRef, gatewayID,
 		providerCreateDepsByName, policyCreateDepsByName, desired, currentModels, namespaces, plan); err != nil {
 		return err
 	}
@@ -69,9 +66,7 @@ func (p *Planner) planAIGatewayModelChanges(
 
 func (p *Planner) planAIGatewayModelCreatesForNewGateway(
 	ctx context.Context,
-	namespace string,
 	gatewayRef string,
-	gatewayName string,
 	gatewayChangeID string,
 	providerCreateDepsByName map[string]string,
 	policyCreateDepsByName map[string]string,
@@ -87,15 +82,13 @@ func (p *Planner) planAIGatewayModelCreatesForNewGateway(
 		for _, dep := range aiGatewayModelCreateDependencies(model, providerCreateDepsByName, policyCreateDepsByName) {
 			modelDependsOn = appendDependsOn(modelDependsOn, dep)
 		}
-		p.planAIGatewayModelCreate(ctx, namespace, gatewayRef, gatewayName, "", model, modelDependsOn, plan)
+		p.planAIGatewayModelCreate(ctx, gatewayRef, "", model, modelDependsOn, plan)
 	}
 }
 
 func (p *Planner) planAIGatewayModelCreate(
 	ctx context.Context,
-	_ string,
 	gatewayRef string,
-	_ string,
 	gatewayID string,
 	model resources.AIGatewayModelResource,
 	dependsOn []string,
@@ -138,7 +131,6 @@ func (p *Planner) planAIGatewayModelCreate(
 }
 
 func (p *Planner) planAIGatewayModelUpdate(
-	_ string,
 	gatewayRef string,
 	gatewayID string,
 	modelID string,
@@ -280,7 +272,7 @@ func restoreAIGatewayModelMaxRequestBodySize(original, compare map[string]any) {
 	}
 }
 
-func aiGatewayProviderCreateDependencies(plan *Plan, _ string, gatewayRef string) map[string]string {
+func aiGatewayProviderCreateDependencies(plan *Plan, gatewayRef string) map[string]string {
 	if plan == nil {
 		return nil
 	}

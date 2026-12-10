@@ -11,6 +11,7 @@ import (
 	kkCommon "github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
 	gatewaycommon "github.com/kong/kongctl/internal/cmd/root/products/konnect/gateway/common"
 	"github.com/kong/kongctl/internal/konnect/helpers"
+	"github.com/kong/kongctl/internal/util"
 )
 
 func init() {
@@ -96,11 +97,7 @@ func loadDiscoveredWorkspaces(_ context.Context, _ cmd.Helper, parent any) (tabl
 	}
 	rows := make([]table.Row, 0, len(scope.Workspaces))
 	for _, workspace := range scope.Workspaces {
-		id := ""
-		if workspace.ID != nil {
-			id = *workspace.ID
-		}
-		rows = append(rows, table.Row{workspace.Name, id})
+		rows = append(rows, table.Row{workspace.Name, util.GetString(workspace.ID)})
 	}
 	return tableview.ChildView{
 		Title: "Workspaces", Headers: []string{"NAME", "ID"}, Rows: rows,
@@ -119,11 +116,7 @@ func loadDiscoveredWorkspaces(_ context.Context, _ cmd.Helper, parent any) (tabl
 				return ""
 			}
 			workspace := scope.Workspaces[index]
-			id := ""
-			if workspace.ID != nil {
-				id = *workspace.ID
-			}
-			return fmt.Sprintf("name: %s\nid: %s\n", workspace.Name, id)
+			return fmt.Sprintf("name: %s\nid: %s\n", workspace.Name, util.GetString(workspace.ID))
 		},
 	}, nil
 }

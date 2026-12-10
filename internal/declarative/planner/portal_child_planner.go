@@ -225,7 +225,7 @@ func (p *Planner) shouldUpdatePortalAuthSettings(
 		}
 	}
 
-	if desired.IdpMappingEnabled != nil && !p.comparePtrBools(current.IdpMappingEnabled, desired.IdpMappingEnabled) {
+	if desired.IdpMappingEnabled != nil && !comparePtr(current.IdpMappingEnabled, desired.IdpMappingEnabled) {
 		updates[FieldIDPMappingEnabled] = *desired.IdpMappingEnabled
 		changedFields[FieldIDPMappingEnabled] = FieldChange{
 			Old: current.IdpMappingEnabled,
@@ -914,7 +914,7 @@ func (p *Planner) shouldUpdatePortalIdentityProvider(
 	updates := make(map[string]any)
 	changedFields := make(map[string]FieldChange)
 
-	if desired.Enabled != nil && !p.comparePtrBools(current.Enabled, desired.Enabled) {
+	if desired.Enabled != nil && !comparePtr(current.Enabled, desired.Enabled) {
 		updates[FieldEnabled] = *desired.Enabled
 		changedFields[FieldEnabled] = FieldChange{Old: current.Enabled, New: *desired.Enabled}
 	}
@@ -1107,9 +1107,9 @@ func portalIdentityProviderConfigDiffValue(config *kkComps.PortalIdentityProvide
 	if config.PortalOIDCIdentityProviderConfig != nil {
 		diffValue := map[string]any{
 			FieldType:          "oidc",
-			"issuer_url":       config.PortalOIDCIdentityProviderConfig.IssuerURL,
+			FieldIssuerURL:     config.PortalOIDCIdentityProviderConfig.IssuerURL,
 			FieldClientID:      config.PortalOIDCIdentityProviderConfig.ClientID,
-			"scopes":           config.PortalOIDCIdentityProviderConfig.Scopes,
+			FieldScopes:        config.PortalOIDCIdentityProviderConfig.Scopes,
 			FieldClaimMappings: config.PortalOIDCIdentityProviderConfig.ClaimMappings,
 		}
 		if logout := config.PortalOIDCIdentityProviderConfig.BackchannelLogout; logout != nil && logout.Enabled != nil {
@@ -1134,16 +1134,16 @@ func portalIdentityProviderConfigDiffValueFromCreate(config *kkComps.PortalUpdat
 	if config.UpdateOIDCIdentityProviderConfig != nil {
 		diffValue := map[string]any{
 			FieldType:          "oidc",
-			"issuer_url":       getString(config.UpdateOIDCIdentityProviderConfig.IssuerURL),
+			FieldIssuerURL:     getString(config.UpdateOIDCIdentityProviderConfig.IssuerURL),
 			FieldClientID:      getString(config.UpdateOIDCIdentityProviderConfig.ClientID),
-			"scopes":           config.UpdateOIDCIdentityProviderConfig.Scopes,
+			FieldScopes:        config.UpdateOIDCIdentityProviderConfig.Scopes,
 			FieldClaimMappings: config.UpdateOIDCIdentityProviderConfig.ClaimMappings,
 		}
 		if logout := config.UpdateOIDCIdentityProviderConfig.BackchannelLogout; logout != nil && logout.Enabled != nil {
 			diffValue[FieldBackchannelLogout] = map[string]any{FieldEnabled: *logout.Enabled}
 		}
 		if config.UpdateOIDCIdentityProviderConfig.ClientSecret != nil {
-			diffValue["client_secret"] = *config.UpdateOIDCIdentityProviderConfig.ClientSecret
+			diffValue[FieldClientSecret] = *config.UpdateOIDCIdentityProviderConfig.ClientSecret
 		}
 		return diffValue
 	}
@@ -1242,7 +1242,7 @@ func (p *Planner) shouldUpdatePortalCustomization(
 	}
 
 	// Compare layout
-	if !p.compareStringPtr(current.Layout, desired.Layout) { //nolint:staticcheck // Legacy layout compatibility.
+	if !comparePtr(current.Layout, desired.Layout) { //nolint:staticcheck // Legacy layout compatibility.
 		if desired.Layout != nil { //nolint:staticcheck // Legacy layout compatibility.
 			updates[FieldLayout] = *desired.Layout //nolint:staticcheck // Legacy layout compatibility.
 			changedFields[FieldLayout] = FieldChange{
@@ -1253,7 +1253,7 @@ func (p *Planner) shouldUpdatePortalCustomization(
 	}
 
 	// Compare CSS
-	if !p.compareStringPtr(current.CSS, desired.CSS) {
+	if !comparePtr(current.CSS, desired.CSS) {
 		if desired.CSS != nil {
 			updates[FieldCSS] = *desired.CSS
 			changedFields[FieldCSS] = FieldChange{
@@ -1286,7 +1286,7 @@ func (p *Planner) shouldUpdatePortalCustomization(
 		}
 	}
 
-	if !p.compareStringPtr(current.Robots, desired.Robots) {
+	if !comparePtr(current.Robots, desired.Robots) {
 		if desired.Robots != nil {
 			updates[FieldRobots] = *desired.Robots
 			changedFields[FieldRobots] = FieldChange{
@@ -1458,12 +1458,12 @@ func (p *Planner) compareTheme(current, desired *kkComps.Theme) bool {
 	}
 
 	// Compare mode
-	if !p.compareModePtr(current.Mode, desired.Mode) {
+	if !comparePtr(current.Mode, desired.Mode) {
 		return false
 	}
 
 	// Compare name
-	if !p.compareStringPtr(current.Name, desired.Name) {
+	if !comparePtr(current.Name, desired.Name) {
 		return false
 	}
 
@@ -1479,7 +1479,7 @@ func (p *Planner) compareTheme(current, desired *kkComps.Theme) bool {
 		return false
 	}
 
-	return p.compareStringPtr(current.Colors.Primary, desired.Colors.Primary)
+	return comparePtr(current.Colors.Primary, desired.Colors.Primary)
 }
 
 // compareMenu does deep comparison of menu objects
@@ -1542,53 +1542,18 @@ func (p *Planner) compareSpecRenderer(current, desired *kkComps.PortalCustomizat
 	}
 
 	return reflect.DeepEqual(current.TryItUIAudience, desired.TryItUIAudience) &&
-		p.compareBoolPtr(current.TryItUI, desired.TryItUI) &&
-		p.compareBoolPtr(current.TryItInsomnia, desired.TryItInsomnia) &&
-		p.compareBoolPtr(current.InfiniteScroll, desired.InfiniteScroll) &&
-		p.compareBoolPtr(current.ShowSchemas, desired.ShowSchemas) &&
-		p.compareBoolPtr(current.HideInternal, desired.HideInternal) &&
-		p.compareBoolPtr(current.HideDeprecated, desired.HideDeprecated) &&
-		p.compareBoolPtr(current.AllowCustomServerUrls, desired.AllowCustomServerUrls)
+		comparePtr(current.TryItUI, desired.TryItUI) &&
+		comparePtr(current.TryItInsomnia, desired.TryItInsomnia) &&
+		comparePtr(current.InfiniteScroll, desired.InfiniteScroll) &&
+		comparePtr(current.ShowSchemas, desired.ShowSchemas) &&
+		comparePtr(current.HideInternal, desired.HideInternal) &&
+		comparePtr(current.HideDeprecated, desired.HideDeprecated) &&
+		comparePtr(current.AllowCustomServerUrls, desired.AllowCustomServerUrls)
 }
 
-// compareStringPtr compares two string pointers
-func (p *Planner) compareStringPtr(current, desired *string) bool {
-	if current == nil && desired == nil {
-		return true
-	}
+func comparePtr[T comparable](current, desired *T) bool {
 	if current == nil || desired == nil {
-		return false
-	}
-	return *current == *desired
-}
-
-func (p *Planner) compareBoolPtr(current, desired *bool) bool {
-	if current == nil && desired == nil {
-		return true
-	}
-	if current == nil || desired == nil {
-		return false
-	}
-	return *current == *desired
-}
-
-// compareModePtr compares two PortalCustomizationMode pointers
-func (p *Planner) compareModePtr(current, desired *kkComps.PortalCustomizationMode) bool {
-	if current == nil && desired == nil {
-		return true
-	}
-	if current == nil || desired == nil {
-		return false
-	}
-	return *current == *desired
-}
-
-func (p *Planner) comparePtrBools(current, desired *bool) bool {
-	if current == nil && desired == nil {
-		return true
-	}
-	if current == nil || desired == nil {
-		return false
+		return current == desired
 	}
 	return *current == *desired
 }
@@ -1901,13 +1866,10 @@ func decodeDataURL(dataURL string) ([]byte, error) {
 		return nil, fmt.Errorf("invalid data URL: missing data prefix")
 	}
 
-	parts := strings.SplitN(dataURL, ",", 2)
-	if len(parts) != 2 {
+	meta, payload, ok := strings.Cut(dataURL, ",")
+	if !ok {
 		return nil, fmt.Errorf("invalid data URL: missing comma separator")
 	}
-
-	meta := parts[0]
-	payload := parts[1]
 
 	if strings.Contains(meta, ";base64") {
 		decoded, err := base64.StdEncoding.DecodeString(payload)

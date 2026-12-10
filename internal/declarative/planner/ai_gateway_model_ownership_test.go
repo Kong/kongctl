@@ -376,7 +376,7 @@ func TestModelPruningDefaultsRequireAbsentSourceScope(t *testing.T) {
 					current = append(current, state.AIGatewayModel{AIGatewayModel: observedFederatedModel(t, model)})
 				}
 				plan := NewPlan(CurrentPlanVersion, "test", PlanModeSync)
-				err = p.reconcileOwnedAIGatewayModels(t.Context(), "shared", "Shared", "gateway-id", nil, nil,
+				err = p.reconcileOwnedAIGatewayModels(t.Context(), "shared", "gateway-id", nil, nil,
 					nil, current, namespaces, plan)
 				require.NoError(t, err)
 				if tc.want == "" {

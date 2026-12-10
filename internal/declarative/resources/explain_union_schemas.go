@@ -3,6 +3,7 @@ package resources
 import (
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
@@ -338,13 +339,9 @@ func explainRemoveField(node *ExplainNode, name string) {
 	if node == nil {
 		return
 	}
-	filtered := node.Properties[:0]
-	for _, field := range node.Properties {
-		if field.Name != name {
-			filtered = append(filtered, field)
-		}
-	}
-	node.Properties = filtered
+	node.Properties = slices.DeleteFunc(node.Properties, func(field *ExplainField) bool {
+		return field.Name == name
+	})
 	if node.propIndex != nil {
 		delete(node.propIndex, name)
 	}

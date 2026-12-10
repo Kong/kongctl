@@ -121,7 +121,7 @@ func (p *Planner) planAIGatewayChildren(
 			return err
 		}
 	}
-	providerCreateDepsByName := aiGatewayProviderCreateDependencies(plan, namespace, desiredGateway.Ref)
+	providerCreateDepsByName := aiGatewayProviderCreateDependencies(plan, desiredGateway.Ref)
 
 	authStrategies := p.resources.GetAIGatewayAuthStrategiesForGateway(desiredGateway.Ref)
 	if p.shouldPlanChild(
@@ -255,9 +255,7 @@ func (p *Planner) planAIGatewayChildren(
 	) && (len(models) > 0 || plan.Metadata.Mode == PlanModeSync) {
 		if err := p.planAIGatewayModelChanges(
 			ctx,
-			namespace,
 			desiredGateway.Ref,
-			desiredGateway.DisplayName,
 			gatewayID,
 			gatewayChangeID,
 			providerCreateDepsByName,

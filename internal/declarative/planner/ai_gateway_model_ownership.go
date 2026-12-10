@@ -13,7 +13,7 @@ import (
 
 func (p *Planner) reconcileOwnedAIGatewayModels(
 	ctx context.Context,
-	gatewayRef, gatewayName, gatewayID string,
+	gatewayRef, gatewayID string,
 	providerDeps, policyDeps map[string]string,
 	desired []resources.AIGatewayModelResource,
 	current []state.AIGatewayModel,
@@ -31,7 +31,7 @@ func (p *Planner) reconcileOwnedAIGatewayModels(
 		observed, exists := byName[model.Name()]
 		if !exists {
 			if plan.Metadata.Mode != PlanModeDelete {
-				p.planAIGatewayModelCreate(ctx, namespace, gatewayRef, gatewayName, gatewayID, model,
+				p.planAIGatewayModelCreate(ctx, gatewayRef, gatewayID, model,
 					aiGatewayModelCreateDependencies(model, providerDeps, policyDeps), plan)
 			}
 			continue
@@ -102,7 +102,7 @@ func (p *Planner) reconcileOwnedAIGatewayModels(
 			}
 			fields[FieldManagedBy] = owned.ManagedBy()
 		}
-		p.planAIGatewayModelUpdate(namespace, gatewayRef, gatewayID, id, owned, fields, changed,
+		p.planAIGatewayModelUpdate(gatewayRef, gatewayID, id, owned, fields, changed,
 			aiGatewayModelCreateDependencies(model, providerDeps, policyDeps), plan)
 		if protected != model.Protected() {
 			plan.Changes[len(plan.Changes)-1].Protection = ProtectionChange{Old: protected, New: model.Protected()}

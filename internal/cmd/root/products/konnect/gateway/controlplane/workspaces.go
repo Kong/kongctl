@@ -9,6 +9,7 @@ import (
 	gatewaycommon "github.com/kong/kongctl/internal/cmd/root/products/konnect/gateway/common"
 	"github.com/kong/kongctl/internal/cmd/root/verbs"
 	"github.com/kong/kongctl/internal/konnect/helpers"
+	"github.com/kong/kongctl/internal/util"
 	"github.com/segmentio/cli"
 	"github.com/spf13/cobra"
 )
@@ -89,11 +90,7 @@ func newWorkspacesCmd(verb verbs.VerbValue, addFlags func(verbs.VerbValue, *cobr
 		}
 		records := make([]record, 0, len(workspaces))
 		for _, workspace := range workspaces {
-			id := ""
-			if workspace.ID != nil {
-				id = *workspace.ID
-			}
-			records = append(records, record{Name: workspace.Name, ID: id})
+			records = append(records, record{Name: workspace.Name, ID: util.GetString(workspace.ID)})
 		}
 		return tableview.RenderForFormat(helper, false, format, printer, helper.GetStreams(), records, workspaces, "")
 	}
