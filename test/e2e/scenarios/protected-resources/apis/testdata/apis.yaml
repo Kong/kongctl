@@ -26,6 +26,20 @@ apis:
               title: Customer API
               version: 1.0.0
             paths: {}
+    documents:
+      - ref: customer-api-guide
+        title: Customer Guide
+        status: published
+        content: "# Customer Guide"
+        children:
+          - ref: customer-api-quickstart
+            title: Customer Quickstart
+            status: unpublished
+            content: "# Customer Quickstart"
+    publications:
+      - ref: customer-api-to-customer-portal
+        portal_id: !ref customer-portal#id
+        visibility: private
 
   # Unprotected API - can be deleted without protection flag removal
   - ref: test-api
@@ -35,3 +49,10 @@ apis:
     kongctl:
       protected: false
       namespace: default
+
+portals:
+  - ref: customer-portal
+    name: e2e-protected-customer-portal
+    display_name: Customer Portal
+    authentication_enabled: false
+    default_api_visibility: private

@@ -112,3 +112,28 @@ ai_gateways:
     kongctl:
       namespace: team-commerce
       protected: false
+
+event_gateways:
+  - ref: diff-event-gateway
+    name: diff-event-gateway
+    description: Diff coverage gateway updated
+    backend_clusters:
+      - ref: diff-event-backend
+        name: diff-event-backend
+        bootstrap_servers:
+          - backend.example.com:9092
+        authentication:
+          type: anonymous
+        tls:
+          enabled: true
+          insecure_skip_verify: false
+    virtual_clusters:
+      - ref: diff-event-virtual
+        name: diff-event-virtual
+        description: Diff coverage virtual cluster updated
+        destination:
+          id: !ref diff-event-backend#id
+        authentication:
+          - type: anonymous
+        acl_mode: enforce_on_gateway
+        dns_label: vc-diff

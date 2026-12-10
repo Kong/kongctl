@@ -54,6 +54,31 @@ steps:
               fields:
                 count: 3
 
+      - name: 002-get-versions-custom-page-size
+        env:
+          KONNECT_SDK_HTTP_DUMP_REQUEST: "true"
+        run:
+          - get
+          - api
+          - versions
+          - --api-name
+          - "{{ .vars.apiName }}"
+          - --page-size
+          - "20"
+          - -o
+          - json
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 11
+          # One API name lookup and one versions page.
+          - source:
+              artifact:
+                glob: http-dumps/request-*.txt
+            expect:
+              fields:
+                count: 2
+
   - name: 002-delete-cleanup
     commands:
       - name: 000-delete
