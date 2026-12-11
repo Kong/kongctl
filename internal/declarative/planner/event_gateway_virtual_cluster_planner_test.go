@@ -284,23 +284,21 @@ func virtualClusterState(aliases []components.VirtualClusterTopicAlias) state.Ev
 	description := "description"
 
 	return state.EventGatewayVirtualCluster{
-		VirtualCluster: components.VirtualCluster{
-			ID:          "virtual-cluster-id",
-			Name:        "virtual-cluster",
-			Description: &description,
-			Destination: components.BackendClusterReference{
-				ID:   "backend-cluster-id",
-				Name: "backend-cluster",
-			},
-			Authentication: []components.VirtualClusterAuthenticationSensitiveDataAwareScheme{
-				components.CreateVirtualClusterAuthenticationSensitiveDataAwareSchemeAnonymous(
-					components.VirtualClusterAuthenticationAnonymous{},
-				),
-			},
-			TopicAliases: aliases,
-			ACLMode:      components.VirtualClusterACLModePassthrough,
-			DNSLabel:     "vc-default",
+		ID:          "virtual-cluster-id",
+		Name:        "virtual-cluster",
+		Description: &description,
+		Destination: components.BackendClusterReference{
+			ID:   "backend-cluster-id",
+			Name: "backend-cluster",
 		},
+		Authentication: []components.VirtualClusterAuthenticationSensitiveDataAwareScheme{
+			components.CreateVirtualClusterAuthenticationSensitiveDataAwareSchemeAnonymous(
+				components.VirtualClusterAuthenticationAnonymous{},
+			),
+		},
+		TopicAliases: aliases,
+		ACLMode:      components.VirtualClusterACLModePassthrough,
+		DNSLabel:     "vc-default",
 	}
 }
 
@@ -310,22 +308,20 @@ func virtualClusterResource(
 	description := "description"
 
 	return resources.EventGatewayVirtualClusterResource{
-		CreateVirtualClusterRequest: components.CreateVirtualClusterRequest{
-			Name:        "virtual-cluster",
-			Description: &description,
-			Destination: components.CreateBackendClusterReferenceModifyBackendClusterReferenceByID(
-				components.BackendClusterReferenceByID{ID: "backend-cluster-id"},
+		Name:        "virtual-cluster",
+		Description: &description,
+		Destination: components.CreateBackendClusterReferenceModifyBackendClusterReferenceByID(
+			components.BackendClusterReferenceByID{ID: "backend-cluster-id"},
+		),
+		Authentication: []components.VirtualClusterAuthenticationScheme{
+			components.CreateVirtualClusterAuthenticationSchemeAnonymous(
+				components.VirtualClusterAuthenticationAnonymous{},
 			),
-			Authentication: []components.VirtualClusterAuthenticationScheme{
-				components.CreateVirtualClusterAuthenticationSchemeAnonymous(
-					components.VirtualClusterAuthenticationAnonymous{},
-				),
-			},
-			TopicAliases: aliases,
-			ACLMode:      components.VirtualClusterACLModePassthrough,
-			DNSLabel:     "vc-default",
 		},
-		Ref: "virtual-cluster-ref",
+		TopicAliases: aliases,
+		ACLMode:      components.VirtualClusterACLModePassthrough,
+		DNSLabel:     "vc-default",
+		Ref:          "virtual-cluster-ref",
 	}
 }
 

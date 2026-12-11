@@ -614,7 +614,7 @@ func AIGatewayModelResourceFromResponse(
 		ref = AIGatewayModelName(model)
 	}
 	return AIGatewayModelResource{
-		BaseResource:                BaseResource{Ref: ref, Kongctl: kongctl},
+		Ref: ref, Kongctl: kongctl,
 		AIGateway:                   gatewayRef,
 		CreateAIGatewayModelRequest: req,
 	}, nil

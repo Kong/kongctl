@@ -201,17 +201,17 @@ ai_gateways:
 func TestValidatorRejectsDuplicateAIGatewayConfigStoreSecretRefsAcrossStores(t *testing.T) {
 	rs := &resources.ResourceSet{
 		AIGatewayConfigStores: []resources.AIGatewayConfigStoreResource{
-			{BaseResource: resources.BaseResource{Ref: "primary-store"}},
-			{BaseResource: resources.BaseResource{Ref: "fallback-store"}},
+			{Ref: "primary-store"},
+			{Ref: "fallback-store"},
 		},
 		AIGatewayConfigStoreSecrets: []resources.AIGatewayConfigStoreSecretResource{
 			{
-				BaseResource:         resources.BaseResource{Ref: "api-key"},
+				Ref:                  "api-key",
 				AIGatewayConfigStore: "primary-store",
 				Key:                  "api-key",
 			},
 			{
-				BaseResource:         resources.BaseResource{Ref: "api-key"},
+				Ref:                  "api-key",
 				AIGatewayConfigStore: "fallback-store",
 				Key:                  "api-key",
 			},

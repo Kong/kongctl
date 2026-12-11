@@ -34,18 +34,14 @@ func apiKeyPlanFixture() (*Planner, *resources.ResourceSet, *fixture.GroupAPI, *
 	})
 	rs.Identity.Memberships = nil
 	rs.Identity.PrincipalAPIKeys = []resources.IdentityPrincipalAPIKeyResource{{
-		IdentityAPIKeyFields: resources.IdentityAPIKeyFields{
-			Ref:  "alice-key",
-			Type: "v1",
-			Name: new("Alice key"),
-		}, Principal: "alice",
+		Ref:  "alice-key",
+		Type: "v1",
+		Name: new("Alice key"), Principal: "alice",
 	}}
 	rs.Identity.GroupAPIKeys = []resources.IdentityGroupAPIKeyResource{{
-		IdentityAPIKeyFields: resources.IdentityAPIKeyFields{
-			Ref:  "operators-key",
-			Type: "v1",
-			Name: new("Operators key"),
-		}, Group: "operators",
+		Ref:  "operators-key",
+		Type: "v1",
+		Name: new("Operators key"), Group: "operators",
 	}}
 	return NewPlanner(client, slog.Default()), rs, groups, keys
 }

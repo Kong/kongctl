@@ -17,10 +17,8 @@ import (
 
 func MapPortalToDeclarativeResource(portal kkComps.ListPortalsResponsePortal) declresources.PortalResource {
 	result := declresources.PortalResource{
-		BaseResource: declresources.BaseResource{Ref: portal.GetID()},
-		CreatePortal: kkComps.CreatePortal{
-			Name: portal.GetName(),
-		},
+		Ref:  portal.GetID(),
+		Name: portal.GetName(),
 	}
 
 	fieldcontracts.ExportPortalFields(portal, &result.CreatePortal)
@@ -50,8 +48,8 @@ func MapPortalResponseToDeclarativeResource(portal kkComps.PortalResponse) declr
 
 func MapAPIToDeclarativeResource(api kkComps.APIResponseSchema) declresources.APIResource {
 	result := declresources.APIResource{
-		BaseResource:     declresources.BaseResource{Ref: api.ID},
-		CreateAPIRequest: kkComps.CreateAPIRequest{Name: api.Name},
+		Ref:  api.ID,
+		Name: api.Name,
 	}
 
 	if labels := decllabels.GetUserLabels(api.Labels); len(labels) > 0 {
@@ -66,9 +64,9 @@ func MapAPIToDeclarativeResource(api kkComps.APIResponseSchema) declresources.AP
 
 func MapDashboardToDeclarativeResource(dashboard kkComps.DashboardResponse) declresources.DashboardResource {
 	result := declresources.DashboardResource{
-		BaseResource: declresources.BaseResource{Ref: getString(dashboard.ID)},
-		Name:         dashboard.Name,
-		Definition:   dashboard.Definition,
+		Ref:        getString(dashboard.ID),
+		Name:       dashboard.Name,
+		Definition: dashboard.Definition,
 	}
 
 	if result.Ref == "" {
@@ -90,12 +88,10 @@ func MapEventGatewayToDeclarativeResource(egw kkComps.EventGatewayInfo) declreso
 	}
 
 	result := declresources.EventGatewayControlPlaneResource{
-		BaseResource: declresources.BaseResource{Ref: egw.ID},
-		CreateGatewayRequest: kkComps.CreateGatewayRequest{
-			Name:              egw.Name,
-			Description:       egw.Description,
-			MinRuntimeVersion: minRuntimeVersion,
-		},
+		Ref:               egw.ID,
+		Name:              egw.Name,
+		Description:       egw.Description,
+		MinRuntimeVersion: minRuntimeVersion,
 	}
 
 	if labels := decllabels.GetUserLabels(egw.Labels); len(labels) > 0 {
@@ -114,16 +110,14 @@ func MapAIGatewayToDeclarativeResource(gateway kkComps.AIGateway) declresources.
 	}
 
 	result := declresources.AIGatewayResource{
-		BaseResource: declresources.BaseResource{Ref: gateway.ID},
-		CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-			MinRuntimeVersion:  gateway.MinRuntimeVersion,
-			RuntimeAutoUpgrade: gateway.RuntimeAutoUpgrade,
-			Name:               gateway.Name,
-			DisplayName:        gateway.DisplayName,
-			DeploymentType:     deploymentType,
-			Description:        gateway.Description,
-			ProxyUrls:          gateway.ProxyUrls,
-		},
+		Ref:                gateway.ID,
+		MinRuntimeVersion:  gateway.MinRuntimeVersion,
+		RuntimeAutoUpgrade: gateway.RuntimeAutoUpgrade,
+		Name:               gateway.Name,
+		DisplayName:        gateway.DisplayName,
+		DeploymentType:     deploymentType,
+		Description:        gateway.Description,
+		ProxyUrls:          gateway.ProxyUrls,
 	}
 
 	if result.Ref == "" {
@@ -141,11 +135,9 @@ func MapAIGatewayToDeclarativeResource(gateway kkComps.AIGateway) declresources.
 
 func MapOrganizationTeamToDeclarativeResource(team kkComps.TeamResponse) declresources.OrganizationTeamResource {
 	result := declresources.OrganizationTeamResource{
-		BaseResource: declresources.BaseResource{Ref: team.ID},
-		CreateTeam: kkComps.CreateTeam{
-			Name:        team.Name,
-			Description: team.Description,
-		},
+		Ref:         team.ID,
+		Name:        team.Name,
+		Description: team.Description,
 	}
 
 	if labels := decllabels.GetUserLabels(team.Labels); len(labels) > 0 {
@@ -208,10 +200,8 @@ func MapKeyAuthStrategyToDeclarativeResource(
 	}
 
 	resource := declresources.ApplicationAuthStrategyResource{
-		BaseResource: declresources.BaseResource{
-			Ref:     BuildRef(resp.ID, resp.Name),
-			Kongctl: KongctlMetaFromLabels(resp.Labels),
-		},
+		Ref:                          BuildRef(resp.ID, resp.Name),
+		Kongctl:                      KongctlMetaFromLabels(resp.Labels),
 		CreateAppAuthStrategyRequest: kkComps.CreateCreateAppAuthStrategyRequestKeyAuth(req),
 	}
 
@@ -244,10 +234,8 @@ func MapOIDCStrategyToDeclarativeResource(
 	}
 
 	resource := declresources.ApplicationAuthStrategyResource{
-		BaseResource: declresources.BaseResource{
-			Ref:     BuildRef(resp.ID, resp.Name),
-			Kongctl: KongctlMetaFromLabels(resp.Labels),
-		},
+		Ref:                          BuildRef(resp.ID, resp.Name),
+		Kongctl:                      KongctlMetaFromLabels(resp.Labels),
 		CreateAppAuthStrategyRequest: kkComps.CreateCreateAppAuthStrategyRequestOpenidConnect(req),
 	}
 
@@ -275,10 +263,8 @@ func MapControlPlaneToDeclarativeResource(
 	memberIDs []string,
 ) declresources.ControlPlaneResource {
 	mapped := declresources.ControlPlaneResource{
-		BaseResource: declresources.BaseResource{Ref: cp.ID},
-		CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{
-			Name: cp.Name,
-		},
+		Ref:  cp.ID,
+		Name: cp.Name,
 	}
 	fieldcontracts.ExportControlPlaneFields(cp, &mapped.CreateControlPlaneRequest)
 
@@ -364,24 +350,22 @@ func Root(payload any) (declresources.Resource, error) {
 
 func MapIdentityDirectory(value kkComps.KongDirectory) declresources.IdentityDirectoryResource {
 	return declresources.IdentityDirectoryResource{
-		BaseResource: declresources.BaseResource{
-			Ref:     value.ID,
-			Kongctl: KongctlMetaFromLabels(declresources.NormalizedChildOwnership(value.ManagedBy)),
-		},
-		Name: value.Name, Description: &value.Description,
+		Ref:     value.ID,
+		Kongctl: KongctlMetaFromLabels(declresources.NormalizedChildOwnership(value.ManagedBy)),
+		Name:    value.Name, Description: &value.Description,
 		AllowedControlPlanes: slices.Clone(
 			value.AllowedControlPlanes,
 		), AllowAllControlPlanes: value.AllowAllControlPlanes,
 		TTLSecs: value.TTLSecs, NegativeTTLSecs: value.NegativeTTLSecs,
-		IdentityDirectoryVault: declresources.IdentityDirectoryVault{VaultEnabled: value.VaultEnabled},
-		Labels:                 decllabels.GetUserLabels(value.Labels),
+		VaultEnabled: value.VaultEnabled,
+		Labels:       decllabels.GetUserLabels(value.Labels),
 	}
 }
 
 func MapIdentityAuthServer(value kkComps.AuthServer) declresources.IdentityAuthServerResource {
 	r := declresources.IdentityAuthServerResource{
-		BaseResource: declresources.BaseResource{Ref: value.ID, Kongctl: KongctlMetaFromLabels(value.Labels)},
-		Name:         value.Name, Audience: value.Audience, Description: &value.Description,
+		Ref: value.ID, Kongctl: KongctlMetaFromLabels(value.Labels),
+		Name: value.Name, Audience: value.Audience, Description: &value.Description,
 		SigningAlgorithm: value.SigningAlgorithm, TrustedOrigins: slices.Clone(value.TrustedOrigins),
 		Labels: decllabels.GetUserLabels(value.Labels),
 	}
@@ -447,10 +431,8 @@ func FetchControlPlaneGroupMembers(
 
 func MapNormalizedDCRProvider(provider helpers.NormalizedDCRProviderPayload) declresources.DCRProviderResource {
 	resource := declresources.DCRProviderResource{
-		BaseResource: declresources.BaseResource{
-			Ref:     BuildRef(provider.ID, provider.Name),
-			Kongctl: KongctlMetaFromLabels(provider.Labels),
-		},
+		Ref:          BuildRef(provider.ID, provider.Name),
+		Kongctl:      KongctlMetaFromLabels(provider.Labels),
 		Name:         provider.Name,
 		ProviderType: provider.ProviderType,
 		Issuer:       provider.Issuer,
@@ -481,8 +463,8 @@ func MapIdentityClient(
 		redirects = []string{}
 	}
 	return declresources.IdentityAuthServerClientResource{
-		BaseResource: declresources.BaseResource{Ref: client.ID, Kongctl: KongctlMetaFromLabels(client.Labels)},
-		Name:         client.Name, GrantTypes: append([]kkComps.GrantType{}, client.GrantTypes...),
+		Ref: client.ID, Kongctl: KongctlMetaFromLabels(client.Labels),
+		Name: client.Name, GrantTypes: append([]kkComps.GrantType{}, client.GrantTypes...),
 		ResponseTypes: append([]kkComps.ResponseType{}, client.ResponseTypes...), RedirectURIs: redirects,
 		LoginURI: client.LoginURI, AccessTokenDuration: client.AccessTokenDuration, IDTokenDuration: client.IDTokenDuration,
 		AllowAllScopes: client.AllowAllScopes, AllowScopes: scopes, TokenEndpointAuthMethod: client.TokenEndpointAuthMethod,

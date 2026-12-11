@@ -24,14 +24,10 @@ func TestAIGatewayPolicyPlannerCreatesChildForExistingGateway(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayPolicies: []resources.AIGatewayPolicyResource{policy},
 	}
@@ -64,14 +60,10 @@ func TestAIGatewayPolicyPlannerUpdatesExistingPolicy(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayPolicies: []resources.AIGatewayPolicyResource{policy},
 	}
@@ -380,14 +372,10 @@ func TestAIGatewayPolicyPlannerSyncDeletesScopedPolicies(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		SyncScope: scope,
 	}
@@ -411,14 +399,10 @@ func TestAIGatewayModelPlannerDependsOnPolicyCreate(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayPolicies: []resources.AIGatewayPolicyResource{policy},
 		AIGatewayModels:   []resources.AIGatewayModelResource{model},

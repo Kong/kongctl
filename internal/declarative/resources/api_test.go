@@ -9,12 +9,8 @@ import (
 
 func TestAPIResourceInterface(t *testing.T) {
 	api := &APIResource{
-		BaseResource: BaseResource{
-			Ref: "test-api",
-		},
-		CreateAPIRequest: kkComps.CreateAPIRequest{
-			Name: "Test API",
-		},
+		Ref:  "test-api",
+		Name: "Test API",
 	}
 
 	// Test Resource interface methods
@@ -40,7 +36,7 @@ func TestAPIResourceExternalDoesNotDefaultManagedName(t *testing.T) {
 	t.Parallel()
 
 	api := APIResource{
-		BaseResource: BaseResource{Ref: "shared-api"},
+		Ref: "shared-api",
 		External: &ExternalBlock{Selector: &ExternalSelector{
 			MatchFields: map[string]string{"name": "Shared API"},
 		}},
@@ -53,9 +49,7 @@ func TestAPIResourceExternalDoesNotDefaultManagedName(t *testing.T) {
 
 func TestAPIResourceLabels(t *testing.T) {
 	api := &APIResource{
-		BaseResource: BaseResource{
-			Ref: "test-api",
-		},
+		Ref: "test-api",
 	}
 
 	// Test setting and getting labels
@@ -85,7 +79,7 @@ func TestAPIResourceLabels(t *testing.T) {
 	}
 
 	// Test getting labels when not set
-	api2 := &APIResource{BaseResource: BaseResource{Ref: "test-api-2"}}
+	api2 := &APIResource{Ref: "test-api-2"}
 	if gotLabels := api2.GetLabels(); gotLabels != nil {
 		t.Errorf("GetLabels() = %v, want nil for unset labels", gotLabels)
 	}
@@ -130,7 +124,7 @@ func TestAPIResourceSetDefaults(t *testing.T) {
 func TestAPIResourceExternalRejectsForceDelete(t *testing.T) {
 	for _, value := range []*bool{new(false), new(true)} {
 		api := APIResource{
-			BaseResource: BaseResource{Ref: "shared-api"},
+			Ref: "shared-api",
 			External: &ExternalBlock{Selector: &ExternalSelector{
 				MatchFields: map[string]string{"name": "Shared API"},
 			}},

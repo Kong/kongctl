@@ -71,8 +71,8 @@ func TestControlPlaneDataPlaneCertificatePlanner_CreateForNewControlPlane(t *tes
 		&resources.ResourceSet{
 			ControlPlanes: []resources.ControlPlaneResource{
 				{
-					CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{Name: "cp"},
-					BaseResource:              resources.BaseResource{Ref: "cp"},
+					Name: "cp",
+					Ref:  "cp",
 					DataPlaneCertificates: []resources.ControlPlaneDataPlaneCertificateResource{
 						{
 							Ref:  "dp-cert",
@@ -216,8 +216,8 @@ func resourceSetWithRootDataPlaneCertificate(
 	return &resources.ResourceSet{
 		ControlPlanes: []resources.ControlPlaneResource{
 			{
-				CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{Name: "cp"},
-				BaseResource:              resources.BaseResource{Ref: controlPlaneRef},
+				Name: "cp",
+				Ref:  controlPlaneRef,
 			},
 		},
 		ControlPlaneDataPlaneCertificates: []resources.ControlPlaneDataPlaneCertificateResource{

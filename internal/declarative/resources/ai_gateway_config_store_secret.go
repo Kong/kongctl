@@ -153,7 +153,7 @@ func AIGatewayConfigStoreSecretResourceFromResponse(
 	secret kkComps.AIGatewayConfigStoreSecret,
 ) AIGatewayConfigStoreSecretResource {
 	return AIGatewayConfigStoreSecretResource{
-		BaseResource:         BaseResource{Ref: secret.Key},
+		Ref:                  secret.Key,
 		AIGatewayConfigStore: storeRef,
 		Key:                  secret.Key,
 	}

@@ -17,8 +17,8 @@ func ownedCustomPolicy(
 ) (resources.AIGatewayCustomPolicyResource, kkComps.AIGatewayCustomPolicy) {
 	t.Helper()
 	desired := resources.AIGatewayCustomPolicyResource{
-		BaseResource: resources.BaseResource{Ref: name, Kongctl: &resources.KongctlMeta{Namespace: new(namespace)}},
-		AIGateway:    "shared", Name: name, DisplayName: name, Type: "installed", Schema: "return {}",
+		Ref: name, Kongctl: &resources.KongctlMeta{Namespace: new(namespace)},
+		AIGateway: "shared", Name: name, DisplayName: name, Type: "installed", Schema: "return {}",
 	}
 
 	payload, err := desired.MutablePayloadMap()

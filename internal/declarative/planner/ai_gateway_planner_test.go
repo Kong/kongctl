@@ -18,14 +18,12 @@ func TestAIGatewayPlannerCreateUsesExplicitNameNotRef(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{Ref: "local-support-gateway"},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				DeploymentType:     &deploymentType,
-				Name:               "support-gateway",
-				DisplayName:        "Support Gateway",
-				MinRuntimeVersion:  new("2.1"),
-				RuntimeAutoUpgrade: new(false),
-			},
+			Ref:                "local-support-gateway",
+			DeploymentType:     &deploymentType,
+			Name:               "support-gateway",
+			DisplayName:        "Support Gateway",
+			MinRuntimeVersion:  new("2.1"),
+			RuntimeAutoUpgrade: new(false),
 		}},
 	}
 
@@ -45,13 +43,13 @@ func TestAIGatewayPlannerCreateUsesExplicitNameNotRef(t *testing.T) {
 }
 
 func TestAIGatewayPlannerRuntimeSettings(t *testing.T) {
-	current := state.AIGateway{AIGateway: kkComps.AIGateway{
+	current := state.AIGateway{
 		Name: "gateway", DisplayName: "Gateway",
 		MinRuntimeVersion: new("2.0"), RuntimeAutoUpgrade: new(false),
-	}}
+	}
 	desired := resources.AIGatewayResource{
-		BaseResource:           resources.BaseResource{Ref: "gateway"},
-		CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{Name: "gateway", DisplayName: "Gateway"},
+		Ref:  "gateway",
+		Name: "gateway", DisplayName: "Gateway",
 	}
 	p := &Planner{}
 	changed, _, _ := p.shouldUpdateAIGateway(current, desired)
@@ -77,12 +75,12 @@ func TestAIGatewayPlannerRuntimeSettings(t *testing.T) {
 }
 
 func TestAIGatewayPlannerPreservesManagedByOnPUT(t *testing.T) {
-	current := state.AIGateway{AIGateway: kkComps.AIGateway{
+	current := state.AIGateway{
 		Name: "gateway", DisplayName: "Gateway", ManagedBy: map[string]string{"tool": "existing"},
-	}}
+	}
 	desired := resources.AIGatewayResource{
-		BaseResource:           resources.BaseResource{Ref: "gateway"},
-		CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{Name: "gateway", DisplayName: "Gateway"},
+		Ref:  "gateway",
+		Name: "gateway", DisplayName: "Gateway",
 	}
 	p := &Planner{}
 	changed, _, _ := p.shouldUpdateAIGateway(current, desired)
@@ -135,11 +133,9 @@ func TestAIGatewayPlannerMatchesByNameWhenDisplayNameChanges(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{Ref: "local-support-gateway"},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "New Support Gateway",
-			},
+			Ref:         "local-support-gateway",
+			Name:        "support-gateway",
+			DisplayName: "New Support Gateway",
 		}},
 	}
 
@@ -170,11 +166,9 @@ func TestAIGatewayPlannerCreatesForDifferentNameWithSameRefAndDisplayName(t *tes
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{Ref: "local-support-gateway"},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "local-support-gateway",
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 	}
 
@@ -198,11 +192,9 @@ func TestAIGatewayPlannerCreatesForDifferentNameWithSameRef(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{Ref: "current-gateway-name"},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "desired-but-immutable-name",
-				DisplayName: "Updated Support Gateway",
-			},
+			Ref:         "current-gateway-name",
+			Name:        "desired-but-immutable-name",
+			DisplayName: "Updated Support Gateway",
 		}},
 	}
 
@@ -234,10 +226,8 @@ func TestAIGatewayPlannerNameIsAuthoritative(t *testing.T) {
 					},
 				})
 				desired := resources.AIGatewayResource{
-					BaseResource: resources.BaseResource{Ref: tc.ref},
-					CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-						Name: "new-name", DisplayName: "Shared Display",
-					},
+					Ref:  tc.ref,
+					Name: "new-name", DisplayName: "Shared Display",
 				}
 				// A cached ID must not override the declared name either.
 				desired.SetKonnectID(tc.resolvedID)
@@ -284,10 +274,8 @@ func TestAIGatewayPlannerDeleteMatchesName(t *testing.T) {
 				}},
 			}})
 			rs := &resources.ResourceSet{AIGateways: []resources.AIGatewayResource{{
-				BaseResource: resources.BaseResource{Ref: "different-local-ref"},
-				CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-					Name: "existing-name", DisplayName: "Desired Label",
-				},
+				Ref:  "different-local-ref",
+				Name: "existing-name", DisplayName: "Desired Label",
 			}}}
 			plan, err := NewPlanner(client, slog.Default()).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeDelete})
 			if protected {
@@ -311,10 +299,8 @@ func TestResolveAIGatewayIdentitiesUsesNameWhenDisplayNameChanges(t *testing.T) 
 		}}},
 	})
 	gateways := []resources.AIGatewayResource{{
-		BaseResource: resources.BaseResource{Ref: "local-ref"},
-		CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-			Name: "support-gateway", DisplayName: "New Display",
-		},
+		Ref:  "local-ref",
+		Name: "support-gateway", DisplayName: "New Display",
 	}}
 	err := NewPlanner(client, slog.Default()).resolveAIGatewayIdentities(t.Context(), gateways)
 	require.NoError(t, err)

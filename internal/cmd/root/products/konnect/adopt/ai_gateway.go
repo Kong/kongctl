@@ -114,12 +114,10 @@ func adoptAIGateway(
 	ctx := adoptCommon.EnsureContext(helper.GetContext())
 
 	if result, dryRun, err := adoptCommon.PrepareRootAdoption(ctx, adoptCommon.AdoptionChange{
-		AdoptResult: adoptCommon.AdoptResult{
-			ResourceType: string(resources.ResourceTypeAIGateway),
-			ID:           gateway.ID,
-			Name:         gateway.DisplayName,
-			Namespace:    namespace,
-		},
+		ResourceType:     string(resources.ResourceTypeAIGateway),
+		ID:               gateway.ID,
+		Name:             gateway.DisplayName,
+		Namespace:        namespace,
 		MetadataLocation: resources.SchemaFieldLabels,
 		Before:           gateway.Labels,
 		After:            updateReq.Labels,

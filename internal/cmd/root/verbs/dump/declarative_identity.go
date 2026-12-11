@@ -185,7 +185,7 @@ func identityDirectoryCollector() declarativeCollector {
 						}
 						seen[basic.ID] = true
 						declaration := resources.IdentityBasicAuthResource{
-							BaseResource: resources.BaseResource{Ref: basic.ID}, Username: basic.Username,
+							Ref: basic.ID, Username: basic.Username,
 						}
 						if basic.ManagedBy[resources.ManagedByToolKey] == resources.ManagedByTool {
 							if err := resources.ValidateChildOwnership("basic-auth", basic.ManagedBy,

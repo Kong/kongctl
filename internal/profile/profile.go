@@ -38,7 +38,7 @@ func (v *profileManager) GetProfiles() []string {
 	keyMap := make(map[string]bool)
 
 	for _, key := range allKeys {
-		topLevelKey := strings.Split(key, ".")[0]
+		topLevelKey, _, _ := strings.Cut(key, ".")
 		keyMap[topLevelKey] = true
 	}
 

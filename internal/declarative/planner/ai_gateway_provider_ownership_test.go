@@ -17,8 +17,8 @@ func ownedProvider(
 ) (resources.AIGatewayProviderResource, kkComps.AIGatewayModelProvider) {
 	t.Helper()
 	desired := resources.AIGatewayProviderResource{
-		BaseResource: resources.BaseResource{Ref: name, Kongctl: &resources.KongctlMeta{Namespace: new(namespace)}},
-		AIGateway:    "shared", Name: name, DisplayName: name, Type: "openai",
+		Ref: name, Kongctl: &resources.KongctlMeta{Namespace: new(namespace)},
+		AIGateway: "shared", Name: name, DisplayName: name, Type: "openai",
 		Config: map[string]any{
 			"auth": map[string]any{"type": "basic", "headers": []any{map[string]any{"name": "Authorization"}}},
 		},

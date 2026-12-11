@@ -30,13 +30,11 @@ func (s navigationListStub) ListPortalNavigations(
 
 func TestNavigationReconciliation(t *testing.T) {
 	desired := resources.PortalNavigationResource{
-		Ref:    "guides",
-		Portal: "portal",
-		CreatePortalNavigationRequest: kkComps.CreatePortalNavigationRequest{
-			Name:               "Guides",
-			ShowOnPathPrefixes: []string{"/guides"},
-			Groups:             []kkComps.NavigationLinkGroup{},
-		},
+		Ref:                "guides",
+		Portal:             "portal",
+		Name:               "Guides",
+		ShowOnPathPrefixes: []string{"/guides"},
+		Groups:             []kkComps.NavigationLinkGroup{},
 	}
 	current := kkComps.PortalNavigationResponse{
 		ID:                 "nav-id",

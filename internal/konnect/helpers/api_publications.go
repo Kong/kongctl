@@ -269,8 +269,7 @@ func (a *APIPublicationAPIImpl) fetchExistingPublication(
 
 	resp, err := a.SDK.APIPublication.FetchPublication(ctx, apiID, portalID)
 	if err != nil {
-		var notFound *kkErrors.NotFoundError
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*kkErrors.NotFoundError](err); ok {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to fetch current API publication: %w", err)

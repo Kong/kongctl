@@ -198,10 +198,10 @@ func TestAIGatewayProviderCreatePlanKeepsPublicVaultReferenceOutOfSecretWrites(t
 		"Gateway",
 		"gateway-id",
 		resources.AIGatewayProviderResource{
-			BaseResource: resources.BaseResource{Ref: "provider"},
-			Name:         "provider",
-			Type:         "openai",
-			DisplayName:  "Provider",
+			Ref:         "provider",
+			Name:        "provider",
+			Type:        "openai",
+			DisplayName: "Provider",
 			Config: map[string]any{
 				"auth": map[string]any{
 					"type": "basic",
@@ -350,11 +350,9 @@ func TestAIGatewayProviderPlannerNameIdentity(t *testing.T) {
 				api.children = append(api.children, child)
 			}
 			desired := resources.AIGatewayProviderResource{
-				BaseResource: resources.BaseResource{
-					Ref:     tt.ref,
-					Kongctl: &resources.KongctlMeta{Namespace: new("test-namespace")},
-				},
-				Name: tt.desiredName, Type: "openai", DisplayName: "Updated child",
+				Ref:     tt.ref,
+				Kongctl: &resources.KongctlMeta{Namespace: new("test-namespace")},
+				Name:    tt.desiredName, Type: "openai", DisplayName: "Updated child",
 				Config: map[string]any{"auth": map[string]any{"type": "basic"}},
 			}
 			if tt.unchanged {

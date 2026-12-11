@@ -558,8 +558,7 @@ func rootFlagError(command *cobra.Command, err error) error {
 		return err
 	}
 
-	var flagErr *pflag.NotExistError
-	if !errors.As(err, &flagErr) {
+	if _, ok := errors.AsType[*pflag.NotExistError](err); !ok {
 		return err
 	}
 
@@ -821,10 +820,9 @@ func Execute(ctx context.Context, s *iostreams.IOStreams, bi *build.Info) {
 	cleanupTelemetryRecorder(ctx)
 	if err != nil {
 		// If there was an execution error, use the logger to write it out and exit
-		var executionError *cmdpkg.ExecutionError
 		if errors.Is(err, context.Canceled) {
 			logger.Info("Operation canceled")
-		} else if errors.As(err, &executionError) {
+		} else if executionError, ok := errors.AsType[*cmdpkg.ExecutionError](err); ok {
 			if executionError.Msg != "" && executionError.Attrs != nil && len(executionError.Attrs) > 0 {
 				logger.Error(executionError.Msg, executionError.Attrs...)
 			} else {

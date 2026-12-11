@@ -17,36 +17,32 @@ func TestShouldUpdateListener_FullPayloadAndChangedFields(t *testing.T) {
 	newPort := "443"
 
 	current := state.EventGatewayListener{
-		EventGatewayListener: kkComps.EventGatewayListener{
-			Name:        "listener-a",
-			Description: &oldDesc,
-			Addresses:   []string{"0.0.0.0"},
-			Ports: []kkComps.EventGatewayListenerPort{
-				{
-					Type: kkComps.EventGatewayListenerPortTypeStr,
-					Str:  &oldPort,
-				},
+		Name:        "listener-a",
+		Description: &oldDesc,
+		Addresses:   []string{"0.0.0.0"},
+		Ports: []kkComps.EventGatewayListenerPort{
+			{
+				Type: kkComps.EventGatewayListenerPortTypeStr,
+				Str:  &oldPort,
 			},
-			Labels: map[string]string{
-				"team": "platform",
-			},
+		},
+		Labels: map[string]string{
+			"team": "platform",
 		},
 	}
 
 	desired := resources.EventGatewayListenerResource{
-		CreateEventGatewayListenerRequest: kkComps.CreateEventGatewayListenerRequest{
-			Name:        "listener-a",
-			Description: &newDesc,
-			Addresses:   []string{"0.0.0.0"},
-			Ports: []kkComps.EventGatewayListenerPort{
-				{
-					Type: kkComps.EventGatewayListenerPortTypeStr,
-					Str:  &newPort,
-				},
+		Name:        "listener-a",
+		Description: &newDesc,
+		Addresses:   []string{"0.0.0.0"},
+		Ports: []kkComps.EventGatewayListenerPort{
+			{
+				Type: kkComps.EventGatewayListenerPortTypeStr,
+				Str:  &newPort,
 			},
-			Labels: map[string]string{
-				"team": "platform",
-			},
+		},
+		Labels: map[string]string{
+			"team": "platform",
 		},
 		Ref: "listener-a",
 	}

@@ -11,13 +11,11 @@ import (
 
 func TestPortalAIRestrictedSerialization(t *testing.T) {
 	portal := PortalResource{
-		BaseResource: BaseResource{Ref: "portal"},
-		CreatePortal: kkComps.CreatePortal{
-			Name: "Portal",
-			Ai: &kkComps.AISettings{
-				Enabled:  new(true),
-				Features: kkComps.AISettingsFeatures{AiSearch: kkComps.AiSearch{Enabled: new(false)}},
-			},
+		Ref:  "portal",
+		Name: "Portal",
+		Ai: &kkComps.AISettings{
+			Enabled:  new(true),
+			Features: kkComps.AISettingsFeatures{AiSearch: kkComps.AiSearch{Enabled: new(false)}},
 		},
 	}
 	data, err := json.Marshal(portal)

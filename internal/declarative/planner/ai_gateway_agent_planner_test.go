@@ -221,12 +221,12 @@ func TestAIGatewayAgentPlannerDependsOnAuthStrategyCreate(t *testing.T) {
 		AuthStrategies: []string{tags.RefPlaceholderPrefix + "support-key-auth#id"},
 	}
 	authStrategy := resources.AIGatewayAuthStrategyResource{
-		BaseResource: resources.BaseResource{Ref: "support-key-auth"},
-		AIGateway:    "support-gateway",
-		Name:         "support-key-auth",
-		Type:         "key-auth",
-		DisplayName:  "Support Key Auth",
-		Config:       map[string]any{"key_names": []any{"apikey"}},
+		Ref:         "support-key-auth",
+		AIGateway:   "support-gateway",
+		Name:        "support-key-auth",
+		Type:        "key-auth",
+		DisplayName: "Support Key Auth",
+		Config:      map[string]any{"key_names": []any{"apikey"}},
 	}
 	rs := &resources.ResourceSet{
 		AIGateways:              []resources.AIGatewayResource{testAIGatewayResource()},
@@ -262,8 +262,8 @@ func TestAIGatewayAgentPlannerAuthStrategyRefNoopForExistingAgent(t *testing.T) 
 	}
 	rs := &resources.ResourceSet{
 		AIGatewayAuthStrategies: []resources.AIGatewayAuthStrategyResource{{
-			BaseResource: resources.BaseResource{Ref: "support-key-auth"},
-			Name:         "support-key-auth",
+			Ref:  "support-key-auth",
+			Name: "support-key-auth",
 		}},
 	}
 

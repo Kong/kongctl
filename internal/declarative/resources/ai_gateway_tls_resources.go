@@ -378,7 +378,7 @@ func AIGatewayCertificateResourceFromResponse(
 	value kkComps.AIGatewayCertificate,
 ) AIGatewayCertificateResource {
 	return AIGatewayCertificateResource{
-		BaseResource: BaseResource{Ref: value.Name}, AIGateway: gatewayRef, Name: value.Name,
+		Ref: value.Name, AIGateway: gatewayRef, Name: value.Name,
 		Cert: value.Cert, CertAlt: value.CertAlt, Labels: value.Labels, ManagedBy: nil,
 	}
 }
@@ -388,7 +388,7 @@ func AIGatewayCACertificateResourceFromResponse(
 	value kkComps.AIGatewayCACertificate,
 ) AIGatewayCACertificateResource {
 	return AIGatewayCACertificateResource{
-		BaseResource: BaseResource{Ref: value.Name}, AIGateway: gatewayRef, Name: value.Name,
+		Ref: value.Name, AIGateway: gatewayRef, Name: value.Name,
 		Cert: value.Cert, Labels: value.Labels, ManagedBy: value.ManagedBy,
 	}
 }
@@ -399,7 +399,7 @@ func AIGatewaySNIResourceFromResponse(gatewayRef string, value kkComps.AIGateway
 		return AIGatewaySNIResource{}, fmt.Errorf("AI Gateway SNI %s hostname is not a string", value.Name)
 	}
 	return AIGatewaySNIResource{
-		BaseResource: BaseResource{Ref: value.Name}, AIGateway: gatewayRef, Name: value.Name,
+		Ref: value.Name, AIGateway: gatewayRef, Name: value.Name,
 		DisplayName: value.DisplayName, Hostname: hostname, Certificate: value.Certificate,
 		Labels: value.Labels, ManagedBy: value.ManagedBy,
 	}, nil

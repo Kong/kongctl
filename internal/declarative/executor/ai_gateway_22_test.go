@@ -75,11 +75,9 @@ func TestAIGatewayPolicyConfigRemainsOpaque(t *testing.T) {
 				},
 			}
 			policy := resources.AIGatewayPolicyResource{
-				BaseResource: resources.BaseResource{Ref: "policy"},
-				AIGateway:    "gateway",
-				CreateAIGatewayPolicyRequest: kkComps.CreateAIGatewayPolicyRequest{
-					Name: "policy", DisplayName: "Policy", Type: policyType, Config: config,
-				},
+				Ref:       "policy",
+				AIGateway: "gateway",
+				Name:      "policy", DisplayName: "Policy", Type: policyType, Config: config,
 			}
 			require.NoError(t, policy.Validate())
 			payload, err := policy.MutablePayloadMap()

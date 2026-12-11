@@ -359,7 +359,7 @@ func AIGatewayAgentResourceFromResponse(
 		ref = AIGatewayAgentName(agent)
 	}
 	return AIGatewayAgentResource{
-		BaseResource:                BaseResource{Ref: ref},
+		Ref:                         ref,
 		AIGateway:                   gatewayRef,
 		CreateAIGatewayAgentRequest: req,
 	}, nil

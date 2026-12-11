@@ -80,7 +80,7 @@ func TestVaultProviderDumpReloadAndUnmanagedDirectoryBoundary(t *testing.T) {
 			err = collectIdentityVaultProviders(
 				t.Context(),
 				context,
-				&resources.IdentityDirectoryResource{BaseResource: resources.BaseResource{Ref: root.ID}},
+				&resources.IdentityDirectoryResource{Ref: root.ID},
 			)
 			require.ErrorContains(t, err, "empty provider endpoints")
 			providers.Providers[0].TokenEndpointEffective = nil
@@ -88,7 +88,7 @@ func TestVaultProviderDumpReloadAndUnmanagedDirectoryBoundary(t *testing.T) {
 			err = collectIdentityVaultProviders(
 				t.Context(),
 				context,
-				&resources.IdentityDirectoryResource{BaseResource: resources.BaseResource{Ref: root.ID}},
+				&resources.IdentityDirectoryResource{Ref: root.ID},
 			)
 			require.ErrorContains(t, err, "reproducible declaration")
 		}

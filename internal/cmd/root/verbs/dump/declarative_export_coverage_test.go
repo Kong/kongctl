@@ -13,7 +13,6 @@ import (
 	"testing"
 
 	kkSDK "github.com/Kong/sdk-konnect-go"
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	declresources "github.com/kong/kongctl/internal/declarative/resources"
 	declstate "github.com/kong/kongctl/internal/declarative/state"
 	"github.com/kong/kongctl/internal/konnect/helpers"
@@ -175,11 +174,11 @@ func TestControlPlaneChildExportTraversal(t *testing.T) {
 				{Ref: "retained-certificate"},
 			}
 			planes := []declresources.ControlPlaneResource{
-				{BaseResource: declresources.BaseResource{Ref: "  "}},
+				{Ref: "  "},
 				{
-					BaseResource:              declresources.BaseResource{Ref: " cp-id "},
-					CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{Name: "cp-name"},
-					GatewayServices:           retainedServices, DataPlaneCertificates: retainedCertificates,
+					Ref:             " cp-id ",
+					Name:            "cp-name",
+					GatewayServices: retainedServices, DataPlaneCertificates: retainedCertificates,
 				},
 			}
 			var logs bytes.Buffer

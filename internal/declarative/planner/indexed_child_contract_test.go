@@ -21,11 +21,11 @@ func TestIndexedPortalRetention(t *testing.T) {
 			for _, alreadyPlanned := range []bool{false, true} {
 				t.Run(fmt.Sprintf("%s/%s/planned=%t", kind, mode, alreadyPlanned), func(t *testing.T) {
 					snippets := &indexedSnippetAPI{}
-					emails := &indexedEmailAPI{stubExternalPortalEmailsAPI: stubExternalPortalEmailsAPI{
+					emails := &indexedEmailAPI{
 						listPortalCustomEmailTemplatesFn: func() []kkComps.EmailTemplate {
 							return []kkComps.EmailTemplate{{Name: "kept", Enabled: true}, {Name: "stale"}}
 						},
-					}}
+					}
 					p := NewPlanner(
 						state.NewClient(state.ClientConfig{PortalSnippetAPI: snippets, PortalEmailsAPI: emails}),
 						discardPlannerLogger(),
@@ -60,8 +60,8 @@ func TestIndexedPortalRetention(t *testing.T) {
 							"portal-ref",
 							[]resources.PortalTeamResource{
 								{
-									Ref:                     "kept-ref",
-									PortalCreateTeamRequest: kkComps.PortalCreateTeamRequest{Name: "kept"},
+									Ref:  "kept-ref",
+									Name: "kept",
 								},
 							},
 							plan,
@@ -135,8 +135,8 @@ func TestIndexedMappedBindingAfterSuccess(t *testing.T) {
 			p := &Planner{matchedIdentities: make(map[string]matchedResourceIdentity)}
 			failure := errors.New("match failed")
 			desired := resources.EventGatewayStaticKeyResource{
-				Ref:                         "key-ref",
-				EventGatewayStaticKeyCreate: kkComps.EventGatewayStaticKeyCreate{Name: "kept"},
+				Ref:  "key-ref",
+				Name: "kept",
 			}
 			removed := false
 			err := reconcileMappedChildren(
@@ -183,11 +183,9 @@ func TestIndexedEventCertificateIndex(t *testing.T) {
 			desired := []resources.EventGatewayDataPlaneCertificateResource{}
 			for _, name := range []string{"new", "kept"} {
 				desired = append(desired, resources.EventGatewayDataPlaneCertificateResource{
-					Ref: name + "-ref",
-					CreateEventGatewayDataPlaneCertificateRequest: kkComps.CreateEventGatewayDataPlaneCertificateRequest{
-						Name:        new(name),
-						Certificate: "updated",
-					},
+					Ref:         name + "-ref",
+					Name:        new(name),
+					Certificate: "updated",
 				})
 			}
 			require.NoError(

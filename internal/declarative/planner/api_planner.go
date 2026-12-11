@@ -8,7 +8,6 @@ import (
 	"slices"
 	"strings"
 
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/fieldcontracts"
 	"github.com/kong/kongctl/internal/declarative/labels"
 	"github.com/kong/kongctl/internal/declarative/resources"
@@ -134,7 +133,7 @@ func (p *Planner) planAPIChanges(
 			if desiredAPI.GetKonnectID() == "" {
 				return fmt.Errorf("external API %q does not have a resolved Konnect ID", desiredAPI.GetRef())
 			}
-			current := state.API{APIResponseSchema: kkComps.APIResponseSchema{ID: desiredAPI.GetKonnectID()}}
+			current := state.API{ID: desiredAPI.GetKonnectID()}
 			if err := p.planAPIChildResourceChanges(ctx, plannerCtx, current, desiredAPI, plan); err != nil {
 				return err
 			}

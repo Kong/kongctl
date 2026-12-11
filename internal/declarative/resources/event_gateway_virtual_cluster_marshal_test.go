@@ -14,26 +14,24 @@ func TestEventGatewayVirtualClusterResourceMarshalJSONIncludesTopicAliases(t *te
 	conflict := kkComps.VirtualClusterTopicAliasConflictWarn
 
 	cluster := EventGatewayVirtualClusterResource{
-		CreateVirtualClusterRequest: kkComps.CreateVirtualClusterRequest{
-			Name:        "virtual-cluster",
-			Description: &description,
-			Destination: kkComps.CreateBackendClusterReferenceModifyBackendClusterReferenceByName(
-				kkComps.BackendClusterReferenceByName{Name: "backend-cluster"},
+		Name:        "virtual-cluster",
+		Description: &description,
+		Destination: kkComps.CreateBackendClusterReferenceModifyBackendClusterReferenceByName(
+			kkComps.BackendClusterReferenceByName{Name: "backend-cluster"},
+		),
+		Authentication: []kkComps.VirtualClusterAuthenticationScheme{
+			kkComps.CreateVirtualClusterAuthenticationSchemeAnonymous(
+				kkComps.VirtualClusterAuthenticationAnonymous{},
 			),
-			Authentication: []kkComps.VirtualClusterAuthenticationScheme{
-				kkComps.CreateVirtualClusterAuthenticationSchemeAnonymous(
-					kkComps.VirtualClusterAuthenticationAnonymous{},
-				),
-			},
-			TopicAliases: []kkComps.VirtualClusterTopicAlias{{
-				Alias:     "public-orders",
-				Topic:     "tenant-a.orders",
-				Condition: &condition,
-				Conflict:  &conflict,
-			}},
-			ACLMode:  kkComps.VirtualClusterACLModePassthrough,
-			DNSLabel: "vc-default",
 		},
+		TopicAliases: []kkComps.VirtualClusterTopicAlias{{
+			Alias:     "public-orders",
+			Topic:     "tenant-a.orders",
+			Condition: &condition,
+			Conflict:  &conflict,
+		}},
+		ACLMode:      kkComps.VirtualClusterACLModePassthrough,
+		DNSLabel:     "vc-default",
 		Ref:          "virtual-cluster-ref",
 		EventGateway: "event-gateway-ref",
 	}

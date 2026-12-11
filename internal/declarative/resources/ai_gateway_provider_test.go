@@ -29,9 +29,9 @@ func TestAIGatewayProviderResourceValidateRequiresName(t *testing.T) {
 	t.Parallel()
 
 	provider := AIGatewayProviderResource{
-		BaseResource: BaseResource{Ref: "openai-provider"},
-		Type:         "openai",
-		DisplayName:  "OpenAI Provider",
+		Ref:         "openai-provider",
+		Type:        "openai",
+		DisplayName: "OpenAI Provider",
 		Config: map[string]any{
 			"auth": map[string]any{"type": "basic"},
 		},
@@ -46,10 +46,10 @@ func TestAIGatewayProviderResourceValidateRejectsLegacyBasicAuthFields(t *testin
 	t.Parallel()
 
 	provider := AIGatewayProviderResource{
-		BaseResource: BaseResource{Ref: "openai-provider"},
-		Name:         "openai-provider",
-		Type:         "openai",
-		DisplayName:  "OpenAI Provider",
+		Ref:         "openai-provider",
+		Name:        "openai-provider",
+		Type:        "openai",
+		DisplayName: "OpenAI Provider",
 		Config: map[string]any{
 			"auth": map[string]any{
 				"type":         "basic",
@@ -69,10 +69,10 @@ func TestAIGatewayProviderResourceValidateAcceptsBasicAuthHeaders(t *testing.T) 
 	t.Parallel()
 
 	provider := AIGatewayProviderResource{
-		BaseResource: BaseResource{Ref: "openai-provider"},
-		Name:         "openai-provider",
-		Type:         "openai",
-		DisplayName:  "OpenAI Provider",
+		Ref:         "openai-provider",
+		Name:        "openai-provider",
+		Type:        "openai",
+		DisplayName: "OpenAI Provider",
 		Config: map[string]any{
 			"auth": map[string]any{
 				"type": "basic",
@@ -90,10 +90,10 @@ func TestAIGatewayProviderResourceValidateRejectsMultipleBasicAuthHeaders(t *tes
 	t.Parallel()
 
 	provider := AIGatewayProviderResource{
-		BaseResource: BaseResource{Ref: "openai-provider"},
-		Name:         "openai-provider",
-		Type:         "openai",
-		DisplayName:  "OpenAI Provider",
+		Ref:         "openai-provider",
+		Name:        "openai-provider",
+		Type:        "openai",
+		DisplayName: "OpenAI Provider",
 		Config: map[string]any{
 			"auth": map[string]any{
 				"type": "basic",
@@ -242,9 +242,9 @@ func TestAIGatewayProviderResourceParentRef(t *testing.T) {
 	t.Parallel()
 
 	provider := AIGatewayProviderResource{
-		BaseResource: BaseResource{Ref: "openai-provider"},
-		AIGateway:    "ai-gateway",
-		Name:         "openai-provider",
+		Ref:       "openai-provider",
+		AIGateway: "ai-gateway",
+		Name:      "openai-provider",
 	}
 
 	parent := provider.GetParentRef()
@@ -257,9 +257,9 @@ func TestAIGatewayProviderResourceParentRefNormalizesDeferredRef(t *testing.T) {
 	t.Parallel()
 
 	provider := AIGatewayProviderResource{
-		BaseResource: BaseResource{Ref: "openai-provider"},
-		AIGateway:    tags.RefPlaceholderPrefix + "ai-gateway#id",
-		Name:         "openai-provider",
+		Ref:       "openai-provider",
+		AIGateway: tags.RefPlaceholderPrefix + "ai-gateway#id",
+		Name:      "openai-provider",
 	}
 
 	parent := provider.GetParentRef()

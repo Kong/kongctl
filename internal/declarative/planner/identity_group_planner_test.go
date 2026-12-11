@@ -19,8 +19,8 @@ func groupPlan(t *testing.T, api *fixture.GroupAPI, desired []resources.Identity
 	directory := fixture.Directory("people", "directory-team", true)
 	rs := &resources.ResourceSet{DefaultNamespace: "group-team", Identity: &resources.IdentityResource{
 		Directories: []resources.IdentityDirectoryResource{{
-			BaseResource: resources.BaseResource{Ref: "people"},
-			External:     &resources.ExternalBlock{ID: directory.ID},
+			Ref:      "people",
+			External: &resources.ExternalBlock{ID: directory.ID},
 		}}, Groups: desired,
 	}, SyncScope: resources.NewSyncScope()}
 	rs.SyncScope.AddRoot(resources.ResourceTypeIdentityDirectory)
@@ -38,10 +38,10 @@ func groupPlan(t *testing.T, api *fixture.GroupAPI, desired []resources.Identity
 }
 
 func groupDesired() resources.IdentityGroupResource {
-	return resources.IdentityGroupResource{BaseResource: resources.BaseResource{
+	return resources.IdentityGroupResource{
 		Ref:     "fulfillment",
-		Kongctl: &resources.KongctlMeta{Namespace: new("group-team")},
-	}, Directory: "people", Name: "Fulfillment"}
+		Kongctl: &resources.KongctlMeta{Namespace: new("group-team")}, Directory: "people", Name: "Fulfillment",
+	}
 }
 
 func TestGroupMatchingIndependentOwnershipAndSync(t *testing.T) {
@@ -145,7 +145,7 @@ func TestExternalGroupNameLookupProvesDirectoryScopeWithoutPruning(t *testing.T)
 	current := fixture.Group("Fulfillment", "group-team", false)
 	api := &fixture.GroupAPI{Directories: map[string][]helpers.IdentityGroup{id: {current}}}
 	group := resources.IdentityGroupResource{
-		BaseResource: resources.BaseResource{Ref: "existing"}, Directory: "people",
+		Ref: "existing", Directory: "people",
 		External: &resources.ExternalBlock{
 			Selector: &resources.ExternalSelector{MatchFields: map[string]string{FieldName: current.Name}},
 		},

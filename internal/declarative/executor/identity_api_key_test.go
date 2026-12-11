@@ -201,7 +201,7 @@ identity:
 	// An explicitly empty collection still runs its captured namespace.
 	empty := strings.Split(input, "          api_keys:")[0] + "          api_keys: []\n"
 	require.Len(t, identityClientTestPlan(t, client, empty, planner.PlanModeSync).Changes, 1)
-	omitted := strings.Split(input, "          api_keys:")[0]
+	omitted, _, _ := strings.Cut(input, "          api_keys:")
 	require.Empty(t, identityClientTestPlan(t, client, omitted, planner.PlanModeSync).Changes)
 	// Saved writes must observe a fresh UUID and ownership tuple.
 	for path, values := range api.Keys {

@@ -133,12 +133,10 @@ func adoptControlPlane(
 	}
 
 	if result, dryRun, err := adoptCommon.PrepareRootAdoption(ctx, adoptCommon.AdoptionChange{
-		AdoptResult: adoptCommon.AdoptResult{
-			ResourceType: string(resources.ResourceTypeControlPlane),
-			ID:           cp.ID,
-			Name:         cp.Name,
-			Namespace:    namespace,
-		},
+		ResourceType:     string(resources.ResourceTypeControlPlane),
+		ID:               cp.ID,
+		Name:             cp.Name,
+		Namespace:        namespace,
 		MetadataLocation: resources.SchemaFieldLabels,
 		Before:           cp.Labels,
 		After:            updateReq.Labels,

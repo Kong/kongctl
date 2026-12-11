@@ -53,7 +53,7 @@ func TestGeneratePlan_PreservesDeferredEnvPlaceholders(t *testing.T) {
 	rs := &resources.ResourceSet{
 		ApplicationAuthStrategies: []resources.ApplicationAuthStrategyResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "basic-auth"},
+				Ref: "basic-auth",
 				CreateAppAuthStrategyRequest: kkComps.CreateCreateAppAuthStrategyRequestKeyAuth(
 					kkComps.AppAuthStrategyKeyAuthRequest{
 						Name:         "basic-auth",
@@ -68,13 +68,11 @@ func TestGeneratePlan_PreservesDeferredEnvPlaceholders(t *testing.T) {
 		},
 		Portals: []resources.PortalResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "env-portal"},
-				CreatePortal: kkComps.CreatePortal{
-					Name:                             "env-portal",
-					Description:                      &description,
-					DefaultApplicationAuthStrategyID: &authRef,
-					Labels:                           map[string]*string{},
-				},
+				Ref:                              "env-portal",
+				Name:                             "env-portal",
+				Description:                      &description,
+				DefaultApplicationAuthStrategyID: &authRef,
+				Labels:                           map[string]*string{},
 			},
 		},
 		EnvSources: map[string]map[string]string{
@@ -176,13 +174,11 @@ func TestPlanPortalIdentityProviderCreate_PreservesDeferredEnvPlaceholders(t *te
 		},
 	)
 	provider := resources.PortalIdentityProviderResource{
-		Ref:    "env-portal-idp",
-		Portal: "env-portal",
-		Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
-		PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
-			Enabled: &enabled,
-			Config:  &config,
-		},
+		Ref:     "env-portal-idp",
+		Portal:  "env-portal",
+		Type:    kkComps.IdentityProviderTypeOidc.ToPointer(),
+		Enabled: &enabled,
+		Config:  &config,
 	}
 
 	planner.planPortalIdentityProviderCreate("test-ns", provider, "", plan)

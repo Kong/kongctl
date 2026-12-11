@@ -29,9 +29,7 @@ func TestConsumerOwnerLifecycleMissingDetail(t *testing.T) {
 			obsolete.ID, obsolete.Name = "obsolete-id", "obsolete"
 			readErr := errors.New("consumer detail unavailable")
 			api := &ownerLifecycleConsumerAPI{
-				testAIGatewayConsumerAPI: testAIGatewayConsumerAPI{
-					consumers: []kkComps.AIGatewayConsumer{testAIGatewayConsumer(nil), obsolete},
-				},
+				consumers: []kkComps.AIGatewayConsumer{testAIGatewayConsumer(nil), obsolete},
 				get: func(id string) (*kkComps.AIGatewayConsumer, error) {
 					require.Equal(t, "consumer-id", id)
 					require.Equal(t, id, rs.AIGatewayConsumers[0].GetKonnectID(), "bind before reading details")
@@ -74,11 +72,9 @@ func TestConsumerOwnerLifecyclePlansCredentialsAfterNoopAndUpdate(t *testing.T) 
 			detail := testAIGatewayConsumer(nil)
 			detail.ID = "detail-id"
 			api := &ownerLifecycleConsumerAPI{
-				testAIGatewayConsumerAPI: testAIGatewayConsumerAPI{
-					consumers: []kkComps.AIGatewayConsumer{testAIGatewayConsumer(nil)},
-					credentials: []kkComps.AIGatewayConsumerCredential{
-						testAIGatewayConsumerCredential("stale-key-id", "stale-key", "Old", "retained"),
-					},
+				consumers: []kkComps.AIGatewayConsumer{testAIGatewayConsumer(nil)},
+				credentials: []kkComps.AIGatewayConsumerCredential{
+					testAIGatewayConsumerCredential("stale-key-id", "stale-key", "Old", "retained"),
 				},
 				get: func(string) (*kkComps.AIGatewayConsumer, error) { return &detail, nil },
 			}
@@ -112,16 +108,16 @@ func TestConfigStoreOwnerLifecycleChildErrorStopsTraversal(t *testing.T) {
 		}
 		t.Run(name, func(t *testing.T) {
 			rs := testAIGatewayConfigStoreResourceSet(resources.AIGatewayConfigStoreResource{
-				BaseResource: resources.BaseResource{Ref: "support-store"},
-				Name:         "support-store",
-				AIGateway:    "support-gateway",
+				Ref:       "support-store",
+				Name:      "support-store",
+				AIGateway: "support-gateway",
 			}, resources.AIGatewayConfigStoreResource{
-				BaseResource: resources.BaseResource{Ref: "later-store"},
-				Name:         "later-store",
-				AIGateway:    "support-gateway",
+				Ref:       "later-store",
+				Name:      "later-store",
+				AIGateway: "support-gateway",
 			})
 			rs.AIGatewayConfigStoreSecrets = []resources.AIGatewayConfigStoreSecretResource{{
-				BaseResource:         resources.BaseResource{Ref: "missing-value"},
+				Ref:                  "missing-value",
 				AIGatewayConfigStore: "support-store",
 				Key:                  "missing-key",
 			}}

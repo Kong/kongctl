@@ -25,10 +25,8 @@ func portalTraversalFixture(
 ) {
 	t.Helper()
 	desired := resources.PortalResource{
-		BaseResource: resources.BaseResource{
-			Ref: "portal-ref", Kongctl: &resources.KongctlMeta{Namespace: new("child-space")},
-		},
-		CreatePortal: kkComps.CreatePortal{Name: "portal-name"},
+		Ref: "portal-ref", Kongctl: &resources.KongctlMeta{Namespace: new("child-space")},
+		Name: "portal-name",
 	}
 	namespace := "child-space"
 	if external {
@@ -86,9 +84,7 @@ func TestPortalChildTraversalErrorPolicy(t *testing.T) {
 			}
 			p.desiredPortalCustomDomains = []resources.PortalCustomDomainResource{{
 				Ref: "domain", Portal: desired.Ref,
-				CreatePortalCustomDomainRequest: kkComps.CreatePortalCustomDomainRequest{
-					Hostname: "portal.example.com",
-				},
+				Hostname: "portal.example.com",
 			}}
 			plan := NewPlan("1", "test", PlanModeApply)
 			err := root.PlanChanges(t.Context(), cfg, plan)

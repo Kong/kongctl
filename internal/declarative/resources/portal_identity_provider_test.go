@@ -26,10 +26,8 @@ func TestPortalIdentityProviderResourceMarshalIncludesMetadata(t *testing.T) {
 		Ref:    "portal-oidc",
 		Portal: "portal-1",
 		Type:   kkComps.IdentityProviderTypeOidc.ToPointer(), LoginPath: &loginPath,
-		PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
-			Enabled: &enabled,
-			Config:  &config,
-		},
+		Enabled: &enabled,
+		Config:  &config,
 	}
 
 	raw, err := json.Marshal(resource)
@@ -138,11 +136,9 @@ func TestPortalIdentityProviderResourceValidate_RejectsMismatchedOIDCType(t *tes
 		},
 	)
 	resource := PortalIdentityProviderResource{
-		Ref:  "portal-idp",
-		Type: kkComps.IdentityProviderTypeSaml.ToPointer(),
-		PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
-			Config: &config,
-		},
+		Ref:    "portal-idp",
+		Type:   kkComps.IdentityProviderTypeSaml.ToPointer(),
+		Config: &config,
 	}
 
 	err := resource.Validate()
@@ -158,11 +154,9 @@ func TestPortalIdentityProviderResourceValidate_RejectsMismatchedSAMLType(t *tes
 		},
 	)
 	resource := PortalIdentityProviderResource{
-		Ref:  "portal-idp",
-		Type: kkComps.IdentityProviderTypeOidc.ToPointer(),
-		PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
-			Config: &config,
-		},
+		Ref:    "portal-idp",
+		Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+		Config: &config,
 	}
 
 	err := resource.Validate()

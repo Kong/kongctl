@@ -28,15 +28,15 @@ func TestAIGatewayConfigStorePlannerCreatesAndUpdatesSparseFields(t *testing.T) 
 	})
 	rs := testAIGatewayConfigStoreResourceSet(
 		resources.AIGatewayConfigStoreResource{
-			BaseResource: resources.BaseResource{Ref: "new-store"},
-			AIGateway:    "support-gateway",
-			Name:         "new-store",
+			Ref:       "new-store",
+			AIGateway: "support-gateway",
+			Name:      "new-store",
 		},
 		resources.AIGatewayConfigStoreResource{
-			BaseResource: resources.BaseResource{Ref: "existing-store"},
-			AIGateway:    "support-gateway",
-			Name:         "existing-store",
-			DisplayName:  &displayName,
+			Ref:         "existing-store",
+			AIGateway:   "support-gateway",
+			Name:        "existing-store",
+			DisplayName: &displayName,
 		},
 	)
 
@@ -59,9 +59,9 @@ func TestAIGatewayConfigStorePlannerCreatesNewNameDespiteUUIDRef(t *testing.T) {
 		},
 	})
 	rs := testAIGatewayConfigStoreResourceSet(resources.AIGatewayConfigStoreResource{
-		BaseResource: resources.BaseResource{Ref: storeID},
-		AIGateway:    "support-gateway",
-		Name:         "new-name",
+		Ref:       storeID,
+		AIGateway: "support-gateway",
+		Name:      "new-name",
 	})
 
 	plan, err := NewPlanner(client, slog.Default()).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeApply})
@@ -106,12 +106,12 @@ func TestAIGatewayConfigStorePlannerOrdersVaultReferenceAfterStoreCreate(t *test
 		AIGatewayVaultsAPI:       &testAIGatewayVaultAPI{},
 	})
 	rs := testAIGatewayConfigStoreResourceSet(resources.AIGatewayConfigStoreResource{
-		BaseResource: resources.BaseResource{Ref: "support-store"},
-		AIGateway:    "support-gateway",
-		Name:         "support-store",
+		Ref:       "support-store",
+		AIGateway: "support-gateway",
+		Name:      "support-store",
 	})
 	rs.AIGatewayVaults = []resources.AIGatewayVaultResource{{
-		BaseResource:                resources.BaseResource{Ref: "support-vault"},
+		Ref:                         "support-vault",
 		AIGateway:                   "support-gateway",
 		CreateAIGatewayVaultRequest: vaultRequest,
 	}}
@@ -147,12 +147,12 @@ func TestAIGatewayConfigStorePlannerResolvesExistingStoreForVault(t *testing.T) 
 		AIGatewayVaultsAPI: &testAIGatewayVaultAPI{},
 	})
 	rs := testAIGatewayConfigStoreResourceSet(resources.AIGatewayConfigStoreResource{
-		BaseResource: resources.BaseResource{Ref: "support-store"},
-		AIGateway:    "support-gateway",
-		Name:         "support-store",
+		Ref:       "support-store",
+		AIGateway: "support-gateway",
+		Name:      "support-store",
 	})
 	rs.AIGatewayVaults = []resources.AIGatewayVaultResource{{
-		BaseResource:                resources.BaseResource{Ref: "support-vault"},
+		Ref:                         "support-vault",
 		AIGateway:                   "support-gateway",
 		CreateAIGatewayVaultRequest: testAIGatewayConfigStoreVaultRequest(t),
 	}}
@@ -185,12 +185,12 @@ func TestAIGatewayConfigStorePlannerTreatsResolvedVaultStoreReferenceAsUnchanged
 		AIGatewayVaultsAPI: &testAIGatewayVaultAPI{vaults: []kkComps.AIGatewayVault{currentVault}},
 	})
 	rs := testAIGatewayConfigStoreResourceSet(resources.AIGatewayConfigStoreResource{
-		BaseResource: resources.BaseResource{Ref: "support-store"},
-		AIGateway:    "support-gateway",
-		Name:         "support-store",
+		Ref:       "support-store",
+		AIGateway: "support-gateway",
+		Name:      "support-store",
 	})
 	rs.AIGatewayVaults = []resources.AIGatewayVaultResource{{
-		BaseResource:                resources.BaseResource{Ref: "support-vault"},
+		Ref:                         "support-vault",
 		AIGateway:                   "support-gateway",
 		CreateAIGatewayVaultRequest: testAIGatewayConfigStoreVaultRequest(t),
 	}}
@@ -209,12 +209,12 @@ func TestAIGatewayConfigStoreSecretPlannerCreateNoOpAndRotation(t *testing.T) {
 			},
 		})
 		rs := testAIGatewayConfigStoreResourceSet(resources.AIGatewayConfigStoreResource{
-			BaseResource: resources.BaseResource{Ref: "support-store"},
-			AIGateway:    "support-gateway",
-			Name:         "support-store",
+			Ref:       "support-store",
+			AIGateway: "support-gateway",
+			Name:      "support-store",
 		})
 		rs.AIGatewayConfigStoreSecrets = []resources.AIGatewayConfigStoreSecretResource{{
-			BaseResource:         resources.BaseResource{Ref: "support-openai-header"},
+			Ref:                  "support-openai-header",
 			AIGatewayConfigStore: "support-store",
 			Key:                  "openai-auth-header",
 			Value:                testSecretPlaceholder(t),
@@ -295,12 +295,12 @@ func TestAIGatewayConfigStoreSecretPlannerRequiresValueForMissingSecret(t *testi
 		},
 	})
 	rs := testAIGatewayConfigStoreResourceSet(resources.AIGatewayConfigStoreResource{
-		BaseResource: resources.BaseResource{Ref: "support-store"},
-		AIGateway:    "support-gateway",
-		Name:         "support-store",
+		Ref:       "support-store",
+		AIGateway: "support-gateway",
+		Name:      "support-store",
 	})
 	rs.AIGatewayConfigStoreSecrets = []resources.AIGatewayConfigStoreSecretResource{{
-		BaseResource:         resources.BaseResource{Ref: "support-openai-header"},
+		Ref:                  "support-openai-header",
 		AIGatewayConfigStore: "support-store",
 		Key:                  "openai-auth-header",
 	}}
@@ -315,12 +315,12 @@ func TestAIGatewayConfigStoreSecretPlannerOrdersSamePlanParentCreates(t *testing
 		AIGatewayConfigStoresAPI: &testAIGatewayConfigStoreAPI{},
 	})
 	rs := testAIGatewayConfigStoreResourceSet(resources.AIGatewayConfigStoreResource{
-		BaseResource: resources.BaseResource{Ref: "support-store"},
-		AIGateway:    "support-gateway",
-		Name:         "support-store",
+		Ref:       "support-store",
+		AIGateway: "support-gateway",
+		Name:      "support-store",
 	})
 	rs.AIGatewayConfigStoreSecrets = []resources.AIGatewayConfigStoreSecretResource{{
-		BaseResource:         resources.BaseResource{Ref: "support-openai-header"},
+		Ref:                  "support-openai-header",
 		AIGatewayConfigStore: "support-store",
 		Key:                  "openai-auth-header",
 		Value:                testSecretPlaceholder(t),
@@ -358,9 +358,9 @@ func TestAIGatewayConfigStoreSecretPlannerSyncDeletesExplicitEmptyScope(t *testi
 		},
 	})
 	rs := testAIGatewayConfigStoreResourceSet(resources.AIGatewayConfigStoreResource{
-		BaseResource: resources.BaseResource{Ref: "support-store"},
-		AIGateway:    "support-gateway",
-		Name:         "support-store",
+		Ref:       "support-store",
+		AIGateway: "support-gateway",
+		Name:      "support-store",
 	})
 	rs.SyncScope = resources.NewSyncScope()
 	rs.SyncScope.AddRoot(resources.ResourceTypeAIGateway)
@@ -394,12 +394,12 @@ func testExistingConfigStoreSecret(
 		},
 	})
 	rs := testAIGatewayConfigStoreResourceSet(resources.AIGatewayConfigStoreResource{
-		BaseResource: resources.BaseResource{Ref: "support-store"},
-		AIGateway:    "support-gateway",
-		Name:         "support-store",
+		Ref:       "support-store",
+		AIGateway: "support-gateway",
+		Name:      "support-store",
 	})
 	rs.AIGatewayConfigStoreSecrets = []resources.AIGatewayConfigStoreSecretResource{{
-		BaseResource:         resources.BaseResource{Ref: "support-openai-header"},
+		Ref:                  "support-openai-header",
 		AIGatewayConfigStore: "support-store",
 		Key:                  "openai-auth-header",
 		Value:                testSecretPlaceholder(t),
@@ -428,14 +428,10 @@ func testAIGatewayConfigStoreResourceSet(
 ) *resources.ResourceSet {
 	return &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayConfigStores: stores,
 	}

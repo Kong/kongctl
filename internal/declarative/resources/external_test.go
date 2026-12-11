@@ -18,10 +18,10 @@ func TestExternalSelectorMatchUsesSerializedFieldNames(t *testing.T) {
 	}
 
 	displayName := "Shared Gateway"
-	value := candidate{EmbeddedCandidate: EmbeddedCandidate{
+	value := candidate{
 		Name:        "shared-gateway",
 		DisplayName: &displayName,
-	}}
+	}
 
 	require.True(t, (&ExternalSelector{MatchFields: map[string]string{
 		"name":         "shared-gateway",

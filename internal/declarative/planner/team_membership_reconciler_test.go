@@ -74,8 +74,8 @@ func TestOrganizationMembershipReconciliation(t *testing.T) {
 				var desiredTeams []resources.OrganizationTeamResource
 				for _, ref := range []string{"known", "alias", "ghost", "new-a", "new-b", "stale-id", "missing", "foreign"} {
 					team := resources.OrganizationTeamResource{
-						BaseResource: resources.BaseResource{Ref: ref, Kongctl: plannerNamespaceMeta(namespace)},
-						CreateTeam:   kkComps.CreateTeam{Name: ref},
+						Ref: ref, Kongctl: plannerNamespaceMeta(namespace),
+						Name: ref,
 					}
 					if ref == "foreign" {
 						team.Name = "stale"

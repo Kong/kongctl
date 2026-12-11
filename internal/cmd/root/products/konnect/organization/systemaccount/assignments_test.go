@@ -55,9 +55,7 @@ func TestSystemAccountRolesGetAndViewHonorPageSize(t *testing.T) {
 				return configured
 			}}
 			roleAPI := &helpers.SystemAccountRolesAPIImpl{
-				OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-					BaseURL: server.URL, HTTPClient: server.Client(),
-				},
+				BaseURL: server.URL, HTTPClient: server.Client(),
 			}
 			helper := &cmdtest.MockHelper{
 				GetContextMock: func() context.Context { return t.Context() },
@@ -105,9 +103,7 @@ func TestSystemAccountRolesRejectPartialReads(t *testing.T) {
 		GetCmdMock:     func() *cobra.Command { return &cobra.Command{} },
 	}
 	roles, err := fetchSystemAccountRoles(helper, &helpers.SystemAccountRolesAPIImpl{
-		OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-			BaseURL: server.URL, HTTPClient: server.Client(),
-		},
+		BaseURL: server.URL, HTTPClient: server.Client(),
 	}, "account-1", cfg)
 	require.ErrorContains(t, err, "503")
 	require.Nil(t, roles)

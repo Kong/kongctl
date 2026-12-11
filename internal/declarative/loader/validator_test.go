@@ -32,20 +32,12 @@ func TestLoader_validatePortals(t *testing.T) {
 			name: "valid portals",
 			portals: []resources.PortalResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "portal1",
-					},
-					CreatePortal: kkComps.CreatePortal{
-						Name: "Portal One",
-					},
+					Ref:  "portal1",
+					Name: "Portal One",
 				},
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "portal2",
-					},
-					CreatePortal: kkComps.CreatePortal{
-						Name: "Portal Two",
-					},
+					Ref:  "portal2",
+					Name: "Portal Two",
 				},
 			},
 			wantErr: false,
@@ -54,17 +46,11 @@ func TestLoader_validatePortals(t *testing.T) {
 			name: "duplicate refs within same type not detected by validator",
 			portals: []resources.PortalResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "portal1",
-					},
-					CreatePortal: kkComps.CreatePortal{
-						Name: "Portal One",
-					},
+					Ref:  "portal1",
+					Name: "Portal One",
 				},
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "portal1",
-					},
+					Ref: "portal1",
 					CreatePortal: kkComps.CreatePortal{
 						Name: "Portal Two", // Different name to avoid name duplicate error
 					},
@@ -77,9 +63,7 @@ func TestLoader_validatePortals(t *testing.T) {
 			name: "missing ref",
 			portals: []resources.PortalResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "",
-					},
+					Ref: "",
 				},
 			},
 			wantErr:     true,
@@ -122,21 +106,17 @@ func TestLoader_validateAuthStrategies(t *testing.T) {
 			name: "valid strategies",
 			strategies: []resources.ApplicationAuthStrategyResource{
 				{
-					BaseResource: resources.BaseResource{Ref: "oauth1"},
-					CreateAppAuthStrategyRequest: kkComps.CreateAppAuthStrategyRequest{
-						Type: kkComps.CreateAppAuthStrategyRequestTypeKeyAuth,
-						AppAuthStrategyKeyAuthRequest: &kkComps.AppAuthStrategyKeyAuthRequest{
-							Name: "Key Auth One",
-						},
+					Ref:  "oauth1",
+					Type: kkComps.CreateAppAuthStrategyRequestTypeKeyAuth,
+					AppAuthStrategyKeyAuthRequest: &kkComps.AppAuthStrategyKeyAuthRequest{
+						Name: "Key Auth One",
 					},
 				},
 				{
-					BaseResource: resources.BaseResource{Ref: "oauth2"},
-					CreateAppAuthStrategyRequest: kkComps.CreateAppAuthStrategyRequest{
-						Type: kkComps.CreateAppAuthStrategyRequestTypeKeyAuth,
-						AppAuthStrategyKeyAuthRequest: &kkComps.AppAuthStrategyKeyAuthRequest{
-							Name: "Key Auth Two",
-						},
+					Ref:  "oauth2",
+					Type: kkComps.CreateAppAuthStrategyRequestTypeKeyAuth,
+					AppAuthStrategyKeyAuthRequest: &kkComps.AppAuthStrategyKeyAuthRequest{
+						Name: "Key Auth Two",
 					},
 				},
 			},
@@ -146,21 +126,17 @@ func TestLoader_validateAuthStrategies(t *testing.T) {
 			name: "duplicate refs within same type not detected by validator",
 			strategies: []resources.ApplicationAuthStrategyResource{
 				{
-					BaseResource: resources.BaseResource{Ref: "oauth1"},
-					CreateAppAuthStrategyRequest: kkComps.CreateAppAuthStrategyRequest{
-						Type: kkComps.CreateAppAuthStrategyRequestTypeKeyAuth,
-						AppAuthStrategyKeyAuthRequest: &kkComps.AppAuthStrategyKeyAuthRequest{
-							Name: "Key Auth One",
-						},
+					Ref:  "oauth1",
+					Type: kkComps.CreateAppAuthStrategyRequestTypeKeyAuth,
+					AppAuthStrategyKeyAuthRequest: &kkComps.AppAuthStrategyKeyAuthRequest{
+						Name: "Key Auth One",
 					},
 				},
 				{
-					BaseResource: resources.BaseResource{Ref: "oauth1"},
-					CreateAppAuthStrategyRequest: kkComps.CreateAppAuthStrategyRequest{
-						Type: kkComps.CreateAppAuthStrategyRequestTypeKeyAuth,
-						AppAuthStrategyKeyAuthRequest: &kkComps.AppAuthStrategyKeyAuthRequest{
-							Name: "Key Auth Two", // Different name to avoid name duplicate error
-						},
+					Ref:  "oauth1",
+					Type: kkComps.CreateAppAuthStrategyRequestTypeKeyAuth,
+					AppAuthStrategyKeyAuthRequest: &kkComps.AppAuthStrategyKeyAuthRequest{
+						Name: "Key Auth Two", // Different name to avoid name duplicate error
 					},
 				},
 			},
@@ -204,20 +180,12 @@ func TestLoader_validateControlPlanes(t *testing.T) {
 			name: "valid control planes",
 			cps: []resources.ControlPlaneResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "cp1",
-					},
-					CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{
-						Name: "Control Plane One",
-					},
+					Ref:  "cp1",
+					Name: "Control Plane One",
 				},
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "cp2",
-					},
-					CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{
-						Name: "Control Plane Two",
-					},
+					Ref:  "cp2",
+					Name: "Control Plane Two",
 				},
 			},
 			wantErr: false,
@@ -226,17 +194,11 @@ func TestLoader_validateControlPlanes(t *testing.T) {
 			name: "duplicate refs within same type not detected by validator",
 			cps: []resources.ControlPlaneResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "cp1",
-					},
-					CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{
-						Name: "Control Plane One",
-					},
+					Ref:  "cp1",
+					Name: "Control Plane One",
 				},
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "cp1",
-					},
+					Ref: "cp1",
 					CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{
 						Name: "Control Plane Two", // Different name to avoid name duplicate error
 					},
@@ -282,16 +244,12 @@ func TestLoader_validateAPIs(t *testing.T) {
 			name: "valid APIs",
 			apis: []resources.APIResource{
 				{
-					BaseResource: resources.BaseResource{Ref: "api1"},
-					CreateAPIRequest: kkComps.CreateAPIRequest{
-						Name: "API One",
-					},
+					Ref:  "api1",
+					Name: "API One",
 				},
 				{
-					BaseResource: resources.BaseResource{Ref: "api2"},
-					CreateAPIRequest: kkComps.CreateAPIRequest{
-						Name: "API Two",
-					},
+					Ref:  "api2",
+					Name: "API Two",
 				},
 			},
 			wantErr: false,
@@ -300,13 +258,11 @@ func TestLoader_validateAPIs(t *testing.T) {
 			name: "duplicate API refs within same type not detected by validator",
 			apis: []resources.APIResource{
 				{
-					BaseResource: resources.BaseResource{Ref: "api1"},
-					CreateAPIRequest: kkComps.CreateAPIRequest{
-						Name: "API One",
-					},
+					Ref:  "api1",
+					Name: "API One",
 				},
 				{
-					BaseResource: resources.BaseResource{Ref: "api1"},
+					Ref: "api1",
 					CreateAPIRequest: kkComps.CreateAPIRequest{
 						Name: "API Two", // Different name to avoid name duplicate error
 					},
@@ -319,7 +275,7 @@ func TestLoader_validateAPIs(t *testing.T) {
 			name: "API with duplicate version refs",
 			apis: []resources.APIResource{
 				{
-					BaseResource: resources.BaseResource{Ref: "api1"},
+					Ref: "api1",
 					Versions: []resources.APIVersionResource{
 						{Ref: "v1"},
 						{Ref: "v1"},
@@ -333,7 +289,7 @@ func TestLoader_validateAPIs(t *testing.T) {
 			name: "API with duplicate publication refs",
 			apis: []resources.APIResource{
 				{
-					BaseResource: resources.BaseResource{Ref: "api1"},
+					Ref: "api1",
 					Publications: []resources.APIPublicationResource{
 						{Ref: "pub1", PortalID: "dummy-portal"}, // Use dummy value for required field
 						{Ref: "pub1", PortalID: "dummy-portal"},
@@ -347,31 +303,27 @@ func TestLoader_validateAPIs(t *testing.T) {
 			name: "API with duplicate implementation refs",
 			apis: []resources.APIResource{
 				{
-					BaseResource: resources.BaseResource{Ref: "api1"},
+					Ref: "api1",
 					Implementations: []resources.APIImplementationResource{
 						{
 							Ref: "impl1",
-							APIImplementation: kkComps.APIImplementation{
-								ServiceReference: &kkComps.ServiceReference{
-									Service: &kkComps.APIImplementationService{
-										ID:             "12345678-1234-1234-1234-123456789012",
-										ControlPlaneID: "dummy-cp", // Use dummy value for required field
-									},
+							ServiceReference: &kkComps.ServiceReference{
+								Service: &kkComps.APIImplementationService{
+									ID:             "12345678-1234-1234-1234-123456789012",
+									ControlPlaneID: "dummy-cp", // Use dummy value for required field
 								},
-								Type: kkComps.APIImplementationTypeServiceReference,
 							},
+							Type: kkComps.APIImplementationTypeServiceReference,
 						},
 						{
 							Ref: "impl1",
-							APIImplementation: kkComps.APIImplementation{
-								ServiceReference: &kkComps.ServiceReference{
-									Service: &kkComps.APIImplementationService{
-										ID:             "12345678-1234-1234-1234-123456789012",
-										ControlPlaneID: "dummy-cp",
-									},
+							ServiceReference: &kkComps.ServiceReference{
+								Service: &kkComps.APIImplementationService{
+									ID:             "12345678-1234-1234-1234-123456789012",
+									ControlPlaneID: "dummy-cp",
 								},
-								Type: kkComps.APIImplementationTypeServiceReference,
 							},
+							Type: kkComps.APIImplementationTypeServiceReference,
 						},
 					},
 				},
@@ -383,24 +335,16 @@ func TestLoader_validateAPIs(t *testing.T) {
 			name: "API with multiple versions - should pass",
 			apis: []resources.APIResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "api1",
-					},
-					CreateAPIRequest: kkComps.CreateAPIRequest{
-						Name: "API One",
-					},
+					Ref:  "api1",
+					Name: "API One",
 					Versions: []resources.APIVersionResource{
 						{
-							Ref: "v1",
-							CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{
-								Version: new("v1.0"),
-							},
+							Ref:     "v1",
+							Version: new("v1.0"),
 						},
 						{
-							Ref: "v2",
-							CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{
-								Version: new("v2.0"),
-							},
+							Ref:     "v2",
+							Version: new("v2.0"),
 						},
 					},
 				},
@@ -411,18 +355,12 @@ func TestLoader_validateAPIs(t *testing.T) {
 			name: "API with single version - should pass",
 			apis: []resources.APIResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "api1",
-					},
-					CreateAPIRequest: kkComps.CreateAPIRequest{
-						Name: "API One",
-					},
+					Ref:  "api1",
+					Name: "API One",
 					Versions: []resources.APIVersionResource{
 						{
-							Ref: "v1",
-							CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{
-								Version: new("v1.0"),
-							},
+							Ref:     "v1",
+							Version: new("v1.0"),
 						},
 					},
 				},
@@ -441,14 +379,14 @@ func TestLoader_validateAPIs(t *testing.T) {
 			// Add dummy resources for cross-reference validation
 			// These are needed because validateCrossReferences checks that references exist
 			rs.Portals = []resources.PortalResource{
-				{BaseResource: resources.BaseResource{
+				{
 					Ref: "dummy-portal",
-				}},
+				},
 			}
 			rs.ControlPlanes = []resources.ControlPlaneResource{
 				{
-					BaseResource:              resources.BaseResource{Ref: "dummy-cp"},
-					CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{Name: "dummy-cp"},
+					Ref:  "dummy-cp",
+					Name: "dummy-cp",
 				},
 			}
 
@@ -477,18 +415,16 @@ func TestLoaderValidateAIGatewayProvidersRequiresParent(t *testing.T) {
 	loader := New()
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{Ref: "ai-gateway"},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "ai-gateway",
-				DisplayName: "AI Gateway",
-			},
+			Ref:         "ai-gateway",
+			Name:        "ai-gateway",
+			DisplayName: "AI Gateway",
 		}},
 		AIGatewayProviders: []resources.AIGatewayProviderResource{{
-			BaseResource: resources.BaseResource{Ref: "openai-provider"},
-			Name:         "openai-provider",
-			Type:         "openai",
-			DisplayName:  "OpenAI Provider",
-			Config:       map[string]any{"auth": map[string]any{"type": "basic"}},
+			Ref:         "openai-provider",
+			Name:        "openai-provider",
+			Type:        "openai",
+			DisplayName: "OpenAI Provider",
+			Config:      map[string]any{"auth": map[string]any{"type": "basic"}},
 		}},
 	}
 
@@ -501,28 +437,26 @@ func TestLoaderValidateAIGatewayProvidersRejectsDuplicateNamesPerGateway(t *test
 	loader := New()
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{Ref: "ai-gateway"},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "ai-gateway",
-				DisplayName: "AI Gateway",
-			},
+			Ref:         "ai-gateway",
+			Name:        "ai-gateway",
+			DisplayName: "AI Gateway",
 		}},
 		AIGatewayProviders: []resources.AIGatewayProviderResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "openai-provider-1"},
-				AIGateway:    "ai-gateway",
-				Name:         "openai-provider",
-				Type:         "openai",
-				DisplayName:  "OpenAI Provider",
-				Config:       map[string]any{"auth": map[string]any{"type": "basic"}},
+				Ref:         "openai-provider-1",
+				AIGateway:   "ai-gateway",
+				Name:        "openai-provider",
+				Type:        "openai",
+				DisplayName: "OpenAI Provider",
+				Config:      map[string]any{"auth": map[string]any{"type": "basic"}},
 			},
 			{
-				BaseResource: resources.BaseResource{Ref: "openai-provider-2"},
-				AIGateway:    "ai-gateway",
-				Name:         "openai-provider",
-				Type:         "openai",
-				DisplayName:  "OpenAI Provider Duplicate",
-				Config:       map[string]any{"auth": map[string]any{"type": "basic"}},
+				Ref:         "openai-provider-2",
+				AIGateway:   "ai-gateway",
+				Name:        "openai-provider",
+				Type:        "openai",
+				DisplayName: "OpenAI Provider Duplicate",
+				Config:      map[string]any{"auth": map[string]any{"type": "basic"}},
 			},
 		},
 	}
@@ -536,18 +470,16 @@ func TestLoaderValidateAIGatewayAuthStrategiesRequiresParent(t *testing.T) {
 	loader := New()
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{Ref: "ai-gateway"},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "ai-gateway",
-				DisplayName: "AI Gateway",
-			},
+			Ref:         "ai-gateway",
+			Name:        "ai-gateway",
+			DisplayName: "AI Gateway",
 		}},
 		AIGatewayAuthStrategies: []resources.AIGatewayAuthStrategyResource{{
-			BaseResource: resources.BaseResource{Ref: "support-key-auth"},
-			Name:         "support-key-auth",
-			Type:         "key-auth",
-			DisplayName:  "Support Key Auth",
-			Config:       map[string]any{"key_names": []any{"apikey"}},
+			Ref:         "support-key-auth",
+			Name:        "support-key-auth",
+			Type:        "key-auth",
+			DisplayName: "Support Key Auth",
+			Config:      map[string]any{"key_names": []any{"apikey"}},
 		}},
 	}
 
@@ -560,28 +492,26 @@ func TestLoaderValidateAIGatewayAuthStrategiesRejectsDuplicateNamesPerGateway(t 
 	loader := New()
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{Ref: "ai-gateway"},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "ai-gateway",
-				DisplayName: "AI Gateway",
-			},
+			Ref:         "ai-gateway",
+			Name:        "ai-gateway",
+			DisplayName: "AI Gateway",
 		}},
 		AIGatewayAuthStrategies: []resources.AIGatewayAuthStrategyResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "support-key-auth-1"},
-				AIGateway:    "ai-gateway",
-				Name:         "support-key-auth",
-				Type:         "key-auth",
-				DisplayName:  "Support Key Auth",
-				Config:       map[string]any{"key_names": []any{"apikey"}},
+				Ref:         "support-key-auth-1",
+				AIGateway:   "ai-gateway",
+				Name:        "support-key-auth",
+				Type:        "key-auth",
+				DisplayName: "Support Key Auth",
+				Config:      map[string]any{"key_names": []any{"apikey"}},
 			},
 			{
-				BaseResource: resources.BaseResource{Ref: "support-key-auth-2"},
-				AIGateway:    "ai-gateway",
-				Name:         "support-key-auth",
-				Type:         "key-auth",
-				DisplayName:  "Support Key Auth Duplicate",
-				Config:       map[string]any{"key_names": []any{"apikey"}},
+				Ref:         "support-key-auth-2",
+				AIGateway:   "ai-gateway",
+				Name:        "support-key-auth",
+				Type:        "key-auth",
+				DisplayName: "Support Key Auth Duplicate",
+				Config:      map[string]any{"key_names": []any{"apikey"}},
 			},
 		},
 	}
@@ -598,23 +528,17 @@ func TestLoader_validateCrossReferences(t *testing.T) {
 	baseResources := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				BaseResource: resources.BaseResource{
-					Ref: "portal1",
-				},
+				Ref: "portal1",
 			},
 		},
 		ApplicationAuthStrategies: []resources.ApplicationAuthStrategyResource{
 			{
-				BaseResource: resources.BaseResource{
-					Ref: "oauth1",
-				},
+				Ref: "oauth1",
 			},
 		},
 		ControlPlanes: []resources.ControlPlaneResource{
 			{
-				BaseResource: resources.BaseResource{
-					Ref: "cp1",
-				},
+				Ref: "cp1",
 			},
 		},
 	}
@@ -630,12 +554,8 @@ func TestLoader_validateCrossReferences(t *testing.T) {
 			rs: &resources.ResourceSet{
 				Portals: []resources.PortalResource{
 					{
-						BaseResource: resources.BaseResource{
-							Ref: "portal1",
-						},
-						CreatePortal: kkComps.CreatePortal{
-							DefaultApplicationAuthStrategyID: new("oauth1"),
-						},
+						Ref:                              "portal1",
+						DefaultApplicationAuthStrategyID: new("oauth1"),
 					},
 				},
 			},
@@ -646,12 +566,8 @@ func TestLoader_validateCrossReferences(t *testing.T) {
 			rs: &resources.ResourceSet{
 				Portals: []resources.PortalResource{
 					{
-						BaseResource: resources.BaseResource{
-							Ref: "portal1",
-						},
-						CreatePortal: kkComps.CreatePortal{
-							DefaultApplicationAuthStrategyID: new("nonexistent"),
-						},
+						Ref:                              "portal1",
+						DefaultApplicationAuthStrategyID: new("nonexistent"),
 					},
 				},
 			},
@@ -663,9 +579,7 @@ func TestLoader_validateCrossReferences(t *testing.T) {
 			rs: &resources.ResourceSet{
 				Portals: []resources.PortalResource{
 					{
-						BaseResource: resources.BaseResource{
-							Ref: "portal1",
-						},
+						Ref: "portal1",
 						// No default auth strategy - should be fine
 					},
 				},
@@ -677,14 +591,10 @@ func TestLoader_validateCrossReferences(t *testing.T) {
 			rs: &resources.ResourceSet{
 				Portals: []resources.PortalResource{
 					{
-						BaseResource: resources.BaseResource{
-							Ref: "portal1",
-						},
-						CreatePortal: kkComps.CreatePortal{
-							// A raw UUID is an already-resolved Konnect resource ID;
-							// it cannot be matched against local refs and must be allowed.
-							DefaultApplicationAuthStrategyID: new("5cb6138c-fcf4-4db6-8972-756262d743ac"),
-						},
+						Ref: "portal1",
+						// A raw UUID is an already-resolved Konnect resource ID;
+						// it cannot be matched against local refs and must be allowed.
+						DefaultApplicationAuthStrategyID: new("5cb6138c-fcf4-4db6-8972-756262d743ac"),
 					},
 				},
 			},
@@ -728,12 +638,12 @@ func TestLoader_validateOrganizationTeamRoles_ValidatesReferences(t *testing.T) 
 			rs: &resources.ResourceSet{
 				OrganizationTeams: []resources.OrganizationTeamResource{
 					{
-						BaseResource: resources.BaseResource{Ref: "platform-team"},
-						CreateTeam:   kkComps.CreateTeam{Name: "Platform"},
+						Ref:  "platform-team",
+						Name: "Platform",
 					},
 				},
 				APIs: []resources.APIResource{
-					{BaseResource: resources.BaseResource{Ref: "products-api"}},
+					{Ref: "products-api"},
 				},
 				OrganizationTeamRoles: []resources.OrganizationTeamRoleResource{
 					{
@@ -752,14 +662,14 @@ func TestLoader_validateOrganizationTeamRoles_ValidatesReferences(t *testing.T) 
 			rs: &resources.ResourceSet{
 				OrganizationTeams: []resources.OrganizationTeamResource{
 					{
-						BaseResource: resources.BaseResource{Ref: "platform-team"},
-						CreateTeam:   kkComps.CreateTeam{Name: "Platform"},
+						Ref:  "platform-team",
+						Name: "Platform",
 					},
 				},
 				Portals: []resources.PortalResource{
 					{
-						BaseResource: resources.BaseResource{Ref: "developer-portal"},
-						CreatePortal: kkComps.CreatePortal{Name: "Developer Portal"},
+						Ref:  "developer-portal",
+						Name: "Developer Portal",
 					},
 				},
 				OrganizationTeamRoles: []resources.OrganizationTeamRoleResource{
@@ -795,8 +705,8 @@ func TestLoader_validateOrganizationTeamRoles_ValidatesReferences(t *testing.T) 
 			rs: &resources.ResourceSet{
 				OrganizationTeams: []resources.OrganizationTeamResource{
 					{
-						BaseResource: resources.BaseResource{Ref: "platform-team"},
-						CreateTeam:   kkComps.CreateTeam{Name: "Platform"},
+						Ref:  "platform-team",
+						Name: "Platform",
 					},
 				},
 				OrganizationTeamRoles: []resources.OrganizationTeamRoleResource{
@@ -817,12 +727,12 @@ func TestLoader_validateOrganizationTeamRoles_ValidatesReferences(t *testing.T) 
 			rs: &resources.ResourceSet{
 				OrganizationTeams: []resources.OrganizationTeamResource{
 					{
-						BaseResource: resources.BaseResource{Ref: "platform-team"},
-						CreateTeam:   kkComps.CreateTeam{Name: "Platform"},
+						Ref:  "platform-team",
+						Name: "Platform",
 					},
 				},
 				APIs: []resources.APIResource{
-					{BaseResource: resources.BaseResource{Ref: "products-api"}},
+					{Ref: "products-api"},
 				},
 				OrganizationTeamRoles: []resources.OrganizationTeamRoleResource{
 					{
@@ -859,8 +769,8 @@ func TestLoader_validateOrganizationUserRole_AllowsPortalEntityRef(t *testing.T)
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "developer-portal"},
-				CreatePortal: kkComps.CreatePortal{Name: "Developer Portal"},
+				Ref:  "developer-portal",
+				Name: "Developer Portal",
 			},
 		},
 	}
@@ -881,8 +791,8 @@ func TestLoader_validateOrganizationSystemAccountRole_AllowsPortalEntityRef(t *t
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "developer-portal"},
-				CreatePortal: kkComps.CreatePortal{Name: "Developer Portal"},
+				Ref:  "developer-portal",
+				Name: "Developer Portal",
 			},
 		},
 	}
@@ -1036,15 +946,13 @@ func TestLoader_validateResourceSet_RejectsDeprecatedPortalAuthSettingsFields(t 
 	loader := New()
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{{
-			BaseResource: resources.BaseResource{Ref: "portal-1"},
-			CreatePortal: kkComps.CreatePortal{Name: "portal-one"},
+			Ref:  "portal-1",
+			Name: "portal-one",
 		}},
 		PortalAuthSettings: []resources.PortalAuthSettingsResource{{
-			Ref:    "portal-auth-settings",
-			Portal: "portal-1",
-			PortalAuthenticationSettingsUpdateRequest: kkComps.PortalAuthenticationSettingsUpdateRequest{
-				OidcAuthEnabled: new(true),
-			},
+			Ref:             "portal-auth-settings",
+			Portal:          "portal-1",
+			OidcAuthEnabled: new(true),
 		}},
 	}
 
@@ -1070,25 +978,21 @@ func TestLoader_validateResourceSet_RejectsDuplicatePortalIdentityProviderTypesP
 	)
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{{
-			BaseResource: resources.BaseResource{Ref: "portal-1"},
-			CreatePortal: kkComps.CreatePortal{Name: "portal-one"},
+			Ref:  "portal-1",
+			Name: "portal-one",
 		}},
 		PortalIdentityProviders: []resources.PortalIdentityProviderResource{
 			{
 				Ref:    "portal-oidc-a",
 				Portal: "portal-1",
 				Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
-				PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
-					Config: &configA,
-				},
+				Config: &configA,
 			},
 			{
 				Ref:    "portal-oidc-b",
 				Portal: "portal-1",
 				Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
-				PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
-					Config: &configB,
-				},
+				Config: &configB,
 			},
 		},
 	}
@@ -1116,25 +1020,21 @@ func TestLoader_validateResourceSet_RejectsDuplicatePortalIdentityProviderSAMLTy
 	)
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{{
-			BaseResource: resources.BaseResource{Ref: "portal-1"},
-			CreatePortal: kkComps.CreatePortal{Name: "portal-one"},
+			Ref:  "portal-1",
+			Name: "portal-one",
 		}},
 		PortalIdentityProviders: []resources.PortalIdentityProviderResource{
 			{
 				Ref:    "portal-saml-a",
 				Portal: "portal-1",
 				Type:   kkComps.IdentityProviderTypeSaml.ToPointer(),
-				PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
-					Config: &configA,
-				},
+				Config: &configA,
 			},
 			{
 				Ref:    "portal-saml-b",
 				Portal: "portal-1",
 				Type:   kkComps.IdentityProviderTypeSaml.ToPointer(),
-				PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
-					Config: &configB,
-				},
+				Config: &configB,
 			},
 		},
 	}
@@ -1163,25 +1063,21 @@ func TestLoader_validateResourceSet_AllowsMixedPortalIdentityProviderTypesPerPor
 	)
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{{
-			BaseResource: resources.BaseResource{Ref: "portal-1"},
-			CreatePortal: kkComps.CreatePortal{Name: "portal-one"},
+			Ref:  "portal-1",
+			Name: "portal-one",
 		}},
 		PortalIdentityProviders: []resources.PortalIdentityProviderResource{
 			{
 				Ref:    "portal-oidc",
 				Portal: "portal-1",
 				Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
-				PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
-					Config: &oidcConfig,
-				},
+				Config: &oidcConfig,
 			},
 			{
 				Ref:    "portal-saml",
 				Portal: "portal-1",
 				Type:   kkComps.IdentityProviderTypeSaml.ToPointer(),
-				PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
-					Config: &samlConfig,
-				},
+				Config: &samlConfig,
 			},
 		},
 	}
@@ -1194,8 +1090,8 @@ func TestLoader_validateResourceSet_RejectsDuplicatePortalIPAllowListsPerPortal(
 	loader := New()
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{{
-			BaseResource: resources.BaseResource{Ref: "portal-1"},
-			CreatePortal: kkComps.CreatePortal{Name: "portal-one"},
+			Ref:  "portal-1",
+			Name: "portal-one",
 		}},
 		PortalIPAllowLists: []resources.PortalIPAllowListResource{
 			{

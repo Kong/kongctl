@@ -214,7 +214,7 @@ func TestImportedAPIKeyExternalParentScopedSync(t *testing.T) {
 		delete(foreign.ManagedBy, resources.ChildProtectedKey)
 		api.Keys[path] = append(keys, foreign)
 	}
-	omitted := strings.Split(input, "          api_keys:")[0]
+	omitted, _, _ := strings.Cut(input, "          api_keys:")
 	require.Empty(t, identityClientTestPlan(t, client, omitted, planner.PlanModeSync).Changes)
 	plan = identityClientTestPlan(t, client, omitted+"          api_keys: []\n", planner.PlanModeSync)
 	require.Len(t, plan.Changes, 1)

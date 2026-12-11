@@ -309,7 +309,7 @@ func AIGatewayConsumerCredentialResourceFromResponse(
 		ref = AIGatewayConsumerCredentialName(credential)
 	}
 	return AIGatewayConsumerCredentialResource{
-		BaseResource:                             BaseResource{Ref: ref},
+		Ref:                                      ref,
 		AIGatewayConsumer:                        consumerRef,
 		CreateAIGatewayConsumerCredentialRequest: req,
 	}, nil

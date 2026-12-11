@@ -235,11 +235,9 @@ func newDashboardTestPlanner(current []kkComps.DashboardResponse) *Planner {
 func newDashboardResource(ref, name string) resources.DashboardResource {
 	namespace := "analytics"
 	return resources.DashboardResource{
-		BaseResource: resources.BaseResource{
-			Ref: ref,
-			Kongctl: &resources.KongctlMeta{
-				Namespace: &namespace,
-			},
+		Ref: ref,
+		Kongctl: &resources.KongctlMeta{
+			Namespace: &namespace,
 		},
 		Name: name,
 		Definition: kkComps.Dashboard{

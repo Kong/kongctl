@@ -12,14 +12,12 @@ func TestAPIPublicationResourceMarshalJSONIncludesMetadata(t *testing.T) {
 	autoApprove := true
 
 	pub := APIPublicationResource{
-		APIPublication: kkComps.APIPublication{
-			AuthStrategyIds:          []string{"strategy-1"},
-			AutoApproveRegistrations: &autoApprove,
-			Visibility:               &vis,
-		},
-		Ref:      "pub-ref",
-		API:      "api-ref",
-		PortalID: "portal-ref",
+		AuthStrategyIds:          []string{"strategy-1"},
+		AutoApproveRegistrations: &autoApprove,
+		Visibility:               &vis,
+		Ref:                      "pub-ref",
+		API:                      "api-ref",
+		PortalID:                 "portal-ref",
 	}
 
 	raw, err := json.Marshal(pub)
@@ -54,12 +52,10 @@ func TestAPIPublicationResourceMarshalJSONIncludesEmptyAuthStrategyIDs(t *testin
 	vis := kkComps.APIPublicationVisibilityPrivate
 
 	pub := APIPublicationResource{
-		APIPublication: kkComps.APIPublication{
-			AuthStrategyIds: []string{},
-			Visibility:      &vis,
-		},
-		Ref:      "pub-ref",
-		PortalID: "portal-ref",
+		AuthStrategyIds: []string{},
+		Visibility:      &vis,
+		Ref:             "pub-ref",
+		PortalID:        "portal-ref",
 	}
 
 	raw, err := json.Marshal(pub)

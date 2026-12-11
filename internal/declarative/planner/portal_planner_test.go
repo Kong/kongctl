@@ -3,7 +3,6 @@ package planner
 import (
 	"testing"
 
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/state"
 	"github.com/stretchr/testify/assert"
@@ -21,10 +20,8 @@ func TestExtractPortalFieldsIncludesSIPREnabled(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			portal := resources.PortalResource{
-				CreatePortal: kkComps.CreatePortal{
-					Name:        "customer-portal",
-					SiprEnabled: &tt.value,
-				},
+				Name:        "customer-portal",
+				SiprEnabled: &tt.value,
 			}
 
 			fields := extractPortalFields(portal)
@@ -84,12 +81,10 @@ func TestShouldUpdatePortalSIPREnabled(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			current := state.Portal{
-				ListPortalsResponsePortal: kkComps.ListPortalsResponsePortal{
-					SiprEnabled: tt.current,
-				},
+				SiprEnabled: tt.current,
 			}
 			desired := resources.PortalResource{
-				CreatePortal: kkComps.CreatePortal{SiprEnabled: tt.desired},
+				SiprEnabled: tt.desired,
 			}
 
 			needsUpdate, updates, changedFields := planner.shouldUpdatePortal(current, desired)

@@ -169,10 +169,8 @@ func TestPlanPortalIPAllowListsChangesErrorsWhenClientMissingForDesiredResource(
 	client := state.NewClient(state.ClientConfig{})
 	planner := NewPlanner(client, slog.Default())
 	planner.desiredPortals = []resources.PortalResource{{
-		BaseResource: resources.BaseResource{Ref: "portal-ref"},
-		CreatePortal: kkComps.CreatePortal{
-			Name: "Portal",
-		},
+		Ref:  "portal-ref",
+		Name: "Portal",
 	}}
 	plan := NewPlan("1.0", "test", PlanModeApply)
 
@@ -204,10 +202,8 @@ func newPortalIPAllowListPlanner(entries []kkComps.IPEntry) *Planner {
 	})
 	planner := NewPlanner(client, slog.Default())
 	planner.desiredPortals = []resources.PortalResource{{
-		BaseResource: resources.BaseResource{Ref: "portal-ref"},
-		CreatePortal: kkComps.CreatePortal{
-			Name: "Portal",
-		},
+		Ref:  "portal-ref",
+		Name: "Portal",
 	}}
 	return planner
 }

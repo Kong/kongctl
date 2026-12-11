@@ -7,7 +7,6 @@ import (
 	"maps"
 	"strings"
 
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/fieldcontracts"
 	"github.com/kong/kongctl/internal/declarative/labels"
 	"github.com/kong/kongctl/internal/declarative/resources"
@@ -80,10 +79,8 @@ func (p *portalPlannerImpl) PlanChanges(ctx context.Context, plannerCtx *Config,
 			if portalID := desiredPortal.GetKonnectID(); portalID != "" {
 				// Build a minimal current portal for child planning
 				current := state.Portal{
-					ListPortalsResponsePortal: kkComps.ListPortalsResponsePortal{
-						ID:   portalID,
-						Name: desiredPortal.Name,
-					},
+					ID:               portalID,
+					Name:             desiredPortal.Name,
 					NormalizedLabels: map[string]string{},
 				}
 				p.planner.logger.Debug(

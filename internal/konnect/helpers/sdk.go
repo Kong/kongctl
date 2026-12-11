@@ -687,13 +687,11 @@ func (k *KonnectSDK) GetOrganizationTeamRolesAPI() OrganizationTeamRolesAPI {
 	}
 
 	return &OrganizationTeamRolesAPIImpl{
-		SDK: k.SDK,
-		OrganizationAssignedRolesClientConfig: OrganizationAssignedRolesClientConfig{
-			BaseURL:     organizationAssignedRolesBaseURL(k.BaseURL),
-			Token:       k.Token,
-			TokenSource: k.TokenSource,
-			HTTPClient:  k.HTTPClient,
-		},
+		SDK:         k.SDK,
+		BaseURL:     organizationAssignedRolesBaseURL(k.BaseURL),
+		Token:       k.Token,
+		TokenSource: k.TokenSource,
+		HTTPClient:  k.HTTPClient,
 	}
 }
 
@@ -807,13 +805,11 @@ func (k *KonnectSDK) GetSystemAccountRolesAPI() SystemAccountRolesAPI {
 	}
 
 	return &SystemAccountRolesAPIImpl{
-		SDK: k.SDK,
-		OrganizationAssignedRolesClientConfig: OrganizationAssignedRolesClientConfig{
-			BaseURL:     organizationAssignedRolesBaseURL(k.BaseURL),
-			Token:       k.Token,
-			TokenSource: k.TokenSource,
-			HTTPClient:  k.HTTPClient,
-		},
+		SDK:         k.SDK,
+		BaseURL:     organizationAssignedRolesBaseURL(k.BaseURL),
+		Token:       k.Token,
+		TokenSource: k.TokenSource,
+		HTTPClient:  k.HTTPClient,
 	}
 }
 

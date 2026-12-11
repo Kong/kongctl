@@ -28,7 +28,7 @@ func TestFinalGatewayDependenciesAcrossNamespacesAndAliases(t *testing.T) {
 				var model kkComps.AIGatewayModel
 				require.NoError(t, json.Unmarshal(data, &model))
 				api := &providerOrderModelAPI{
-					testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{model}},
+					models: []kkComps.AIGatewayModel{model},
 				}
 				p := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayModelAPI: api}), slog.Default())
 				p.resourceCache = newPlanningResourceCache()
@@ -122,7 +122,7 @@ func TestFinalPlanSameNameReplacementOrdersWholeLifecycle(t *testing.T) {
 	require.NoError(t, err)
 	var model kkComps.AIGatewayModel
 	require.NoError(t, json.Unmarshal(data, &model))
-	api := &providerOrderModelAPI{testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{model}}}
+	api := &providerOrderModelAPI{models: []kkComps.AIGatewayModel{model}}
 	p := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayModelAPI: api}), slog.Default())
 	plan := &Plan{Changes: []PlannedChange{
 		{

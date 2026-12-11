@@ -59,10 +59,8 @@ func TestListOrganizationSystemAccountRolesPaginates(t *testing.T) {
 			}))
 			defer server.Close()
 			client := NewClient(ClientConfig{SystemAccountRolesAPI: &helpers.SystemAccountRolesAPIImpl{
-				OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-					BaseURL:    server.URL,
-					HTTPClient: server.Client(),
-				},
+				BaseURL:    server.URL,
+				HTTPClient: server.Client(),
 			}})
 			roles, err := client.ListOrganizationSystemAccountRoles(t.Context(), "account-1")
 			require.NoError(t, err)
@@ -104,10 +102,8 @@ func TestListOrganizationSystemAccountRolesRejectsPartialResults(t *testing.T) {
 			}))
 			defer server.Close()
 			client := NewClient(ClientConfig{SystemAccountRolesAPI: &helpers.SystemAccountRolesAPIImpl{
-				OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-					BaseURL:    server.URL,
-					HTTPClient: server.Client(),
-				},
+				BaseURL:    server.URL,
+				HTTPClient: server.Client(),
 			}})
 			roles, err := client.ListOrganizationSystemAccountRoles(t.Context(), "account-1")
 			require.Error(t, err)
@@ -144,9 +140,7 @@ func TestGetOrganizationSystemAccountRoleStopsAtMatch(t *testing.T) {
 			}))
 			defer server.Close()
 			client := NewClient(ClientConfig{SystemAccountRolesAPI: &helpers.SystemAccountRolesAPIImpl{
-				OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-					BaseURL: server.URL, HTTPClient: server.Client(),
-				},
+				BaseURL: server.URL, HTTPClient: server.Client(),
 			}})
 			role, err := client.GetOrganizationSystemAccountRole(t.Context(), "account-1", tc.id)
 			require.NoError(t, err)

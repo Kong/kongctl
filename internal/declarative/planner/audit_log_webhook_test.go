@@ -65,7 +65,7 @@ func TestResolveAuditLogWebhookDestinationIdentitiesByName(t *testing.T) {
 
 	destinations := []resources.AuditLogWebhookDestinationResource{
 		{
-			BaseResource: resources.BaseResource{Ref: "foo"},
+			Ref: "foo",
 			External: &resources.ExternalBlock{
 				Selector: &resources.ExternalSelector{
 					MatchFields: map[string]string{"name": "foo"},
@@ -81,7 +81,7 @@ func TestResolveAuditLogWebhookDestinationIdentitiesByName(t *testing.T) {
 
 func TestPlanPortalAuditLogWebhookCreateUsesResolvedDestinationReference(t *testing.T) {
 	destination := resources.AuditLogWebhookDestinationResource{
-		BaseResource: resources.BaseResource{Ref: "foo"},
+		Ref: "foo",
 		External: &resources.ExternalBlock{
 			Selector: &resources.ExternalSelector{
 				MatchFields: map[string]string{"name": "foo"},
@@ -92,7 +92,7 @@ func TestPlanPortalAuditLogWebhookCreateUsesResolvedDestinationReference(t *test
 
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
-			{BaseResource: resources.BaseResource{Ref: "portal"}},
+			{Ref: "portal"},
 		},
 		AuditLogs: &resources.AuditLogsResource{
 			Destinations: []resources.AuditLogWebhookDestinationResource{destination},

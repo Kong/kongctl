@@ -18,7 +18,7 @@ var (
 
 func TestPortalResourceInterface(t *testing.T) {
 	portal := &PortalResource{
-		BaseResource: BaseResource{Ref: "test-portal"},
+		Ref: "test-portal",
 	}
 	portal.Name = "Test Portal"
 
@@ -46,9 +46,7 @@ func TestPortalResourceInterface(t *testing.T) {
 
 func TestApplicationAuthStrategyResourceInterface(t *testing.T) {
 	strategy := &ApplicationAuthStrategyResource{
-		BaseResource: BaseResource{
-			Ref: "test-strategy",
-		},
+		Ref: "test-strategy",
 	}
 
 	// Test Resource interface methods
@@ -69,7 +67,7 @@ func TestApplicationAuthStrategyResourceInterface(t *testing.T) {
 func TestPortalResourceDependencies(t *testing.T) {
 	authStrategyID := "my-auth-strategy"
 	portal := &PortalResource{
-		BaseResource: BaseResource{Ref: "test-portal"},
+		Ref: "test-portal",
 	}
 	portal.DefaultApplicationAuthStrategyID = &authStrategyID
 
@@ -89,7 +87,7 @@ func TestPortalResourceDependencies(t *testing.T) {
 
 func TestPortalResourceSetDefaults(t *testing.T) {
 	portal := &PortalResource{
-		BaseResource: BaseResource{Ref: "test-portal"},
+		Ref: "test-portal",
 		// Name is not set
 	}
 

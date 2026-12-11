@@ -30,13 +30,11 @@ func makeTrustBundleCurrent(name string,
 		normalized = map[string]string{}
 	}
 	return state.EventGatewayTLSTrustBundle{
-		TLSTrustBundle: kkComps.TLSTrustBundle{
-			ID:          "bundle-id-123",
-			Name:        name,
-			Description: desc,
-			Config:      kkComps.TLSTrustBundleConfig{TrustedCa: ca},
-			Labels:      labels,
-		},
+		ID:               "bundle-id-123",
+		Name:             name,
+		Description:      desc,
+		Config:           kkComps.TLSTrustBundleConfig{TrustedCa: ca},
+		Labels:           labels,
 		NormalizedLabels: normalized,
 	}
 }
@@ -45,13 +43,11 @@ func makeTrustBundleDesired(name string,
 	desc *string, ca string, labels map[string]string,
 ) resources.EventGatewayTLSTrustBundleResource {
 	return resources.EventGatewayTLSTrustBundleResource{
-		CreateTLSTrustBundleRequest: kkComps.CreateTLSTrustBundleRequest{
-			Name:        name,
-			Description: desc,
-			Config:      kkComps.TLSTrustBundleConfig{TrustedCa: ca},
-			Labels:      labels,
-		},
-		Ref: name + "-ref",
+		Name:        name,
+		Description: desc,
+		Config:      kkComps.TLSTrustBundleConfig{TrustedCa: ca},
+		Labels:      labels,
+		Ref:         name + "-ref",
 	}
 }
 

@@ -537,9 +537,9 @@ func TestResolveReferences_RoleEntityPortalReferenceUsesEntityTypeName(t *testin
 	ctx := context.Background()
 	client := state.NewClient(state.ClientConfig{})
 
-	api := declresources.APIResource{BaseResource: declresources.BaseResource{Ref: "shared-ref"}}
+	api := declresources.APIResource{Ref: "shared-ref"}
 	api.SetKonnectID("api-id")
-	portal := declresources.PortalResource{BaseResource: declresources.BaseResource{Ref: "shared-ref"}}
+	portal := declresources.PortalResource{Ref: "shared-ref"}
 	portal.SetKonnectID("portal-id")
 	resourceSet := &declresources.ResourceSet{
 		APIs:    []declresources.APIResource{api},
@@ -611,7 +611,7 @@ func TestResolveReferences_UnknownTypePlaceholderDoesNotUseGlobalResourceSetLook
 	ctx := context.Background()
 	client := state.NewClient(state.ClientConfig{})
 
-	api := declresources.APIResource{BaseResource: declresources.BaseResource{Ref: "shared-ref"}}
+	api := declresources.APIResource{Ref: "shared-ref"}
 	api.SetKonnectID("api-id")
 	resourceSet := &declresources.ResourceSet{
 		APIs: []declresources.APIResource{api},
@@ -865,10 +865,8 @@ func TestResolveReferences_EventGatewayProducePolicyNestedSchemaRegistryReferenc
 	resourceSet := &declresources.ResourceSet{
 		EventGatewayControlPlanes: []declresources.EventGatewayControlPlaneResource{
 			{
-				BaseResource: declresources.BaseResource{Ref: "gateway-ref"},
-				CreateGatewayRequest: kkComps.CreateGatewayRequest{
-					Name: "gateway-name",
-				},
+				Ref:  "gateway-ref",
+				Name: "gateway-name",
 				SchemaRegistries: []declresources.EventGatewaySchemaRegistryResource{
 					{
 						Ref: "schema-registry-ref",

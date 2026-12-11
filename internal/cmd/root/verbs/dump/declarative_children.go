@@ -940,12 +940,10 @@ func buildEventGatewayDataPlaneCertificates(
 		}
 
 		res := declresources.EventGatewayDataPlaneCertificateResource{
-			CreateEventGatewayDataPlaneCertificateRequest: kkComps.CreateEventGatewayDataPlaneCertificateRequest{
-				Certificate: cert.Certificate,
-				Name:        cert.Name,
-				Description: cert.Description,
-			},
-			Ref: cert.ID,
+			Certificate: cert.Certificate,
+			Name:        cert.Name,
+			Description: cert.Description,
+			Ref:         cert.ID,
 		}
 
 		results = append(results, res)
@@ -1034,13 +1032,11 @@ func buildEventGatewayTLSTrustBundles(
 		}
 
 		res := declresources.EventGatewayTLSTrustBundleResource{
-			CreateTLSTrustBundleRequest: kkComps.CreateTLSTrustBundleRequest{
-				Name:        tb.Name,
-				Description: tb.Description,
-				Config:      kkComps.TLSTrustBundleConfig{TrustedCa: tb.Config.TrustedCa},
-				Labels:      tb.Labels,
-			},
-			Ref: tb.ID,
+			Name:        tb.Name,
+			Description: tb.Description,
+			Config:      kkComps.TLSTrustBundleConfig{TrustedCa: tb.Config.TrustedCa},
+			Labels:      tb.Labels,
+			Ref:         tb.ID,
 		}
 
 		results = append(results, res)
@@ -1078,13 +1074,11 @@ func buildEventGatewayStaticKeys(
 			value = *sk.Value
 		}
 		res := declresources.EventGatewayStaticKeyResource{
-			EventGatewayStaticKeyCreate: kkComps.EventGatewayStaticKeyCreate{
-				Name:        sk.Name,
-				Description: sk.Description,
-				Labels:      sk.Labels,
-				Value:       value,
-			},
-			Ref: sk.ID,
+			Name:        sk.Name,
+			Description: sk.Description,
+			Labels:      sk.Labels,
+			Value:       value,
+			Ref:         sk.ID,
 		}
 
 		results = append(results, res)
@@ -1178,11 +1172,9 @@ func mapPortalPageToResource(page *declstate.PortalPage) (declresources.PortalPa
 	}
 
 	res := declresources.PortalPageResource{
-		CreatePortalPageRequest: kkComps.CreatePortalPageRequest{
-			Slug:    slug,
-			Content: page.Content,
-		},
-		Ref: page.ID,
+		Slug:    slug,
+		Content: page.Content,
+		Ref:     page.ID,
 	}
 
 	contentMetadata := contentFrontmatterFields(page.Content, frontmatter.PortalPageFields)
@@ -1312,10 +1304,8 @@ func buildPortalTeams(
 	results := make([]declresources.PortalTeamResource, 0, len(teams))
 	for _, team := range teams {
 		teamRes := declresources.PortalTeamResource{
-			PortalCreateTeamRequest: kkComps.PortalCreateTeamRequest{
-				Name: team.Name,
-			},
-			Ref: team.ID,
+			Name: team.Name,
+			Ref:  team.ID,
 		}
 
 		if strings.TrimSpace(team.Description) != "" {
@@ -1572,12 +1562,10 @@ func buildPortalAuthSettings(
 
 	ref := buildChildRef("portal-auth-settings", portalID)
 	resource := declresources.PortalAuthSettingsResource{
-		Ref: ref,
-		PortalAuthenticationSettingsUpdateRequest: kkComps.PortalAuthenticationSettingsUpdateRequest{
-			BasicAuthEnabled:      new(settings.BasicAuthEnabled),
-			KonnectMappingEnabled: new(settings.KonnectMappingEnabled),
-			IdpMappingEnabled:     settings.IdpMappingEnabled,
-		},
+		Ref:                   ref,
+		BasicAuthEnabled:      new(settings.BasicAuthEnabled),
+		KonnectMappingEnabled: new(settings.KonnectMappingEnabled),
+		IdpMappingEnabled:     settings.IdpMappingEnabled,
 	}
 
 	return &resource, nil
@@ -1713,11 +1701,9 @@ func buildPortalIdentityProviders(
 	results := make([]declresources.PortalIdentityProviderResource, 0, len(providers))
 	for _, provider := range providers {
 		providerRes := declresources.PortalIdentityProviderResource{
-			Ref:  buildChildRef("portal-identity-provider", provider.ID),
-			Type: provider.Type.ToPointer(),
-			PortalUpdateIdentityProvider: kkComps.PortalUpdateIdentityProvider{
-				Enabled: provider.Enabled,
-			},
+			Ref:     buildChildRef("portal-identity-provider", provider.ID),
+			Type:    provider.Type.ToPointer(),
+			Enabled: provider.Enabled,
 		}
 
 		if provider.Config != nil {
@@ -1809,12 +1795,10 @@ func buildPortalCustomDomain(
 	case "http":
 		ssl := kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{})
 		resource := declresources.PortalCustomDomainResource{
-			CreatePortalCustomDomainRequest: kkComps.CreatePortalCustomDomainRequest{
-				Hostname: domain.Hostname,
-				Enabled:  domain.Enabled,
-				Ssl:      ssl,
-			},
-			Ref: buildChildRef("portal-custom-domain", portalID),
+			Hostname: domain.Hostname,
+			Enabled:  domain.Enabled,
+			Ssl:      ssl,
+			Ref:      buildChildRef("portal-custom-domain", portalID),
 		}
 		return &resource, nil
 	case "custom_certificate":
@@ -1861,13 +1845,11 @@ func buildPortalEmailConfig(
 	}
 
 	resource := declresources.PortalEmailConfigResource{
-		Ref: ref,
-		PostPortalEmailConfig: kkComps.PostPortalEmailConfig{
-			DomainName:   cfg.DomainName,
-			FromName:     cfg.FromName,
-			FromEmail:    cfg.FromEmail,
-			ReplyToEmail: cfg.ReplyToEmail,
-		},
+		Ref:          ref,
+		DomainName:   cfg.DomainName,
+		FromName:     cfg.FromName,
+		FromEmail:    cfg.FromEmail,
+		ReplyToEmail: cfg.ReplyToEmail,
 	}
 
 	return &resource, nil
@@ -1982,11 +1964,9 @@ func buildAPIVersions(
 
 		ver := full.Version
 		res := declresources.APIVersionResource{
-			CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{
-				Version: &ver,
-				Spec: kkComps.CreateAPIVersionRequestSpec{
-					Content: stringPointer(full.Spec),
-				},
+			Version: &ver,
+			Spec: kkComps.CreateAPIVersionRequestSpec{
+				Content: stringPointer(full.Spec),
 			},
 			Ref: full.ID,
 		}
@@ -2018,12 +1998,10 @@ func buildAPIPublications(
 		}
 
 		res := declresources.APIPublicationResource{
-			APIPublication: kkComps.APIPublication{
-				AuthStrategyIds:          publication.AuthStrategyIDs,
-				AutoApproveRegistrations: new(publication.AutoApproveRegistrations),
-			},
-			Ref:      ref,
-			PortalID: strings.TrimSpace(publication.PortalID),
+			AuthStrategyIds:          publication.AuthStrategyIDs,
+			AutoApproveRegistrations: new(publication.AutoApproveRegistrations),
+			Ref:                      ref,
+			PortalID:                 strings.TrimSpace(publication.PortalID),
 		}
 
 		if strings.TrimSpace(publication.Visibility) != "" {
@@ -2183,10 +2161,8 @@ func buildAPIDocuments(
 
 func mapAPIDocumentToResource(doc *declstate.APIDocument) declresources.APIDocumentResource {
 	res := declresources.APIDocumentResource{
-		CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{
-			Content: doc.Content,
-		},
-		Ref: doc.ID,
+		Content: doc.Content,
+		Ref:     doc.ID,
 	}
 
 	contentMetadata := contentFrontmatterFields(doc.Content, frontmatter.APIDocumentFields)
@@ -2337,17 +2313,15 @@ func buildEventGatewayBackendClusters(
 		}
 
 		res := declresources.EventGatewayBackendClusterResource{
-			CreateBackendClusterRequest: kkComps.CreateBackendClusterRequest{
-				Name:                                     cluster.Name,
-				Description:                              cluster.Description,
-				Authentication:                           auth,
-				InsecureAllowAnonymousVirtualClusterAuth: cluster.InsecureAllowAnonymousVirtualClusterAuth,
-				BootstrapServers:                         cluster.BootstrapServers,
-				TLS:                                      cluster.TLS,
-				MetadataUpdateIntervalSeconds:            cluster.MetadataUpdateIntervalSeconds,
-				Labels:                                   cluster.Labels,
-			},
-			Ref: cluster.ID,
+			Name:                                     cluster.Name,
+			Description:                              cluster.Description,
+			Authentication:                           auth,
+			InsecureAllowAnonymousVirtualClusterAuth: cluster.InsecureAllowAnonymousVirtualClusterAuth,
+			BootstrapServers:                         cluster.BootstrapServers,
+			TLS:                                      cluster.TLS,
+			MetadataUpdateIntervalSeconds:            cluster.MetadataUpdateIntervalSeconds,
+			Labels:                                   cluster.Labels,
+			Ref:                                      cluster.ID,
 		}
 
 		results = append(results, res)
@@ -2381,18 +2355,16 @@ func buildEventGatewayVirtualClusters(
 
 		destination := convertBackendClusterDestination(cluster.Destination)
 		res := declresources.EventGatewayVirtualClusterResource{
-			CreateVirtualClusterRequest: kkComps.CreateVirtualClusterRequest{
-				Name:           cluster.Name,
-				Description:    cluster.Description,
-				Destination:    destination,
-				Authentication: auth,
-				Namespace:      cluster.Namespace,
-				TopicAliases:   cluster.TopicAliases,
-				ACLMode:        cluster.ACLMode,
-				DNSLabel:       cluster.DNSLabel,
-				Labels:         cluster.Labels,
-			},
-			Ref: cluster.ID,
+			Name:           cluster.Name,
+			Description:    cluster.Description,
+			Destination:    destination,
+			Authentication: auth,
+			Namespace:      cluster.Namespace,
+			TopicAliases:   cluster.TopicAliases,
+			ACLMode:        cluster.ACLMode,
+			DNSLabel:       cluster.DNSLabel,
+			Labels:         cluster.Labels,
+			Ref:            cluster.ID,
 		}
 
 		// Fetch cluster policies for this virtual cluster
@@ -2441,14 +2413,12 @@ func buildEventGatewayListeners(
 	results := make([]declresources.EventGatewayListenerResource, 0, len(listeners))
 	for _, listener := range listeners {
 		res := declresources.EventGatewayListenerResource{
-			CreateEventGatewayListenerRequest: kkComps.CreateEventGatewayListenerRequest{
-				Name:        listener.Name,
-				Description: listener.Description,
-				Addresses:   listener.Addresses,
-				Ports:       listener.Ports,
-				Labels:      listener.Labels,
-			},
-			Ref: listener.ID,
+			Name:        listener.Name,
+			Description: listener.Description,
+			Addresses:   listener.Addresses,
+			Ports:       listener.Ports,
+			Labels:      listener.Labels,
+			Ref:         listener.ID,
 		}
 
 		// Fetch listener policies for this listener
@@ -3011,12 +2981,10 @@ func buildPortalNavigations(
 	result := make([]declresources.PortalNavigationResource, 0, len(items))
 	for _, item := range items {
 		result = append(result, declresources.PortalNavigationResource{
-			Ref: buildChildRef("portal-navigation", item.ID),
-			CreatePortalNavigationRequest: kkComps.CreatePortalNavigationRequest{
-				Name:               item.Name,
-				ShowOnPathPrefixes: item.ShowOnPathPrefixes,
-				Groups:             item.Groups,
-			},
+			Ref:                buildChildRef("portal-navigation", item.ID),
+			Name:               item.Name,
+			ShowOnPathPrefixes: item.ShowOnPathPrefixes,
+			Groups:             item.Groups,
 		})
 	}
 	return result, nil

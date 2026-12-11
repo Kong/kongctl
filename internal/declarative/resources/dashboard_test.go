@@ -11,8 +11,8 @@ import (
 
 func TestDashboardResourceValidate(t *testing.T) {
 	valid := DashboardResource{
-		BaseResource: BaseResource{Ref: "traffic-summary"},
-		Name:         "Traffic Summary",
+		Ref:  "traffic-summary",
+		Name: "Traffic Summary",
 		Definition: kkComps.Dashboard{
 			Tiles: []kkComps.Tile{},
 		},

@@ -11,11 +11,11 @@ func TestAllResources(t *testing.T) {
 	t.Run("returns all registered resources", func(t *testing.T) {
 		rs := &ResourceSet{
 			Portals: []PortalResource{
-				{BaseResource: BaseResource{Ref: "portal-1"}},
+				{Ref: "portal-1"},
 			},
 			APIs: []APIResource{
-				{BaseResource: BaseResource{Ref: "api-1"}},
-				{BaseResource: BaseResource{Ref: "api-2"}},
+				{Ref: "api-1"},
+				{Ref: "api-2"},
 			},
 		}
 
@@ -52,11 +52,11 @@ func TestResourceCount(t *testing.T) {
 	t.Run("matches AllResources length", func(t *testing.T) {
 		rs := &ResourceSet{
 			APIs: []APIResource{
-				{BaseResource: BaseResource{Ref: "api-1"}},
+				{Ref: "api-1"},
 			},
 			ControlPlanes: []ControlPlaneResource{
-				{BaseResource: BaseResource{Ref: "cp-1"}},
-				{BaseResource: BaseResource{Ref: "cp-2"}},
+				{Ref: "cp-1"},
+				{Ref: "cp-2"},
 			},
 		}
 
@@ -78,7 +78,7 @@ func TestIsEmpty(t *testing.T) {
 	t.Run("false when resources exist", func(t *testing.T) {
 		rs := &ResourceSet{
 			APIs: []APIResource{
-				{BaseResource: BaseResource{Ref: "api-1"}},
+				{Ref: "api-1"},
 			},
 		}
 		assert.False(t, rs.IsEmpty())
@@ -89,10 +89,10 @@ func TestForEachResource(t *testing.T) {
 	t.Run("visits all resources", func(t *testing.T) {
 		rs := &ResourceSet{
 			Portals: []PortalResource{
-				{BaseResource: BaseResource{Ref: "portal-1"}},
+				{Ref: "portal-1"},
 			},
 			APIs: []APIResource{
-				{BaseResource: BaseResource{Ref: "api-1"}},
+				{Ref: "api-1"},
 			},
 		}
 
@@ -111,9 +111,9 @@ func TestForEachResource(t *testing.T) {
 	t.Run("stops early on condition", func(t *testing.T) {
 		rs := &ResourceSet{
 			APIs: []APIResource{
-				{BaseResource: BaseResource{Ref: "api-1"}},
-				{BaseResource: BaseResource{Ref: "api-2"}},
-				{BaseResource: BaseResource{Ref: "api-3"}},
+				{Ref: "api-1"},
+				{Ref: "api-2"},
+				{Ref: "api-3"},
 			},
 		}
 
@@ -131,7 +131,7 @@ func TestForEachResource(t *testing.T) {
 	t.Run("mutates in place", func(t *testing.T) {
 		rs := &ResourceSet{
 			APIs: []APIResource{
-				{BaseResource: BaseResource{Ref: "api-1"}},
+				{Ref: "api-1"},
 			},
 		}
 
@@ -160,11 +160,11 @@ func TestAllResourcesByType(t *testing.T) {
 	t.Run("returns correct type", func(t *testing.T) {
 		rs := &ResourceSet{
 			Portals: []PortalResource{
-				{BaseResource: BaseResource{Ref: "portal-1"}},
+				{Ref: "portal-1"},
 			},
 			APIs: []APIResource{
-				{BaseResource: BaseResource{Ref: "api-1"}},
-				{BaseResource: BaseResource{Ref: "api-2"}},
+				{Ref: "api-1"},
+				{Ref: "api-2"},
 			},
 		}
 
@@ -195,15 +195,15 @@ func TestAppendAll(t *testing.T) {
 	t.Run("merges resources", func(t *testing.T) {
 		dest := &ResourceSet{
 			APIs: []APIResource{
-				{BaseResource: BaseResource{Ref: "api-1"}},
+				{Ref: "api-1"},
 			},
 		}
 		src := &ResourceSet{
 			APIs: []APIResource{
-				{BaseResource: BaseResource{Ref: "api-2"}},
+				{Ref: "api-2"},
 			},
 			Portals: []PortalResource{
-				{BaseResource: BaseResource{Ref: "portal-1"}},
+				{Ref: "portal-1"},
 			},
 		}
 
@@ -219,7 +219,7 @@ func TestAppendAll(t *testing.T) {
 	t.Run("from empty source", func(t *testing.T) {
 		dest := &ResourceSet{
 			APIs: []APIResource{
-				{BaseResource: BaseResource{Ref: "api-1"}},
+				{Ref: "api-1"},
 			},
 		}
 		src := &ResourceSet{}
@@ -237,7 +237,7 @@ func TestAppendAllInitializesAuditLogsOnlyWhenDestinationsExist(t *testing.T) {
 	src := &ResourceSet{
 		AuditLogs: &AuditLogsResource{
 			Destinations: []AuditLogWebhookDestinationResource{
-				{BaseResource: BaseResource{Ref: "destination"}},
+				{Ref: "destination"},
 			},
 		},
 	}

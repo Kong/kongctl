@@ -101,7 +101,7 @@ func TestAIGatewaySemanticDatastorePlansConverge(t *testing.T) {
 				require.NoError(t, json.Unmarshal(data, &model))
 				current = ownedAIGatewayObservation(t, current, "default", false)
 				client := state.NewClient(state.ClientConfig{AIGatewayModelAPI: &providerOrderModelAPI{
-					testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{current}},
+					models: []kkComps.AIGatewayModel{current},
 				}})
 				p := NewPlanner(client, slog.Default())
 				p.resources = rs
@@ -181,8 +181,8 @@ func TestAIGatewaySemanticDatastoreDumpRoundTrip(t *testing.T) {
 	}
 	rs.AIGatewayModels = []resources.AIGatewayModelResource{exported}
 	rs.AIGateways = []resources.AIGatewayResource{{
-		BaseResource: resources.BaseResource{Ref: "gateway"},
-		External:     &resources.ExternalBlock{ID: "gateway-id"},
+		Ref:      "gateway",
+		External: &resources.ExternalBlock{ID: "gateway-id"},
 	}}
 	data, err := yaml.Marshal(rs)
 	require.NoError(t, err)
@@ -289,7 +289,7 @@ func TestAIGatewaySemanticDatastoreComparisonScope(t *testing.T) {
 			}
 			if tc.gatewayIDs != nil {
 				for i, ref := range []string{"gateway", "other"} {
-					gateway := resources.AIGatewayResource{BaseResource: resources.BaseResource{Ref: ref}}
+					gateway := resources.AIGatewayResource{Ref: ref}
 					gateway.SetKonnectID(tc.gatewayIDs[i])
 					rs.AIGateways = append(rs.AIGateways, gateway)
 				}

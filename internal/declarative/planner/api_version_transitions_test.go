@@ -3,7 +3,6 @@ package planner
 import (
 	"testing"
 
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/stretchr/testify/require"
 )
@@ -74,11 +73,9 @@ func TestAPIVersionTransitionRequiresVersionSwitch(t *testing.T) {
 func TestAPIOperationRemovalAuthorization(t *testing.T) {
 	for _, allowed := range []*bool{nil, new(false), new(true)} {
 		rs := &resources.ResourceSet{APIs: []resources.APIResource{{
-			BaseResource: resources.BaseResource{
-				Ref: "api",
-			},
-			CreateAPIRequest: kkComps.CreateAPIRequest{Name: "API"},
-			ForceDelete:      allowed,
+			Ref:         "api",
+			Name:        "API",
+			ForceDelete: allowed,
 		}}}
 		changes := []PlannedChange{
 			{ResourceType: ResourceTypeAPI, ResourceRef: "api", Action: ActionUpdate},

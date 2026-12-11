@@ -36,26 +36,22 @@ func membershipPlanFixture() (*Planner, *resources.ResourceSet, *fixture.GroupAP
 		Identity: &resources.IdentityResource{
 			Directories: []resources.IdentityDirectoryResource{
 				{
-					BaseResource: resources.BaseResource{Ref: "people"},
-					External:     &resources.ExternalBlock{ID: directory.ID},
+					Ref:      "people",
+					External: &resources.ExternalBlock{ID: directory.ID},
 				},
 			},
 			Groups: []resources.IdentityGroupResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref:     "operators",
-						Kongctl: &resources.KongctlMeta{Namespace: new("group-team")},
-					},
+					Ref:       "operators",
+					Kongctl:   &resources.KongctlMeta{Namespace: new("group-team")},
 					Directory: "people",
 					Name:      "Operators",
 				},
 			},
 			Principals: []resources.IdentityPrincipalResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref:     "alice",
-						Kongctl: &resources.KongctlMeta{Namespace: new("principal-team")},
-					},
+					Ref:       "alice",
+					Kongctl:   &resources.KongctlMeta{Namespace: new("principal-team")},
 					Directory: "people",
 				},
 			},

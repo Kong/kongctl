@@ -22,13 +22,13 @@ func TestMissingAPIClientPreservesDeclaredResourceErrors(t *testing.T) {
 					rs := &resources.ResourceSet{}
 					if declared {
 						rs.Portals = []resources.PortalResource{{
-							BaseResource: resources.BaseResource{Ref: "portal"},
+							Ref: "portal",
 						}}
 						rs.ApplicationAuthStrategies = []resources.ApplicationAuthStrategyResource{{
-							BaseResource: resources.BaseResource{Ref: "auth"},
+							Ref: "auth",
 						}}
 						rs.OrganizationTeams = []resources.OrganizationTeamResource{{
-							BaseResource: resources.BaseResource{Ref: "team"},
+							Ref: "team",
 						}}
 					}
 					p := &Planner{client: state.NewClient(state.ClientConfig{}), resources: rs}

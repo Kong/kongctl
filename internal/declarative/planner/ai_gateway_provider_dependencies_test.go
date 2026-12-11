@@ -70,7 +70,7 @@ func TestAIGatewayProviderModelSyncOrdering(t *testing.T) {
 				desiredModel.Kongctl = &resources.KongctlMeta{Namespace: new("team-b")}
 			}
 			modelAPI := &providerOrderModelAPI{
-				testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{current}},
+				models: []kkComps.AIGatewayModel{current},
 			}
 			if tt.plannedReference {
 				modelAPI.models = nil
@@ -105,8 +105,8 @@ func TestAIGatewayProviderModelSyncOrdering(t *testing.T) {
 			}
 			if tt.replace {
 				rs.AIGatewayProviders = []resources.AIGatewayProviderResource{{
-					BaseResource: resources.BaseResource{Ref: "replacement-ref"},
-					AIGateway:    "support-gateway", Name: "replacement", DisplayName: "Replacement", Type: "openai",
+					Ref:       "replacement-ref",
+					AIGateway: "support-gateway", Name: "replacement", DisplayName: "Replacement", Type: "openai",
 					Config: map[string]any{"auth": map[string]any{"type": "basic"}},
 				}}
 				payload, err := desiredModel.MutablePayloadMap()
@@ -211,9 +211,9 @@ func TestAIGatewayProviderDeleteFullModelUpdate(t *testing.T) {
 				require.NoError(t, err)
 				require.NoError(t, desired.Validate())
 				p := NewPlanner(state.NewClient(state.ClientConfig{
-					AIGatewayModelAPI: &providerOrderModelAPI{testAIGatewayModelAPI: testAIGatewayModelAPI{
+					AIGatewayModelAPI: &providerOrderModelAPI{
 						models: []kkComps.AIGatewayModel{observed},
-					}},
+					},
 				}), slog.Default())
 				update, fields, changed, err := p.shouldUpdateAIGatewayModel(
 					state.AIGatewayModel{AIGatewayModel: observed}, desired,

@@ -211,20 +211,18 @@ func TestPopulatePortalChildrenExportContract(t *testing.T) {
 				AssetsAPI:                 sdk.GetAssetsAPI(),
 			})
 			before := declresources.PortalResource{
-				BaseResource: declresources.BaseResource{
-					Ref: " portal-id ",
-				}, CreatePortal: kkComps.CreatePortal{Name: "Portal name"},
+				Ref: " portal-id ", Name: "Portal name",
 				Pages:          []declresources.PortalPageResource{{Ref: "existing"}},
 				AuthSettings:   &declresources.PortalAuthSettingsResource{Ref: "existing"},
 				EmailTemplates: map[string]declresources.PortalEmailTemplateResource{"existing": {Ref: "existing"}},
 				CustomDomain:   &declresources.PortalCustomDomainResource{Ref: "existing"},
 				Assets:         &declresources.PortalAssetsResource{Logo: new("existing")},
 			}
-			portals := []declresources.PortalResource{{BaseResource: declresources.BaseResource{Ref: " "}}, before}
+			portals := []declresources.PortalResource{{Ref: " "}, before}
 			if tt.fatal {
 				portals = append(
 					portals,
-					declresources.PortalResource{BaseResource: declresources.BaseResource{Ref: "later-portal"}},
+					declresources.PortalResource{Ref: "later-portal"},
 				)
 			}
 			var logs bytes.Buffer

@@ -26,10 +26,8 @@ func TestPortalSingletonLifecycleSelectionAndObservation(t *testing.T) {
 				for _, ref := range refs {
 					desired = append(desired, resources.PortalCustomDomainResource{
 						Ref: ref, Portal: "portal",
-						CreatePortalCustomDomainRequest: kkComps.CreatePortalCustomDomainRequest{
-							Hostname: "developer.example.com", Enabled: true,
-							Ssl: kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{}),
-						},
+						Hostname: "developer.example.com", Enabled: true,
+						Ssl: kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{}),
 					})
 				}
 				return p.planPortalCustomDomainsChanges(ctx, "default", parentID, "", desired, plan)

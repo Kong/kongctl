@@ -106,7 +106,7 @@ func TestGAScaffoldAndResourceSerializationExcludeMaturity(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, strings.HasPrefix(scaffold, "# Maturity:"))
 
-	resourceSet := ResourceSet{Portals: []PortalResource{{BaseResource: BaseResource{Ref: "portal"}}}}
+	resourceSet := ResourceSet{Portals: []PortalResource{{Ref: "portal"}}}
 	jsonData, err := json.Marshal(resourceSet)
 	require.NoError(t, err)
 	yamlData, err := yaml.Marshal(resourceSet)

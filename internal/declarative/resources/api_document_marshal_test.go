@@ -13,22 +13,18 @@ func TestAPIDocumentResourceMarshalJSONIncludesMetadata(t *testing.T) {
 	slug := "doc-slug"
 
 	doc := APIDocumentResource{
-		CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{
-			Content: "content",
-			Title:   &title,
-			Slug:    &slug,
-			Status:  &status,
-		},
+		Content:           "content",
+		Title:             &title,
+		Slug:              &slug,
+		Status:            &status,
 		Ref:               "doc-ref",
 		API:               "api-ref",
 		ParentDocumentRef: "parent-ref",
 		Children: []APIDocumentResource{
 			{
-				CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{
-					Content: "child content",
-					Slug:    &slug,
-				},
-				Ref: "child-ref",
+				Content: "child content",
+				Slug:    &slug,
+				Ref:     "child-ref",
 			},
 		},
 	}

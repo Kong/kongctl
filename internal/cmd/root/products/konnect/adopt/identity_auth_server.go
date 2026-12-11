@@ -63,12 +63,10 @@ func adoptIdentityAuthServer(ctx context.Context, api helpers.IdentityAuthServer
 	}
 
 	if result, dryRun, err := adoptCommon.PrepareRootAdoption(ctx, adoptCommon.AdoptionChange{
-		AdoptResult: adoptCommon.AdoptResult{
-			ResourceType: string(resources.ResourceTypeIdentityAuthServer),
-			ID:           current.ID,
-			Name:         current.Name,
-			Namespace:    namespace,
-		},
+		ResourceType:     string(resources.ResourceTypeIdentityAuthServer),
+		ID:               current.ID,
+		Name:             current.Name,
+		Namespace:        namespace,
 		MetadataLocation: resources.SchemaFieldLabels,
 		Before:           current.Labels,
 		After: map[string]string{

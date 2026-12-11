@@ -76,16 +76,14 @@ func TestOrganizationTeamRoleErrorsAreBounded(t *testing.T) {
 	} {
 		t.Run(tc.want, func(t *testing.T) {
 			api := &helpers.OrganizationTeamRolesAPIImpl{
-				OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-					BaseURL: "https://example.test",
-					HTTPClient: secretHTTPFunc(func(*http.Request) (*http.Response, error) {
-						return &http.Response{
-							StatusCode: 503,
-							Header:     make(http.Header),
-							Body:       io.NopCloser(strings.NewReader(tc.body)),
-						}, nil
-					}),
-				},
+				BaseURL: "https://example.test",
+				HTTPClient: secretHTTPFunc(func(*http.Request) (*http.Response, error) {
+					return &http.Response{
+						StatusCode: 503,
+						Header:     make(http.Header),
+						Body:       io.NopCloser(strings.NewReader(tc.body)),
+					}, nil
+				}),
 			}
 			_, err := api.ListTeamRolesPage(t.Context(), "team", 100, 1)
 			require.ErrorContains(t, err, tc.want)

@@ -17,11 +17,10 @@ func ownedAgent(
 ) (resources.AIGatewayAgentResource, kkComps.AIGatewayAgent) {
 	t.Helper()
 	desired := resources.AIGatewayAgentResource{
-		BaseResource: resources.BaseResource{Ref: name, Kongctl: &resources.KongctlMeta{Namespace: new(namespace)}},
-		AIGateway:    "shared", CreateAIGatewayAgentRequest: kkComps.CreateAIGatewayAgentRequest{
-			Name: name, DisplayName: name, Type: "a2a", Enabled: new(true),
-			Config: kkComps.Config{URL: new("https://example.com")},
-		},
+		Ref: name, Kongctl: &resources.KongctlMeta{Namespace: new(namespace)},
+		AIGateway: "shared",
+		Name:      name, DisplayName: name, Type: "a2a", Enabled: new(true),
+		Config: kkComps.Config{URL: new("https://example.com")},
 	}
 
 	payload, err := desired.PayloadMap()

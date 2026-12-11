@@ -501,15 +501,15 @@ func externalEventGatewayResourceSet() *resources.ResourceSet {
 	return &resources.ResourceSet{
 		EventGatewayControlPlanes: []resources.EventGatewayControlPlaneResource{
 			{
-				BaseResource:         resources.BaseResource{Ref: "event-gateway-ref"},
-				CreateGatewayRequest: kkComps.CreateGatewayRequest{Name: "external-egw"},
+				Ref:  "event-gateway-ref",
+				Name: "external-egw",
 				External: &resources.ExternalBlock{
 					Selector: &resources.ExternalSelector{MatchFields: map[string]string{"name": "external-egw"}},
 				},
 				VirtualClusters: []resources.EventGatewayVirtualClusterResource{
 					{
-						Ref:                         "virtual-cluster-ref",
-						CreateVirtualClusterRequest: kkComps.CreateVirtualClusterRequest{Name: "external-vc"},
+						Ref:  "virtual-cluster-ref",
+						Name: "external-vc",
 						External: &resources.ExternalBlock{
 							Selector: &resources.ExternalSelector{
 								MatchFields: map[string]string{"name": "external-vc"},
@@ -536,9 +536,9 @@ func externalEventGatewayResourceSet() *resources.ResourceSet {
 
 func externalEventGatewayResource() resources.EventGatewayControlPlaneResource {
 	return resources.EventGatewayControlPlaneResource{
-		BaseResource:         resources.BaseResource{Ref: "event-gateway-ref"},
-		CreateGatewayRequest: kkComps.CreateGatewayRequest{Name: "external-egw"},
-		External:             &resources.ExternalBlock{ID: "gateway-123"},
+		Ref:      "event-gateway-ref",
+		Name:     "external-egw",
+		External: &resources.ExternalBlock{ID: "gateway-123"},
 	}
 }
 
@@ -552,9 +552,9 @@ func externalEventGatewayResourceWithVirtualCluster() resources.EventGatewayCont
 
 func externalEventGatewayVirtualClusterResource() resources.EventGatewayVirtualClusterResource {
 	return resources.EventGatewayVirtualClusterResource{
-		Ref:                         "virtual-cluster-ref",
-		CreateVirtualClusterRequest: kkComps.CreateVirtualClusterRequest{Name: "external-vc"},
-		External:                    &resources.ExternalBlock{ID: "vc-123"},
+		Ref:      "virtual-cluster-ref",
+		Name:     "external-vc",
+		External: &resources.ExternalBlock{ID: "vc-123"},
 	}
 }
 

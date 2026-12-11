@@ -63,7 +63,7 @@ func TestResourceRegistrationRejectsDuplicatesBeforeInventoryWrites(t *testing.T
 				require.Empty(t, namespaceRegistrations)
 				require.Empty(t, childExtractors)
 				require.Empty(t, childValidators)
-				rs := &ResourceSet{Portals: []PortalResource{{BaseResource: BaseResource{Ref: "retained"}}}}
+				rs := &ResourceSet{Portals: []PortalResource{{Ref: "retained"}}}
 				got := registry[ResourceTypePortal].get(rs)
 				require.Len(t, got, 1)
 				require.Equal(t, "retained", got[0].GetRef())

@@ -17,8 +17,8 @@ func ownedAuthStrategy(
 ) (resources.AIGatewayAuthStrategyResource, kkComps.AIGatewayAuthStrategy) {
 	t.Helper()
 	desired := resources.AIGatewayAuthStrategyResource{
-		BaseResource: resources.BaseResource{Ref: name, Kongctl: &resources.KongctlMeta{Namespace: new(namespace)}},
-		AIGateway:    "shared", Name: name, DisplayName: name, Type: "key-auth",
+		Ref: name, Kongctl: &resources.KongctlMeta{Namespace: new(namespace)},
+		AIGateway: "shared", Name: name, DisplayName: name, Type: "key-auth",
 		Config: map[string]any{"key_names": []any{"apikey"}},
 	}
 	payload, err := desired.PayloadMap()

@@ -33,9 +33,7 @@ func certificateIdentityResources(kind, ref, name string) (certificateIdentityRe
 	case ResourceTypeAIGatewayDataPlaneCertificate:
 		return &resources.AIGatewayDataPlaneCertificateResource{
 			BaseResource: base, AIGateway: "gateway",
-			CreateAIGatewayDataPlaneCertificateRequest: kkComps.CreateAIGatewayDataPlaneCertificateRequest{
-				Title: name, Cert: "new-cert",
-			},
+			Title: name, Cert: "new-cert",
 		}, func(id, name string) any {
 			return kkComps.AIGatewayDataPlaneClientCertificate{ID: id, Title: name, Cert: "old-cert"}
 		}
@@ -254,11 +252,11 @@ func TestAIGatewayCertificateIdentitySNIDependencies(t *testing.T) {
 			rs := &resources.ResourceSet{
 				SyncScope: resources.NewSyncScope(),
 				AIGatewayCertificates: []resources.AIGatewayCertificateResource{{
-					BaseResource: resources.BaseResource{Ref: "cert-ref"}, AIGateway: "gateway",
+					Ref: "cert-ref", AIGateway: "gateway",
 					Name: "new-cert", Cert: "new-public-cert",
 				}},
 				AIGatewaySNIs: []resources.AIGatewaySNIResource{{
-					BaseResource: resources.BaseResource{Ref: "sni-ref"}, AIGateway: "gateway",
+					Ref: "sni-ref", AIGateway: "gateway",
 					Name: "sni", Hostname: "api.example.test", Certificate: "__REF__:cert-ref#name",
 				}},
 			}
@@ -371,7 +369,7 @@ func TestAIGatewayCertificateDeleteRejectsPlannedSNIReference(t *testing.T) {
 			rs := &resources.ResourceSet{
 				SyncScope: resources.NewSyncScope(),
 				AIGatewaySNIs: []resources.AIGatewaySNIResource{{
-					BaseResource: resources.BaseResource{Ref: "sni-ref"}, AIGateway: "gateway",
+					Ref: "sni-ref", AIGateway: "gateway",
 					Name: "sni", Hostname: "api.example.test", Certificate: "old-cert",
 				}},
 			}

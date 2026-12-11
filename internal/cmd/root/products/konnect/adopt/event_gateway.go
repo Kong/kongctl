@@ -110,12 +110,10 @@ func adoptEventGatewayControlPlane(
 	ctx := adoptCommon.EnsureContext(helper.GetContext())
 
 	if result, dryRun, err := adoptCommon.PrepareRootAdoption(ctx, adoptCommon.AdoptionChange{
-		AdoptResult: adoptCommon.AdoptResult{
-			ResourceType: string(resources.ResourceTypeEventGatewayControlPlane),
-			ID:           egw.ID,
-			Name:         egw.Name,
-			Namespace:    namespace,
-		},
+		ResourceType:     string(resources.ResourceTypeEventGatewayControlPlane),
+		ID:               egw.ID,
+		Name:             egw.Name,
+		Namespace:        namespace,
 		MetadataLocation: resources.SchemaFieldLabels,
 		Before:           egw.Labels,
 		After:            updateReq.Labels,

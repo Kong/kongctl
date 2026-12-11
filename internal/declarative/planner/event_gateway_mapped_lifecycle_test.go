@@ -54,9 +54,8 @@ func TestEventMappedLifecycleStaticKeyReplacement(t *testing.T) {
 	api := &mappedLifecycleAPI{}
 	p := NewPlanner(state.NewClient(state.ClientConfig{EventGatewayStaticKeyAPI: api}), slog.Default())
 	desired := resources.EventGatewayStaticKeyResource{
-		Ref: "key-ref", EventGatewayStaticKeyCreate: kkComps.EventGatewayStaticKeyCreate{
-			Name: "duplicate", Description: new("updated"), Value: "fixture-value",
-		},
+		Ref:  "key-ref",
+		Name: "duplicate", Description: new("updated"), Value: "fixture-value",
 	}
 	plan := NewPlan(CurrentPlanVersion, "test", PlanModeSync)
 	err := p.planStaticKeyChangesForExistingGateway(t.Context(), "default", "gateway-id", "gateway-ref", "Gateway",
@@ -126,8 +125,8 @@ func TestEventMappedLifecycleListenerChildFailure(t *testing.T) {
 	p.resources.EnsureSyncScope().AddChild(resources.ResourceTypeEventGatewayListener, "kept-ref",
 		resources.ResourceTypeEventGatewayListenerPolicy)
 	desired := []resources.EventGatewayListenerResource{
-		{Ref: "kept-ref", CreateEventGatewayListenerRequest: kkComps.CreateEventGatewayListenerRequest{Name: "kept"}},
-		{Ref: "later-ref", CreateEventGatewayListenerRequest: kkComps.CreateEventGatewayListenerRequest{Name: "later"}},
+		{Ref: "kept-ref", Name: "kept"},
+		{Ref: "later-ref", Name: "later"},
 	}
 	plan := NewPlan(CurrentPlanVersion, "test", PlanModeSync)
 	err := p.planListenerChangesForExistingGateway(t.Context(), "default", "gateway-id", "gateway-ref", "Gateway",
@@ -159,10 +158,10 @@ func TestEventMappedLifecycleMissingDetailStopsPlanning(t *testing.T) {
 					ctx, "default", "gateway-id", "gateway-ref", "Gateway",
 					[]resources.EventGatewayBackendClusterResource{
 						{
-							Ref: "matched-ref", CreateBackendClusterRequest: kkComps.CreateBackendClusterRequest{Name: "duplicate"},
+							Ref: "matched-ref", Name: "duplicate",
 						},
 						{
-							Ref: "later-ref", CreateBackendClusterRequest: kkComps.CreateBackendClusterRequest{Name: "later"},
+							Ref: "later-ref", Name: "later",
 						},
 					}, plan,
 				)
@@ -175,12 +174,12 @@ func TestEventMappedLifecycleMissingDetailStopsPlanning(t *testing.T) {
 					ctx, "default", "gateway-id", "gateway-ref", "Gateway",
 					[]resources.EventGatewayListenerResource{
 						{
-							Ref:                               "matched-ref",
-							CreateEventGatewayListenerRequest: kkComps.CreateEventGatewayListenerRequest{Name: "duplicate"},
+							Ref:  "matched-ref",
+							Name: "duplicate",
 						},
 						{
-							Ref:                               "later-ref",
-							CreateEventGatewayListenerRequest: kkComps.CreateEventGatewayListenerRequest{Name: "later"},
+							Ref:  "later-ref",
+							Name: "later",
 						},
 					}, plan,
 				)

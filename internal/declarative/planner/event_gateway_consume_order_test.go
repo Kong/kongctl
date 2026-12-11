@@ -118,9 +118,9 @@ func TestConsumeOrderPreservesUnnamedParentScope(t *testing.T) {
 			`{"ref":"b","name":"b","type":"skip_record","parent_policy_id":"schema-id"}`),
 	}
 	current := []state.EventGatewayConsumePolicyInfo{
-		{EventGatewayPolicy: kkComps.EventGatewayPolicy{ID: "schema-id", Name: new("")}},
-		{EventGatewayPolicy: kkComps.EventGatewayPolicy{ID: "b-id", Name: new("b"), ParentPolicyID: new("schema-id")}},
-		{EventGatewayPolicy: kkComps.EventGatewayPolicy{ID: "a-id", Name: new("a"), ParentPolicyID: new("schema-id")}},
+		{ID: "schema-id", Name: new("")},
+		{ID: "b-id", Name: new("b"), ParentPolicyID: new("schema-id")},
+		{ID: "a-id", Name: new("a"), ParentPolicyID: new("schema-id")},
 	}
 	plan := NewPlan(CurrentPlanVersion, "test", PlanModeApply)
 	p.planConsumePolicyOrder("default", "gw", "gw", "vc", "vc", "vc", desired, current, 0, plan)

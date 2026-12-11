@@ -5,7 +5,6 @@ import (
 	"errors"
 	"testing"
 
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	kkOps "github.com/Kong/sdk-konnect-go/models/operations"
 	"github.com/kong/kongctl/internal/declarative/labels"
 	"github.com/kong/kongctl/internal/declarative/resources"
@@ -203,14 +202,14 @@ func teamRootLifecyclePlanner(roles *organizationTeamRolesAPIStub, observed ...s
 
 func teamRootDesired(name string, protected bool) resources.OrganizationTeamResource {
 	return resources.OrganizationTeamResource{
-		BaseResource: resources.BaseResource{Ref: name, Kongctl: &resources.KongctlMeta{Protected: new(protected)}},
-		CreateTeam:   kkComps.CreateTeam{Name: name},
+		Ref: name, Kongctl: &resources.KongctlMeta{Protected: new(protected)},
+		Name: name,
 	}
 }
 
 func teamRootObservation(id, name string, protected bool) state.OrganizationTeam {
 	return state.OrganizationTeam{
-		TeamResponse: kkComps.TeamResponse{ID: id, Name: name},
+		ID: id, Name: name,
 		NormalizedLabels: map[string]string{
 			labels.NamespaceKey: "default",
 			labels.ProtectedKey: map[bool]string{true: "true", false: "false"}[protected],

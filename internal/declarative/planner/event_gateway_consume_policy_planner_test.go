@@ -27,13 +27,11 @@ func TestShouldUpdateConsumePolicy_NoChanges(t *testing.T) {
 	valueAction := kkComps.ConsumeValueValidationActionSkip
 
 	current := state.EventGatewayConsumePolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:          "policy-123",
-			Name:        &name,
-			Description: &desc,
-			Enabled:     &enabled,
-			Type:        "schema_validation",
-		},
+		ID:          "policy-123",
+		Name:        &name,
+		Description: &desc,
+		Enabled:     &enabled,
+		Type:        "schema_validation",
 		NormalizedLabels: map[string]string{
 			"env":  "prod",
 			"team": "platform",
@@ -81,13 +79,11 @@ func TestShouldUpdateConsumePolicy_DescriptionChanged(t *testing.T) {
 	enabled := true
 
 	current := state.EventGatewayConsumePolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:          "policy-123",
-			Name:        &name,
-			Description: &oldDesc,
-			Enabled:     &enabled,
-			Type:        "schema_validation",
-		},
+		ID:               "policy-123",
+		Name:             &name,
+		Description:      &oldDesc,
+		Enabled:          &enabled,
+		Type:             "schema_validation",
 		NormalizedLabels: map[string]string{},
 		RawConfig: map[string]any{
 			"type": "json",
@@ -127,13 +123,11 @@ func TestShouldUpdateConsumePolicy_ConfigChangedNestedField(t *testing.T) {
 	newKeyAction := kkComps.ConsumeKeyValidationActionSkip
 
 	current := state.EventGatewayConsumePolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:          "policy-123",
-			Name:        &name,
-			Description: &desc,
-			Enabled:     &enabled,
-			Type:        "schema_validation",
-		},
+		ID:               "policy-123",
+		Name:             &name,
+		Description:      &desc,
+		Enabled:          &enabled,
+		Type:             "schema_validation",
 		NormalizedLabels: map[string]string{},
 		RawConfig: map[string]any{
 			"type":                  "json",
@@ -171,13 +165,11 @@ func TestShouldUpdateConsumePolicy_TypeChanged(t *testing.T) {
 	enabled := true
 
 	current := state.EventGatewayConsumePolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:          "policy-123",
-			Name:        &name,
-			Description: &desc,
-			Enabled:     &enabled,
-			Type:        "decrypt",
-		},
+		ID:               "policy-123",
+		Name:             &name,
+		Description:      &desc,
+		Enabled:          &enabled,
+		Type:             "decrypt",
 		NormalizedLabels: map[string]string{},
 		RawConfig:        map[string]any{},
 	}
@@ -221,13 +213,11 @@ func TestShouldUpdateConsumePolicy_ReplacesChildForNewParentReference(t *testing
 	}`)
 	p := &Planner{}
 	current := state.EventGatewayConsumePolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:             "decrypt-fields-id",
-			Name:           new("decrypt-fields"),
-			Enabled:        new(true),
-			Type:           "decrypt_fields",
-			ParentPolicyID: new("schema-validation-id"),
-		},
+		ID:               "decrypt-fields-id",
+		Name:             new("decrypt-fields"),
+		Enabled:          new(true),
+		Type:             "decrypt_fields",
+		ParentPolicyID:   new("schema-validation-id"),
 		NormalizedLabels: map[string]string{},
 		RawConfig:        p.extractConsumePolicyConfig(desired),
 	}

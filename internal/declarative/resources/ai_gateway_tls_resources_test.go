@@ -12,28 +12,28 @@ import (
 
 func TestAIGatewayTLSResourcesValidateRequiredPublicFields(t *testing.T) {
 	certificate := AIGatewayCertificateResource{
-		BaseResource: BaseResource{Ref: "runtime-cert"},
-		AIGateway:    tags.RefPlaceholderPrefix + "gateway#id",
-		Name:         "runtime-cert",
-		Cert:         "public-certificate",
+		Ref:       "runtime-cert",
+		AIGateway: tags.RefPlaceholderPrefix + "gateway#id",
+		Name:      "runtime-cert",
+		Cert:      "public-certificate",
 	}
 	require.NoError(t, certificate.Validate())
 
 	caCertificate := AIGatewayCACertificateResource{
-		BaseResource: BaseResource{Ref: "root-ca"},
-		AIGateway:    tags.RefPlaceholderPrefix + "gateway#id",
-		Name:         "root-ca",
-		Cert:         "public-ca",
+		Ref:       "root-ca",
+		AIGateway: tags.RefPlaceholderPrefix + "gateway#id",
+		Name:      "root-ca",
+		Cert:      "public-ca",
 	}
 	require.NoError(t, caCertificate.Validate())
 
 	sni := AIGatewaySNIResource{
-		BaseResource: BaseResource{Ref: "api-sni"},
-		AIGateway:    tags.RefPlaceholderPrefix + "gateway#id",
-		Name:         "api-sni",
-		DisplayName:  "API SNI",
-		Hostname:     "*.example.test",
-		Certificate:  tags.RefPlaceholderPrefix + "runtime-cert#name",
+		Ref:         "api-sni",
+		AIGateway:   tags.RefPlaceholderPrefix + "gateway#id",
+		Name:        "api-sni",
+		DisplayName: "API SNI",
+		Hostname:    "*.example.test",
+		Certificate: tags.RefPlaceholderPrefix + "runtime-cert#name",
 	}
 	require.NoError(t, sni.Validate())
 	assert.ElementsMatch(t, []ResourceRef{
@@ -61,7 +61,7 @@ func TestAIGatewayCertificateResponseMappingOmitsPrivateKeys(t *testing.T) {
 
 func TestAIGatewaySNIRejectsWildcardsAtBothEnds(t *testing.T) {
 	sni := AIGatewaySNIResource{
-		BaseResource: BaseResource{Ref: "api-sni"}, AIGateway: "gateway", Name: "api-sni",
+		Ref: "api-sni", AIGateway: "gateway", Name: "api-sni",
 		DisplayName: "API SNI", Hostname: "*.example.*", Certificate: "runtime-cert",
 	}
 	require.ErrorContains(t, sni.Validate(), "hostname is invalid")
@@ -69,7 +69,7 @@ func TestAIGatewaySNIRejectsWildcardsAtBothEnds(t *testing.T) {
 
 func TestAIGatewaySNIReportsNameLengthSeparately(t *testing.T) {
 	sni := AIGatewaySNIResource{
-		BaseResource: BaseResource{Ref: "api-sni"}, AIGateway: "gateway", Name: strings.Repeat("a", 257),
+		Ref: "api-sni", AIGateway: "gateway", Name: strings.Repeat("a", 257),
 		DisplayName: "API SNI", Hostname: "api.example.test", Certificate: "runtime-cert",
 	}
 	require.ErrorContains(t, sni.Validate(), "must not exceed 256 characters")
