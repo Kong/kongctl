@@ -1658,7 +1658,7 @@ func valueForLabel(parent reflect.Value, label string) (reflect.Value, bool) {
 		target := normalizeHeaderKey(label)
 		typ := parent.Type()
 		targetCompact := strings.ReplaceAll(target, " ", "")
-		for i := 0; i < typ.NumField(); i++ {
+		for i := range typ.NumField() {
 			field := typ.Field(i)
 			if field.PkgPath != "" {
 				continue
@@ -1784,8 +1784,8 @@ func mapEntriesFromValue(value reflect.Value) []mapEntry {
 		entries = append(entries, entry)
 	}
 
-	sort.Slice(entries, func(i, j int) bool {
-		return strings.Compare(entries[i].Key, entries[j].Key) < 0
+	slices.SortFunc(entries, func(a, b mapEntry) int {
+		return strings.Compare(a.Key, b.Key)
 	})
 	return entries
 }
@@ -1991,7 +1991,7 @@ func formatDetailValue(val any) string {
 			return "[]"
 		}
 		var builder strings.Builder
-		for i := 0; i < rv.Len(); i++ {
+		for i := range rv.Len() {
 			fmt.Fprintf(&builder, "- %v\n", rv.Index(i).Interface())
 		}
 		return strings.TrimRight(builder.String(), "\n")
@@ -2012,8 +2012,8 @@ func formatDetailValue(val any) string {
 				key:    k,
 			}
 		}
-		sort.Slice(kvs, func(i, j int) bool {
-			return kvs[i].keyStr < kvs[j].keyStr
+		slices.SortFunc(kvs, func(a, b keyValue) int {
+			return strings.Compare(a.keyStr, b.keyStr)
 		})
 		var builder strings.Builder
 		for _, kv := range kvs {
@@ -2040,7 +2040,7 @@ func renderStructDetail(data any) string {
 
 	typ := value.Type()
 	var builder strings.Builder
-	for i := 0; i < value.NumField(); i++ {
+	for i := range value.NumField() {
 		field := typ.Field(i)
 		if field.PkgPath != "" {
 			continue
@@ -2270,10 +2270,7 @@ func clamp(val, minVal, maxVal int) int {
 	if val < minVal {
 		return minVal
 	}
-	if val > maxVal {
-		return maxVal
-	}
-	return val
+	return min(val, maxVal)
 }
 
 func isValidIndex(index, length int) bool {

@@ -18,6 +18,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
+const missing = "n/a"
+
 func NewPluginCmd(
 	verb verbs.VerbValue,
 	addParentFlags func(verbs.VerbValue, *cobra.Command),
@@ -116,7 +118,7 @@ func runListPlugins(helper cmd.Helper) error {
 	rows := make([]table.Row, 0, len(plugins))
 	for i := range plugins {
 		p := &plugins[i]
-		enabled := "n/a"
+		enabled := missing
 		if p.Enabled != nil {
 			enabled = fmt.Sprintf("%t", *p.Enabled)
 		}
@@ -146,7 +148,7 @@ func pluginScope(p *kkComps.Plugin) string {
 		{"consumer", nestedID(p.GetConsumer())},
 		{"consumer_group", nestedID(p.GetConsumerGroup())},
 	} {
-		if scope.id != "n/a" {
+		if scope.id != missing {
 			scopes = append(scopes, scope.name+"="+scope.id)
 		}
 	}

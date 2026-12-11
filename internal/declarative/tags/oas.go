@@ -43,7 +43,7 @@ func (r *OASTagResolver) Resolve(node *yaml.Node) (any, error) {
 			return nil, fmt.Errorf("invalid !oas mapping: %w", err)
 		}
 	case yaml.DocumentNode, yaml.SequenceNode, yaml.AliasNode:
-		return nil, fmt.Errorf("!oas requires a string or mapping")
+		fallthrough
 	default:
 		return nil, fmt.Errorf("!oas requires a string or mapping")
 	}

@@ -51,7 +51,7 @@ type textDisplayRecord struct {
 }
 
 func jsonRouteToDisplayRecord(r *kkComps.RouteJSON) textDisplayRecord {
-	missing := "n/a"
+	const missing = "n/a"
 
 	name := missing
 	if r.Name != nil {
@@ -115,7 +115,7 @@ func routeDetailView(route kkComps.Route) string {
 	}
 	r := route.RouteJSON
 
-	missing := "n/a"
+	const missing = "n/a"
 
 	name := missing
 	if r.Name != nil && *r.Name != "" {
@@ -194,7 +194,7 @@ type getRouteCmd struct {
 var (
 	getRouteShort = i18n.T("root.products.konnect.gateway.route.getRouteShort",
 		"List or get Konnect Kong Gateway Routes")
-	getRouteLong = i18n.T("root.products.konnect.gateway.service.getServiceLong",
+	getRouteLong = i18n.T("root.products.konnect.gateway.route.getRouteLong",
 		`Use the get verb with the route command to query Konnect Kong Gateway Routes.`)
 	getRouteExamples = normalizers.Examples(
 		i18n.T("root.products.konnect.gateway.route.getRouteExamples",

@@ -106,7 +106,7 @@ func TestAIGatewaySemanticDatastorePlansConverge(t *testing.T) {
 				p := NewPlanner(client, slog.Default())
 				p.resources = rs
 				plan := &Plan{Metadata: PlanMetadata{Mode: mode}}
-				require.NoError(t, p.reconcileOwnedAIGatewayModels(t.Context(), "gateway", "gateway", "gateway-id",
+				require.NoError(t, p.reconcileOwnedAIGatewayModels(t.Context(), "gateway", "gateway-id",
 					nil, nil, []resources.AIGatewayModelResource{model},
 					[]state.AIGatewayModel{{AIGatewayModel: current}}, map[string]bool{"default": true}, plan))
 				require.Empty(t, plan.Changes)

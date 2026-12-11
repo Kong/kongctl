@@ -18,19 +18,19 @@ const (
 
 func BindControlPlaneFlags(c *cobra.Command, args []string) error {
 	helper := cmd.BuildHelper(c, args)
-	cfg, e := helper.GetConfig()
-	if e != nil {
-		return e
+	cfg, err := helper.GetConfig()
+	if err != nil {
+		return err
 	}
 	f := c.Flags().Lookup(ControlPlaneIDFlagName)
-	e = cfg.BindFlag(ControlPlaneIDConfigPath, f)
-	if e != nil {
-		return e
+	err = cfg.BindFlag(ControlPlaneIDConfigPath, f)
+	if err != nil {
+		return err
 	}
 	f = c.Flags().Lookup(ControlPlaneNameFlagName)
-	e = cfg.BindFlag(ControlPlaneNameConfigPath, f)
-	if e != nil {
-		return e
+	err = cfg.BindFlag(ControlPlaneNameConfigPath, f)
+	if err != nil {
+		return err
 	}
 	return nil
 }

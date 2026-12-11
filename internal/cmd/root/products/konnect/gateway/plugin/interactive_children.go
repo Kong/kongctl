@@ -186,8 +186,6 @@ type pluginDisplayRecord struct {
 }
 
 func pluginToDisplayRecord(p *kkComps.Plugin) pluginDisplayRecord {
-	const missing = "n/a"
-
 	id := missing
 	if p.GetID() != nil && *p.GetID() != "" {
 		id = util.AbbreviateUUID(*p.GetID())
@@ -208,8 +206,6 @@ func pluginDetailView(p *kkComps.Plugin) string {
 	if p == nil {
 		return ""
 	}
-
-	const missing = "n/a"
 
 	id := missing
 	if p.GetID() != nil && *p.GetID() != "" {
@@ -286,7 +282,6 @@ func pluginDetailView(p *kkComps.Plugin) string {
 }
 
 func nestedID(value interface{ GetID() *string }) string {
-	const missing = "n/a"
 	if value == nil || value.GetID() == nil || strings.TrimSpace(*value.GetID()) == "" {
 		return missing
 	}
