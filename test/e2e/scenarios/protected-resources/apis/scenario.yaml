@@ -24,8 +24,13 @@ steps:
     commands:
       - resetOrg: true
 
-  # Step 1: Initial sync - create protected API (with version child) and unprotected API
+  # Step 1: Create the protected API and its initial children
   - name: 001-initial-sync
+    inputOverlayOps:
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'].documents[?ref=='customer-api-guide'] | [0]"
+        set:
+          children: []
     commands:
       - name: 000-sync
         run:
@@ -138,8 +143,21 @@ steps:
 
   # Step 2b: Attempt to update protected child resource (should fail)
   - name: 002b-attempt-child-update
-    inputOverlayDirs:
-      - overlays/002b-attempt-child-update
+    inputOverlayOps:
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'].versions[?ref=='customer-api-v1'] | [0]"
+        set:
+          spec:
+            content: |
+              openapi: 3.0.0
+              info:
+                title: Customer API (updated)
+                version: 1.0.0
+              paths: {}
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'].documents[?ref=='customer-api-guide'] | [0]"
+        set:
+          children: []
     commands:
       - name: 000-sync-should-fail
         run:
@@ -173,8 +191,15 @@ steps:
 
   # Step 2c: Attempt to delete protected child resource (should fail)
   - name: 002c-attempt-child-delete
-    inputOverlayDirs:
-      - overlays/002c-attempt-child-delete
+    inputOverlayOps:
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'] | [0]"
+        set:
+          versions: []
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'].documents[?ref=='customer-api-guide'] | [0]"
+        set:
+          children: []
     commands:
       - name: 000-sync-should-fail
         run:
@@ -202,10 +227,86 @@ steps:
               fields:
                 "length(@)": 1
 
-  # Step 3: Unprotect the resource (version child is preserved in config)
+  - name: 002d-create-child-while-protected
+    commands:
+      - name: 000-sync-add-nested-document
+        run: [sync, -f, "{{ .workdir }}/apis.yaml", --auto-approve]
+        assertions:
+          - select: "plan.changes[?resource_type=='api_document'] | [0]"
+            expect:
+              fields:
+                resource_ref: customer-api-quickstart
+                action: CREATE
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+          - select: "plan.changes"
+            expect:
+              fields:
+                "length(@)": 1
+      - name: 001-verify-nested-document
+        run: [get, api, documents, --api-name, "{{ .vars.protectedAPIName }}", -o, json]
+        recordVar:
+          name: guideID
+          responsePath: "[?title=='Customer Guide'] | [0].id"
+        assertions:
+          - select: "[?title=='Customer Quickstart'] | [0]"
+            expect:
+              fields:
+                status: unpublished
+                parent_document_id: "{{ .vars.guideID }}"
+
+  - name: 002e-attempt-protected-document-update
+    inputOverlayOps:
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'].documents[?ref=='customer-api-guide'].children[?ref=='customer-api-quickstart'] | [0]"
+        set:
+          status: published
+    commands:
+      - name: 000-sync-should-fail
+        run: [sync, -f, "{{ .workdir }}/apis.yaml", --auto-approve]
+        expectFailure:
+          exitCode: 1
+          contains: 'api_document "Customer Quickstart" is protected via parent api "Customer API" and cannot be updated'
+      - name: 001-verify-document-unchanged
+        run: [get, api, documents, --api-name, "{{ .vars.protectedAPIName }}", -o, json]
+        assertions:
+          - select: "[?title=='Customer Quickstart'] | [0]"
+            expect:
+              fields:
+                status: unpublished
+
+  - name: 002f-attempt-protected-publication-delete
+    inputOverlayOps:
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'] | [0]"
+        set:
+          publications: []
+    commands:
+      - name: 000-sync-should-fail
+        run: [sync, -f, "{{ .workdir }}/apis.yaml", --auto-approve]
+        expectFailure:
+          exitCode: 1
+          contains: >-
+            api_publication "customer-api-to-customer-portal" is protected via parent api "Customer API" and cannot be deleted
+      - name: 001-verify-publication-still-exists
+        run: [get, api, publications, --api-name, "{{ .vars.protectedAPIName }}", -o, json]
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 1
+                "[0].visibility": private
+
+  # Step 3: Unprotect the API while preserving its children
   - name: 003-unprotect-resource
-    inputOverlayDirs:
-      - overlays/003-unprotect
+    inputOverlayOps:
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'] | [0]"
+        set:
+          kongctl:
+            protected: false
     commands:
       - name: 000-sync-unprotect
         run:
@@ -248,8 +349,30 @@ steps:
 
   # Step 4: Update child after parent is unprotected (should succeed)
   - name: 004-update-child-unprotected
-    inputOverlayDirs:
-      - overlays/004-update-child-unprotected
+    inputOverlayOps:
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'].versions[?ref=='customer-api-v1'] | [0]"
+        set:
+          spec:
+            content: |
+              openapi: 3.0.0
+              info:
+                title: Customer API (updated)
+                version: 1.0.0
+              paths: {}
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'] | [0]"
+        set:
+          kongctl:
+            protected: false
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'].documents[?ref=='customer-api-guide'].children[?ref=='customer-api-quickstart'] | [0]"
+        set:
+          status: published
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'].publications[?ref=='customer-api-to-customer-portal'] | [0]"
+        set:
+          visibility: public
     commands:
       - name: 000-sync-update-child
         run:
@@ -264,10 +387,20 @@ steps:
             expect:
               fields:
                 action: UPDATE
+          - select: "plan.changes[?resource_type=='api_document'] | [0]"
+            expect:
+              fields:
+                resource_ref: customer-api-quickstart
+                action: UPDATE
+          - select: "plan.changes[?resource_type=='api_publication'] | [0]"
+            expect:
+              fields:
+                resource_ref: customer-api-to-customer-portal
+                action: UPDATE
           - select: "summary"
             expect:
               fields:
-                applied: 1
+                applied: 3
                 failed: 0
 
       - name: 001-verify-child-updated
@@ -285,10 +418,33 @@ steps:
               fields:
                 version: "1.0.0"
 
+      - name: 002-verify-document-updated
+        run: [get, api, documents, --api-name, "{{ .vars.protectedAPIName }}", -o, json]
+        assertions:
+          - select: "[?title=='Customer Quickstart'] | [0]"
+            expect:
+              fields:
+                status: published
+
+      - name: 003-verify-publication-updated
+        run: [get, api, publications, --api-name, "{{ .vars.protectedAPIName }}", -o, json]
+        assertions:
+          - select: "[0]"
+            expect:
+              fields:
+                visibility: public
+
   # Step 5: Delete child after parent is unprotected (should succeed)
   - name: 005-delete-child-unprotected
-    inputOverlayDirs:
-      - overlays/005-delete-child-unprotected
+    inputOverlayOps:
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'] | [0]"
+        set:
+          kongctl:
+            protected: false
+          versions: []
+          documents: []
+          publications: []
     commands:
       - name: 000-sync-delete-child
         run:
@@ -301,10 +457,18 @@ steps:
             expect:
               fields:
                 action: DELETE
+          - select: "plan.changes[?resource_type=='api_document' && action=='DELETE']"
+            expect:
+              fields:
+                "length(@)": 2
+          - select: "plan.changes[?resource_type=='api_publication'] | [0]"
+            expect:
+              fields:
+                action: DELETE
           - select: "summary"
             expect:
               fields:
-                applied: 1
+                applied: 4
                 failed: 0
 
       - name: 001-verify-child-deleted
@@ -322,7 +486,21 @@ steps:
               fields:
                 "@": 0
 
-  # Step 6: Delete now-unprotected parent APIs (should succeed)
+      - name: 002-verify-documents-deleted
+        run: [get, api, documents, --api-name, "{{ .vars.protectedAPIName }}", -o, json]
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 0
+
+      - name: 003-verify-publications-deleted
+        run: [get, api, publications, --api-name, "{{ .vars.protectedAPIName }}", -o, json]
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 0
+
+  # Step 6: Delete the unprotected APIs and the publication portal
   - name: 006-delete-unprotected
     inputOverlayDirs:
       - overlays/006-delete-unprotected
@@ -353,7 +531,7 @@ steps:
           - select: "summary"
             expect:
               fields:
-                applied: 2
+                applied: 3
                 failed: 0
 
       # Verify resource deleted
