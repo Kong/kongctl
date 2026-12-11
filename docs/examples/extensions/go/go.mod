@@ -2,7 +2,7 @@ module github.com/kong/kongctl/docs/examples/extensions/go
 
 go 1.26.11
 
-require github.com/kong/kongctl v1.31.0
+require github.com/kong/kongctl v1.32.0
 
 require (
 	github.com/Kong/sdk-konnect-go v0.90.1-0.20261209045420-97a369b70476 // indirect
