@@ -173,6 +173,27 @@ and destination, and stdout still reports that successful adoption. The last
 complete output snapshot is retained. Inspect receipts and remote state before
 retrying; there is no rollback of already completed adoptions.
 
+## Hosted AI Gateway configurations
+
+Adopt a Dedicated or Serverless AI Gateway runtime by configuration ID:
+
+```sh
+kongctl adopt cloud-gateway "$CONFIGURATION_ID" --namespace platform --dry-run
+kongctl adopt cloud-gateway "$CONFIGURATION_ID" --namespace platform
+```
+
+Adoption keeps the stored ref or uses the configuration ID if the ref is
+missing. Kongctl matches existing declarations by control plane ID and
+geography and reconciles the stored ref during the next apply or sync.
+Konnect uses a full replacement for ownership changes. Adoption submits the
+current configuration's settings and desired data plane groups with the new
+ownership metadata. It requires the current revision and a complete,
+supported group configuration.
+
+`--declarative-output` exports a `cloud_gateways` declaration with the
+control plane ID and any network IDs. Ownership of the control plane and
+networks is independent of the runtime.
+
 ## AI Gateway children
 
 Adopting an AI Gateway updates its own namespace label. It does not adopt any

@@ -4,12 +4,16 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/Kong/sdk-konnect-go/models/operations"
+	konnectCommon "github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
 	"github.com/kong/kongctl/internal/config"
+	"github.com/kong/kongctl/internal/declarative/loader"
+	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/konnect/helpers"
 	"github.com/stretchr/testify/require"
 )
@@ -61,6 +65,137 @@ type cloudGatewayTestSDK struct {
 }
 
 func (sdk cloudGatewayTestSDK) GetCloudGatewaysAPI() helpers.CloudGatewaysAPI { return sdk.api }
+
+type cloudGatewayAdoptTestAPI struct {
+	helpers.CloudGatewaysAPI
+	listed  []components.ConfigurationManifest
+	details map[string]components.ConfigurationManifest
+	puts    []components.CreateConfigurationRequest
+}
+
+func (api *cloudGatewayAdoptTestAPI) ListConfigurations(
+	_ context.Context, req operations.ListConfigurationsRequest, _ ...operations.Option,
+) (*operations.ListConfigurationsResponse, error) {
+	start := (*req.PageNumber - 1) * *req.PageSize
+	end := min(start+*req.PageSize, int64(len(api.listed)))
+	return &operations.ListConfigurationsResponse{ListConfigurationsResponse: &components.ListConfigurationsResponse{
+		Data: api.listed[start:end],
+		Meta: components.PaginatedMeta{Page: components.PageMeta{Total: float64(len(api.listed))}},
+	}}, nil
+}
+
+func (api *cloudGatewayAdoptTestAPI) GetConfiguration(
+	_ context.Context, id string, _ ...operations.Option,
+) (*operations.GetConfigurationResponse, error) {
+	row := api.details[id]
+	return &operations.GetConfigurationResponse{ConfigurationManifest: &row}, nil
+}
+
+func (api *cloudGatewayAdoptTestAPI) CreateConfiguration(
+	_ context.Context, req components.CreateConfigurationRequest, _ ...operations.Option,
+) (*operations.CreateConfigurationResponse, error) {
+	api.puts = append(api.puts, req)
+	row := api.details[cloudGatewayTestID]
+	row.ManagedBy = req.ManagedBy
+	row.EntityVersion++
+	api.details[row.ID] = row
+	api.listed[len(api.listed)-1] = row
+	return &operations.CreateConfigurationResponse{ConfigurationManifest: &row}, nil
+}
+
+func TestCloudGatewayAdoptCommands(t *testing.T) {
+	const planeID = "2684d63d-5472-4ac7-b540-3dcc265b9d3d"
+	const oldID = "7dfd8707-4799-4b3a-911d-9c918e63e8b6"
+	original := helpers.DefaultSDKFactory
+	t.Cleanup(func() { helpers.DefaultSDKFactory = original })
+	for _, dedicated := range []bool{false, true} {
+		name := "serverless"
+		expectedRef := cloudGatewayTestID
+		args := []string{"adopt", "cloud-gateway", cloudGatewayTestID}
+		row := cloudGatewayTestRecord()
+		row.ControlPlaneID, row.ManagedBy = planeID, nil
+		row.DataplaneGroupConfig = []components.ConfigurationDataPlaneGroupConfig{{Provider: "aws", Region: "us"}}
+		if dedicated {
+			name = "dedicated"
+			expectedRef = "runtime"
+			args = []string{"adopt", "konnect", "cloud-gateway", cloudGatewayTestID}
+			row.ManagedBy = map[string]string{
+				resources.ManagedByRefKey:   expectedRef,
+				resources.ChildProtectedKey: "true",
+			}
+			row.Kind = new(components.ConfigurationKindDedicatedV0)
+			row.APIAccess = new(components.APIAccessPrivate)
+			row.DataplaneGroupConfig[0].Region = "us-east-1"
+			row.DataplaneGroupConfig[0].CloudGatewayNetworkID = new("d7ff1a9c-d51c-4fa0-99a5-1b227099e12c")
+		}
+		t.Run(name, func(t *testing.T) {
+			old := row
+			old.ID, old.EntityVersion = oldID, row.EntityVersion-1
+			api := &cloudGatewayAdoptTestAPI{
+				listed:  []components.ConfigurationManifest{old, row},
+				details: map[string]components.ConfigurationManifest{old.ID: old, row.ID: row},
+			}
+			helpers.DefaultSDKFactory = func(cfg config.Hook, _ *slog.Logger) (helpers.SDKAPI, error) {
+				cfg.Set(konnectCommon.RequestPageSizeConfigPath, 1)
+				return cloudGatewayTestSDK{api: api}, nil
+			}
+			run := func(args ...string) rootCommandResult {
+				return executeRootForTest(t, append(args, "--namespace", "platform", "-o", "json")...)
+			}
+			stale := run("adopt", "cloud-gateway", oldID)
+			require.NotZero(t, stale.exitCode)
+			require.Contains(t, stale.stderr, "is superseded")
+			preview := run(append(args, "--dry-run")...)
+			require.Zero(t, preview.exitCode, preview.stderr)
+			require.Contains(t, preview.stdout, "\"dry_run\": true")
+			require.Contains(t, preview.stdout, cloudGatewayTestID)
+			require.Empty(t, api.puts)
+
+			path := filepath.Join(t.TempDir(), "adopted.yaml")
+			adopted := run(append(args, "--declarative-output", path)...)
+			require.Zero(t, adopted.exitCode, adopted.stderr)
+			require.Len(t, api.puts, 1)
+			req := api.puts[0]
+			require.Equal(t, planeID, req.ControlPlaneID)
+			require.Equal(t, row.ControlPlaneGeo, req.ControlPlaneGeo)
+			require.Equal(t, row.Kind, req.Kind)
+			require.Equal(t, row.Type, req.Type)
+			require.Equal(t, row.APIAccess, req.APIAccess)
+			group := row.DataplaneGroupConfig[0]
+			require.Equal(t, []components.CreateConfigurationDataPlaneGroup{{
+				Provider: group.Provider, Region: group.Region, CloudGatewayNetworkID: group.CloudGatewayNetworkID,
+			}}, req.DataplaneGroups)
+			require.Equal(t, "platform", req.ManagedBy[resources.ChildNamespaceKey])
+			require.Equal(t, expectedRef, req.ManagedBy[resources.ManagedByRefKey])
+			require.Equal(t, dedicated, resources.IsChildProtected(req.ManagedBy))
+			require.Equal(t, "kongctl", req.ManagedBy[resources.ManagedByToolKey])
+			rs, err := loader.New().LoadFile(path)
+			require.NoError(t, err)
+			require.Len(t, rs.CloudGateways, 1)
+			require.Equal(t, expectedRef, rs.CloudGateways[0].Ref)
+			require.Equal(t, planeID, rs.CloudGateways[0].ControlPlaneID)
+
+			owned := run(args...)
+			require.NotZero(t, owned.exitCode)
+			require.Contains(t, owned.stderr, "--overwrite-namespace")
+			retry := run(append(args, "--overwrite-namespace")...)
+			require.Zero(t, retry.exitCode, retry.stderr)
+			require.Len(t, api.puts, 1, "identical ownership should not require another full PUT")
+
+			row.ManagedBy = map[string]string{resources.ManagedByToolKey: "terraform"}
+			api.details[row.ID], api.listed[1] = row, row
+			foreign := run(append(args, "--overwrite-namespace")...)
+			require.NotZero(t, foreign.exitCode)
+			require.Contains(t, foreign.stderr, "unrecognized managed_by metadata")
+			row.ManagedBy, row.DataplaneGroupConfig = nil, nil
+			api.details[row.ID], api.listed[1] = row, row
+			incomplete := run(args...)
+			require.NotZero(t, incomplete.exitCode)
+			require.Contains(t, incomplete.stderr, "missing group configuration")
+			require.Len(t, api.puts, 1)
+		})
+	}
+}
 
 func TestCloudGatewayReadCommands(t *testing.T) {
 	original := helpers.DefaultSDKFactory

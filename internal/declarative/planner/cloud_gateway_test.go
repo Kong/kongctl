@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
 	"testing"
@@ -104,13 +105,16 @@ cloud_gateways:
 			ai := &testAIGatewayAPI{}
 			cloud := &cloudGatewayPlanAPI{}
 			client := state.NewClient(state.ClientConfig{AIGatewayAPI: ai, CloudGatewaysAPI: cloud})
-			generate := func() *Plan {
+			generatePlan := func() (*Plan, error) {
 				rs, err := loader.New().LoadFile(path)
 				require.NoError(t, err)
-				plan, err := NewPlanner(
+				return NewPlanner(
 					client,
 					slog.Default(),
 				).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeApply})
+			}
+			generate := func() *Plan {
+				plan, err := generatePlan()
 				require.NoError(t, err)
 				return plan
 			}
@@ -150,6 +154,20 @@ cloud_gateways:
 					{State: components.ConfigurationDataPlaneGroupStateInitializing},
 				},
 			}}
+			cloud.configurations[0].ManagedBy = nil
+			_, err := generatePlan()
+			require.ErrorContains(t, err, `configuration "config-id" is unowned`)
+			require.ErrorContains(t, err, "kongctl adopt cloud-gateway config-id --namespace default")
+			adopted := maps.Clone(metadata)
+			adopted[resources.ManagedByRefKey] = cloud.configurations[0].ID
+			cloud.configurations[0].ManagedBy = adopted
+			update := generate()
+			require.Len(t, update.Changes, 1)
+			require.Equal(t, ActionUpdate, update.Changes[0].Action)
+			require.Equal(t, "config-id", update.Changes[0].ResourceID)
+			require.Len(t, update.Changes[0].ChangedFields, 1)
+			require.Contains(t, update.Changes[0].ChangedFields, FieldManagedBy)
+			cloud.configurations[0].ManagedBy = metadata
 			require.Empty(t, generate().Changes)
 			if tc.kind == "serverless.v1" {
 				observed := cloud.configurations[0]

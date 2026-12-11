@@ -227,8 +227,21 @@ func CloudGatewayObservedConfig(row components.ConfigurationManifest) resources.
 }
 
 func ValidateCloudGatewayOwnership(row components.ConfigurationManifest, namespace string) error {
-	err := resources.ValidateChildOwnership(ResourceTypeCloudGateway, row.ManagedBy, namespace)
-	if err != nil {
+	if row.ManagedBy[resources.ChildNamespaceKey] == "" {
+		if err := resources.ValidateForeignChildOwnership(ResourceTypeCloudGateway, row.ManagedBy); err != nil {
+			return err
+		}
+		if namespace == "" {
+			namespace = "<namespace>"
+		}
+		return fmt.Errorf(
+			"cloud gateway configuration %q is unowned; run kongctl adopt cloud-gateway %s --namespace %s",
+			row.ID,
+			row.ID,
+			namespace,
+		)
+	}
+	if err := resources.ValidateChildOwnership(ResourceTypeCloudGateway, row.ManagedBy, namespace); err != nil {
 		return err
 	}
 	if row.ManagedBy[resources.ManagedByToolKey] != resources.ManagedByTool {
