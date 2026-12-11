@@ -68,7 +68,7 @@ type textDisplayRecord struct {
 }
 
 func controlPlaneToDisplayRecord(c *kkComps.ControlPlane) textDisplayRecord {
-	missing := "n/a"
+	const missing = "n/a"
 
 	var id, name string
 	if c.ID != "" {
@@ -131,7 +131,7 @@ func controlPlaneDetailView(cp *kkComps.ControlPlane) string {
 		return ""
 	}
 
-	missing := "n/a"
+	const missing = "n/a"
 
 	id := strings.TrimSpace(cp.ID)
 	if id == "" {

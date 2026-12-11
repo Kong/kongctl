@@ -9,7 +9,6 @@ import (
 	"os"
 	"reflect"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -3703,17 +3702,16 @@ func reorderDetailItems(items []detailItem) []detailItem {
 		}
 	}
 
-	sort.SliceStable(others, func(i, j int) bool {
-		keyI := normalizeHeaderKey(others[i].Label)
-		keyJ := normalizeHeaderKey(others[j].Label)
-		if keyI == keyJ {
-			return strings.ToLower(
-				strings.TrimSpace(others[i].Label),
-			) < strings.ToLower(
-				strings.TrimSpace(others[j].Label),
+	slices.SortStableFunc(others, func(a, b detailItem) int {
+		keyA := normalizeHeaderKey(a.Label)
+		keyB := normalizeHeaderKey(b.Label)
+		if keyA == keyB {
+			return strings.Compare(
+				strings.ToLower(strings.TrimSpace(a.Label)),
+				strings.ToLower(strings.TrimSpace(b.Label)),
 			)
 		}
-		return keyI < keyJ
+		return strings.Compare(keyA, keyB)
 	})
 
 	result := make([]detailItem, 0, len(items))
