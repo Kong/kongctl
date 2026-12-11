@@ -1,0 +1,77 @@
+_defaults:
+  kongctl:
+    namespace: ai-gateway-model-provider-e2e
+
+ai_gateways:
+  - ref: ai-gateway-model-provider-e2e
+    name: ai-gateway-model-provider-e2e
+    display_name: AI Gateway Model Provider E2E
+    description: AI Gateway Model Provider e2e
+    min_runtime_version: "2.4"
+    runtime_auto_upgrade: false
+    proxy_urls:
+      - host: ai-gateway-model-provider-e2e.example.com
+        port: 443
+        protocol: https
+    model_providers:
+      - ref: fireworks
+        name: fireworks
+        display_name: Fireworks AI
+        type: fireworks
+        config: &provider-config
+          auth:
+            type: basic
+            headers:
+              - name: Authorization
+                value: !secret
+                  parts: ["Bearer ", !env KONGCTL_E2E_MODEL_PROVIDER_24_KEY]
+      - ref: togetherai
+        name: togetherai
+        display_name: Together AI
+        type: togetherai
+        config: *provider-config
+      - ref: meta
+        name: meta
+        display_name: Meta
+        type: meta
+        config: *provider-config
+    models:
+      - ref: fireworks-model
+        name: fireworks-model
+        display_name: Fireworks Model
+        type: model
+        config:
+          route:
+            model: {body_param: model, values: [fireworks-model]}
+        formats: &openai-format [{type: openai}]
+        capabilities: &generate [generate]
+        targets:
+          - name: accounts/fireworks/models/llama-v3p3-70b-instruct
+            provider: fireworks
+            config: {type: fireworks}
+      - ref: togetherai-model
+        name: togetherai-model
+        display_name: Together AI Model
+        type: model
+        config:
+          route:
+            model: {body_param: model, values: [togetherai-model]}
+        formats: *openai-format
+        capabilities: *generate
+        targets:
+          - name: meta-llama/Llama-3.3-70B-Instruct-Turbo
+            provider: togetherai
+            config: {type: togetherai}
+      - ref: meta-model
+        name: meta-model
+        display_name: Meta Model
+        type: model
+        config:
+          route:
+            model: {body_param: model, values: [meta-model]}
+        formats: *openai-format
+        capabilities: *generate
+        targets:
+          - name: muse-spark
+            provider: meta
+            config: {type: meta}

@@ -1,0 +1,30 @@
+_defaults:
+  kongctl:
+    namespace: ai-gateway-model-e2e
+
+ai_gateways:
+  - ref: ai-gateway-model-e2e
+    _external:
+      selector:
+        matchFields: {name: ai-gateway-model-e2e}
+    model_providers:
+      - ref: request-size-anthropic
+        name: request-size-anthropic
+        display_name: Request Size Anthropic
+        type: anthropic
+        config:
+          auth: {type: basic, headers: []}
+    models:
+      - ref: anthropic-request-size
+        name: anthropic-request-size
+        display_name: Anthropic Request Size
+        type: model
+        config:
+          route:
+            model: {body_param: model, values: [anthropic-request-size]}
+        formats: [{type: anthropic}]
+        capabilities: [generate]
+        targets:
+          - name: claude-sonnet-4-6
+            provider: request-size-anthropic
+            config: {type: anthropic}

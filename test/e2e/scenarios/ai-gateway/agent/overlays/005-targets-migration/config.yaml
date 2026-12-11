@@ -40,11 +40,11 @@ ai_gateways:
         config:
           targets:
             - address: booking-agent-1.internal.kongair.com:443
+              weight: 50
             - address: booking-agent-2.internal.kongair.com:443
               failover: true
           balancer:
-            algorithm: consistent-hashing
-            hash_on_header: x-session-id
+            algorithm: round-robin
           protocol: https
           path: /booking
           upstream:

@@ -3,6 +3,8 @@ baseInputsPath: testdata
 env:
   KONGCTL_LOG_LEVEL: info
   KONGCTL_E2E_WEATHERAPI_API_KEY: fake-weather-api-key
+  KONGCTL_E2E_MCP_AWS_SECRET: fake-mcp-aws-secret
+  KONGCTL_E2E_MCP_AWS_SESSION: fake-mcp-aws-session
 
 vars:
   namespace: "ai-gateway-mcp-server-e2e"
@@ -898,6 +900,116 @@ steps:
               fields:
                 type: listener
                 sources[0]: "{{ .vars.server_name }}"
+
+  - name: 006b-check-aws-auth-runtime-gate-and-migrate-targets
+    inputOverlayDirs:
+      - overlays/005-targets-and-aws-auth
+    commands:
+      - name: plan-aws-auth-on-2-3
+        outputFormat: disable
+        stdoutFile: "{{ .workdir }}/plan-pre24-aws.json"
+        run: [plan, -f, "{{ .workdir }}/pre24-aws.yaml", --mode, apply]
+        assertions:
+          - select: changes[0]
+            expect:
+              fields:
+                action: CREATE
+                resource_ref: pre24-aws-tools
+                fields.config.upstream.auth.type: aws
+      - name: apply-aws-auth-on-2-3-is-rejected-by-konnect
+        run: [apply, --plan, "{{ .workdir }}/plan-pre24-aws.json", --auto-approve]
+        expectFailure:
+          exitCode: 1
+          contains: '(HTTP 400): Bad Request: config.upstream: requires minimum runtime version'
+      - name: plan-targets-and-aws-auth
+        outputFormat: disable
+        stdoutFile: "{{ .workdir }}/plan-targets-and-aws-auth.json"
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, apply, --write-secrets]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 5
+                by_action.UPDATE: 5
+                secret_writes: 8
+          - select: >-
+              length(changes[?resource_type=='ai_gateway_mcp_server'
+                && fields.config.upstream.auth.type=='aws' && length(fields.config.targets)==`2`])
+            expect:
+              fields:
+                "@": 4
+          - select: changes[?resource_type=='ai_gateway'] | [0]
+            expect:
+              fields:
+                fields.min_runtime_version: "2.4"
+      - name: apply-targets-and-aws-auth
+        run: [apply, --plan, "{{ .workdir }}/plan-targets-and-aws-auth.json", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 5
+                failed: 0
+      - name: get-mcp-upstream-config
+        run: [get, ai-gateway, mcp-servers, --gateway-name, "{{ .vars.gateway_name }}"]
+        assertions:
+          - select: >-
+              sort([?config.upstream.auth.type=='aws'
+                && config.upstream.auth.region=='us-east-1'
+                && config.upstream.auth.access_key_id=='fake-mcp-access-key'
+                && !contains(keys(config.upstream.auth), 'secret_access_key')
+                && !contains(keys(config.upstream.auth), 'session_token')
+                && !contains(keys(config), 'url')
+                && config.protocol=='https' && config.path=='/mcp'
+                && config.targets[0].address=='mcp-primary.example.com:443'
+                && config.targets[0].weight==`50`
+                && config.targets[1].address=='mcp-backup.example.com:443'].type)
+            expect:
+              fields:
+                "@": [conversion-listener, conversion-only, passthrough-listener, upstream-server]
+          - select: "[?type=='passthrough-listener'] | [0].config"
+            expect:
+              fields:
+                balancer.algorithm: consistent-hashing
+                balancer.hash_on_header: x-session-id
+                targets[1].failover: false
+          - select: >-
+              length([?config.balancer.algorithm=='round-robin' && config.targets[1].failover==`true`])
+            expect:
+              fields:
+                "@": 3
+          - select: "length([?type=='listener' && !contains(keys(config), 'upstream')])"
+            expect:
+              fields:
+                "@": 2
+      - name: dump-targets-and-aws-auth
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/dump-targets-and-aws-auth.yaml"
+        run:
+          - dump
+          - declarative
+          - --resources=ai_gateways
+          - "--filter-name={{ .vars.gateway_ref }}"
+          - --include-child-resources
+        assertions:
+          - select: >-
+              sort(ai_gateways[0].mcp_servers[?config.upstream.auth.type=='aws'
+                && config.upstream.auth.region=='us-east-1'
+                && !contains(keys(config.upstream.auth), 'secret_access_key')
+                && !contains(keys(config.upstream.auth), 'session_token')
+                && length(config.targets)==`2`].type)
+            expect:
+              fields:
+                "@": [conversion-listener, conversion-only, passthrough-listener, upstream-server]
+      - name: plan-from-2-4-dump
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/dump-targets-and-aws-auth.yaml", --mode, sync]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
 
   - name: 007-sync-delete-mcp-server
     inputOverlayDirs:

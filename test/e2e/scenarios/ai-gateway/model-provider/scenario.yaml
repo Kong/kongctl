@@ -8,6 +8,7 @@ env:
   KONGCTL_E2E_MODEL_PROVIDER_AZURE_KEY: fake-azure-api-key
   KONGCTL_E2E_MODEL_PROVIDER_GEMINI_KEY: fake-gemini-api-key
   KONGCTL_E2E_MODEL_PROVIDER_OPENAI_KEY: fake-openai-api-key
+  KONGCTL_E2E_MODEL_PROVIDER_24_KEY: fake-aigw-2-4-provider-key
 
 vars:
   namespace: "ai-gateway-model-provider-e2e"
@@ -541,3 +542,128 @@ steps:
                 applied: 4
                 failed: 0
                 status: success
+
+  - name: 009-create-2-4-providers-and-models
+    commands:
+      - name: plan-model-providers-and-targets
+        outputFormat: disable
+        stdoutFile: "{{ .workdir }}/plan-providers-24.json"
+        run: [plan, -f, "{{ .workdir }}/providers-24.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                by_action.CREATE: 6
+                secret_writes: 3
+          - select: "sort(changes[?resource_type=='ai_gateway_model_provider'].fields.type)"
+            expect:
+              fields:
+                "@": [fireworks, meta, togetherai]
+          - select: "sort(changes[?resource_type=='ai_gateway_model'].fields.targets[0].config.type)"
+            expect:
+              fields:
+                "@": [fireworks, meta, togetherai]
+      - name: apply-provider-and-model-creates
+        run: [apply, --plan, "{{ .workdir }}/plan-providers-24.json", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                failed: 0
+                status: success
+      - name: get-new-provider-types
+        run: [get, ai-gateway, model-providers, --gateway-name, "{{ .vars.gateway_name }}"]
+        assertions:
+          - select: "sort([].type)"
+            expect:
+              fields:
+                "@": [fireworks, meta, togetherai]
+      - name: get-models-with-provider-targets
+        run: [get, ai-gateway, models, --gateway-name, "{{ .vars.gateway_name }}"]
+        assertions:
+          - select: "sort_by([].targets[0], &provider)"
+            expect:
+              fields:
+                "[].provider": [fireworks, meta, togetherai]
+                "[].config.type": [fireworks, meta, togetherai]
+      - name: plan-new-providers-converge
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/providers-24.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 010-update-and-dump-2-4-providers-and-models
+    inputOverlayOps:
+      - file: providers-24.yaml
+        match: "ai_gateways[?ref=='ai-gateway-model-provider-e2e'].model_providers[?ref=='fireworks'] | [0]"
+        set: {display_name: Updated Fireworks AI}
+      - file: providers-24.yaml
+        match: "ai_gateways[?ref=='ai-gateway-model-provider-e2e'].model_providers[?ref=='meta'] | [0]"
+        set: {display_name: Updated Meta}
+      - file: providers-24.yaml
+        match: "ai_gateways[?ref=='ai-gateway-model-provider-e2e'].model_providers[?ref=='togetherai'] | [0]"
+        set: {display_name: Updated Together AI}
+    commands:
+      - name: sync-provider-updates
+        run: [sync, -f, "{{ .workdir }}/providers-24.yaml", --auto-approve]
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 3
+                by_action.UPDATE: 3
+                by_resource.ai_gateway_model_provider: 3
+          - select: summary
+            expect:
+              fields:
+                applied: 3
+                failed: 0
+      - name: dump-provider-metadata-and-model-targets
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/dump-providers-24.yaml"
+        run:
+          - dump
+          - declarative
+          - --resources=ai_gateways
+          - "--filter-name={{ .vars.gateway_ref }}"
+          - --include-child-resources
+        assertions:
+          - select: "sort(ai_gateways[0].model_providers[].display_name)"
+            expect:
+              fields:
+                "@": [Updated Fireworks AI, Updated Meta, Updated Together AI]
+          - select: "sort(ai_gateways[0].models[].targets[0].config.type)"
+            expect:
+              fields:
+                "@": [fireworks, meta, togetherai]
+      - name: plan-new-providers-from-dump
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/dump-providers-24.yaml", --mode, sync]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 011-sync-delete-gateway
+    inputOverlayDirs:
+      - overlays/003-sync-delete-gateway
+    commands:
+      - name: delete-model-provider-fixture-gateway
+        run: [sync, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
+          - select: plan.changes[0]
+            expect:
+              fields:
+                action: DELETE
+                resource_type: ai_gateway
+                resource_ref: "{{ .vars.gateway_ref }}"
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0

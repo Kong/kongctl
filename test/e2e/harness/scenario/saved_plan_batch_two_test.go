@@ -21,7 +21,7 @@ func TestSavedPlanBatchTwoRecovery(t *testing.T) {
 	}
 	// Explicit scope prevents a removed replan opt-in from silently dropping coverage.
 	scenarios := map[string]int{
-		"ai-gateway/agent":                     2,
+		"ai-gateway/agent":                     3,
 		"ai-gateway/auth-strategy":             2,
 		"ai-gateway/consumer-group":            2,
 		"ai-gateway/data-plane-certificate":    1,

@@ -309,10 +309,10 @@ steps:
               fields:
                 action: UPDATE
                 fields.config.targets[0].address: booking-agent-1.internal.kongair.com:443
+                fields.config.targets[0].weight: 50
                 fields.config.targets[1].address: booking-agent-2.internal.kongair.com:443
                 fields.config.targets[1].failover: true
-                fields.config.balancer.algorithm: consistent-hashing
-                fields.config.balancer.hash_on_header: x-session-id
+                fields.config.balancer.algorithm: round-robin
                 fields.config.protocol: https
                 fields.config.path: /booking
                 "contains(keys(fields.config), 'url')": false
@@ -345,10 +345,10 @@ steps:
             expect:
               fields:
                 config.targets[0].address: booking-agent-1.internal.kongair.com:443
+                config.targets[0].weight: 50
                 config.targets[1].address: booking-agent-2.internal.kongair.com:443
                 config.targets[1].failover: true
-                config.balancer.algorithm: consistent-hashing
-                config.balancer.hash_on_header: x-session-id
+                config.balancer.algorithm: round-robin
                 config.protocol: https
                 config.path: /booking
                 "contains(keys(config), 'url')": false
@@ -373,6 +373,7 @@ steps:
           - dump
           - declarative
           - "--resources=ai_gateways"
+          - "--filter-name={{ .vars.gateway_ref }}"
           - "--include-child-resources"
           - "--default-namespace={{ .vars.namespace }}"
         outputFormat: none
@@ -387,10 +388,10 @@ steps:
                 type: a2a
                 display_name: "{{ .vars.agent_updated_display_name }}"
                 config.targets[0].address: booking-agent-1.internal.kongair.com:443
+                config.targets[0].weight: 50
                 config.targets[1].address: booking-agent-2.internal.kongair.com:443
                 config.targets[1].failover: true
-                config.balancer.algorithm: consistent-hashing
-                config.balancer.hash_on_header: x-session-id
+                config.balancer.algorithm: round-robin
                 config.protocol: https
                 config.path: /booking
                 "contains(keys(config), 'url')": false
@@ -420,6 +421,29 @@ steps:
             expect:
               fields:
                 total_changes: 0
+
+  - name: 005b-reject-failover-with-consistent-hashing
+    inputOverlayDirs:
+      - overlays/005-targets-migration
+    inputOverlayOps:
+      - file: config.yaml
+        match: >-
+          ai_gateways[?ref=='{{ .vars.gateway_ref }}'].agents[?ref=='{{ .vars.agent_ref }}'].config.balancer
+        set: {algorithm: consistent-hashing, hash_on_header: x-conversation-id}
+    commands:
+      - name: apply-invalid-balancer-is-rejected-by-konnect
+        run: [apply, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        expectFailure:
+          exitCode: 1
+          contains: 'Bad Request: config.targets[1].failover:'
+      - name: get-balancer-after-rejected-update
+        run: [get, ai-gateway, agents, --gateway-name, "{{ .vars.gateway_name }}", "{{ .vars.agent_name }}"]
+        assertions:
+          - select: config
+            expect:
+              fields:
+                balancer.algorithm: round-robin
+                targets[1].failover: true
 
   - name: 006-sync-delete-agent
     inputOverlayDirs:

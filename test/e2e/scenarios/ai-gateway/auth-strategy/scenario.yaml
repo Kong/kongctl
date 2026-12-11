@@ -2,6 +2,8 @@ baseInputsPath: testdata
 
 env:
   KONGCTL_LOG_LEVEL: info
+  KONGCTL_E2E_AIGW_PEPPER: test-only-aigw-pepper-create-sentinel-12345
+  KONGCTL_E2E_AIGW_ROTATED_PEPPER: test-only-aigw-pepper-rotation-sentinel-67890
 
 vars:
   namespace: "ai-gateway-auth-strategy-e2e"
@@ -52,6 +54,7 @@ steps:
             expect:
               fields:
                 "contains(keys(@), 'key_names')": true
+                header_auth_schemes.type: array
                 "contains(keys(@), 'principals')": true
           - select: "oneOf[?properties.type.const=='openid-connect'] | [0].properties.config.properties"
             expect:
@@ -93,6 +96,15 @@ steps:
               fields:
                 total_changes: 3
                 by_action.CREATE: 3
+                secret_writes: 2
+          - source:
+              artifact:
+                path: "{{ .workdir }}/plan-create.json"
+                parseAs: text
+            select: text
+            expect:
+              fields:
+                "contains(@, '{{ .env.KONGCTL_E2E_AIGW_PEPPER }}')": false
           - select: >-
               changes[?resource_type=='ai_gateway_auth_strategy' && resource_ref=='{{ .vars.auth_strategy_ref }}'] | [0]
             expect:
@@ -101,10 +113,14 @@ steps:
                 fields.name: "{{ .vars.auth_strategy_name }}"
                 fields.type: key-auth
                 fields.config.key_names[0]: x-support-api-key
+                fields.config.header_auth_schemes: [Bearer]
                 fields.config.hide_credentials: true
                 fields.config.principals.enabled: true
                 fields.config.principals.directory: default
                 fields.config.principals.error_on_miss: false
+                fields.config.principals_cache.redis.host: cache.example.com
+                fields.config.principals_cache.redis.port: 6380
+                secret_writes[0].field: /config/principals_cache/pepper
           - select: >-
               changes[?resource_type=='ai_gateway_auth_strategy' && resource_ref=='{{ .vars.oidc_auth_strategy_ref }}'] | [0]
             expect:
@@ -118,6 +134,9 @@ steps:
                 fields.config.principals.enabled: true
                 fields.config.principals.principal_claim[0]: sub
                 fields.config.principals.error_on_miss: false
+                fields.config.principals.actors.sources[0].type: claim
+                fields.config.principals.actors.sources[1].type: act_chain
+                secret_writes[0].field: /config/principals_cache/pepper
       - name: 001-apply-create
         replanOnRetry: ["{{ .workdir }}/config.yaml"]
         outputFormat: json
@@ -148,9 +167,12 @@ steps:
                 type: key-auth
                 display_name: "Support Key Auth"
                 config.key_names[0]: x-support-api-key
+                config.header_auth_schemes: [Bearer]
                 config.principals.enabled: true
                 config.principals.directory: default
                 config.principals.error_on_miss: false
+                config.principals_cache.redis.port: 6380
+                "contains(keys(config.principals_cache), 'pepper')": false
       - name: 003-list-auth-strategies
         run:
           - list
@@ -187,6 +209,11 @@ steps:
                 config.principals.enabled: true
                 config.principals.principal_claim[0]: sub
                 config.principals.error_on_miss: false
+                config.principals.actors.sources[0].type: claim
+                config.principals.actors.sources[0].claim: [actor, sub]
+                config.principals.actors.sources[1].type: act_chain
+                config.principals.actors.sources[1].max_depth: 3
+                "config.principals_cache.pepper == null": true
       - name: 004-get-auth-strategy-by-name
         run:
           - get
@@ -236,6 +263,10 @@ steps:
               fields:
                 total_changes: 2
                 by_action.UPDATE: 2
+          - select: "length(changes[?secret_writes])"
+            expect:
+              fields:
+                "@": 0
           - select: >-
               changes[?resource_type=='ai_gateway_auth_strategy' && resource_ref=='{{ .vars.auth_strategy_ref }}'] | [0]
             expect:
@@ -243,8 +274,10 @@ steps:
                 action: UPDATE
                 fields.display_name: "{{ .vars.auth_strategy_updated_display_name }}"
                 fields.config.key_names[1]: apikey
+                fields.config.header_auth_schemes: [Bearer, Token]
                 fields.config.principals.enabled: true
                 fields.config.principals.directory: default
+                fields.config.principals_cache.redis.port: 6381
           - select: >-
               changes[?resource_type=='ai_gateway_auth_strategy' && resource_ref=='{{ .vars.oidc_auth_strategy_ref }}'] | [0]
             expect:
@@ -257,6 +290,17 @@ steps:
                 fields.config.upstream_headers_names[0]: x-consumer-subject
                 fields.config.principals.enabled: true
                 fields.config.principals.principal_claim[0]: sub
+                fields.config.principals.actors.sources[0].type: act_chain
+                fields.config.principals.actors.sources[1].type: claim
+      - name: preview-update-without-pepper
+        run: [diff, -f, "{{ .workdir }}/config.yaml", --mode, apply, -o, text]
+        parseAs: raw
+        assertions:
+          - select: stdout
+            expect:
+              fields:
+                "contains(@, '2 to change')": true
+                "contains(@, '{{ .env.KONGCTL_E2E_AIGW_PEPPER }}')": false
       - name: 001-apply-update
         replanOnRetry: ["{{ .workdir }}/config.yaml"]
         outputFormat: json
@@ -288,8 +332,10 @@ steps:
                 display_name: "{{ .vars.auth_strategy_updated_display_name }}"
                 labels.owner: platform
                 config.key_names[1]: apikey
+                config.header_auth_schemes: [Bearer, Token]
                 config.principals.enabled: true
                 config.principals.directory: default
+                config.principals_cache.redis.port: 6381
       - name: 002a-verify-oidc-security-config-survives-put
         run:
           - get
@@ -311,6 +357,10 @@ steps:
                 config.upstream_headers_names[0]: x-consumer-subject
                 config.principals.enabled: true
                 config.principals.principal_claim[0]: sub
+                config.principals.actors.sources[0].type: act_chain
+                config.principals.actors.sources[0].max_depth: 3
+                config.principals.actors.sources[1].type: claim
+                config.principals.actors.sources[1].claim: [actor, sub]
       - name: 003-diff-no-changes
         outputFormat: text
         parseAs: raw
@@ -324,6 +374,54 @@ steps:
               fields:
                 "contains(@, 'No changes detected. Konnect is up to date.')": true
 
+  - name: 003b-rotate-pepper-without-config-changes
+    inputOverlayDirs:
+      - overlays/001-update
+    commands:
+      - name: apply-explicit-pepper-rotation
+        env:
+          KONGCTL_E2E_AIGW_PEPPER: "{{ .env.KONGCTL_E2E_AIGW_ROTATED_PEPPER }}"
+        run:
+          - apply
+          - -f
+          - "{{ .workdir }}/config.yaml"
+          - --write-secrets
+          - --auto-approve
+          - --log-level
+          - trace
+          - --log-file
+          - "{{ .workdir }}/pepper-rotation.log"
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 2
+                secret_writes: 2
+          - select: summary
+            expect:
+              fields:
+                applied: 2
+                failed: 0
+          - source:
+              artifact:
+                path: "{{ .workdir }}/pepper-rotation.log"
+                parseAs: text
+            select: text
+            expect:
+              fields:
+                "contains(@, 'method=PUT')": true
+                "contains(@, 'request_body=')": true
+                "contains(@, 'pepper\\\":\\\"[REDACTED]')": true
+                "contains(@, '{{ .env.KONGCTL_E2E_AIGW_ROTATED_PEPPER }}')": false
+      - name: plan-after-rotation-converges
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
   - name: 004-dump-round-trip
     skipInputs: true
     commands:
@@ -332,6 +430,7 @@ steps:
           - dump
           - declarative
           - "--resources=ai_gateways"
+          - "--filter-name={{ .vars.gateway_ref }}"
           - "--include-child-resources"
           - "--default-namespace={{ .vars.namespace }}"
         outputFormat: none
@@ -345,17 +444,36 @@ steps:
                 type: key-auth
                 display_name: "{{ .vars.auth_strategy_updated_display_name }}"
                 config.key_names[1]: apikey
+                config.header_auth_schemes: [Bearer, Token]
                 config.principals.enabled: true
                 config.principals.directory: default
+                config.principals_cache.redis.port: 6381
+                "contains(keys(config.principals_cache), 'pepper')": false
           - select: >-
               ai_gateways[?display_name=='{{ .vars.gateway_name }}'] | [0].auth_strategies[?name=='{{ .vars.oidc_auth_strategy_name }}'] | [0]
             expect:
               fields:
                 type: openid-connect
                 config.consumer_groups_claim[0]: groups
+                config.consumer_groups_optional: false
+                config.upstream_headers_claims[0]: sub
                 config.upstream_headers_names[0]: x-consumer-subject
                 config.principals.enabled: true
                 config.principals.principal_claim[0]: sub
+                config.principals.actors.sources[0].type: act_chain
+                config.principals.actors.sources[0].max_depth: 3
+                config.principals.actors.sources[1].type: claim
+                config.principals.actors.sources[1].max_depth: 5
+                "config.principals_cache.pepper == null": true
+          - source:
+              artifact:
+                path: "{{ .workdir }}/dump-ai-gateway.yaml"
+                parseAs: text
+            select: text
+            expect:
+              fields:
+                "contains(@, '{{ .env.KONGCTL_E2E_AIGW_PEPPER }}')": false
+                "contains(@, '{{ .env.KONGCTL_E2E_AIGW_ROTATED_PEPPER }}')": false
       - name: 001-plan-from-ai-gateway-dump
         outputFormat: disable
         run:
@@ -403,3 +521,22 @@ steps:
                 applied: 2
                 failed: 0
                 status: success
+
+  - name: 006-sync-delete-gateway
+    inputOverlayDirs:
+      - overlays/003-sync-delete-gateway
+    commands:
+      - name: delete-auth-strategy-fixture-gateway
+        run: [sync, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
+          - select: plan.changes[0]
+            expect:
+              fields:
+                action: DELETE
+                resource_type: ai_gateway
+                resource_ref: "{{ .vars.gateway_ref }}"
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0

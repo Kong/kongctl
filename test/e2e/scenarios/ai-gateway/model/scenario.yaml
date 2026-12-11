@@ -327,10 +327,11 @@ steps:
               fields:
                 name: "{{ .vars.model_name }}"
                 display_name: "Support GPT"
+                targets[0].config.upstream_base_url: https://example.com/openai-base
                 access.acls.deny_when:
                   - "http.headers.x_end_user_id == null"
 
-  - name: 002-plan-apply-session-affinity-migration
+  - name: 002-update-base-url-and-enable-local-affinity
     inputOverlayDirs:
       - overlays/003-session-affinity-migration
     commands:
@@ -347,20 +348,16 @@ steps:
           - select: summary
             expect:
               fields:
-                total_changes: 2
-                by_action.UPDATE: 2
-          - select: >-
-              changes[?resource_type=='ai_gateway' && resource_ref=='{{ .vars.gateway_ref }}'] | [0]
-            expect:
-              fields:
-                action: UPDATE
-                fields.min_runtime_version: "2.4"
+                total_changes: 1
+                by_action.UPDATE: 1
           - select: >-
               changes[?resource_type=='ai_gateway_model' && resource_ref=='{{ .vars.model_ref }}'] | [0]
             expect:
               fields:
                 action: UPDATE
+                fields.targets[0].config.upstream_base_url: https://example.com/openai-base-updated
                 fields.config.balancer.algorithm: round-robin
+                fields.config.balancer.session_affinity.enabled: true
                 fields.config.balancer.session_affinity.ttl: 3600
                 fields.config.balancer.session_affinity.storage.type: local
       - name: 001-apply-session-affinity-migration
@@ -389,12 +386,14 @@ steps:
           - -o
           - json
         assertions:
-          - select: config.balancer
+          - select: "@"
             expect:
               fields:
-                algorithm: round-robin
-                session_affinity.ttl: 3600
-                session_affinity.storage.type: local
+                targets[0].config.upstream_base_url: https://example.com/openai-base-updated
+                config.balancer.algorithm: round-robin
+                config.balancer.session_affinity.enabled: true
+                config.balancer.session_affinity.ttl: 3600
+                config.balancer.session_affinity.storage.type: local
       - name: 003-diff-no-changes
         outputFormat: text
         parseAs: raw
@@ -402,6 +401,8 @@ steps:
           - diff
           - -f
           - "{{ .workdir }}/config.yaml"
+          - --mode
+          - apply
         assertions:
           - select: stdout
             expect:
@@ -417,16 +418,389 @@ steps:
           - --include-child-resources
         outputFormat: none
         parseAs: yaml
+        stdoutFile: "{{ .workdir }}/dump-model-affinity.yaml"
         assertions:
           - select: >-
               ai_gateways[0].models[?name=='{{ .vars.model_name }}'] | [0]
             expect:
               fields:
+                targets[0].config.upstream_base_url: https://example.com/openai-base-updated
                 config.balancer.algorithm: round-robin
+                config.balancer.session_affinity.enabled: true
                 config.balancer.session_affinity.ttl: 3600
                 config.balancer.session_affinity.storage.type: local
+      - name: 005-plan-from-dump
+        outputFormat: disable
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/dump-model-affinity.yaml"
+          - --mode
+          - apply
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
 
-  - name: 003-sync-delete
+  - name: 003-update-affinity-storage-and-ttl
+    inputOverlayDirs:
+      - overlays/003-session-affinity-migration
+    inputOverlayOps:
+      - file: config.yaml
+        match: >-
+          ai_gateways[?ref=='ai-gateway-model-e2e'].models[?ref=='support-gpt'].config.balancer | [0]
+        set:
+          algorithm: least-connections
+          session_affinity:
+            enabled: false
+            ttl: 7200
+            storage:
+              type: redis
+              host: affinity-redis.example.com
+              port: 6380
+    commands:
+      - name: sync-affinity-update
+        run: [sync, -f, "{{ .workdir }}/config.yaml", -f, "{{ .workdir }}/gcp-environment.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+          - select: plan.changes[0]
+            expect:
+              fields:
+                action: UPDATE
+                resource_type: ai_gateway_model
+                resource_ref: "{{ .vars.model_ref }}"
+      - name: get-redis-affinity
+        run: [get, ai-gateway, models, --gateway-name, "{{ .vars.gateway_name }}", "{{ .vars.model_name }}"]
+        assertions:
+          - select: config.balancer
+            expect:
+              fields:
+                algorithm: least-connections
+                session_affinity.enabled: false
+                session_affinity.ttl: 7200
+                session_affinity.storage.type: redis
+                session_affinity.storage.host: affinity-redis.example.com
+                session_affinity.storage.port: 6380
+      - name: plan-affinity-converges
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 004-create-upstream-base-url-variants
+    commands:
+      - name: apply-base-url-only-targets
+        run: [apply, -f, "{{ .workdir }}/upstream-base-urls.yaml", --auto-approve]
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                by_action.CREATE: 8
+                by_resource.ai_gateway_model: 4
+                by_resource.ai_gateway_model_provider: 4
+          - select: summary
+            expect:
+              fields:
+                applied: 8
+                failed: 0
+      - name: get-base-url-only-targets
+        run: [get, ai-gateway, models, --gateway-name, "{{ .vars.gateway_name }}"]
+        assertions:
+          - select: "sort_by([?starts_with(name, 'base-url-')].targets[0].config, &type)"
+            expect:
+              fields:
+                "[].type": [databricks, llama2, typesafe, vllm]
+                "[].upstream_base_url":
+                  - https://example.com/databricks
+                  - https://example.com/llama2
+                  - https://example.com/typesafe
+                  - https://example.com/vllm
+                "[?upstream_url || workspace_instance_id] | length(@)": 0
+          - select: "[?name=='base-url-llama2'] | [0].targets[0].config"
+            expect:
+              fields:
+                format: openai
+      - name: plan-base-url-variants-converge
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/upstream-base-urls.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 005-update-upstream-base-url-variants
+    inputOverlayOps:
+      - file: upstream-base-urls.yaml
+        match: >-
+          ai_gateways[?ref=='ai-gateway-model-e2e'].models[?ref=='base-url-typesafe'].targets[?name=='typesafe-target'].config
+        set: {upstream_base_url: "https://example.com/typesafe/updated"}
+      - file: upstream-base-urls.yaml
+        match: >-
+          ai_gateways[?ref=='ai-gateway-model-e2e'].models[?ref=='base-url-llama2'].targets[?name=='llama2-target'].config
+        set: {upstream_base_url: "https://example.com/llama2/updated"}
+      - file: upstream-base-urls.yaml
+        match: >-
+          ai_gateways[?ref=='ai-gateway-model-e2e'].models[?ref=='base-url-vllm'].targets[?name=='vllm-target'].config
+        set: {upstream_base_url: "https://example.com/vllm/updated"}
+      - file: upstream-base-urls.yaml
+        match: >-
+          ai_gateways[?ref=='ai-gateway-model-e2e'].models[?ref=='base-url-databricks'].targets[?name=='databricks-target'].config
+        set: {upstream_base_url: "https://example.com/databricks/updated"}
+    commands:
+      - name: apply-base-url-updates
+        run: [apply, -f, "{{ .workdir }}/upstream-base-urls.yaml", --auto-approve]
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 4
+                by_action.UPDATE: 4
+                by_resource.ai_gateway_model: 4
+          - select: summary
+            expect:
+              fields:
+                applied: 4
+                failed: 0
+      - name: dump-updated-base-urls
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/dump-upstream-base-urls.yaml"
+        run:
+          - dump
+          - declarative
+          - --resources=ai_gateways
+          - "--filter-name={{ .vars.gateway_ref }}"
+          - --include-child-resources
+        assertions:
+          - select: "sort_by(ai_gateways[0].models[?starts_with(name, 'base-url-')].targets[0].config, &type)"
+            expect:
+              fields:
+                "[].upstream_base_url":
+                  - https://example.com/databricks/updated
+                  - https://example.com/llama2/updated
+                  - https://example.com/typesafe/updated
+                  - https://example.com/vllm/updated
+                "[?upstream_url || workspace_instance_id] | length(@)": 0
+      - name: plan-base-urls-from-dump
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/dump-upstream-base-urls.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 006-create-models-with-additional-affinity-algorithms
+    commands:
+      - name: apply-local-affinity-variants
+        run: [apply, -f, "{{ .workdir }}/session-affinity-algorithms.yaml", --auto-approve]
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 4
+                by_action.CREATE: 4
+                by_resource.ai_gateway_model: 4
+          - select: summary
+            expect:
+              fields:
+                applied: 4
+                failed: 0
+      - name: get-local-affinity-algorithms
+        run: [get, ai-gateway, models, --gateway-name, "{{ .vars.gateway_name }}"]
+        assertions:
+          - select: "sort([?starts_with(name, 'affinity-')].config.balancer.algorithm)"
+            expect:
+              fields:
+                "@": [lowest-latency, lowest-usage, priority, semantic]
+          - select: "[?starts_with(name, 'affinity-')].config.balancer.session_affinity"
+            expect:
+              fields:
+                "[?enabled && ttl == `3600` && storage.type == 'local'] | length(@)": 4
+      - name: plan-local-affinity-algorithms-converge
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/session-affinity-algorithms.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 007-create-openai-decisions-model
+    commands:
+      - name: apply-openai-decisions-model
+        run: [apply, -f, "{{ .workdir }}/openai-decisions.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+      - name: get-openai-decisions-capability
+        run: [get, ai-gateway, models, --gateway-name, "{{ .vars.gateway_name }}", openai-decisions]
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                formats[0].type: openai
+                capabilities: [decisions]
+                targets[0].config.type: openai
+                targets[0].provider: "{{ .vars.provider_ref }}"
+      - name: plan-openai-decisions-converges
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/openai-decisions.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 008-omit-gemini-gcp-api-endpoint
+    inputOverlayOps:
+      - file: gcp-environment.yaml
+        match: "ai_gateways[?ref=='ai-gateway-model-gcp-environment-e2e']"
+        set:
+          min_runtime_version: "2.4"
+          runtime_auto_upgrade: false
+      - file: gcp-environment.yaml
+        match: >-
+          ai_gateways[?ref=='ai-gateway-model-gcp-environment-e2e'].models[?ref=='support-gemini']
+        set:
+          targets:
+            - name: gemini-1.5-pro
+              provider: support-gemini-provider
+              config:
+                type: gemini
+                gcp_environment: {location_id: us-central1, project_id: support-project}
+    commands:
+      - name: apply-gemini-without-explicit-endpoint
+        run: [apply, -f, "{{ .workdir }}/gcp-environment.yaml", --auto-approve]
+        assertions:
+          - select: plan.changes[?resource_type=='ai_gateway_model'] | [0]
+            expect:
+              fields:
+                action: UPDATE
+                "fields.targets[0].config.gcp_environment.api_endpoint == null": true
+          - select: summary
+            expect:
+              fields:
+                failed: 0
+      - name: get-gemini-environment-without-explicit-endpoint
+        run: [get, ai-gateway, models, --gateway-name, ai-gateway-model-gcp-environment-e2e, support-gemini]
+        assertions:
+          - select: targets[0].config.gcp_environment
+            expect:
+              fields:
+                "api_endpoint == null": true
+                location_id: us-central1
+                project_id: support-project
+      - name: plan-gemini-without-explicit-endpoint-converges
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/gcp-environment.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 008b-omit-model-request-size
+    commands:
+      - name: apply-model-without-request-size
+        run: [apply, -f, "{{ .workdir }}/model-request-size.yaml", --auto-approve]
+        assertions:
+          - select: plan.changes[?resource_type=='ai_gateway_model'] | [0]
+            expect:
+              fields:
+                action: CREATE
+                "contains(keys(fields.config), 'max_request_body_size')": false
+          - select: summary
+            expect:
+              fields:
+                applied: 2
+                failed: 0
+      - name: get-model-without-request-size
+        run: [get, ai-gateway, models, --gateway-name, "{{ .vars.gateway_name }}", anthropic-request-size]
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                targets[0].config.type: anthropic
+                "config.max_request_body_size == null": true
+      - name: plan-omitted-request-size-converges
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/model-request-size.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 008c-set-model-request-size
+    inputOverlayOps:
+      - file: model-request-size.yaml
+        match: >-
+          ai_gateways[?ref=='ai-gateway-model-e2e'].models[?ref=='anthropic-request-size'].config
+        set:
+          max_request_body_size: 16777216
+    commands:
+      - name: apply-explicit-model-request-size
+        run: [apply, -f, "{{ .workdir }}/model-request-size.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+      - name: get-explicit-model-request-size
+        run: [get, ai-gateway, models, --gateway-name, "{{ .vars.gateway_name }}", anthropic-request-size]
+        assertions:
+          - select: config
+            expect:
+              fields:
+                max_request_body_size: 16777216
+
+  - name: 008d-set-unlimited-model-request-size
+    inputOverlayOps:
+      - file: model-request-size.yaml
+        match: >-
+          ai_gateways[?ref=='ai-gateway-model-e2e'].models[?ref=='anthropic-request-size'].config
+        set:
+          max_request_body_size: 0
+    commands:
+      - name: apply-unlimited-model-request-size
+        run: [apply, -f, "{{ .workdir }}/model-request-size.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+      - name: get-unlimited-model-request-size
+        run: [get, ai-gateway, models, --gateway-name, "{{ .vars.gateway_name }}", anthropic-request-size]
+        assertions:
+          - select: config
+            expect:
+              fields:
+                max_request_body_size: 0
+      - name: plan-unlimited-request-size-converges
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/model-request-size.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 009-sync-delete
     inputOverlayDirs:
       - overlays/002-sync-delete
     commands:
