@@ -52,7 +52,7 @@ primary guide.
 **kongctl** is a command-line interface (CLI) tool for operating Kong Konnect
 and (eventually) Kong Gateway on-prem.
 
-- **Language**: Go 1.26
+- **Language**: Go 1.27 (version pinned by the `go` directive in `go.mod`)
 - **CLI Framework**: Cobra for command-line processing
 - **Configuration**: Viper for profile-based configuration management
 - **Project Size**: Medium (~14 internal packages, comprehensive test suite)
@@ -131,7 +131,7 @@ make coverage
 
 All code changes must pass these gates in order:
 
-1. **Modernize**: `go fix ./...` (apply Go 1.26 modernizations; no regressions)
+1. **Modernize**: `go fix ./...` (apply Go 1.27 modernizations; no regressions)
 2. **Format check**: `make format` (must produce no changes)
 3. **Build check**: `make build` (must succeed)
 4. **Lint check**: `make lint` (zero issues)
@@ -294,9 +294,9 @@ func outputResult(data interface{}, format string) error {
 }
 ```
 
-## Go 1.26 Modernization Standards
+## Go 1.27 Modernization Standards
 
-The codebase has been fully modernized to Go 1.26 idioms using `go fix`. All
+The codebase has been fully modernized to Go 1.27 idioms using `go fix`. All
 new code must conform to these standards, and `go fix ./...` should be run
 after making changes to catch regressions.
 
@@ -317,11 +317,22 @@ after making changes to catch regressions.
 - Use `strings.Cut` over `strings.Index`/`strings.Split` for splitting on a
   delimiter
 - Use `t.Context()` in tests instead of `context.WithCancel`
+- Use `errors.AsType[T](err)` instead of declaring a target and calling
+  `errors.As`
+- Set promoted fields of embedded structs directly in composite literals
+  (`Foo{Ref: "x"}`) instead of nesting the embedded struct literal
 
 **Available modernizers** (run via `go fix ./...`):
-`any`, `forvar`, `fmtappendf`, `inline`, `mapsloop`, `minmax`, `rangeint`,
-`slicescontains`, `slicessort`, `stringsbuilder`, `stringscut`, `stringsseq`,
-`testingcontext`, `waitgroup`
+`any`, `atomictypes`, `embedlit`, `errorsastype`, `fmtappendf`, `forvar`,
+`inline`, `mapsloop`, `minmax`, `newexpr`, `omitzero`, `rangeint`,
+`reflecttypefor`, `slicesbackward`, `slicescontains`, `slicessort`,
+`stditerators`, `stringsbuilder`, `stringscut`, `stringscutprefix`,
+`stringsseq`, `testingcontext`, `unsafefuncs`, `waitgroupgo`
+
+**Toolchain:** `go.mod` is the single source of truth for the Go version.
+Keep `GOTOOLCHAIN=auto` (the default) and do not export a `GOROOT` that points
+at a different Go install; a mismatched `GOROOT` causes compiler/tool version
+errors.
 
 ## Coding Style & Naming Conventions
 

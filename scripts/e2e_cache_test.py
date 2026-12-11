@@ -50,8 +50,8 @@ class CacheTest(unittest.TestCase):
         # exact Go version, then the dependency hash. Paths are GOMODCACHE,
         # GOCACHE, in that order. This is an offline contract snapshot, not
         # a live comparison with upstream; the revision guard forces review.
-        for arch, image, version in [('X64', 'ubuntu24', '1.26.0'), ('ARM64', 'ubuntu24', '1.26.0'),
-                                     ('X64', 'ubuntu26', '1.26.0'), ('X64', 'ubuntu24', '1.26.1')]:
+        for arch, image, version in [('X64', 'ubuntu24', '1.27.5'), ('ARM64', 'ubuntu24', '1.27.5'),
+                                     ('X64', 'ubuntu26', '1.27.5'), ('X64', 'ubuntu24', '1.27.6')]:
             with self.subTest(arch=arch, image=image, version=version):
                 result, output, _ = self.run_step('Resolve Go fallback cache', RUNNER_OS='Linux',
                                                 RUNNER_ARCH=arch, ImageOS=image, GO_VERSION=version)
