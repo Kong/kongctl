@@ -204,6 +204,7 @@ func (p *Planner) shouldUpdateAIGatewayModel(
 		currentPayload, desiredPayload, normalizeAIGatewayPayloadsForComparison,
 		func(key string) bool { return key == "password" },
 	)
+	normalizeAIGatewayModelVisibilityForComparison(currentCompare, desiredCompare)
 	normalizeAIGateway23References(desiredCompare, p.resources, desired.AIGateway)
 	normalizeAIGatewayModelVectorDBForComparison(currentCompare, desiredCompare)
 	normalizeAIGatewaySessionAffinityForComparison(currentCompare, desiredCompare)
@@ -225,6 +226,18 @@ func (p *Planner) shouldUpdateAIGatewayModel(
 	}
 
 	return true, clonePayloadMap(desiredPayload), changedFields, nil
+}
+
+func normalizeAIGatewayModelVisibilityForComparison(current, desired map[string]any) {
+	currentConfig, _ := current[FieldConfig].(map[string]any)
+	desiredConfig, _ := desired[FieldConfig].(map[string]any)
+	currentModel, _ := currentConfig[FieldModel].(map[string]any)
+	desiredModel, _ := desiredConfig[FieldModel].(map[string]any)
+	defaults := map[string]any{"listed": true}
+	pruneAIGatewayLiteralDefaults(currentModel, desiredModel, defaults)
+	pruneAIGatewayLiteralDefaults(desiredModel, currentModel, defaults)
+	pruneEmptyContainersMissingFromPeer(currentConfig, desiredConfig)
+	pruneEmptyContainersMissingFromPeer(desiredConfig, currentConfig)
 }
 
 func normalizeAIGatewayModelSelectorForComparison(

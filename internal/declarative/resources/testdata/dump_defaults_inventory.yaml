@@ -1,4 +1,4 @@
-sdk_version: v0.89.1-0.20261119142615-3a5f81f45f5d
+sdk_version: v0.91.1-0.20261210233510-5353b6167ed5
 schema_version: 1
 resources:
   - resource_type: ai_cost_budget
@@ -583,6 +583,10 @@ resources:
         type: boolean
         value: false
         source: sdk
+      - path: models.config.model.listed
+        type: boolean
+        value: true
+        source: override
       - path: models.config.model.name_header
         type: boolean
         value: true
@@ -646,6 +650,10 @@ resources:
       - path: models.targets.config.embeddings_normalize
         type: boolean
         value: false
+        source: sdk
+      - path: models.targets.config.format
+        type: string
+        value: openai
         source: sdk
       - path: models.targets.config.foundry_path_prefix
         type: string
@@ -1315,6 +1323,10 @@ resources:
         type: boolean
         value: false
         source: sdk
+      - path: config.model.listed
+        type: boolean
+        value: true
+        source: override
       - path: config.model.name_header
         type: boolean
         value: true
@@ -1379,6 +1391,10 @@ resources:
         type: boolean
         value: false
         source: sdk
+      - path: targets.config.format
+        type: string
+        value: openai
+        source: sdk
       - path: targets.config.foundry_path_prefix
         type: string
         value: /openai/v1
@@ -1403,7 +1419,9 @@ resources:
         type: integer
         value: 100
         source: sdk
-    overrides: []
+    overrides:
+      - path: config.model.listed
+        reason: Platform API model visibility default
     exclusions: []
   - resource_type: ai_gateway_model_provider
     defaults:

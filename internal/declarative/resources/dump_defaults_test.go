@@ -67,6 +67,28 @@ application_auth_strategies:
 	require.Equal(t, "private", publications[0].(map[string]any)["visibility"])
 }
 
+func TestOmitAPIDefaultsPreservesUnlistedAIGatewayModels(t *testing.T) {
+	input := []byte(`
+ai_gateways:
+  - ref: gateway
+    models:
+      - ref: listed-model
+        type: model
+        config:
+          model:
+            listed: true
+      - ref: unlisted-model
+        type: model
+        config:
+          model:
+            listed: false
+`)
+	actual, err := OmitAPIDefaults(input)
+	require.NoError(t, err)
+	require.NotContains(t, string(actual), "listed: true")
+	require.Contains(t, string(actual), "listed: false")
+}
+
 func TestOmitAPIDefaultsPreservesNullAndUnknownFields(t *testing.T) {
 	input := []byte(`
 portals:

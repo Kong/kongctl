@@ -62,8 +62,9 @@ func groupMembershipFixtures(ctx context.Context, cli *harness.CLI, directoryID,
 		return nil, fmt.Errorf("missing group membership fixture inventory")
 	}
 	for _, value := range values {
-		if !util.IsValidUUID(value.ID) || value.Member.Type != kkComps.KongGroupMembershipTypePrincipal ||
-			!principals[value.Member.ID] {
+		if !util.IsValidUUID(value.ID) ||
+			helpers.IdentityGroupMemberType(value.Member) != kkComps.KongGroupMembershipTypePrincipal ||
+			!principals[helpers.IdentityGroupMemberID(value.Member)] {
 			return nil, fmt.Errorf("group contains an unmarked member; refusing fixture cleanup")
 		}
 	}
@@ -140,7 +141,10 @@ func cleanupGroupFixtures(
 		}
 		for _, member := range members {
 			initial, ok := expected[member.ID]
-			if !ok || initial.ID != member.Member.ID || initial.Type != member.Member.Type {
+			memberID := helpers.IdentityGroupMemberID(member.Member)
+			memberType := helpers.IdentityGroupMemberType(member.Member)
+			if !ok || helpers.IdentityGroupMemberID(initial) != memberID ||
+				helpers.IdentityGroupMemberType(initial) != memberType {
 				return fmt.Errorf("group fixture member identity changed before cleanup")
 			}
 			var observed kkComps.KongGroupMembershipEntry
@@ -149,8 +153,8 @@ func cleanupGroupFixtures(
 				"--directory-id", directoryID, "--group-id", value.ID); err != nil {
 				return err
 			}
-			if observed.ID != member.ID || observed.Member.ID != member.Member.ID ||
-				observed.Member.Type != member.Member.Type {
+			if observed.ID != member.ID || helpers.IdentityGroupMemberID(observed.Member) != memberID ||
+				helpers.IdentityGroupMemberType(observed.Member) != memberType {
 				return fmt.Errorf("group fixture membership changed before deletion")
 			}
 			cli.OverrideNextOutput("json")

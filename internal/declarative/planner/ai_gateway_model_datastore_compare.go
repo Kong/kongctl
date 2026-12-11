@@ -37,20 +37,20 @@ func normalizeAIGatewayModelVectorDBForComparison(
 		// Reviewed API defaults from AIGatewayModelVectorDBConfigPgVector.
 		// The SDK patch preserves request omission; it does not change the API
 		// defaults. Keep non-default observed values as real drift.
-		pruneAIGatewayPgvectorDefaults(currentVector, desiredVector, map[string]any{
+		pruneAIGatewayLiteralDefaults(currentVector, desiredVector, map[string]any{
 			"host": "127.0.0.1", "database": "kong-pgvector", "port": float64(5432),
 			"user": "postgres", "timeout": float64(5000),
 		})
 		currentSSL, _ := currentVector[FieldSSL].(map[string]any)
 		desiredSSL, _ := desiredVector[FieldSSL].(map[string]any)
-		pruneAIGatewayPgvectorDefaults(currentSSL, desiredSSL, map[string]any{
+		pruneAIGatewayLiteralDefaults(currentSSL, desiredSSL, map[string]any{
 			"enabled": true, "required": true, "verify": true, "version": "tlsv1_2",
 		})
 	}
 	pruneEmptyContainersMissingFromPeer(current, desired)
 }
 
-func pruneAIGatewayPgvectorDefaults(current, desired, defaults map[string]any) {
+func pruneAIGatewayLiteralDefaults(current, desired, defaults map[string]any) {
 	for key, value := range defaults {
 		if _, explicit := desired[key]; !explicit && reflect.DeepEqual(current[key], value) {
 			delete(current, key)
@@ -76,10 +76,10 @@ func normalizeAIGatewaySessionAffinityForComparison(current, desired map[string]
 		return
 	}
 
-	pruneAIGatewayPgvectorDefaults(currentAffinity, desiredAffinity, map[string]any{
+	pruneAIGatewayLiteralDefaults(currentAffinity, desiredAffinity, map[string]any{
 		"enabled": true, "ttl": float64(21600),
 	})
-	pruneAIGatewayPgvectorDefaults(desiredAffinity, currentAffinity, map[string]any{
+	pruneAIGatewayLiteralDefaults(desiredAffinity, currentAffinity, map[string]any{
 		"enabled": true, "ttl": float64(21600),
 	})
 
@@ -104,9 +104,9 @@ func normalizeAIGatewaySessionAffinityForComparison(current, desired map[string]
 		}
 	case currentStorage["type"] == "local":
 		// Reviewed API default: omitted storage resolves to local, per-node state.
-		pruneAIGatewayPgvectorDefaults(currentStorage, desiredStorage, map[string]any{"type": "local"})
+		pruneAIGatewayLiteralDefaults(currentStorage, desiredStorage, map[string]any{"type": "local"})
 	case currentStorage["type"] == "redis" && desiredStorage["type"] == "redis":
-		pruneAIGatewayPgvectorDefaults(currentStorage, desiredStorage, map[string]any{
+		pruneAIGatewayLiteralDefaults(currentStorage, desiredStorage, map[string]any{
 			"port": float64(6379), "database": float64(0),
 			"connect_timeout": float64(2000), "read_timeout": float64(2000), "send_timeout": float64(2000),
 			"connection_is_proxied": false, "ssl": true, "ssl_verify": true,

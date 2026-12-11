@@ -62,6 +62,7 @@ func init() {
 			func(model *AIGatewayModelResource) *KongctlMeta { return model.Kongctl }),
 
 		WithManagedBy(ManagedByPolicy{MaxEntries: 5}),
+		WithDumpDefaultOverride("config.model.listed", true, "Platform API model visibility default"),
 		WithChildSyncScope(
 			ResourceTypeAIGateway,
 			WithEmptyRootCollectionError(80, "each model must declare an ai_gateway parent"),
@@ -912,12 +913,14 @@ func aiGatewayModelConfigExplainNode(includeModelConfig bool) (*ExplainNode, err
 		),
 	}
 	if includeModelConfig {
-		fields = append(fields, explainField(
-			"model",
-			explainObject(explainField("name_header", explainBoolNode("true"), false, false)),
-			false,
-			false,
-		))
+		model, err := autoExplainConcreteNode[kkComps.Model](map[string]ExplainFieldHint{
+			"name_header": {Literal: "true"},
+			"listed":      {Literal: "true"},
+		})
+		if err != nil {
+			return nil, err
+		}
+		fields = append(fields, explainField("model", model, false, false))
 	}
 	return explainObject(fields...), nil
 }

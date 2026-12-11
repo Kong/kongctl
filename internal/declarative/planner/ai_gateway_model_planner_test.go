@@ -291,6 +291,32 @@ func TestAIGatewayModelPlannerIgnoresAPIDefaults(t *testing.T) {
 	require.Nil(t, changed)
 }
 
+func TestNormalizeAIGatewayModelVisibility(t *testing.T) {
+	payload := func(model map[string]any) map[string]any {
+		return map[string]any{FieldConfig: map[string]any{FieldModel: model}}
+	}
+	for _, tt := range []struct {
+		name             string
+		current, desired map[string]any
+		matches          bool
+	}{
+		{"observed default", map[string]any{"listed": true}, map[string]any{}, true},
+		{"explicit default", map[string]any{}, map[string]any{"listed": true}, true},
+		{"hide model", map[string]any{"listed": true}, map[string]any{"listed": false}, false},
+		{"relist model", map[string]any{"listed": false}, map[string]any{"listed": true}, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			current, desired := payload(tt.current), payload(tt.desired)
+			normalizeAIGatewayModelVisibilityForComparison(current, desired)
+			if tt.matches {
+				require.Equal(t, desired, current)
+			} else {
+				require.NotEqual(t, desired, current)
+			}
+		})
+	}
+}
+
 func TestNormalizeAIGatewayModelSelectorPrunesEmptyRoute(t *testing.T) {
 	current := map[string]any{
 		FieldConfig: map[string]any{

@@ -1,6 +1,8 @@
 package resources
 
 import (
+	"reflect"
+	"strings"
 	"testing"
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
@@ -771,6 +773,8 @@ func TestRenderScaffoldYAML_AIGatewayModelsNestedChildResource(t *testing.T) {
 	assert.Contains(t, scaffold, "values:\n                - support-gpt")
 	assert.Contains(t, scaffold, "# header_param: X-Model")
 	assert.Contains(t, scaffold, "# name_header: true")
+	_, supportsListed := reflect.TypeFor[kkComps.Model]().FieldByName("Listed")
+	assert.Equal(t, supportsListed, strings.Contains(scaffold, "# listed: true"))
 	assert.Contains(t, scaffold, "formats:")
 	assert.Contains(t, scaffold, "- type: openai")
 	assert.Contains(t, scaffold, "targets:")
