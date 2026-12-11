@@ -270,6 +270,9 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 		p.changeCount = namespacePlanner.changeCount
 	}
 
+	if err := p.planCloudGateways(ctx, basePlan); err != nil {
+		return nil, err
+	}
 	if err := p.planAICostRules(ctx, basePlan); err != nil {
 		return nil, err
 	}

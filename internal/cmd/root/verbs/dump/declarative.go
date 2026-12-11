@@ -245,6 +245,7 @@ func runDeclarativeDump(helper cmdpkg.Helper, opts declarativeOptions) error {
 			ControlPlaneGroupsAPI:               sdk.GetControlPlaneGroupsAPI(),
 			CatalogServiceAPI:                   sdk.GetCatalogServicesAPI(),
 			AIGatewayAPI:                        sdk.GetAIGatewayAPI(),
+			CloudGatewaysAPI:                    sdk.GetCloudGatewaysAPI(),
 			AIGatewayProvidersAPI:               sdk.GetAIGatewayProvidersAPI(),
 			AIGatewayAuthStrategiesAPI:          sdk.GetAIGatewayAuthStrategiesAPI(),
 			AIGatewayCustomPoliciesAPI:          sdk.GetAIGatewayCustomPoliciesAPI(),
@@ -350,6 +351,7 @@ func runDeclarativeDump(helper cmdpkg.Helper, opts declarativeOptions) error {
 		}
 	}
 
+	linkDumpedCloudGateways(&resourceSet)
 	resourceSet.AddDefaultNamespace(opts.defaultNamespace)
 
 	output := declarativeDumpOutput{

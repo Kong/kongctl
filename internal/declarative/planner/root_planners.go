@@ -101,6 +101,8 @@ func (p *Planner) rootPlanners() []rootPlanner {
 	for _, root := range roots {
 		kinds = append(kinds, root.resourceType)
 	}
+	// Cloud Gateway configurations are planned after all namespaces for cross-namespace references.
+	kinds = append(kinds, resources.ResourceTypeCloudGateway)
 	if err := resources.ValidateManagedRootCoverage("root planners", kinds); err != nil {
 		panic(err)
 	}

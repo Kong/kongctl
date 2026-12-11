@@ -650,7 +650,26 @@ func resetResources(
 
 	details := make([]resetEndpoint, 0, len(resources))
 	var firstErr error
+	var cloudGatewayErr error
+	// Only contact the global Cloud Gateways API for hosted parents selected by this reset.
+	if hostedParents := hostedResetControlPlanes(resources); len(hostedParents) != 0 {
+		cleanup, err := resetCloudGatewayConfigurations(
+			ctx,
+			globalBaseURL,
+			token,
+			hostedParents,
+			policy,
+			transportOptions,
+		)
+		details = append(details, cleanup)
+		firstErr, cloudGatewayErr = err, err
+	}
 	for _, resource := range resources {
+		if cloudGatewayErr != nil &&
+			(resource.spec.Endpoint == "control-planes" || resource.spec.Endpoint == "ai-gateways") {
+			// Preserve parents when Cloud Gateway deprovisioning failed.
+			continue
+		}
 		total, deleted, err := resource.deleteAll(ctx, token, policy)
 		if err != nil && firstErr == nil {
 			firstErr = err

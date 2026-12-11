@@ -423,6 +423,40 @@ control_plane_data_plane_certificates:
    cert: string required # prefer: !file ./certs/data-plane.pem
 ```
 
+## Cloud Gateways
+
+Declare hosted AI Gateway runtimes in the root
+`cloud_gateways` collection. Use
+`control_plane_id: !ref <ai-gateway-ref>#id` to associate the runtime with a
+declared AI Gateway. A configuration owns the complete `dataplane_groups` list
+for its control plane and geo.
+
+Use `type: ai` and pair `kind: dedicated.v0` with a `managed` AI Gateway, or
+pair `kind: serverless.v1` with a `serverless` AI Gateway. Dedicated groups
+require `cloud_gateway_network_id`. Use a literal ID, `!env`, an inline
+`!lookup`, or a `!ref` to a root `cloud_gateway_networks` declaration.
+Set `api_access` to `public` or `private` for Dedicated. Serverless omits
+both the network field and `api_access`.
+
+The network collection accepts `_external.id` or an exact
+`_external.selector.matchFields` lookup. Lookup fields include `name`,
+`region`, and `cloud_gateway_provider_account_id`. Configure all the fields
+needed to select a single network. Existing networks retain their own
+lifecycle and ownership.
+
+Use `kongctl plan` and `kongctl apply` to review and provision a runtime.
+Apply reports the proxy hostnames when the deployment is ready. Reapply an
+unchanged manifest to check for drift. To deprovision the runtime and keep
+its AI Gateway, apply `dataplane_groups: []`.
+
+Use `kongctl get cloud-gateways` to list the current deployments visible to
+your profile and `kongctl get cloud-gateway <configuration-id> -o json` to
+inspect one configuration, including group state and proxy hostnames.
+`kongctl list cloud-gateways` also lists the deployments.
+
+See the [hosted AI Gateway examples](examples/declarative/ai-gateway/hosted/)
+for complete Dedicated and Serverless manifests.
+
 ## AI Gateways
 
 This section covers the root AI Gateway resource backed by the Konnect

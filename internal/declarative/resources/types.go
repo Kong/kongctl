@@ -185,6 +185,8 @@ type ResourceSet struct {
 	// ControlPlanes contains control plane configurations
 	ControlPlanes                     []ControlPlaneResource                     `yaml:"control_planes,omitempty"                                 json:"control_planes,omitempty"`                        //nolint:lll
 	CatalogServices                   []CatalogServiceResource                   `yaml:"catalog_services,omitempty"                               json:"catalog_services,omitempty"`                      //nolint:lll
+	CloudGateways                     []CloudGatewayResource                     `yaml:"cloud_gateways,omitempty" json:"cloud_gateways,omitempty"`                                                        //nolint:lll
+	CloudGatewayNetworks              []CloudGatewayNetwork                      `yaml:"cloud_gateway_networks,omitempty" json:"cloud_gateway_networks,omitempty"`                                        //nolint:lll
 	AIGateways                        []AIGatewayResource                        `yaml:"ai_gateways,omitempty"                                    json:"ai_gateways,omitempty"`                           //nolint:lll
 	AIGatewayProviders                []AIGatewayProviderResource                `yaml:"ai_gateway_model_providers,omitempty"                    json:"ai_gateway_model_providers,omitempty"`             //nolint:lll
 	AIGatewayAuthStrategies           []AIGatewayAuthStrategyResource            `yaml:"ai_gateway_auth_strategies,omitempty"                 json:"ai_gateway_auth_strategies,omitempty"`                //nolint:lll

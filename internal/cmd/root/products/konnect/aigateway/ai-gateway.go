@@ -27,6 +27,9 @@ func NewAIGatewayCmd(
 		Long:    aiGatewayLong,
 		Aliases: []string{"ai-gateways", "aigw", "AIGW"},
 	}
+	if verb == verbs.Get {
+		baseCmd.Aliases = append(baseCmd.Aliases, "aigws")
+	}
 
 	if verb == verbs.Get || verb == verbs.List {
 		root := newGetAIGatewayCmd(verb, &baseCmd, addParentFlags, parentPreRun).Command

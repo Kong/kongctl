@@ -64,9 +64,10 @@ func newExternalLookupResolver(planner *Planner) *externalLookupResolver {
 		cache:   make(map[externalLookupCacheKey]externalLookupCacheEntry),
 	}
 	r.adapters = map[resources.ResourceType]externalLookupAdapter{
-		resources.ResourceTypeAICostBudget:      r.lookupAICost,
-		resources.ResourceTypeAICostChannel:     r.lookupAICost,
-		resources.ResourceTypeIdentityBasicAuth: r.lookupIdentityBasicAuth,
+		resources.ResourceTypeCloudGatewayNetwork: r.lookupCloudGatewayNetwork,
+		resources.ResourceTypeAICostBudget:        r.lookupAICost,
+		resources.ResourceTypeAICostChannel:       r.lookupAICost,
+		resources.ResourceTypeIdentityBasicAuth:   r.lookupIdentityBasicAuth,
 		resources.ResourceTypeIdentityPrincipalIdentity: func(context.Context, externalLookupRequest) (string, error) {
 			return "", fmt.Errorf("external principal identities require an explicit UUID")
 		},

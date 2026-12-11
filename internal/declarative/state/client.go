@@ -57,6 +57,7 @@ type ClientConfig struct {
 	DataPlaneCertificateAPI           helpers.DataPlaneCertificateAPI
 	ControlPlaneGroupsAPI             helpers.ControlPlaneGroupsAPI
 	CatalogServiceAPI                 helpers.CatalogServicesAPI
+	CloudGatewaysAPI                  helpers.CloudGatewaysAPI
 	AIGatewayAPI                      helpers.AIGatewayAPI
 	AIGatewayProvidersAPI             helpers.AIGatewayProvidersAPI
 	AIGatewayAuthStrategiesAPI        helpers.AIGatewayAuthStrategiesAPI
@@ -157,6 +158,7 @@ type Client struct {
 	dataPlaneCertificateAPI           helpers.DataPlaneCertificateAPI
 	controlPlaneGroupsAPI             helpers.ControlPlaneGroupsAPI
 	catalogServiceAPI                 helpers.CatalogServicesAPI
+	cloudGatewaysAPI                  helpers.CloudGatewaysAPI
 	aiGatewayAPI                      helpers.AIGatewayAPI
 	aiGatewayProvidersAPI             helpers.AIGatewayProvidersAPI
 	aiGatewayAuthStrategiesAPI        helpers.AIGatewayAuthStrategiesAPI
@@ -267,6 +269,7 @@ func NewClient(config ClientConfig) *Client {
 		dataPlaneCertificateAPI:           config.DataPlaneCertificateAPI,
 		controlPlaneGroupsAPI:             config.ControlPlaneGroupsAPI,
 		catalogServiceAPI:                 config.CatalogServiceAPI,
+		cloudGatewaysAPI:                  config.CloudGatewaysAPI,
 		aiGatewayAPI:                      config.AIGatewayAPI,
 		aiGatewayProvidersAPI:             config.AIGatewayProvidersAPI,
 		aiGatewayAuthStrategiesAPI:        config.AIGatewayAuthStrategiesAPI,

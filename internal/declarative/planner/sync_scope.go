@@ -19,6 +19,7 @@ func syncScopeMetadata(scope *resources.SyncScope) *PlanSyncScope {
 	childScopes := scope.ChildScopes()
 	rootChildTypes := scope.RootChildCollectionTypes()
 	metadata := &PlanSyncScope{
+		CloudGatewayNamespaces:       slices.Sorted(maps.Keys(scope.CloudGatewayNamespaces)),
 		ModelNamespaces:              modelScopeNamespaces(scope),
 		ChildNamespaces:              childScopeNamespaces(scope),
 		GatewayNamespaces:            slices.Sorted(maps.Keys(scope.GatewayNamespaces)),

@@ -44,6 +44,7 @@ type PlanMetadata struct {
 
 // PlanSyncScope records the explicit resource collections used for sync planning.
 type PlanSyncScope struct {
+	CloudGatewayNamespaces       []string                       `json:"cloud_gateway_namespaces,omitempty"`
 	ChildNamespaces              map[string]map[string][]string `json:"child_namespaces,omitempty"`
 	ModelNamespaces              map[string][]string            `json:"model_namespaces,omitempty"`
 	GatewayNamespaces            []string                       `json:"gateway_namespaces,omitempty"`

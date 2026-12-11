@@ -126,6 +126,8 @@ func IsManagedResourceProtected(
 			}
 			return r.NormalizedLabels, err
 		})
+	case resources.ResourceTypeCloudGateway, resources.ResourceTypeCloudGatewayNetwork:
+		return false, nil
 	// AI cost resources check ownership and protection on their own writes.
 	case resources.ResourceTypeAICostBudget, resources.ResourceTypeAICostChannel,
 		resources.ResourceTypeAICostSchedule, resources.ResourceTypeAICostRule,
