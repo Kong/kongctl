@@ -1,0 +1,20 @@
+---
+_defaults:
+  kongctl:
+    namespace: cloud-gateway-adopt-e2e
+
+ai_gateways:
+  - ref: hosted-gateway
+    name: cloud-gateway-adopt-e2e
+    display_name: Cloud Gateway Adoption E2E
+    deployment_type: serverless
+
+cloud_gateways:
+  - ref: hosted-runtime
+    control_plane_id: !ref hosted-gateway#id
+    control_plane_geo: us
+    kind: serverless.v1
+    type: ai
+    dataplane_groups:
+      - provider: aws
+        region: us
