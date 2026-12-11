@@ -80,6 +80,30 @@ func TestAIGatewayPrincipalCacheDeferredPepperDoesNotCauseDrift(t *testing.T) {
 	}
 }
 
+func TestAIGatewayOIDCActorSourceDepthDefaultDoesNotCauseDrift(t *testing.T) {
+	config := func(claim, chain map[string]any) map[string]any {
+		return map[string]any{
+			FieldPrincipals: map[string]any{
+				FieldActors: map[string]any{FieldSources: []any{claim, chain}},
+			},
+		}
+	}
+	observed := config(
+		map[string]any{FieldType: "claim", "claim": []string{"actor", "sub"}, FieldMaxDepth: 5},
+		map[string]any{FieldType: "act_chain", FieldMaxDepth: 3},
+	)
+	desired := config(
+		map[string]any{FieldType: "claim", "claim": []string{"actor", "sub"}},
+		map[string]any{FieldType: "act_chain", FieldMaxDepth: 3},
+	)
+	require.False(t, aiGatewayAuthStrategyConfigChanged(observed, desired))
+	changed := config(
+		map[string]any{FieldType: "claim", "claim": []string{"actor", "sub"}},
+		map[string]any{FieldType: "act_chain", FieldMaxDepth: 4},
+	)
+	require.True(t, aiGatewayAuthStrategyConfigChanged(observed, changed))
+}
+
 func TestAIGatewayPrincipalCacheCreatePlanDefersPepper(t *testing.T) {
 	expression := envSecretExpression("CACHE_PEPPER")
 	placeholder, err := tags.BuildSecretPlaceholder(expression)

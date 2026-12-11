@@ -257,7 +257,7 @@ func extractAIGatewayAuthStrategyUpdateFields(
 	desired resources.AIGatewayAuthStrategyResource,
 ) map[string]any {
 	fields := extractAIGatewayAuthStrategyFields(desired)
-	fields[FieldConfig] = mergeAIGatewayAuthStrategyConfig(desired.Type, current.Config, desired.Config)
+	fields[FieldConfig] = MergeAIGatewayAuthStrategyConfig(desired.Type, current.Config, desired.Config)
 	if desired.Labels == nil && current.Labels != nil {
 		fields[FieldLabels] = current.Labels
 	}
@@ -316,8 +316,24 @@ func normalizeAIGatewayAuthStrategyConfigsForComparison(
 ) (map[string]any, map[string]any) {
 	currentComparable := normalizeAIGatewayJSONMap(current)
 	desiredComparable := normalizeAIGatewayJSONMap(desired)
+	normalizeAIGatewayActorSourceDefaults(currentComparable)
+	normalizeAIGatewayActorSourceDefaults(desiredComparable)
 	projectAIGatewayAuthStrategyConfigForComparison(currentComparable, desiredComparable)
 	return currentComparable, desiredComparable
+}
+
+func normalizeAIGatewayActorSourceDefaults(config map[string]any) {
+	principals, _ := config[FieldPrincipals].(map[string]any)
+	actors, _ := principals[FieldActors].(map[string]any)
+	sources, _ := actors[FieldSources].([]any)
+	for _, source := range sources {
+		if fields, ok := source.(map[string]any); ok {
+			if _, declared := fields[FieldMaxDepth]; !declared {
+				// The OIDC actor source schema supplies this even for source types that ignore it.
+				fields[FieldMaxDepth] = float64(5)
+			}
+		}
+	}
 }
 
 func projectAIGatewayAuthStrategyConfigForComparison(
@@ -350,7 +366,8 @@ var aiGatewayAuthStrategyResponseOnlyConfigFields = map[string][]string{
 	"key-auth": {"anonymous"},
 }
 
-func mergeAIGatewayAuthStrategyConfig(strategyType string, current, desired map[string]any) map[string]any {
+// MergeAIGatewayAuthStrategyConfig preserves the public configuration needed for a full PUT.
+func MergeAIGatewayAuthStrategyConfig(strategyType string, current, desired map[string]any) map[string]any {
 	merged := publicAIGatewayAuthStrategyConfig(current)
 	if merged == nil {
 		merged = make(map[string]any)
