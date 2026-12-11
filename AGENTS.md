@@ -91,9 +91,8 @@ to the highest level possible before reporting to user on STDERR.
 
 ## Go 1.27 Modernization Standards
 
-The codebase has been fully modernized to Go 1.27 idioms using `go fix`. All
-new code must conform to these standards, and `go fix ./...` should be run
-after making changes to catch regressions.
+Run `go fix ./...` after code changes to apply Go 1.27 modernizations and
+catch regressions.
 
 **Toolchain:** `go.mod` is the single source of truth for the Go version.
 Keep `GOTOOLCHAIN=auto` (the default) and do not export a `GOROOT` that points
