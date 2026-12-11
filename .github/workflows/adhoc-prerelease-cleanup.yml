@@ -11,8 +11,7 @@ on:
         default: false
         type: boolean
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: adhoc-prerelease-cleanup
@@ -22,6 +21,8 @@ jobs:
   cleanup:
     name: Delete expired prereleases
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

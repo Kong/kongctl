@@ -25,8 +25,7 @@ on:
         required: false
         type: string
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: adhoc-prerelease-${{ github.event.inputs.stable_release_tag || github.event.inputs.source_ref }}
@@ -38,6 +37,8 @@ jobs:
   prerelease:
     name: Build prerelease
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       RELEASE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
