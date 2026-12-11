@@ -25,10 +25,7 @@ on:
     # Weekly large/xl runs, Saturday at 06:00 UTC.
     - cron: "0 6 * * 6"
 
-permissions:
-  contents: write
-  discussions: write
-  issues: write
+permissions: {}
 
 concurrency:
   group: konnect-declarative-benchmark
@@ -43,6 +40,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     environment: benchmark
+    permissions:
+      contents: write
+      discussions: write
+      issues: write
     outputs:
       has_regressions: ${{ steps.regression_issue.outputs.has_regressions }}
       regression_issue_number: ${{ steps.regression_issue.outputs.issue_number }}
