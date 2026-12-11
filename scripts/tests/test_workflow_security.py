@@ -186,6 +186,16 @@ jobs:
                 self.assertEqual((workflows / name).read_text(), source)
             self.assertEqual(yaml.safe_load(valid.read_text())["jobs"]["build"]["steps"][0], STEP)
 
+    def test_main_scheduler_retains_contents_write_for_durable_state(self):
+        path = workflow_security.ROOT / ".github/workflows/e2e-main-debounce.yaml"
+        workflow = yaml.safe_load(path.read_text())
+        permissions = workflow["jobs"]["dispatch"]["permissions"]
+        self.assertEqual(
+            permissions.get("contents"),
+            "write",
+            "scripts/e2e-main.cjs persists state to automation/e2e-main-state",
+        )
+
     def test_compile_hardens_sources_before_hashing_and_generated_jobs_afterwards(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       actions: write
-      contents: read
+      contents: write
       pull-requests: read
       statuses: read
     steps:
