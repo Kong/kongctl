@@ -145,3 +145,8 @@ multiple times, but only when specifically triggered by a triage request (/triag
    - If it would be helpful, ask the filing user publicly for more
      information or clarification in the issue comment, and tag them there
      to get their attention.
+   - Pass the comment as raw Markdown in the `add_comment` `body` argument.
+     Once the tool arguments are decoded, the body must contain real line
+     breaks, not a literal backslash followed by `n`.
+   - Before submitting, check that the heading, summary, and first section
+     are on separate lines in the decoded `body` value.
