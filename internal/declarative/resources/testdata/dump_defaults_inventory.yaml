@@ -1,6 +1,10 @@
 sdk_version: v0.90.1-0.20261209045420-97a369b70476
 schema_version: 1
 resources:
+  - resource_type: ai_cost_attribution_policy
+    defaults: []
+    overrides: []
+    exclusions: []
   - resource_type: ai_cost_budget
     defaults: []
     overrides: []

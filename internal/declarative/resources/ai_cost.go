@@ -22,6 +22,7 @@ type AICostManagement struct {
 	NotificationChannels []AICostChannel  `yaml:"notification_channels,omitempty" json:"notification_channels,omitempty"`
 	ExportSchedules      []AICostSchedule `yaml:"export_schedules,omitempty"      json:"export_schedules,omitempty"`
 	NotificationRules    []AICostRule     `yaml:"notification_rules,omitempty"    json:"notification_rules,omitempty"`
+	AttributionPolicies  []AICostPolicy   `yaml:"attribution_policies,omitempty"   json:"attribution_policies,omitempty"`
 }
 
 type AICostScope struct {
@@ -130,6 +131,31 @@ type AICostRuleConfig struct {
 	Message    *AICostMessage     `yaml:"message,omitempty"  json:"message"`
 }
 
+// AICostPolicy is the attribution policy installation on one AI Gateway, which
+// the gateway's ID identifies.
+type AICostPolicy struct {
+	BaseResource       `       yaml:",inline"              json:",inline"`
+	AIGateway          string `yaml:"ai_gateway,omitempty" json:"ai_gateway,omitempty"`
+	AICostPolicyConfig `       yaml:",inline"              json:",inline"`
+}
+
+type AICostHeaderMapping struct {
+	Name   string `yaml:"name"    json:"name"`
+	TagKey string `yaml:"tag_key" json:"tag_key"`
+}
+
+type AICostPrefixMapping struct {
+	Name string `yaml:"name" json:"name"`
+}
+
+type AICostPolicyConfig struct {
+	Integrations  []string              `yaml:"integrations"             json:"integrations"`
+	Headers       []AICostHeaderMapping `yaml:"headers,omitempty"        json:"headers,omitempty"`
+	Prefixes      []AICostPrefixMapping `yaml:"prefixes,omitempty"       json:"prefixes,omitempty"`
+	OperatorTags  map[string]string     `yaml:"operator_tags,omitempty"  json:"operator_tags,omitempty"`
+	GroupPatterns []string              `yaml:"group_patterns,omitempty" json:"group_patterns,omitempty"`
+}
+
 func (rs *ResourceSet) CostManagement() *AICostManagement {
 	if rs.AI == nil {
 		return nil
@@ -222,6 +248,20 @@ func init() {
 			WithEmptyRootCollectionError(170, "each rule must select a budget"),
 		),
 	)
+	plugin, ensurePolicy := aiCostSlice(
+		func(cost *AICostManagement) *[]AICostPolicy { return &cost.AttributionPolicies },
+	)
+	registerResourceTypeWithSliceAccessors(
+		ResourceTypeAICostPolicy, plugin, ensurePolicy,
+		AutoExplain[AICostPolicy](WithExplainAliases("ai.cost_management.attribution_policies")),
+		WithNamespace(264, func(r *AICostPolicy) NamespaceParticipant {
+			return aiCostNamespace(r.GetType(), &r.BaseResource, r.IsExternal())
+		}),
+		WithManagedBy(ManagedByPolicy{MaxEntries: 5, OwnsLifecycle: true, PersistsRef: true}),
+		WithRootSyncScope(),
+		withCollectionValidation(275, aiCostCollectionValidation[AICostPolicy]),
+		withReferenceValidation(140),
+	)
 }
 
 // Names can repeat. Validate each declaration without enforcing name uniqueness.
@@ -282,6 +322,23 @@ func (r AICostRule) GetParentRef() *ResourceRef {
 
 func (r AICostRule) GetDependencies() []ResourceRef {
 	return []ResourceRef{{Kind: ResourceTypeAICostBudget, Ref: NormalizeResourceRef(r.Budget)}}
+}
+
+func (r AICostPolicy) GetType() ResourceType               { return ResourceTypeAICostPolicy }
+func (r AICostPolicy) GetMoniker() string                  { return r.AIGateway }
+func (r AICostPolicy) Protected() bool                     { return r.Kongctl.IsProtected() }
+func (r *AICostPolicy) SetDefaults()                       {}
+func (r *AICostPolicy) TryMatchKonnectResource(_ any) bool { return false }
+func (r AICostPolicy) GetKonnectMonikerFilter() string     { return "" }
+func (r AICostPolicy) CostConfig() any                     { return r.AICostPolicyConfig }
+func (r AICostPolicy) IsExternal() bool                    { return false }
+
+func (r AICostPolicy) GetDependencies() []ResourceRef {
+	return []ResourceRef{{Kind: ResourceTypeAIGateway, Ref: NormalizeResourceRef(r.AIGateway)}}
+}
+
+func (r AICostPolicy) GetReferenceFieldMappings() map[string]string {
+	return map[string]string{SchemaFieldAIGateway: string(ResourceTypeAIGateway)}
 }
 
 func validateCostExternal(block *ExternalBlock) error {
@@ -376,6 +433,19 @@ func (r *AICostRule) Validate() error {
 	return nil
 }
 
+func (r *AICostPolicy) Validate() error {
+	if err := ValidateRef(r.Ref); err != nil {
+		return err
+	}
+	if r.AIGateway == "" {
+		return fmt.Errorf("attribution policy requires ai_gateway")
+	}
+	if r.Integrations == nil {
+		return fmt.Errorf("attribution policy requires integrations; use [] for none")
+	}
+	return nil
+}
+
 func (rs *ResourceSet) NormalizeAICostRules() error {
 	cost := rs.CostManagement()
 	if cost == nil {
@@ -420,7 +490,9 @@ func (rs *ResourceSet) CaptureAICostNamespaces(defaultNamespace string) {
 		return
 	}
 	scope := rs.EnsureSyncScope()
-	for _, kind := range []ResourceType{ResourceTypeAICostBudget, ResourceTypeAICostChannel, ResourceTypeAICostSchedule} {
+	for _, kind := range []ResourceType{
+		ResourceTypeAICostBudget, ResourceTypeAICostChannel, ResourceTypeAICostSchedule, ResourceTypeAICostPolicy,
+	} {
 		declared := 0
 		for _, item := range rs.AllResources() {
 			if item.GetType() != kind {
@@ -442,6 +514,7 @@ func (r AICostBudget) CostMeta() *KongctlMeta   { return r.Kongctl }
 func (r AICostChannel) CostMeta() *KongctlMeta  { return r.Kongctl }
 func (r AICostSchedule) CostMeta() *KongctlMeta { return r.Kongctl }
 func (r AICostRule) CostMeta() *KongctlMeta     { return r.Kongctl }
+func (r AICostPolicy) CostMeta() *KongctlMeta   { return r.Kongctl }
 
 type AICostResource interface {
 	Resource
@@ -495,7 +568,7 @@ func AICostRuleApplies(effect any) bool { return effect == "limit" }
 // These documented replacement defaults express the desired state when the
 // manifest omits a field. Schedule status and time zone preserve observed values.
 func aiCostDefaults(kind ResourceType, fields map[string]any) {
-	if kind != ResourceTypeAICostRule && fields["labels"] == nil {
+	if aiCostHasLabels(kind) && fields["labels"] == nil {
 		fields["labels"] = map[string]any{}
 	}
 	//exhaustive:ignore
@@ -514,7 +587,21 @@ func aiCostDefaults(kind ResourceType, fields map[string]any) {
 		if fields["schema_version"] == nil {
 			fields["schema_version"] = float64(1)
 		}
+	case ResourceTypeAICostPolicy:
+		for _, key := range []string{"headers", "prefixes", "group_patterns"} {
+			if fields[key] == nil {
+				fields[key] = []any{}
+			}
+		}
+		if fields["operator_tags"] == nil {
+			fields["operator_tags"] = map[string]any{}
+		}
 	}
+}
+
+// Notification rules and attribution policies have neither a name nor labels.
+func aiCostHasLabels(kind ResourceType) bool {
+	return kind != ResourceTypeAICostRule && kind != ResourceTypeAICostPolicy
 }
 
 // AICostComparable normalizes values the service canonicalizes on writes.
@@ -572,7 +659,7 @@ func AICostWriteField(kind ResourceType, key string) bool {
 	case "managed_by":
 		return true
 	case "name", "labels":
-		return kind != ResourceTypeAICostRule
+		return aiCostHasLabels(kind)
 	}
 	//exhaustive:ignore
 	switch kind {
@@ -597,6 +684,11 @@ func AICostWriteField(kind ResourceType, key string) bool {
 		)
 	case ResourceTypeAICostRule:
 		return slices.Contains([]string{"thresholds", "channels", "message"}, key)
+	case ResourceTypeAICostPolicy:
+		return slices.Contains(
+			[]string{"integrations", "headers", "prefixes", "operator_tags", "group_patterns"},
+			key,
+		)
 	}
 	return false
 }

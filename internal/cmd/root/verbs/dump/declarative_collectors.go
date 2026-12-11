@@ -40,6 +40,7 @@ func buildDeclarativeCollectors() map[string]declarativeCollector {
 		aiCostBudgetCollector(),
 		aiCostChannelCollector(),
 		aiCostScheduleCollector(),
+		aiCostPolicyCollector(),
 		identityAuthServerCollector(),
 		rootCollector(
 			"portals",
