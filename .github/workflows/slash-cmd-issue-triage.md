@@ -145,3 +145,8 @@ multiple times, but only when specifically triggered by a triage request (/triag
    - If it would be helpful, ask the filing user publicly for more
      information or clarification in the issue comment, and tag them there
      to get their attention.
+   - Pass the comment as raw Markdown with actual line breaks in the
+     `add_comment` `body` argument. Do not use escaped newline sequences such
+     as `\n` in place of line breaks.
+   - Before submitting, check that the heading, summary, and first section
+     appear on separate lines in the `body` argument.
