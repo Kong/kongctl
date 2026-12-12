@@ -9,7 +9,7 @@ import (
 
 func TestAIGatewayAuthStrategyRenameWithStableRef(t *testing.T) {
 	rs := &resources.ResourceSet{AIGatewayAuthStrategies: []resources.AIGatewayAuthStrategyResource{{
-		BaseResource: resources.BaseResource{Ref: "old-name"}, Name: "new-name",
+		Ref: "old-name", Name: "new-name",
 	}}}
 	for _, selector := range []string{"id", "name"} {
 		t.Run(selector, func(t *testing.T) {

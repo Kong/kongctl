@@ -14,9 +14,7 @@ import (
 
 func authServerDesired() resources.IdentityAuthServerResource {
 	return resources.IdentityAuthServerResource{
-		BaseResource: resources.BaseResource{
-			Ref: "issuer-ref", Kongctl: &resources.KongctlMeta{Namespace: new("auth-team")},
-		},
+		Ref: "issuer-ref", Kongctl: &resources.KongctlMeta{Namespace: new("auth-team")},
 		Name: "issuer", Audience: "https://api.example.test",
 	}
 }
@@ -84,7 +82,7 @@ func TestAuthServerProtectionExternalAndDuplicates(t *testing.T) {
 	_, err = authServerPlan(t, api, []resources.IdentityAuthServerResource{d}, PlanModeApply, true)
 	require.ErrorContains(t, err, "protected")
 	d = resources.IdentityAuthServerResource{
-		BaseResource: resources.BaseResource{Ref: "shared"}, External: &resources.ExternalBlock{ID: api.Servers[0].ID},
+		Ref: "shared", External: &resources.ExternalBlock{ID: api.Servers[0].ID},
 	}
 	plan, err = authServerPlan(t, api, []resources.IdentityAuthServerResource{d}, PlanModeSync, true)
 	require.NoError(t, err)

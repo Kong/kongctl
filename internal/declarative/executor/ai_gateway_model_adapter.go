@@ -145,9 +145,10 @@ func modelUnprotectPayloadUnchanged(current kkComps.AIGatewayModel, req kkComps.
 	if err != nil {
 		return false
 	}
-	model := resources.AIGatewayModelResource{}
-	model.AIGatewayModelAPI = req.AIGatewayModelAPI
-	model.AIGatewayModelModel = req.AIGatewayModelModel
+	model := resources.AIGatewayModelResource{
+		AIGatewayModelAPI:   req.AIGatewayModelAPI,
+		AIGatewayModelModel: req.AIGatewayModelModel,
+	}
 	after, err := model.MutablePayloadMap()
 	if err != nil {
 		return false

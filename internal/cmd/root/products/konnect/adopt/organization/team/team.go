@@ -104,12 +104,10 @@ func adoptTeam(
 	ctx := adoptCommon.EnsureContext(helper.GetContext())
 
 	if result, dryRun, err := adoptCommon.PrepareRootAdoption(ctx, adoptCommon.AdoptionChange{
-		AdoptResult: adoptCommon.AdoptResult{
-			ResourceType: string(resources.ResourceTypeOrganizationTeam),
-			ID:           team.ID,
-			Name:         team.Name,
-			Namespace:    namespace,
-		},
+		ResourceType:     string(resources.ResourceTypeOrganizationTeam),
+		ID:               team.ID,
+		Name:             team.Name,
+		Namespace:        namespace,
 		MetadataLocation: resources.SchemaFieldLabels,
 		Before:           team.Labels,
 		After:            adoptCommon.StringLabelMap(team.Labels, namespace),

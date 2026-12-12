@@ -12,23 +12,19 @@ import (
 
 func TestEventGatewayByNameDependenciesProduceSafeExecutionGroups(t *testing.T) {
 	backendCluster := resources.EventGatewayBackendClusterResource{
-		Ref: "backend",
-		CreateBackendClusterRequest: components.CreateBackendClusterRequest{
-			Name: "backend-name",
-		},
+		Ref:  "backend",
+		Name: "backend-name",
 	}
 	virtualCluster := resources.EventGatewayVirtualClusterResource{
-		Ref: "virtual",
-		CreateVirtualClusterRequest: components.CreateVirtualClusterRequest{
-			Name: "virtual-name",
-			Destination: components.CreateBackendClusterReferenceModifyBackendClusterReferenceByName(
-				components.BackendClusterReferenceByName{Name: backendCluster.Name},
-			),
-		},
+		Ref:  "virtual",
+		Name: "virtual-name",
+		Destination: components.CreateBackendClusterReferenceModifyBackendClusterReferenceByName(
+			components.BackendClusterReferenceByName{Name: backendCluster.Name},
+		),
 	}
 	resourceSet := &resources.ResourceSet{
 		EventGatewayControlPlanes: []resources.EventGatewayControlPlaneResource{{
-			BaseResource:    resources.BaseResource{Ref: "gateway"},
+			Ref:             "gateway",
 			BackendClusters: []resources.EventGatewayBackendClusterResource{backendCluster},
 			VirtualClusters: []resources.EventGatewayVirtualClusterResource{virtualCluster},
 		}},
@@ -101,24 +97,20 @@ func TestEventGatewayByNameDependenciesAreScopedToGateway(t *testing.T) {
 	resourceSet := &resources.ResourceSet{
 		EventGatewayControlPlanes: []resources.EventGatewayControlPlaneResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "gateway-a"},
+				Ref: "gateway-a",
 				VirtualClusters: []resources.EventGatewayVirtualClusterResource{{
 					Ref: "virtual-a",
 				}},
 			},
 			{
-				BaseResource: resources.BaseResource{Ref: "gateway-b"},
+				Ref: "gateway-b",
 				BackendClusters: []resources.EventGatewayBackendClusterResource{{
-					Ref: "backend-b",
-					CreateBackendClusterRequest: components.CreateBackendClusterRequest{
-						Name: "shared-name",
-					},
+					Ref:  "backend-b",
+					Name: "shared-name",
 				}},
 				VirtualClusters: []resources.EventGatewayVirtualClusterResource{{
-					Ref: "virtual-b",
-					CreateVirtualClusterRequest: components.CreateVirtualClusterRequest{
-						Name: "shared-virtual-name",
-					},
+					Ref:  "virtual-b",
+					Name: "shared-virtual-name",
 				}},
 			},
 		},
@@ -144,13 +136,11 @@ func TestEventGatewayByNameDependenciesAreScopedToGateway(t *testing.T) {
 		"gateway-a-name",
 		"gateway-a-id",
 		resources.EventGatewayVirtualClusterResource{
-			Ref: "virtual-a",
-			CreateVirtualClusterRequest: components.CreateVirtualClusterRequest{
-				Name: "virtual-a",
-				Destination: components.CreateBackendClusterReferenceModifyBackendClusterReferenceByName(
-					components.BackendClusterReferenceByName{Name: "shared-name"},
-				),
-			},
+			Ref:  "virtual-a",
+			Name: "virtual-a",
+			Destination: components.CreateBackendClusterReferenceModifyBackendClusterReferenceByName(
+				components.BackendClusterReferenceByName{Name: "shared-name"},
+			),
 		},
 		nil,
 		plan,
@@ -213,14 +203,12 @@ func TestNewListenerPolicyRetainsExistingGatewayID(t *testing.T) {
 
 func TestEventGatewayExplicitRefsRemainDependencies(t *testing.T) {
 	backendCluster := resources.EventGatewayBackendClusterResource{
-		Ref: "backend",
-		CreateBackendClusterRequest: components.CreateBackendClusterRequest{
-			Name: "backend-name",
-		},
+		Ref:  "backend",
+		Name: "backend-name",
 	}
 	resourceSet := &resources.ResourceSet{
 		EventGatewayControlPlanes: []resources.EventGatewayControlPlaneResource{{
-			BaseResource:    resources.BaseResource{Ref: "gateway"},
+			Ref:             "gateway",
 			BackendClusters: []resources.EventGatewayBackendClusterResource{backendCluster},
 		}},
 	}
@@ -234,13 +222,11 @@ func TestEventGatewayExplicitRefsRemainDependencies(t *testing.T) {
 		"gateway",
 		"gateway-id",
 		resources.EventGatewayVirtualClusterResource{
-			Ref: "virtual",
-			CreateVirtualClusterRequest: components.CreateVirtualClusterRequest{
-				Name: "virtual",
-				Destination: components.CreateBackendClusterReferenceModifyBackendClusterReferenceByID(
-					components.BackendClusterReferenceByID{ID: "__REF__:backend#id"},
-				),
-			},
+			Ref:  "virtual",
+			Name: "virtual",
+			Destination: components.CreateBackendClusterReferenceModifyBackendClusterReferenceByID(
+				components.BackendClusterReferenceByID{ID: "__REF__:backend#id"},
+			),
 		},
 		nil,
 		plan,

@@ -15,36 +15,28 @@ func TestResourceValidation_RejectsColonsInRefs(t *testing.T) {
 		{
 			name: "portal with colon in ref",
 			resource: &PortalResource{
-				BaseResource: BaseResource{
-					Ref: "my:portal",
-				},
+				Ref: "my:portal",
 			},
 			expectedErr: "invalid portal ref: ref cannot contain colons (:)",
 		},
 		{
 			name: "api with colon in ref",
 			resource: &APIResource{
-				BaseResource: BaseResource{
-					Ref: "api:v1",
-				},
+				Ref: "api:v1",
 			},
 			expectedErr: "invalid API ref: ref cannot contain colons (:)",
 		},
 		{
 			name: "auth strategy with colon in ref",
 			resource: &ApplicationAuthStrategyResource{
-				BaseResource: BaseResource{
-					Ref: "auth:basic",
-				},
+				Ref: "auth:basic",
 			},
 			expectedErr: "invalid application auth strategy ref: ref cannot contain colons (:)",
 		},
 		{
 			name: "control plane with colon in ref",
 			resource: &ControlPlaneResource{
-				BaseResource: BaseResource{
-					Ref: "cp:prod",
-				},
+				Ref: "cp:prod",
 			},
 			expectedErr: "invalid control plane ref: ref cannot contain colons (:)",
 		},
@@ -125,25 +117,19 @@ func TestResourceValidation_AcceptsValidRefs(t *testing.T) {
 		{
 			name: "portal with valid ref",
 			resource: &PortalResource{
-				BaseResource: BaseResource{
-					Ref: "my-portal",
-				},
+				Ref: "my-portal",
 			},
 		},
 		{
 			name: "api with underscore",
 			resource: &APIResource{
-				BaseResource: BaseResource{
-					Ref: "api_v1",
-				},
+				Ref: "api_v1",
 			},
 		},
 		{
 			name: "auth strategy with numbers",
 			resource: &ApplicationAuthStrategyResource{
-				BaseResource: BaseResource{
-					Ref: "auth123",
-				},
+				Ref: "auth123",
 			},
 		},
 	}

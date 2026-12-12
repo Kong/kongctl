@@ -50,9 +50,7 @@ func collectAICostRules(ctx context.Context, d *declarativeDumpContext, budgets 
 				return err
 			}
 			budget.NotificationRule = &resources.AICostRule{
-				BaseResource: resources.BaseResource{
-					Kongctl: declexport.KongctlMetaFromLabels(resources.NormalizedChildOwnership(metadata)),
-				},
+				Kongctl:          declexport.KongctlMetaFromLabels(resources.NormalizedChildOwnership(metadata)),
 				AICostRuleConfig: config,
 			}
 			return nil

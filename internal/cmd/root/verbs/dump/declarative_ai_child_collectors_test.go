@@ -14,7 +14,6 @@ import (
 	"testing"
 
 	kkSDK "github.com/Kong/sdk-konnect-go"
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/loader"
 	declresources "github.com/kong/kongctl/internal/declarative/resources"
 	declstate "github.com/kong/kongctl/internal/declarative/state"
@@ -65,10 +64,8 @@ func TestAIGatewayTokenVaultMCPDumpReload(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, servers, 1)
 	manifest := declresources.ResourceSet{AIGateways: []declresources.AIGatewayResource{{
-		BaseResource: declresources.BaseResource{Ref: "support"},
-		CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-			Name: "support", DisplayName: "Support",
-		},
+		Ref:  "support",
+		Name: "support", DisplayName: "Support",
 		Datastores: stores, MCPServers: servers,
 	}}}
 	encoded, err := yaml.Marshal(manifest)
@@ -249,14 +246,14 @@ func TestPopulateAIGatewayChildrenExportContract(t *testing.T) {
 				AIGatewaySNIsAPI:                  sdk.GetAIGatewaySNIsAPI(),
 			})
 			retained := []declresources.AIGatewayProviderResource{
-				{BaseResource: declresources.BaseResource{Ref: "retained"}},
+				{Ref: "retained"},
 			}
 			gateways := []declresources.AIGatewayResource{
-				{BaseResource: declresources.BaseResource{Ref: "  "}},
+				{Ref: "  "},
 				{
-					BaseResource:           declresources.BaseResource{Ref: " gateway-id "},
-					CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{DisplayName: "Gateway display name"},
-					Providers:              retained,
+					Ref:         " gateway-id ",
+					DisplayName: "Gateway display name",
+					Providers:   retained,
 				},
 			}
 			var logs bytes.Buffer

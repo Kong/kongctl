@@ -44,11 +44,11 @@ func TestEventRootLifecycleChildAndProtectionOrdering(t *testing.T) {
 					kept.Description = new("changed")
 				}
 				kept.BackendClusters = []resources.EventGatewayBackendClusterResource{{
-					Ref: "kept-child", CreateBackendClusterRequest: kkComps.CreateBackendClusterRequest{Name: "kept-child"},
+					Ref: "kept-child", Name: "kept-child",
 				}}
 				later := eventRootDesired("later-ref", "later")
 				later.BackendClusters = []resources.EventGatewayBackendClusterResource{{
-					Ref: "later-child", CreateBackendClusterRequest: kkComps.CreateBackendClusterRequest{Name: "later-child"},
+					Ref: "later-child", Name: "later-child",
 				}}
 				p.resources = &resources.ResourceSet{
 					EventGatewayControlPlanes: []resources.EventGatewayControlPlaneResource{kept, later},
@@ -166,7 +166,7 @@ func TestEventRootLifecycleSyncRetainsExternalNames(t *testing.T) {
 	external.External = &resources.ExternalBlock{ID: "external-id"}
 	external.SetKonnectID("external-id")
 	external.BackendClusters = []resources.EventGatewayBackendClusterResource{{
-		Ref: "external-child", CreateBackendClusterRequest: kkComps.CreateBackendClusterRequest{Name: "external-child"},
+		Ref: "external-child", Name: "external-child",
 	}}
 	p.resources = &resources.ResourceSet{
 		EventGatewayControlPlanes: []resources.EventGatewayControlPlaneResource{external},
@@ -241,8 +241,8 @@ func TestEventRootLifecyclePreservesPayloadIdentityBoundary(t *testing.T) {
 
 func eventRootDesired(ref, name string) resources.EventGatewayControlPlaneResource {
 	return resources.EventGatewayControlPlaneResource{
-		BaseResource:         resources.BaseResource{Ref: ref},
-		CreateGatewayRequest: kkComps.CreateGatewayRequest{Name: name},
+		Ref:  ref,
+		Name: name,
 	}
 }
 

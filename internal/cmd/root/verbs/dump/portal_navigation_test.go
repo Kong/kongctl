@@ -60,9 +60,9 @@ func TestNavigationDumpReload(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, navs, 1)
 	portal := resources.PortalResource{
-		BaseResource: resources.BaseResource{Ref: "portal"},
-		CreatePortal: kkComps.CreatePortal{Name: "Portal"},
-		Navigations:  navs,
+		Ref:         "portal",
+		Name:        "Portal",
+		Navigations: navs,
 	}
 	payload, err := json.Marshal(map[string]any{"portals": []resources.PortalResource{portal}})
 	require.NoError(t, err)

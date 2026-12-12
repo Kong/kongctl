@@ -366,7 +366,7 @@ func AIGatewayDatastoreResourceFromResponse(
 		ref = AIGatewayDatastoreName(datastore)
 	}
 	return AIGatewayDatastoreResource{
-		BaseResource:                    BaseResource{Ref: ref},
+		Ref:                             ref,
 		AIGateway:                       gatewayRef,
 		CreateAIGatewayDatastoreRequest: req,
 	}, nil

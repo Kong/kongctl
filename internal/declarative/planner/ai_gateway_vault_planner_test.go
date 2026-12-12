@@ -306,14 +306,10 @@ func TestAIGatewayVaultPlannerCreatesChildForExistingGateway(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayVaults: []resources.AIGatewayVaultResource{vault},
 	}
@@ -343,14 +339,10 @@ func TestAIGatewayVaultPlannerUpdatesChangedVault(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayVaults: []resources.AIGatewayVaultResource{vault},
 	}
@@ -510,14 +502,10 @@ func TestAIGatewayVaultPlannerSyncDeletesScopedVaults(t *testing.T) {
 	client := state.NewClient(cfg)
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		SyncScope: scope,
 	}

@@ -272,11 +272,9 @@ func TestPlanAPIDocumentCreateIncludesEffectiveTitle(t *testing.T) {
 
 	title := "Frontmatter Title"
 	document := resources.APIDocumentResource{
-		Ref: "getting-started",
-		CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{
-			Content: "---\ntitle: Frontmatter Title\n---\n\n# Guide",
-			Title:   &title,
-		},
+		Ref:     "getting-started",
+		Content: "---\ntitle: Frontmatter Title\n---\n\n# Guide",
+		Title:   &title,
 	}
 
 	plan := NewPlan("1.0", "test", PlanModeApply)
@@ -333,17 +331,13 @@ func TestGeneratePlan_CreatePortal(t *testing.T) {
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{
-					Name:        "dev-portal",
-					DisplayName: &displayName,
-					Description: &description,
-					Labels:      map[string]*string{},
-				},
-				BaseResource: resources.BaseResource{
-					Ref: "dev-portal",
-					Kongctl: &resources.KongctlMeta{
-						Namespace: &[]string{"default"}[0],
-					},
+				Name:        "dev-portal",
+				DisplayName: &displayName,
+				Description: &description,
+				Labels:      map[string]*string{},
+				Ref:         "dev-portal",
+				Kongctl: &resources.KongctlMeta{
+					Namespace: &[]string{"default"}[0],
 				},
 			},
 		},
@@ -434,15 +428,11 @@ func TestGeneratePlan_UpdatePortal(t *testing.T) {
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{
-					Name:        "dev-portal",
-					DisplayName: &displayName,
-					Description: &newDesc,
-					Labels:      map[string]*string{},
-				},
-				BaseResource: resources.BaseResource{
-					Ref: "dev-portal",
-				},
+				Name:        "dev-portal",
+				DisplayName: &displayName,
+				Description: &newDesc,
+				Labels:      map[string]*string{},
+				Ref:         "dev-portal",
 			},
 		},
 		ApplicationAuthStrategies: []resources.ApplicationAuthStrategyResource{},
@@ -529,16 +519,12 @@ func TestGeneratePlan_ProtectionChange(t *testing.T) {
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{
-					Name:        "dev-portal",
-					DisplayName: &displayName,
-					Labels: map[string]*string{
-						labels.ProtectedKey: &protectedLabel,
-					},
+				Name:        "dev-portal",
+				DisplayName: &displayName,
+				Labels: map[string]*string{
+					labels.ProtectedKey: &protectedLabel,
 				},
-				BaseResource: resources.BaseResource{
-					Ref: "dev-portal",
-				},
+				Ref: "dev-portal",
 			},
 		},
 		ApplicationAuthStrategies: []resources.ApplicationAuthStrategyResource{},
@@ -628,22 +614,16 @@ func TestGeneratePlan_WithReferences(t *testing.T) {
 						},
 					},
 				),
-				BaseResource: resources.BaseResource{
-					Ref: "basic-auth",
-				},
+				Ref: "basic-auth",
 			},
 		},
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{
-					Name:                             "dev-portal",
-					DisplayName:                      &displayName,
-					DefaultApplicationAuthStrategyID: &authRef,
-					Labels:                           map[string]*string{},
-				},
-				BaseResource: resources.BaseResource{
-					Ref: "dev-portal",
-				},
+				Name:                             "dev-portal",
+				DisplayName:                      &displayName,
+				DefaultApplicationAuthStrategyID: &authRef,
+				Labels:                           map[string]*string{},
+				Ref:                              "dev-portal",
 			},
 		},
 	}
@@ -753,9 +733,7 @@ func TestGeneratePlan_NoChangesNeeded(t *testing.T) {
 					DisplayName: &displayName,
 					// Labels not defined - this avoids triggering label updates
 				},
-				BaseResource: resources.BaseResource{
-					Ref: "dev-portal",
-				},
+				Ref: "dev-portal",
 			},
 		},
 		ApplicationAuthStrategies: []resources.ApplicationAuthStrategyResource{},
@@ -900,14 +878,10 @@ func TestGeneratePlan_ApplyModeNoDeletes(t *testing.T) {
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{
-					Name:        "new-portal",
-					DisplayName: &displayName,
-					Labels:      map[string]*string{},
-				},
-				BaseResource: resources.BaseResource{
-					Ref: "new-portal",
-				},
+				Name:        "new-portal",
+				DisplayName: &displayName,
+				Labels:      map[string]*string{},
+				Ref:         "new-portal",
 			},
 		},
 	}
@@ -1068,12 +1042,10 @@ func TestGeneratePlan_ProtectedResourceFailsUpdate(t *testing.T) {
 					DisplayName: &displayName,
 					Description: &description, // Changed field
 				},
-				BaseResource: resources.BaseResource{
-					Kongctl: &resources.KongctlMeta{
-						Protected: &[]bool{true}[0], // Keep it protected
-					},
-					Ref: "protected-portal",
+				Kongctl: &resources.KongctlMeta{
+					Protected: &[]bool{true}[0], // Keep it protected
 				},
+				Ref: "protected-portal",
 			},
 		},
 	}
@@ -1215,16 +1187,12 @@ func TestGeneratePlan_ProtectionChangeAllowed(t *testing.T) {
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{
-					Name:        "protected-portal",
-					DisplayName: &displayName,
-					Labels: map[string]*string{
-						labels.ProtectedKey: &falseStr,
-					},
+				Name:        "protected-portal",
+				DisplayName: &displayName,
+				Labels: map[string]*string{
+					labels.ProtectedKey: &falseStr,
 				},
-				BaseResource: resources.BaseResource{
-					Ref: "protected-portal",
-				},
+				Ref: "protected-portal",
 			},
 		},
 	}
@@ -1508,15 +1476,11 @@ func TestGeneratePlan_APIChildDeleteChangesUseParentNamespace(t *testing.T) {
 	rs := &resources.ResourceSet{
 		APIs: []resources.APIResource{
 			{
-				BaseResource: resources.BaseResource{
-					Ref: apiRef,
-					Kongctl: &resources.KongctlMeta{
-						Namespace: &namespace,
-					},
+				Ref: apiRef,
+				Kongctl: &resources.KongctlMeta{
+					Namespace: &namespace,
 				},
-				CreateAPIRequest: kkComps.CreateAPIRequest{
-					Name: apiName,
-				},
+				Name: apiName,
 			},
 		},
 		SyncScope: scope,

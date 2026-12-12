@@ -540,7 +540,7 @@ func AIGatewayMCPServerResourceFromResponse(
 		ref = AIGatewayMCPServerName(server)
 	}
 	return AIGatewayMCPServerResource{
-		BaseResource:                    BaseResource{Ref: ref},
+		Ref:                             ref,
 		AIGateway:                       gatewayRef,
 		CreateAIGatewayMCPServerRequest: req,
 	}, nil

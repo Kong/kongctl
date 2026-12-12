@@ -109,7 +109,7 @@ func principalPlan(t *testing.T, api *fixture.PrincipalAPI, desired []resources.
 	directory := fixture.Directory("people", "directory-team", false)
 	rs := &resources.ResourceSet{DefaultNamespace: "principal-team", Identity: &resources.IdentityResource{
 		Directories: []resources.IdentityDirectoryResource{
-			{BaseResource: resources.BaseResource{Ref: "people"}, External: &resources.ExternalBlock{ID: directory.ID}},
+			{Ref: "people", External: &resources.ExternalBlock{ID: directory.ID}},
 		}, Principals: desired,
 	}, SyncScope: resources.NewSyncScope()}
 	rs.SyncScope.AddRoot(resources.ResourceTypeIdentityDirectory)
@@ -134,10 +134,8 @@ func principalPlan(t *testing.T, api *fixture.PrincipalAPI, desired []resources.
 
 func principalDesired() resources.IdentityPrincipalResource {
 	return resources.IdentityPrincipalResource{
-		BaseResource: resources.BaseResource{
-			Ref:     "alice",
-			Kongctl: &resources.KongctlMeta{Namespace: new("principal-team")},
-		},
+		Ref:         "alice",
+		Kongctl:     &resources.KongctlMeta{Namespace: new("principal-team")},
 		Directory:   "people",
 		DisplayName: new("Shared name"),
 		Type:        new("user"),
@@ -282,8 +280,8 @@ func TestPrincipalEmptyScopeSelectsNamespaceWithoutPruningDirectories(t *testing
 	other.ID = "2248f559-063b-4f10-9098-9e6553b21d9b"
 	rs := &resources.ResourceSet{Identity: &resources.IdentityResource{
 		Directories: []resources.IdentityDirectoryResource{{
-			BaseResource: resources.BaseResource{Ref: "people"},
-			External:     &resources.ExternalBlock{ID: directory.ID},
+			Ref:      "people",
+			External: &resources.ExternalBlock{ID: directory.ID},
 		}},
 	}, SyncScope: resources.NewSyncScope()}
 	rs.SyncScope.AddRoot(resources.ResourceTypeIdentityDirectory)

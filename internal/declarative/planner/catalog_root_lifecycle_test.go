@@ -4,7 +4,6 @@ import (
 	"log/slog"
 	"testing"
 
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/labels"
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/state"
@@ -139,16 +138,14 @@ func catalogRootObserved(id, name string, protected bool) state.CatalogService {
 		meta[labels.ProtectedKey] = "true"
 	}
 	return state.CatalogService{
-		CatalogService:   kkComps.CatalogService{ID: id, Name: name, DisplayName: name},
+		ID: id, Name: name, DisplayName: name,
 		NormalizedLabels: meta,
 	}
 }
 
 func catalogRootDesired(ref, name string, protected bool) resources.CatalogServiceResource {
 	return resources.CatalogServiceResource{
-		BaseResource: resources.BaseResource{
-			Ref: ref, Kongctl: &resources.KongctlMeta{Protected: new(protected)},
-		},
-		CreateCatalogService: kkComps.CreateCatalogService{Name: name, DisplayName: name},
+		Ref: ref, Kongctl: &resources.KongctlMeta{Protected: new(protected)},
+		Name: name, DisplayName: name,
 	}
 }

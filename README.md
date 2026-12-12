@@ -494,6 +494,15 @@ Examples:
 - `kongctl get api users-api` - Get specific API details
 - `kongctl delete -f api.yaml` - Delete resources declared in a file
 
+## Development toolchain
+
+The `go` directive in `go.mod` pins the Go toolchain for local builds and CI.
+Keep `GOTOOLCHAIN=auto` (the Go default) so an older local Go downloads the
+pinned release automatically. Do not export a `GOROOT` that points at a
+different Go installation; mixing a newer `go` binary with an older `GOROOT`
+produces compiler and tool version mismatch errors. Run `go version` and
+`go env GOROOT` in the repository to confirm they report the same release.
+
 ## Development formatting
 
 Run `make format` (or `make fmt`) before submitting changes. Formatter versions

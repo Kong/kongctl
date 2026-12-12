@@ -61,8 +61,10 @@ func TestPayloadReferencesNewAndExistingGateway(t *testing.T) {
 }
 
 func TestRelationshipReferenceValidationPreservesForwardReferences(t *testing.T) {
-	portal := resources.PortalResource{BaseResource: resources.BaseResource{Ref: "portal"}}
-	portal.DefaultApplicationAuthStrategyID = new("__REF__:auth#id")
+	portal := resources.PortalResource{
+		Ref:                              "portal",
+		DefaultApplicationAuthStrategyID: new("__REF__:auth#id"),
+	}
 	rs := &resources.ResourceSet{Portals: []resources.PortalResource{portal}}
 	p := NewPlanner(nil, slog.Default())
 	_, err := p.resolveKnownPayloadReferences(t.Context(), rs)
@@ -70,7 +72,7 @@ func TestRelationshipReferenceValidationPreservesForwardReferences(t *testing.T)
 	require.ErrorContains(t, err, "/default_application_auth_strategy_id")
 
 	rs.ApplicationAuthStrategies = []resources.ApplicationAuthStrategyResource{{
-		BaseResource: resources.BaseResource{Ref: "auth"},
+		Ref: "auth",
 	}}
 	changed, err := p.resolveKnownPayloadReferences(t.Context(), rs)
 	require.NoError(t, err)
@@ -99,7 +101,7 @@ func TestPayloadReferencesToUnchangedTargets(t *testing.T) {
 	for _, update := range []bool{false, true} {
 		t.Run(map[bool]string{false: "no-op", true: "update"}[update], func(t *testing.T) {
 			provider := resources.AIGatewayProviderResource{
-				BaseResource: resources.BaseResource{Ref: "provider"}, AIGateway: "support-gateway",
+				Ref: "provider", AIGateway: "support-gateway",
 				Name: "support-openai", DisplayName: "OpenAI", Type: "openai",
 				Config: map[string]any{"auth": map[string]any{"type": "basic"}},
 			}
@@ -140,11 +142,9 @@ func TestPayloadReferencesToUnchangedTargets(t *testing.T) {
 				AIGatewayPolicies:  []resources.AIGatewayPolicyResource{policy},
 				AIGatewayModels:    []resources.AIGatewayModelResource{model},
 				DCRProviders: []resources.DCRProviderResource{{
-					BaseResource: resources.BaseResource{
-						Ref:     "dcr",
-						Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-					},
-					Name: "dcr-provider", ProviderType: "http", Issuer: "https://example.com",
+					Ref:     "dcr",
+					Kongctl: &resources.KongctlMeta{Namespace: new("default")},
+					Name:    "dcr-provider", ProviderType: "http", Issuer: "https://example.com",
 				}},
 			}
 			client := state.NewClient(state.ClientConfig{
@@ -154,7 +154,7 @@ func TestPayloadReferencesToUnchangedTargets(t *testing.T) {
 				},
 				AIGatewayPoliciesAPI: &testAIGatewayPolicyAPI{policies: []kkComps.AIGatewayPolicy{remotePolicy}},
 				AIGatewayModelAPI: &providerOrderModelAPI{
-					testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{remoteModel}},
+					models: []kkComps.AIGatewayModel{remoteModel},
 				},
 				DCRProviderAPI: &payloadDCRProviderAPI{},
 			})
@@ -217,7 +217,7 @@ func TestPayloadLookupsRequireExplicitContext(t *testing.T) {
 			require.NoError(t, err)
 			policy := testAIGatewayPolicyResource(t)
 			policy.Config = map[string]any{"key.with.dots": []any{placeholder}}
-			cp := resources.ControlPlaneResource{BaseResource: resources.BaseResource{Ref: "cp"}}
+			cp := resources.ControlPlaneResource{Ref: "cp"}
 			cp.SetKonnectID("cp-id")
 			rs := &resources.ResourceSet{
 				ControlPlanes:     []resources.ControlPlaneResource{cp},
@@ -278,7 +278,7 @@ func TestPayloadLookupRemoteParentFailures(t *testing.T) {
 				candidates := make([]state.ControlPlane, tc.parents)
 				for i := range candidates {
 					candidates[i] = state.ControlPlane{
-						ControlPlane: kkComps.ControlPlane{Name: "sensitive-parent", ID: "cp-id"},
+						Name: "sensitive-parent", ID: "cp-id",
 					}
 				}
 				return matchExternalCandidates(req, candidates, func(c state.ControlPlane) string { return c.ID })
@@ -337,8 +337,8 @@ func TestPayloadReferenceComparisonNoopAndUpdate(t *testing.T) {
 
 func TestPayloadReferenceCycle(t *testing.T) {
 	rs := &resources.ResourceSet{APIs: []resources.APIResource{
-		{BaseResource: resources.BaseResource{Ref: "a"}},
-		{BaseResource: resources.BaseResource{Ref: "b"}},
+		{Ref: "a"},
+		{Ref: "b"},
 	}}
 	p := NewPlanner(nil, slog.Default())
 	plan := NewPlan(CurrentPlanVersion, "test", PlanModeApply)

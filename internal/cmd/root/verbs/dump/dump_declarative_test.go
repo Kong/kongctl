@@ -671,7 +671,7 @@ func TestAIGatewayDeploymentTypeDumpBehavior(t *testing.T) {
 				DeploymentType: test.deploymentType.ToPointer(),
 			})
 			output := declarativeDumpOutput{
-				ResourceSet: declresources.ResourceSet{AIGateways: []declresources.AIGatewayResource{resource}},
+				AIGateways: []declresources.AIGatewayResource{resource},
 			}
 
 			normal, err := yaml.Marshal(output)
@@ -995,9 +995,9 @@ func TestNormalizeResourceListRejectsAIGatewayChildren(t *testing.T) {
 
 func TestFilterByNameOrID(t *testing.T) {
 	portals := []declresources.PortalResource{
-		{BaseResource: declresources.BaseResource{Ref: "id-1"}, CreatePortal: kkComps.CreatePortal{Name: "alpha"}},
-		{BaseResource: declresources.BaseResource{Ref: "id-2"}, CreatePortal: kkComps.CreatePortal{Name: "beta"}},
-		{BaseResource: declresources.BaseResource{Ref: "id-3"}, CreatePortal: kkComps.CreatePortal{Name: "alpha-dev"}},
+		{Ref: "id-1", Name: "alpha"},
+		{Ref: "id-2", Name: "beta"},
+		{Ref: "id-3", Name: "alpha-dev"},
 	}
 	accessor := func(p declresources.PortalResource) (string, string) { return p.Name, p.Ref }
 

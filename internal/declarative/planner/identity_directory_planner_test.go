@@ -16,10 +16,10 @@ import (
 )
 
 func directoryResource() resources.IdentityDirectoryResource {
-	return resources.IdentityDirectoryResource{BaseResource: resources.BaseResource{
+	return resources.IdentityDirectoryResource{
 		Ref:     "people-ref",
-		Kongctl: &resources.KongctlMeta{Namespace: new("identity-team")},
-	}, Name: "people"}
+		Kongctl: &resources.KongctlMeta{Namespace: new("identity-team")}, Name: "people",
+	}
 }
 
 func TestIdentityDirectoryPlanningDoesNotReadUnrelatedCollections(t *testing.T) {
@@ -52,11 +52,9 @@ func TestIdentityDirectoryControlPlaneReferencesAndScope(t *testing.T) {
 		desired := directoryResource()
 		desired.AllowedControlPlanes = []string{"__REF__:gateway#id"}
 		cp := resources.ControlPlaneResource{
-			BaseResource: resources.BaseResource{
-				Ref:     "gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("identity-team")},
-			},
-			CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{Name: "gateway"},
+			Ref:     "gateway",
+			Kongctl: &resources.KongctlMeta{Namespace: new("identity-team")},
+			Name:    "gateway",
 		}
 		if existingID != "" {
 			cp.External = &resources.ExternalBlock{ID: existingID}

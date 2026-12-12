@@ -17,10 +17,8 @@ func TestAIGatewayConsumerMatchesOnlyByName(t *testing.T) {
 	} {
 		t.Run(tc.name+"/"+tc.ref, func(t *testing.T) {
 			desired := AIGatewayConsumerResource{
-				BaseResource: BaseResource{Ref: tc.ref},
-				CreateAIGatewayConsumerRequest: kkComps.CreateAIGatewayConsumerRequest{
-					Name: tc.name, DisplayName: "Shared Display",
-				},
+				Ref:  tc.ref,
+				Name: tc.name, DisplayName: "Shared Display",
 			}
 			desired.SetKonnectID(tc.resolvedID)
 			matched := desired.TryMatchKonnectResource(kkComps.AIGatewayConsumer{

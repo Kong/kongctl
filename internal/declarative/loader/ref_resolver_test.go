@@ -52,17 +52,16 @@ func TestLocalFieldResolver_CanResolve(t *testing.T) {
 func TestLocalFieldResolver_ResolveField(t *testing.T) {
 	// Create test resources with minimal fields we know exist
 	portal := resources.PortalResource{
-		BaseResource: resources.BaseResource{
-			Ref: "test-portal",
-		},
+		Ref: "test-portal",
+
+		Name: "Test Portal",
 	}
-	portal.Name = "Test Portal"
 
 	api := resources.APIResource{
-		BaseResource: resources.BaseResource{Ref: "test-api"},
-	}
+		Ref: "test-api",
 
-	api.Name = "Test API"
+		Name: "Test API",
+	}
 
 	resolver := NewLocalFieldResolver(nil)
 
@@ -127,17 +126,18 @@ func TestLocalFieldResolver_ResolveField(t *testing.T) {
 
 func createPortal(ref, name string) resources.PortalResource {
 	p := resources.PortalResource{
-		BaseResource: resources.BaseResource{
-			Ref: ref,
-		},
+		Ref: ref,
+
+		Name: name,
 	}
-	p.Name = name
 	return p
 }
 
 func createAPI(ref, name string) resources.APIResource {
-	a := resources.APIResource{BaseResource: resources.BaseResource{Ref: ref}}
-	a.Name = name
+	a := resources.APIResource{
+		Ref:  ref,
+		Name: name,
+	}
 	return a
 }
 

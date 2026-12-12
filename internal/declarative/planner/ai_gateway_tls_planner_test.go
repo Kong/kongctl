@@ -14,12 +14,12 @@ import (
 
 func TestAIGatewayCertificateUpdateOmitsPrivateKeysFromPlanFields(t *testing.T) {
 	desired := resources.AIGatewayCertificateResource{
-		BaseResource: resources.BaseResource{Ref: "runtime-cert"},
-		AIGateway:    "gateway", Name: "runtime-cert", Cert: "new-public-cert", Key: "private-key-placeholder",
+		Ref:       "runtime-cert",
+		AIGateway: "gateway", Name: "runtime-cert", Cert: "new-public-cert", Key: "private-key-placeholder",
 	}
-	current := state.AIGatewayCertificate{AIGatewayCertificate: kkComps.AIGatewayCertificate{
+	current := state.AIGatewayCertificate{
 		ID: "certificate-id", Name: "runtime-cert", Cert: "old-public-cert",
-	}}
+	}
 
 	fields, changed := diffAIGatewayCertificate(current, desired)
 	require.Equal(t, "new-public-cert", fields[FieldCert])
@@ -31,14 +31,14 @@ func TestAIGatewayCertificateUpdateOmitsPrivateKeysFromPlanFields(t *testing.T) 
 func TestAIGatewayCertificateAlternativeCertificateConverges(t *testing.T) {
 	certAlt := "alternate-public-cert"
 	desired := resources.AIGatewayCertificateResource{
-		BaseResource: resources.BaseResource{Ref: "runtime-cert"},
-		AIGateway:    "gateway", Name: "runtime-cert", Cert: "public-cert", CertAlt: &certAlt,
+		Ref:       "runtime-cert",
+		AIGateway: "gateway", Name: "runtime-cert", Cert: "public-cert", CertAlt: &certAlt,
 		ManagedBy: resources.ManagedByWithProvenance(nil, "older"),
 	}
-	current := state.AIGatewayCertificate{AIGatewayCertificate: kkComps.AIGatewayCertificate{
+	current := state.AIGatewayCertificate{
 		ID: "certificate-id", Name: "runtime-cert", Cert: "public-cert", CertAlt: &certAlt,
 		ManagedBy: resources.ManagedByWithProvenance(nil, "older"),
-	}}
+	}
 
 	_, changed := diffAIGatewayCertificate(current, desired)
 	require.Empty(t, changed)
@@ -46,13 +46,13 @@ func TestAIGatewayCertificateAlternativeCertificateConverges(t *testing.T) {
 
 func TestAIGatewayTLSOptionalFieldRemovalPlansUpdate(t *testing.T) {
 	certAlt := "alternate-public-cert"
-	current := state.AIGatewayCertificate{AIGatewayCertificate: kkComps.AIGatewayCertificate{
+	current := state.AIGatewayCertificate{
 		ID: "certificate-id", Name: "runtime-cert", Cert: "public-cert", CertAlt: &certAlt,
 		Labels: map[string]string{"revision": "initial"}, ManagedBy: map[string]string{"other-tool": "test"},
-	}}
+	}
 	desired := resources.AIGatewayCertificateResource{
-		BaseResource: resources.BaseResource{Ref: "runtime-cert"},
-		AIGateway:    "gateway", Name: "runtime-cert", Cert: "public-cert",
+		Ref:       "runtime-cert",
+		AIGateway: "gateway", Name: "runtime-cert", Cert: "public-cert",
 	}
 
 	fields, changed := diffAIGatewayCertificate(current, desired)
@@ -65,13 +65,13 @@ func TestAIGatewayTLSOptionalFieldRemovalPlansUpdate(t *testing.T) {
 }
 
 func TestAIGatewayTLSEmptyMetadataPlansProvenanceWrite(t *testing.T) {
-	current := state.AIGatewayCertificate{AIGatewayCertificate: kkComps.AIGatewayCertificate{
+	current := state.AIGatewayCertificate{
 		ID: "certificate-id", Name: "runtime-cert", Cert: "public-cert",
 		Labels: map[string]string{}, ManagedBy: map[string]string{},
-	}}
+	}
 	desired := resources.AIGatewayCertificateResource{
-		BaseResource: resources.BaseResource{Ref: "runtime-cert"},
-		AIGateway:    "gateway", Name: "runtime-cert", Cert: "public-cert",
+		Ref:       "runtime-cert",
+		AIGateway: "gateway", Name: "runtime-cert", Cert: "public-cert",
 	}
 
 	fields, changed := diffAIGatewayCertificate(current, desired)
@@ -84,21 +84,21 @@ func TestAIGatewayTLSPlannerCreatesCertificateBeforeSNI(t *testing.T) {
 	require.NoError(t, err)
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{Ref: "gateway", Kongctl: &resources.KongctlMeta{
+			Ref: "gateway", Kongctl: &resources.KongctlMeta{
 				Namespace: new(DefaultNamespace),
-			}},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{Name: "gateway", DisplayName: "Gateway"},
+			},
+			Name: "gateway", DisplayName: "Gateway",
 		}},
 		AIGatewayCertificates: []resources.AIGatewayCertificateResource{{
-			BaseResource: resources.BaseResource{Ref: "runtime-cert"}, AIGateway: "gateway",
+			Ref: "runtime-cert", AIGateway: "gateway",
 			Name: "runtime-cert", Cert: "public-cert", Key: placeholder,
 		}},
 		AIGatewayCACertificates: []resources.AIGatewayCACertificateResource{{
-			BaseResource: resources.BaseResource{Ref: "root-ca"}, AIGateway: "gateway",
+			Ref: "root-ca", AIGateway: "gateway",
 			Name: "root-ca", Cert: "public-ca",
 		}},
 		AIGatewaySNIs: []resources.AIGatewaySNIResource{{
-			BaseResource: resources.BaseResource{Ref: "runtime-sni"}, AIGateway: "gateway",
+			Ref: "runtime-sni", AIGateway: "gateway",
 			Name: "runtime-sni", DisplayName: "Runtime SNI", Hostname: "api.example.test",
 			Certificate: tags.RefPlaceholderPrefix + "runtime-cert#name",
 		}},
@@ -121,7 +121,7 @@ func TestAIGatewayTLSPlannerCreatesCertificateBeforeSNI(t *testing.T) {
 
 func TestAIGatewaySNIReferenceUsesCertificateName(t *testing.T) {
 	rs := &resources.ResourceSet{AIGatewayCertificates: []resources.AIGatewayCertificateResource{{
-		BaseResource: resources.BaseResource{Ref: "runtime-cert"}, Name: "tls-production",
+		Ref: "runtime-cert", Name: "tls-production",
 	}}}
 
 	actual, err := normalizeAIGatewaySNICertificateReference("__REF__:runtime-cert#name", rs)
@@ -141,23 +141,19 @@ func TestAIGatewaySNICreateRejectsInvalidCertificateReference(t *testing.T) {
 				rs := federatedResourceSet()
 				if !existingGateway {
 					rs.AIGateways = []resources.AIGatewayResource{{
-						BaseResource: resources.BaseResource{
-							Ref: "shared", Kongctl: &resources.KongctlMeta{Namespace: new(DefaultNamespace)},
-						},
-						CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{Name: "shared", DisplayName: "Shared"},
+						Ref: "shared", Kongctl: &resources.KongctlMeta{Namespace: new(DefaultNamespace)},
+						Name: "shared", DisplayName: "Shared",
 					}}
 				}
 				placeholder, err := tags.BuildSecretPlaceholder(envSecretExpression("RUNTIME_PRIVATE_KEY"))
 				require.NoError(t, err)
 				rs.AddSecretSource("cert", "/key", envSecretExpression("RUNTIME_PRIVATE_KEY"), false)
 				rs.AIGatewayCertificates = []resources.AIGatewayCertificateResource{{
-					BaseResource: resources.BaseResource{
-						Ref: "cert",
-					}, AIGateway: "shared", Name: "cert", Cert: "public-cert",
+					Ref: "cert", AIGateway: "shared", Name: "cert", Cert: "public-cert",
 					Key: placeholder,
 				}}
 				rs.AIGatewaySNIs = []resources.AIGatewaySNIResource{{
-					BaseResource: resources.BaseResource{Ref: "invalid-sni"}, AIGateway: "shared",
+					Ref: "invalid-sni", AIGateway: "shared",
 					Name: "invalid-sni", Hostname: "api.example.test", Certificate: tags.RefPlaceholderPrefix + "cert#id",
 				}}
 				rs.SyncScope.AddChild(resources.ResourceTypeAIGateway, "shared", resources.ResourceTypeAIGatewaySNI)
@@ -175,7 +171,7 @@ func TestAIGatewaySNICreateRejectsInvalidCertificateReference(t *testing.T) {
 
 func TestAIGatewaySNILiteralCertificateNameIsNotTreatedAsResourceRef(t *testing.T) {
 	rs := &resources.ResourceSet{AIGatewayCertificates: []resources.AIGatewayCertificateResource{{
-		BaseResource: resources.BaseResource{Ref: "runtime-cert"}, Name: "tls-production",
+		Ref: "runtime-cert", Name: "tls-production",
 	}}}
 
 	actual, err := normalizeAIGatewaySNICertificateReference("runtime-cert", rs)

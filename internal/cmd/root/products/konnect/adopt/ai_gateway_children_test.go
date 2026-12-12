@@ -389,8 +389,8 @@ func TestAIChildAdoptionIsRecognizedByFreshPlan(t *testing.T) {
 	_, err = write()
 	require.NoError(t, err)
 	gateway := resources.AIGatewayResource{
-		BaseResource: resources.BaseResource{Ref: "shared"},
-		External:     &resources.ExternalBlock{ID: adoptionGatewayID},
+		Ref:      "shared",
+		External: &resources.ExternalBlock{ID: adoptionGatewayID},
 	}
 	gateway.SetKonnectID(adoptionGatewayID)
 	plan,

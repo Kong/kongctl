@@ -4055,8 +4055,7 @@ func (c *Client) GetPortalIdentityProvider(
 
 	resp, err := c.portalIdentityProviderAPI.GetPortalIdentityProvider(ctx, portalID, id)
 	if err != nil {
-		var notFound *kkErrors.NotFoundError
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*kkErrors.NotFoundError](err); ok {
 			return nil, nil
 		}
 		return nil, WrapAPIError(
@@ -4189,8 +4188,7 @@ func (c *Client) GetPortalEmailConfig(ctx context.Context, portalID string) (*kk
 
 	resp, err := c.portalEmailsAPI.GetEmailConfig(ctx, portalID)
 	if err != nil {
-		var notFound *kkErrors.NotFoundError
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*kkErrors.NotFoundError](err); ok {
 			return nil, nil
 		}
 		return nil, WrapAPIError(err, "get portal email config", nil)
@@ -4307,8 +4305,7 @@ func (c *Client) GetPortalAuditLogWebhook(
 
 	resp, err := c.portalAuditLogsAPI.GetPortalAuditLogWebhook(ctx, portalID)
 	if err != nil {
-		var notFound *kkErrors.NotFoundError
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*kkErrors.NotFoundError](err); ok {
 			return nil, nil
 		}
 		return nil, WrapAPIError(err, "get portal audit-log webhook", nil)
@@ -4397,8 +4394,7 @@ func (c *Client) GetPortalCustomEmailTemplate(
 
 	resp, err := c.portalEmailsAPI.GetPortalCustomEmailTemplate(ctx, portalID, name)
 	if err != nil {
-		var notFound *kkErrors.NotFoundError
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*kkErrors.NotFoundError](err); ok {
 			return nil, nil
 		}
 		return nil, WrapAPIError(err, "get portal email template", &ErrorWrapperOptions{
@@ -4623,8 +4619,7 @@ func (c *Client) GetPortalCustomDomain(ctx context.Context, portalID string) (*P
 
 	resp, err := c.portalCustomDomainAPI.GetPortalCustomDomain(ctx, portalID)
 	if err != nil {
-		var notFound *kkErrors.NotFoundError
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*kkErrors.NotFoundError](err); ok {
 			return nil, nil
 		}
 		return nil, WrapAPIError(err, "get portal custom domain", nil)

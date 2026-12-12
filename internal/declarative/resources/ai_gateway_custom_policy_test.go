@@ -10,7 +10,7 @@ import (
 
 func TestAIGatewayCustomPolicyValidation(t *testing.T) {
 	valid := AIGatewayCustomPolicyResource{
-		BaseResource: BaseResource{Ref: "plugin"}, AIGateway: "gateway",
+		Ref: "plugin", AIGateway: "gateway",
 		Name: "plugin", Type: "installed", DisplayName: "Plugin", Schema: "return {}",
 	}
 	require.NoError(t, valid.Validate())

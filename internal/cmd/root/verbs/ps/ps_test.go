@@ -23,8 +23,8 @@ func TestResolveTargets(t *testing.T) {
 
 	psCommand := &psCmd{stopTimeout: 5 * time.Second}
 	records := []processes.StoredRecord{
-		{Record: processes.Record{PID: 100}},
-		{Record: processes.Record{PID: 200}},
+		{PID: 100},
+		{PID: 200},
 	}
 
 	t.Run("single pid", func(t *testing.T) {

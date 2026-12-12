@@ -25,14 +25,10 @@ func TestAIGatewayModelPlannerCreatesChildForExistingGateway(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayModels: []resources.AIGatewayModelResource{model},
 	}
@@ -65,7 +61,7 @@ func TestAIGatewayModelPlannerCreatesChildForExternalGatewayRef(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{Ref: "external-support-gateway"},
+			Ref: "external-support-gateway",
 			External: &resources.ExternalBlock{
 				Selector: &resources.ExternalSelector{
 					MatchFields: map[string]string{FieldDisplayName: "External Support Gateway"},
@@ -97,14 +93,10 @@ func TestAIGatewayModelPlannerPreservesGeminiGCPEnvironmentInCreatePlan(t *testi
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayModels: []resources.AIGatewayModelResource{model},
 	}
@@ -146,14 +138,10 @@ func TestAIGatewayModelPlannerSyncDeletesScopedModels(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		SyncScope: scope,
 	}
@@ -189,14 +177,10 @@ func TestAIGatewayModelPlannerSyncDeletesStaleModelThroughExternalLookup(t *test
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "bedrock-ai-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("bedrock-ai-gateway")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "bedrock-gateway",
-				DisplayName: "Amazon Bedrock AI Gateway",
-			},
+			Ref:         "bedrock-ai-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("bedrock-ai-gateway")},
+			Name:        "bedrock-gateway",
+			DisplayName: "Amazon Bedrock AI Gateway",
 		}},
 		AIGatewayModels:   []resources.AIGatewayModelResource{desiredModel},
 		DefaultNamespaces: []string{"bedrock-ai-gateway", "ai-gateway-feature-tests"},
@@ -213,8 +197,8 @@ func TestAIGatewayModelPlannerSyncDeletesStaleModelThroughExternalLookup(t *test
 
 func TestAIGatewayModelPlannerSyncDeletesLastModelFromExternalGateway(t *testing.T) {
 	gateway := resources.AIGatewayResource{
-		BaseResource: resources.BaseResource{Ref: "external-gateway"},
-		External:     &resources.ExternalBlock{ID: "gateway-id"},
+		Ref:      "external-gateway",
+		External: &resources.ExternalBlock{ID: "gateway-id"},
 	}
 	gateway.SetKonnectID("gateway-id")
 	scope := resources.NewSyncScope()
@@ -445,21 +429,17 @@ func TestAIGatewayModelPlannerDependsOnTargetProviderCreate(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayProviders: []resources.AIGatewayProviderResource{{
-			BaseResource: resources.BaseResource{Ref: "support-openai"},
-			AIGateway:    "support-gateway",
-			Name:         "support-openai",
-			Type:         "openai",
-			DisplayName:  "Support OpenAI",
+			Ref:         "support-openai",
+			AIGateway:   "support-gateway",
+			Name:        "support-openai",
+			Type:        "openai",
+			DisplayName: "Support OpenAI",
 			Config: map[string]any{
 				"auth": map[string]any{"type": "basic"},
 			},

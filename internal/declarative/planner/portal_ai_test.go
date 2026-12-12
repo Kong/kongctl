@@ -33,13 +33,11 @@ func TestPortalPlanningRejectsDisablingUnmanagedMCP(t *testing.T) {
 	api.On("ListPortals", mock.Anything, mock.Anything).Return(response, nil)
 
 	desired := resources.PortalResource{
-		BaseResource: resources.BaseResource{Ref: "portal", Kongctl: &resources.KongctlMeta{Namespace: new("default")}},
-		CreatePortal: kkComps.CreatePortal{
-			Name: "Portal",
-			Ai: &kkComps.AISettings{
-				Enabled:  new(false),
-				Features: kkComps.AISettingsFeatures{AiSearch: kkComps.AiSearch{Enabled: new(false)}},
-			},
+		Ref: "portal", Kongctl: &resources.KongctlMeta{Namespace: new("default")},
+		Name: "Portal",
+		Ai: &kkComps.AISettings{
+			Enabled:  new(false),
+			Features: kkComps.AISettingsFeatures{AiSearch: kkComps.AiSearch{Enabled: new(false)}},
 		},
 	}
 	client := state.NewClient(state.ClientConfig{PortalAPI: api})

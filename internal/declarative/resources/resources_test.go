@@ -3,7 +3,6 @@ package resources
 import (
 	"testing"
 
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/stretchr/testify/require"
 	"sigs.k8s.io/yaml"
 )
@@ -17,15 +16,13 @@ func TestGetPortalsByNamespaceIncludesExternalsWhenRequested(t *testing.T) {
 	rs := &ResourceSet{
 		Portals: []PortalResource{
 			{
-				BaseResource: BaseResource{
-					Ref: "managed",
-					Kongctl: &KongctlMeta{
-						Namespace: &team,
-					},
+				Ref: "managed",
+				Kongctl: &KongctlMeta{
+					Namespace: &team,
 				},
 			},
 			{
-				BaseResource: BaseResource{Ref: "external"},
+				Ref: "external",
 				External: &ExternalBlock{
 					Selector: &ExternalSelector{MatchFields: map[string]string{"name": "ext"}},
 				},
@@ -61,11 +58,11 @@ func TestGetControlPlanesByNamespaceIncludesExternalsWhenRequested(t *testing.T)
 	rs := &ResourceSet{
 		ControlPlanes: []ControlPlaneResource{
 			{
-				BaseResource: BaseResource{Ref: "managed", Kongctl: namespaceMeta(team)},
+				Ref: "managed", Kongctl: namespaceMeta(team),
 			},
 			{
-				BaseResource: BaseResource{Ref: "external"},
-				External:     &ExternalBlock{ID: "control-plane-123"},
+				Ref:      "external",
+				External: &ExternalBlock{ID: "control-plane-123"},
 			},
 		},
 	}
@@ -84,21 +81,19 @@ func TestGetEventGatewayControlPlanesByNamespaceIncludesExternalsWhenRequested(t
 	rs := &ResourceSet{
 		EventGatewayControlPlanes: []EventGatewayControlPlaneResource{
 			{
-				BaseResource: BaseResource{
-					Ref:     "managed",
-					Kongctl: namespaceMeta(team),
-				},
-				CreateGatewayRequest: kkComps.CreateGatewayRequest{Name: "managed"},
+				Ref:     "managed",
+				Kongctl: namespaceMeta(team),
+				Name:    "managed",
 			},
 			{
-				BaseResource:         BaseResource{Ref: "external"},
-				CreateGatewayRequest: kkComps.CreateGatewayRequest{Name: "external"},
-				External:             &ExternalBlock{ID: "gateway-123"},
+				Ref:      "external",
+				Name:     "external",
+				External: &ExternalBlock{ID: "gateway-123"},
 				VirtualClusters: []EventGatewayVirtualClusterResource{
 					{
-						Ref:                         "external-vc",
-						CreateVirtualClusterRequest: kkComps.CreateVirtualClusterRequest{Name: "external-vc"},
-						External:                    &ExternalBlock{ID: "vc-123"},
+						Ref:      "external-vc",
+						Name:     "external-vc",
+						External: &ExternalBlock{ID: "vc-123"},
 					},
 				},
 			},
@@ -127,7 +122,7 @@ func TestGetOrganizationUserTeamMembershipsByNamespaceUsesTeamNamespace(t *testi
 			},
 		},
 		OrganizationTeams: []OrganizationTeamResource{
-			{BaseResource: BaseResource{Ref: "managed-team", Kongctl: namespaceMeta(teamNamespace)}},
+			{Ref: "managed-team", Kongctl: namespaceMeta(teamNamespace)},
 		},
 		OrganizationUserTeamMemberships: []OrganizationUserTeamMembershipResource{
 			{Ref: "existing-user-managed-team", User: "existing-user", Team: "managed-team"},
@@ -151,8 +146,8 @@ func TestGetOrganizationUserTeamMembershipsByNamespacePartitionsByTeamNamespace(
 			},
 		},
 		OrganizationTeams: []OrganizationTeamResource{
-			{BaseResource: BaseResource{Ref: "alpha-team", Kongctl: namespaceMeta(alphaNamespace)}},
-			{BaseResource: BaseResource{Ref: "beta-team", Kongctl: namespaceMeta(betaNamespace)}},
+			{Ref: "alpha-team", Kongctl: namespaceMeta(alphaNamespace)},
+			{Ref: "beta-team", Kongctl: namespaceMeta(betaNamespace)},
 		},
 		OrganizationUserTeamMemberships: []OrganizationUserTeamMembershipResource{
 			{Ref: "existing-user-alpha-team", User: "existing-user", Team: "alpha-team"},
@@ -180,7 +175,7 @@ func TestGetOrganizationSystemAccountTeamMembershipsByNamespaceUsesTeamNamespace
 			},
 		},
 		OrganizationTeams: []OrganizationTeamResource{
-			{BaseResource: BaseResource{Ref: "managed-team", Kongctl: namespaceMeta(teamNamespace)}},
+			{Ref: "managed-team", Kongctl: namespaceMeta(teamNamespace)},
 		},
 		OrganizationSystemAccountTeamMemberships: []OrganizationSystemAccountTeamMembershipResource{
 			{

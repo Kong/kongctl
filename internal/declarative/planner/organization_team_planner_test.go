@@ -328,9 +328,9 @@ func TestOrganizationTeamExternalConfigContributesExternalNamespace(t *testing.T
 	rs := &resources.ResourceSet{
 		OrganizationTeams: []resources.OrganizationTeamResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "external-team"},
-				CreateTeam:   kkComps.CreateTeam{Name: "External Team"},
-				External:     &resources.ExternalBlock{ID: "team-123"},
+				Ref:      "external-team",
+				Name:     "External Team",
+				External: &resources.ExternalBlock{ID: "team-123"},
 			},
 		},
 		OrganizationTeamRoles: []resources.OrganizationTeamRoleResource{
@@ -356,9 +356,9 @@ func TestOrganizationTeamRoleSyncDeletesStaleRoleFromExternalTeam(t *testing.T) 
 	)
 
 	team := resources.OrganizationTeamResource{
-		BaseResource: resources.BaseResource{Ref: teamRef},
-		CreateTeam:   kkComps.CreateTeam{Name: "External Team"},
-		External:     &resources.ExternalBlock{ID: teamID},
+		Ref:      teamRef,
+		Name:     "External Team",
+		External: &resources.ExternalBlock{ID: teamID},
 	}
 	scope := resources.NewSyncScope()
 	scope.AddChild(
@@ -506,11 +506,9 @@ func TestOrganizationUserTeamMembershipSyncDeletesScopedTeamForSelectorInDiffere
 		},
 		OrganizationTeams: []resources.OrganizationTeamResource{
 			{
-				BaseResource: resources.BaseResource{
-					Ref:     "platform-team",
-					Kongctl: plannerNamespaceMeta(namespace),
-				},
-				CreateTeam: kkComps.CreateTeam{Name: teamName},
+				Ref:     "platform-team",
+				Kongctl: plannerNamespaceMeta(namespace),
+				Name:    teamName,
 			},
 		},
 	}
@@ -576,11 +574,9 @@ func TestOrganizationSystemAccountTeamMembershipSyncDeletesScopedTeamForSelector
 		},
 		OrganizationTeams: []resources.OrganizationTeamResource{
 			{
-				BaseResource: resources.BaseResource{
-					Ref:     "platform-team",
-					Kongctl: plannerNamespaceMeta(namespace),
-				},
-				CreateTeam: kkComps.CreateTeam{Name: teamName},
+				Ref:     "platform-team",
+				Kongctl: plannerNamespaceMeta(namespace),
+				Name:    teamName,
 			},
 		},
 	}
@@ -639,8 +635,8 @@ func TestOrganizationSystemAccountExternalTeamMembershipSync(t *testing.T) {
 			account := resources.OrganizationSystemAccountResource{Ref: "ci-bot", Name: "CI Bot"}
 			account.SetKonnectID(accountID)
 			team := resources.OrganizationTeamResource{
-				BaseResource: resources.BaseResource{Ref: teamRef},
-				CreateTeam:   kkComps.CreateTeam{Name: teamName},
+				Ref:  teamRef,
+				Name: teamName,
 				External: &resources.ExternalBlock{
 					Selector: &resources.ExternalSelector{MatchFields: map[string]string{FieldName: teamName}},
 				},
@@ -710,8 +706,8 @@ func TestOrganizationUserExternalTeamMembershipSync(t *testing.T) {
 			user := resources.OrganizationUserResource{Ref: "alice", Email: "alice@example.com"}
 			user.SetKonnectID(userID)
 			team := resources.OrganizationTeamResource{
-				BaseResource: resources.BaseResource{Ref: teamRef},
-				CreateTeam:   kkComps.CreateTeam{Name: teamName},
+				Ref:  teamRef,
+				Name: teamName,
 				External: &resources.ExternalBlock{
 					Selector: &resources.ExternalSelector{MatchFields: map[string]string{FieldName: teamName}},
 				},
@@ -776,15 +772,13 @@ func TestOrganizationTeamRolePortalEntityRefMatchesExistingRole(t *testing.T) {
 	)
 
 	portal := resources.PortalResource{
-		BaseResource: resources.BaseResource{Ref: "developer-portal"},
-		CreatePortal: kkComps.CreatePortal{
-			Name: "Developer Portal",
-		},
+		Ref:  "developer-portal",
+		Name: "Developer Portal",
 	}
 	portal.SetKonnectID(portalID)
 	team := resources.OrganizationTeamResource{
-		BaseResource: resources.BaseResource{Ref: "platform-team"},
-		CreateTeam:   kkComps.CreateTeam{Name: "Platform Team"},
+		Ref:  "platform-team",
+		Name: "Platform Team",
 	}
 	team.SetKonnectID(teamID)
 
@@ -843,10 +837,8 @@ func TestOrganizationUserRolePortalEntityRefMatchesExistingRoleInSyncScope(t *te
 	)
 
 	portal := resources.PortalResource{
-		BaseResource: resources.BaseResource{Ref: "developer-portal"},
-		CreatePortal: kkComps.CreatePortal{
-			Name: "Developer Portal",
-		},
+		Ref:  "developer-portal",
+		Name: "Developer Portal",
 	}
 	portal.SetKonnectID(portalID)
 	user := resources.OrganizationUserResource{
@@ -906,10 +898,8 @@ func TestOrganizationSystemAccountRolePortalEntityRefMatchesExistingRoleInSyncSc
 	)
 
 	portal := resources.PortalResource{
-		BaseResource: resources.BaseResource{Ref: "developer-portal"},
-		CreatePortal: kkComps.CreatePortal{
-			Name: "Developer Portal",
-		},
+		Ref:  "developer-portal",
+		Name: "Developer Portal",
 	}
 	portal.SetKonnectID(portalID)
 	account := resources.OrganizationSystemAccountResource{
@@ -980,10 +970,8 @@ func TestAPIOnlyApplyDoesNotListOrganizationTeams(t *testing.T) {
 	plan, err := planner.GeneratePlan(t.Context(), &resources.ResourceSet{
 		APIs: []resources.APIResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "api-only"},
-				CreateAPIRequest: kkComps.CreateAPIRequest{
-					Name: "API Only",
-				},
+				Ref:  "api-only",
+				Name: "API Only",
 			},
 		},
 	}, Options{Mode: PlanModeApply})
@@ -1110,10 +1098,8 @@ func TestOrganizationTeamRolePlanRecognizesAllPages(t *testing.T) {
 	}))
 	defer server.Close()
 	client := state.NewClient(state.ClientConfig{OrganizationTeamRolesAPI: &helpers.OrganizationTeamRolesAPIImpl{
-		OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-			BaseURL:    server.URL,
-			HTTPClient: server.Client(),
-		},
+		BaseURL:    server.URL,
+		HTTPClient: server.Client(),
 	}})
 	for _, mode := range []PlanMode{PlanModeApply, PlanModeSync} {
 		t.Run(string(mode), func(t *testing.T) {
@@ -1190,7 +1176,7 @@ func TestOrganizationSystemAccountRolePlanRecognizesAllPages(t *testing.T) {
 			// Existing assignments from the first and last pages must both be recognized.
 			for _, i := range []int{0, 28} {
 				portal := resources.PortalResource{
-					BaseResource: resources.BaseResource{Ref: fmt.Sprintf("portal-%d", i)},
+					Ref: fmt.Sprintf("portal-%d", i),
 				}
 				portal.SetKonnectID(fmt.Sprintf("portal-%d", i))
 				p.resources.Portals = append(p.resources.Portals, portal)

@@ -142,7 +142,7 @@ func roleAssignmentLifecycleFixture(
 		OrganizationTeams: []resources.OrganizationTeamResource{team},
 	}
 	p.desiredPortalTeams = []resources.PortalTeamResource{{
-		Ref: "owner", Portal: "portal", PortalCreateTeamRequest: kkComps.PortalCreateTeamRequest{Name: "owner"},
+		Ref: "owner", Portal: "portal", Name: "owner",
 	}}
 	p.resourceCache.portalTeamsByPortalID["portal-id"] = []state.PortalTeam{{
 		ID: "owner-id", Name: "owner",

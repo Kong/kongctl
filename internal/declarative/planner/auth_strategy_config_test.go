@@ -96,7 +96,7 @@ func authConfigTestResource(field string, values []string) resources.Application
 		})
 	}
 	return resources.ApplicationAuthStrategyResource{
-		BaseResource: resources.BaseResource{Ref: "strategy"}, CreateAppAuthStrategyRequest: request,
+		Ref: "strategy", CreateAppAuthStrategyRequest: request,
 	}
 }
 

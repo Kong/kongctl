@@ -103,12 +103,10 @@ func adoptAPI(
 	ctx := adoptCommon.EnsureContext(helper.GetContext())
 
 	if result, dryRun, err := adoptCommon.PrepareRootAdoption(ctx, adoptCommon.AdoptionChange{
-		AdoptResult: adoptCommon.AdoptResult{
-			ResourceType: string(resources.ResourceTypeAPI),
-			ID:           api.ID,
-			Name:         api.Name,
-			Namespace:    namespace,
-		},
+		ResourceType:     string(resources.ResourceTypeAPI),
+		ID:               api.ID,
+		Name:             api.Name,
+		Namespace:        namespace,
 		MetadataLocation: resources.SchemaFieldLabels,
 		Before:           api.Labels,
 		After:            adoptCommon.StringLabelMap(api.Labels, namespace),

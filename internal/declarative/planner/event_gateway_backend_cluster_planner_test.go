@@ -46,19 +46,15 @@ func TestShouldUpdateBackendCluster_EmptyLabelKeyChanged(t *testing.T) {
 	t.Parallel()
 
 	current := state.EventGatewayBackendCluster{
-		BackendCluster: components.BackendCluster{
-			Labels: map[string]string{"old": ""},
-			Authentication: components.BackendClusterAuthenticationSensitiveDataAwareScheme{
-				Type: components.BackendClusterAuthenticationSensitiveDataAwareSchemeTypeAnonymous,
-			},
+		Labels: map[string]string{"old": ""},
+		Authentication: components.BackendClusterAuthenticationSensitiveDataAwareScheme{
+			Type: components.BackendClusterAuthenticationSensitiveDataAwareSchemeTypeAnonymous,
 		},
 	}
 	desired := resources.EventGatewayBackendClusterResource{
-		CreateBackendClusterRequest: components.CreateBackendClusterRequest{
-			Labels: map[string]string{"new": ""},
-			Authentication: components.BackendClusterAuthenticationScheme{
-				Type: components.BackendClusterAuthenticationSchemeTypeAnonymous,
-			},
+		Labels: map[string]string{"new": ""},
+		Authentication: components.BackendClusterAuthenticationScheme{
+			Type: components.BackendClusterAuthenticationSchemeTypeAnonymous,
 		},
 	}
 

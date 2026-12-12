@@ -9,11 +9,11 @@ import (
 
 func TestAIGatewayAuthStrategyEnrollmentProtectionRequiresDatastore(t *testing.T) {
 	resource := AIGatewayAuthStrategyResource{
-		BaseResource: BaseResource{Ref: "oidc"},
-		Name:         "oidc",
-		Type:         "openid-connect",
-		DisplayName:  "OIDC",
-		Config:       map[string]any{"issuer": "https://example.com", "cache_tokens_salt": "salt"},
+		Ref:         "oidc",
+		Name:        "oidc",
+		Type:        "openid-connect",
+		DisplayName: "OIDC",
+		Config:      map[string]any{"issuer": "https://example.com", "cache_tokens_salt": "salt"},
 	}
 	require.NoError(t, resource.Validate())
 	for _, enabled := range []*bool{nil, new(false), new(true)} {

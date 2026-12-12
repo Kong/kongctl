@@ -28,9 +28,9 @@ func TestPlanAPIDocumentsSyncMixedDeclarations(t *testing.T) {
 		{name: "remove all", deletes: []string{"inline-id", "child-id", "grandchild-id", "standalone-id"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			api := resources.APIResource{BaseResource: resources.BaseResource{
+			api := resources.APIResource{
 				Ref: "api", Kongctl: &resources.KongctlMeta{Namespace: new("test")},
-			}}
+			}
 			api.SetKonnectID("api-id")
 			document := func(ref string) resources.APIDocumentResource {
 				content := "content"
@@ -39,9 +39,7 @@ func TestPlanAPIDocumentsSyncMixedDeclarations(t *testing.T) {
 				}
 				return resources.APIDocumentResource{
 					Ref: ref, API: "api",
-					CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{
-						Title: new(ref), Slug: new(ref), Content: content,
-					},
+					Title: new(ref), Slug: new(ref), Content: content,
 				}
 			}
 			if tc.inline {
@@ -63,15 +61,15 @@ func TestPlanAPIDocumentsSyncMixedDeclarations(t *testing.T) {
 				{ID: "standalone-id", Title: "standalone", Slug: "standalone"},
 			}
 			client := state.NewClient(state.ClientConfig{APIDocumentAPI: &syncDocumentAPI{
-				stubAPIDocumentAPI: stubAPIDocumentAPI{response: &kkOps.ListAPIDocumentsResponse{
+				response: &kkOps.ListAPIDocumentsResponse{
 					ListAPIDocumentResponse: &kkComps.ListAPIDocumentResponse{Data: docs},
-				}},
+				},
 			}})
 			p := NewPlanner(client, discardPlannerLogger())
 			p.resources = rs
 			plan := NewPlan(CurrentPlanVersion, "test", PlanModeSync)
 			config := &Config{Namespace: "test"}
-			current := state.API{APIResponseSchema: kkComps.APIResponseSchema{ID: "api-id"}}
+			current := state.API{ID: "api-id"}
 			require.NoError(t, p.planAPIChildResourceChanges(t.Context(), config, current, api, plan))
 			require.NoError(t, p.planAPIDocumentsChanges(t.Context(), config, rs.APIDocuments, plan))
 			deleted := []string{}

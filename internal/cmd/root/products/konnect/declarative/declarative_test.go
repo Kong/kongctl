@@ -1229,9 +1229,7 @@ func TestCreateStateClientHonorsSystemAccountRolePageSize(t *testing.T) {
 				CPAPIFactory: func() helpers.ControlPlaneAPI { return nil },
 				SystemAccountRolesFactory: func() helpers.SystemAccountRolesAPI {
 					return &helpers.SystemAccountRolesAPIImpl{
-						OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-							BaseURL: server.URL, HTTPClient: server.Client(),
-						},
+						BaseURL: server.URL, HTTPClient: server.Client(),
 					}
 				},
 			}, cfg)

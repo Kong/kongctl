@@ -57,7 +57,7 @@ func observedFederatedModel(t *testing.T, model resources.AIGatewayModelResource
 
 func federatedResourceSet(models ...resources.AIGatewayModelResource) *resources.ResourceSet {
 	gateway := resources.AIGatewayResource{
-		BaseResource: resources.BaseResource{Ref: "shared"}, External: &resources.ExternalBlock{ID: "gateway-id"},
+		Ref: "shared", External: &resources.ExternalBlock{ID: "gateway-id"},
 	}
 	gateway.SetKonnectID("gateway-id")
 	scope := resources.NewSyncScope()
@@ -80,11 +80,11 @@ func TestFederatedModelsIsolateSyncAndLastModelRemoval(t *testing.T) {
 			b := federatedModel(t, "team-b-model", "team-b", variant)
 			unowned := observedFederatedModel(t, federatedModel(t, "legacy", "unused", variant))
 			delete(resources.AIGatewayModelManagedBy(unowned), resources.ModelNamespaceKey)
-			api := &ownershipModelAPI{providerOrderModelAPI: providerOrderModelAPI{
-				testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{
+			api := &ownershipModelAPI{
+				models: []kkComps.AIGatewayModel{
 					observedFederatedModel(t, a), observedFederatedModel(t, b), unowned,
-				}},
-			}}
+				},
+			}
 			client := state.NewClient(
 				state.ClientConfig{
 					AIGatewayAPI:      &testAIGatewayAPI{gateways: []kkComps.AIGateway{testAIGateway()}},
@@ -144,7 +144,7 @@ func TestFederatedModelCollisionsRequireAdoptionOrTransfer(t *testing.T) {
 			clear(metadata)
 			maps.Copy(metadata, tc.metadata)
 			api := &providerOrderModelAPI{
-				testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{observed}},
+				models: []kkComps.AIGatewayModel{observed},
 			}
 			planner := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayModelAPI: api}), slog.Default())
 			plan, err := planner.GeneratePlan(t.Context(), federatedResourceSet(model), Options{Mode: PlanModeApply})
@@ -166,9 +166,9 @@ func TestModelNamespacesDoNotScopeGatewayDeletion(t *testing.T) {
 	unrelated.Name = "unrelated"
 	unrelated.ID = "unrelated-id"
 	unrelated.Labels = map[string]string{labels.NamespaceKey: "team-a"}
-	api := &providerOrderModelAPI{testAIGatewayModelAPI: testAIGatewayModelAPI{
+	api := &providerOrderModelAPI{
 		models: []kkComps.AIGatewayModel{observedFederatedModel(t, model)},
-	}}
+	}
 	client := state.NewClient(state.ClientConfig{
 		AIGatewayAPI: &testAIGatewayAPI{
 			gateways: []kkComps.AIGateway{currentParent, unrelated},
@@ -190,7 +190,7 @@ func TestFederatedModelsPreserveMetadataAndRoundTripProtection(t *testing.T) {
 			observed := observedFederatedModel(t, model)
 			model.Kongctl.Protected = new(true)
 			api := &providerOrderModelAPI{
-				testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{observed}},
+				models: []kkComps.AIGatewayModel{observed},
 			}
 			planner := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayModelAPI: api}), slog.Default())
 			plan, err := planner.GeneratePlan(t.Context(), federatedResourceSet(model), Options{Mode: PlanModeApply})
@@ -230,11 +230,12 @@ func TestFederatedModelPaginationFailsClosed(t *testing.T) {
 		t.Run(failure, func(t *testing.T) {
 			a := federatedModel(t, "a", "team-a", "model")
 			b := federatedModel(t, "b", "team-b", "model")
-			api := &ownershipModelAPI{providerOrderModelAPI: providerOrderModelAPI{
-				testAIGatewayModelAPI: testAIGatewayModelAPI{
-					models: []kkComps.AIGatewayModel{observedFederatedModel(t, a), observedFederatedModel(t, b)},
-				},
-			}, paginated: true, failure: failure}
+			api := &ownershipModelAPI{
+				models: []kkComps.AIGatewayModel{
+					observedFederatedModel(t, a),
+					observedFederatedModel(t, b),
+				}, paginated: true, failure: failure,
+			}
 			rs := federatedResourceSet()
 			rs.SyncScope.AddModelNamespace("shared", "team-b")
 			planner := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayModelAPI: api}), slog.Default())
@@ -298,9 +299,9 @@ func (a *ownershipModelAPI) ListAiGatewayModels(
 
 func TestDirectModelDeleteUsesModelOwnership(t *testing.T) {
 	model := federatedModel(t, "owned", "team-a", "model")
-	api := &providerOrderModelAPI{testAIGatewayModelAPI: testAIGatewayModelAPI{
+	api := &providerOrderModelAPI{
 		models: []kkComps.AIGatewayModel{observedFederatedModel(t, model)},
-	}}
+	}
 	planner := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayModelAPI: api}), slog.Default())
 	plan, err := planner.GeneratePlan(t.Context(), federatedResourceSet(model), Options{Mode: PlanModeDelete})
 	require.NoError(t, err)
@@ -324,11 +325,11 @@ func TestGatewayAliasesReconcileOneCompleteModelCollection(t *testing.T) {
 	rs.AIGateways = append(rs.AIGateways, alias)
 	rs.SyncScope.AddChild(resources.ResourceTypeAIGateway, "alias", resources.ResourceTypeAIGatewayModel)
 	rs.SyncScope.AddModelNamespace("alias", "team-a")
-	api := &ownershipModelAPI{providerOrderModelAPI: providerOrderModelAPI{
-		testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{
+	api := &ownershipModelAPI{
+		models: []kkComps.AIGatewayModel{
 			observedFederatedModel(t, a), observedFederatedModel(t, b),
-		}},
-	}}
+		},
+	}
 	planner := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayModelAPI: api}), slog.Default())
 	plan, err := planner.GeneratePlan(t.Context(), rs, Options{Mode: PlanModeSync})
 	require.NoError(t, err)

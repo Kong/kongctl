@@ -860,7 +860,7 @@ func TestCollectOrganizationSystemAccountsFromTeamMemberships(t *testing.T) {
 
 	got, err := collectOrganizationSystemAccountsFromTeamMemberships(
 		t.Context(), client,
-		[]declresources.OrganizationTeamResource{{BaseResource: declresources.BaseResource{Ref: teamID}}}, 100,
+		[]declresources.OrganizationTeamResource{{Ref: teamID}}, 100,
 	)
 	require.NoError(t, err)
 	require.Len(t, got, 1)
@@ -900,14 +900,12 @@ func TestPopulateOrganizationTeamChildrenIncludesEveryRolePage(t *testing.T) {
 	defer server.Close()
 	client := declstate.NewClient(
 		declstate.ClientConfig{OrganizationTeamRolesAPI: &helpers.OrganizationTeamRolesAPIImpl{
-			OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-				BaseURL:    server.URL,
-				HTTPClient: server.Client(),
-			},
+			BaseURL:    server.URL,
+			HTTPClient: server.Client(),
 		}},
 	)
 	teams := []declresources.OrganizationTeamResource{
-		{BaseResource: declresources.BaseResource{Ref: "team-id"}},
+		{Ref: "team-id"},
 	}
 	require.NoError(t, populateOrganizationTeamChildren(t.Context(), client, teams, 100))
 	require.Len(t, teams[0].Roles, 29)
@@ -957,15 +955,13 @@ func TestPopulateOrganizationTeamChildrenHonorsPageSize(t *testing.T) {
 			client := declstate.NewClient(
 				declstate.ClientConfig{
 					OrganizationTeamRolesAPI: &helpers.OrganizationTeamRolesAPIImpl{
-						OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-							BaseURL:    server.URL,
-							HTTPClient: server.Client(),
-						},
+						BaseURL:    server.URL,
+						HTTPClient: server.Client(),
 					},
 				},
 			)
 			teams := []declresources.OrganizationTeamResource{
-				{BaseResource: declresources.BaseResource{Ref: "team-1"}},
+				{Ref: "team-1"},
 			}
 			require.NoError(
 				t,
@@ -1033,14 +1029,12 @@ func TestSystemAccountDumpHonorsPageSizeAndReadsEveryRole(t *testing.T) {
 					}}, nil
 				}},
 				SystemAccountRolesAPI: &helpers.SystemAccountRolesAPIImpl{
-					OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-						BaseURL: server.URL, HTTPClient: server.Client(),
-					},
+					BaseURL: server.URL, HTTPClient: server.Client(),
 				},
 			})
 			accounts, err := collectOrganizationSystemAccountsFromTeamMemberships(
 				t.Context(), client,
-				[]declresources.OrganizationTeamResource{{BaseResource: declresources.BaseResource{Ref: "team-1"}}},
+				[]declresources.OrganizationTeamResource{{Ref: "team-1"}},
 				int64(size),
 			)
 			require.NoError(t, err)

@@ -374,7 +374,7 @@ func AIGatewayConsumerGroupResourceFromResponse(
 		ref = AIGatewayConsumerGroupName(group)
 	}
 	return AIGatewayConsumerGroupResource{
-		BaseResource:                        BaseResource{Ref: ref},
+		Ref:                                 ref,
 		AIGateway:                           gatewayRef,
 		CreateAIGatewayConsumerGroupRequest: req,
 	}, nil

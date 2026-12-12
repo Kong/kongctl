@@ -278,10 +278,8 @@ func TestPlanner_ExternalPortalReferenceOnlyPublicationDoesNotListIPAllowLists(t
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{Name: portalName},
-				BaseResource: resources.BaseResource{
-					Ref: "shared-portal",
-				},
+				Name: portalName,
+				Ref:  "shared-portal",
 				External: &resources.ExternalBlock{
 					Selector: &resources.ExternalSelector{MatchFields: map[string]string{FieldName: portalName}},
 				},
@@ -289,20 +287,16 @@ func TestPlanner_ExternalPortalReferenceOnlyPublicationDoesNotListIPAllowLists(t
 		},
 		APIs: []resources.APIResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "example-api"},
-				CreateAPIRequest: kkComps.CreateAPIRequest{
-					Name: apiName,
-				},
+				Ref:  "example-api",
+				Name: apiName,
 			},
 		},
 		APIPublications: []resources.APIPublicationResource{
 			{
-				Ref:      "example-api-publication",
-				API:      "example-api",
-				PortalID: tags.RefPlaceholderPrefix + "shared-portal#id",
-				APIPublication: kkComps.APIPublication{
-					Visibility: &visibility,
-				},
+				Ref:        "example-api-publication",
+				API:        "example-api",
+				PortalID:   tags.RefPlaceholderPrefix + "shared-portal#id",
+				Visibility: &visibility,
 			},
 		},
 	}
@@ -360,10 +354,8 @@ func generateExternalPortalPlanWithIPAllowListAPI(
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{Name: portalName},
-				BaseResource: resources.BaseResource{
-					Ref: "shared-portal",
-				},
+				Name: portalName,
+				Ref:  "shared-portal",
 				External: &resources.ExternalBlock{
 					Selector: &resources.ExternalSelector{MatchFields: map[string]string{FieldName: portalName}},
 				},
@@ -434,10 +426,8 @@ func TestPlanner_ExternalPortal_PlansChildren(t *testing.T) {
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{Name: "ext-portal"},
-				BaseResource: resources.BaseResource{
-					Ref: "ext-portal-ref",
-				},
+				Name: "ext-portal",
+				Ref:  "ext-portal-ref",
 				External: &resources.ExternalBlock{
 					Selector: &resources.ExternalSelector{MatchFields: map[string]string{"name": "ext-portal"}},
 				},
@@ -445,12 +435,10 @@ func TestPlanner_ExternalPortal_PlansChildren(t *testing.T) {
 		},
 		PortalPages: []resources.PortalPageResource{
 			{
-				CreatePortalPageRequest: kkComps.CreatePortalPageRequest{
-					Slug:    "home",
-					Content: "Hello",
-				},
-				Ref:    "page-home",
-				Portal: "ext-portal-ref",
+				Slug:    "home",
+				Content: "Hello",
+				Ref:     "page-home",
+				Portal:  "ext-portal-ref",
 			},
 		},
 		PortalSnippets: []resources.PortalSnippetResource{
@@ -526,10 +514,8 @@ func TestPlanner_ExternalPortal_SyncDoesNotDeleteUnscopedExistingPages(t *testin
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{Name: "ext-portal"},
-				BaseResource: resources.BaseResource{
-					Ref: "ext-portal-ref",
-				},
+				Name: "ext-portal",
+				Ref:  "ext-portal-ref",
 				External: &resources.ExternalBlock{
 					Selector: &resources.ExternalSelector{MatchFields: map[string]string{"name": "ext-portal"}},
 				},
@@ -576,8 +562,8 @@ func TestPlanner_ExternalPortal_DeleteRemovesOnlyDeclaredPages(t *testing.T) {
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{Name: "ext-portal"},
-				BaseResource: resources.BaseResource{Ref: "ext-portal-ref"},
+				Name: "ext-portal",
+				Ref:  "ext-portal-ref",
 				External: &resources.ExternalBlock{
 					Selector: &resources.ExternalSelector{MatchFields: map[string]string{FieldName: "ext-portal"}},
 				},
@@ -585,12 +571,10 @@ func TestPlanner_ExternalPortal_DeleteRemovesOnlyDeclaredPages(t *testing.T) {
 		},
 		PortalPages: []resources.PortalPageResource{
 			{
-				Ref:    "declared-page",
-				Portal: "ext-portal-ref",
-				CreatePortalPageRequest: kkComps.CreatePortalPageRequest{
-					Slug:    "declared",
-					Content: "declared content",
-				},
+				Ref:     "declared-page",
+				Portal:  "ext-portal-ref",
+				Slug:    "declared",
+				Content: "declared content",
 			},
 		},
 	}

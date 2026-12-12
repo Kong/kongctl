@@ -28,14 +28,10 @@ func TestAIGatewayMCPServerPlannerCreatesChildForExistingGateway(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayMCPServers: []resources.AIGatewayMCPServerResource{server},
 	}
@@ -211,14 +207,10 @@ func TestAIGatewayMCPServerPlannerSyncDeletesScopedServers(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		SyncScope: scope,
 	}
@@ -268,14 +260,10 @@ func TestAIGatewayMCPServerPlannerSyncDeletesListenerBeforeSources(t *testing.T)
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		SyncScope: scope,
 	}
@@ -381,12 +369,12 @@ func TestAIGatewayMCPServerPlannerIgnoresDefaultAccessWhenServerOmitsIt(t *testi
 func TestAIGatewayMCPServerPlannerDependsOnAuthStrategyCreate(t *testing.T) {
 	server := testAIGatewayMCPServerResourceWithAuthStrategy(t)
 	authStrategy := resources.AIGatewayAuthStrategyResource{
-		BaseResource: resources.BaseResource{Ref: "support-key-auth"},
-		AIGateway:    "support-gateway",
-		Name:         "support-key-auth",
-		Type:         "key-auth",
-		DisplayName:  "Support Key Auth",
-		Config:       map[string]any{"key_names": []any{"apikey"}},
+		Ref:         "support-key-auth",
+		AIGateway:   "support-gateway",
+		Name:        "support-key-auth",
+		Type:        "key-auth",
+		DisplayName: "Support Key Auth",
+		Config:      map[string]any{"key_names": []any{"apikey"}},
 	}
 	rs := &resources.ResourceSet{
 		AIGateways:              []resources.AIGatewayResource{testAIGatewayResource()},
@@ -435,8 +423,8 @@ func TestAIGatewayMCPServerPlannerAuthStrategyRefNoopForExistingServer(t *testin
 	current = ownedAIGatewayObservation(t, current, DefaultNamespace, false)
 	rs := &resources.ResourceSet{
 		AIGatewayAuthStrategies: []resources.AIGatewayAuthStrategyResource{{
-			BaseResource: resources.BaseResource{Ref: "support-key-auth"},
-			Name:         "support-key-auth",
+			Ref:  "support-key-auth",
+			Name: "support-key-auth",
 		}},
 	}
 

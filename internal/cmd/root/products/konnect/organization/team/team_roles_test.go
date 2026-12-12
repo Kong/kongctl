@@ -33,10 +33,8 @@ func TestFetchOrganizationTeamRolesReadsEveryPage(t *testing.T) {
 	defer server.Close()
 	helper := &cmdtest.MockHelper{GetContextMock: func() context.Context { return t.Context() }}
 	roles, err := fetchOrganizationTeamRoles(helper, &helpers.OrganizationTeamRolesAPIImpl{
-		OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-			BaseURL:    server.URL,
-			HTTPClient: server.Client(),
-		},
+		BaseURL:    server.URL,
+		HTTPClient: server.Client(),
 	}, "team-1")
 	require.NoError(t, err)
 	require.Len(t, roles, 101)
@@ -56,10 +54,8 @@ func TestFetchOrganizationTeamRolesPreservesEmptyArray(t *testing.T) {
 	roles, err := fetchOrganizationTeamRoles(
 		helper,
 		&helpers.OrganizationTeamRolesAPIImpl{
-			OrganizationAssignedRolesClientConfig: helpers.OrganizationAssignedRolesClientConfig{
-				BaseURL:    server.URL,
-				HTTPClient: server.Client(),
-			},
+			BaseURL:    server.URL,
+			HTTPClient: server.Client(),
 		},
 		"team",
 	)

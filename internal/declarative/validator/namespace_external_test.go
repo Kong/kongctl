@@ -9,9 +9,10 @@ import (
 
 func TestValidateNamespaceRequirementSkipsExternalResources(t *testing.T) {
 	ns := "team-a"
-	api := resources.APIResource{}
-	api.Ref = "api-1"
-	api.Kongctl = &resources.KongctlMeta{Namespace: &ns, NamespaceOrigin: resources.NamespaceOriginExplicit}
+	api := resources.APIResource{
+		Ref:     "api-1",
+		Kongctl: &resources.KongctlMeta{Namespace: &ns, NamespaceOrigin: resources.NamespaceOriginExplicit},
+	}
 
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{{External: &resources.ExternalBlock{ID: "ext-portal"}}},
@@ -29,12 +30,15 @@ func TestValidateNamespaceRequirementSkipsExternalResources(t *testing.T) {
 // violation no configuration can satisfy.
 func TestValidateNamespaceRequirementSkipsExternalAIGateways(t *testing.T) {
 	ns := "team-a"
-	api := resources.APIResource{}
-	api.Ref = "api-1"
-	api.Kongctl = &resources.KongctlMeta{Namespace: &ns, NamespaceOrigin: resources.NamespaceOriginExplicit}
+	api := resources.APIResource{
+		Ref:     "api-1",
+		Kongctl: &resources.KongctlMeta{Namespace: &ns, NamespaceOrigin: resources.NamespaceOriginExplicit},
+	}
 
-	gateway := resources.AIGatewayResource{External: &resources.ExternalBlock{ID: "ext-gateway"}}
-	gateway.Ref = "gateway-1"
+	gateway := resources.AIGatewayResource{
+		External: &resources.ExternalBlock{ID: "ext-gateway"},
+		Ref:      "gateway-1",
+	}
 
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{gateway},
@@ -47,8 +51,9 @@ func TestValidateNamespaceRequirementSkipsExternalAIGateways(t *testing.T) {
 
 // A managed AI gateway without an explicit namespace is still a violation.
 func TestValidateNamespaceRequirementChecksManagedAIGateways(t *testing.T) {
-	gateway := resources.AIGatewayResource{}
-	gateway.Ref = "gateway-1"
+	gateway := resources.AIGatewayResource{
+		Ref: "gateway-1",
+	}
 
 	rs := &resources.ResourceSet{AIGateways: []resources.AIGatewayResource{gateway}}
 

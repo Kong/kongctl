@@ -76,7 +76,7 @@ func resourceSetRootKey(resourceType reflect.Type) string {
 		if tag == "" || tag == "-" {
 			return ""
 		}
-		name := strings.Split(tag, ",")[0]
+		name, _, _ := strings.Cut(tag, ",")
 		if name == "-" {
 			return ""
 		}

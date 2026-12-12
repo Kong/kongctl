@@ -178,10 +178,10 @@ func AIGatewayConfigStoreResourceFromResponse(
 		ref = store.Name
 	}
 	return AIGatewayConfigStoreResource{
-		BaseResource: BaseResource{Ref: ref},
-		AIGateway:    gatewayRef,
-		Name:         store.Name,
-		DisplayName:  store.DisplayName,
+		Ref:         ref,
+		AIGateway:   gatewayRef,
+		Name:        store.Name,
+		DisplayName: store.DisplayName,
 	}
 }
 

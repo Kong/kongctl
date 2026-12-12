@@ -226,8 +226,7 @@ func TestParseExpirationRequiresExactlyOneExpirationFlag(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			_, err := parseExpiration(tt.expiresIn, tt.expiresAt)
-			var cfgErr *cmdpkg.ConfigurationError
-			if !errors.As(err, &cfgErr) {
+			if _, ok := errors.AsType[*cmdpkg.ConfigurationError](err); !ok {
 				t.Fatalf("expected ConfigurationError, got %T: %v", err, err)
 			}
 		})

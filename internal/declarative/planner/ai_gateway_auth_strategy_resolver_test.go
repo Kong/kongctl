@@ -19,7 +19,7 @@ func TestResolveAIGatewayAuthStrategyReferences(t *testing.T) {
 					t.Run(name, func(t *testing.T) {
 						rs := &resources.ResourceSet{
 							AIGatewayAuthStrategies: []resources.AIGatewayAuthStrategyResource{{
-								BaseResource: resources.BaseResource{Ref: "auth-ref"}, Name: "auth-name",
+								Ref: "auth-ref", Name: "auth-name",
 							}},
 						}
 						changes := []PlannedChange{{

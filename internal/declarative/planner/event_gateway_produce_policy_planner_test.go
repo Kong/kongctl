@@ -23,14 +23,12 @@ func modifyHeadersResource(
 	actions []kkComps.EventGatewayModifyHeaderAction,
 ) resources.EventGatewayProducePolicyResource {
 	return resources.EventGatewayProducePolicyResource{
-		EventGatewayProducePolicyCreate: kkComps.EventGatewayProducePolicyCreate{
-			EventGatewayModifyHeadersPolicyCreate: &kkComps.EventGatewayModifyHeadersPolicyCreate{
-				Name:        new(name),
-				Description: new(desc),
-				Enabled:     new(enabled),
-				Config: kkComps.EventGatewayModifyHeadersPolicyCreateConfig{
-					Actions: actions,
-				},
+		EventGatewayModifyHeadersPolicyCreate: &kkComps.EventGatewayModifyHeadersPolicyCreate{
+			Name:        new(name),
+			Description: new(desc),
+			Enabled:     new(enabled),
+			Config: kkComps.EventGatewayModifyHeadersPolicyCreateConfig{
+				Actions: actions,
 			},
 		},
 		Ref: name + "-ref",
@@ -43,14 +41,12 @@ func modifyHeadersCurrentPolicy(
 	rawConfig map[string]any,
 ) state.EventGatewayVirtualClusterProducePolicyInfo {
 	return state.EventGatewayVirtualClusterProducePolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:          id,
-			Name:        new(name),
-			Description: new(desc),
-			Enabled:     new(enabled),
-			Type:        "modify_headers",
-		},
-		RawConfig: rawConfig,
+		ID:          id,
+		Name:        new(name),
+		Description: new(desc),
+		Enabled:     new(enabled),
+		Type:        "modify_headers",
+		RawConfig:   rawConfig,
 	}
 }
 
@@ -155,28 +151,24 @@ func TestShouldUpdateProducePolicy_SchemaValidationConfigChanged(t *testing.T) {
 
 	// Current policy is modify_headers; desired switches the type to schema_validation.
 	current := state.EventGatewayVirtualClusterProducePolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:          "sv-1",
-			Name:        new("sv-policy"),
-			Description: new("schema val desc"),
-			Enabled:     new(true),
-			Type:        "modify_headers",
-		},
-		RawConfig: rawConfigFromSetAction("X-Foo", "bar"),
+		ID:          "sv-1",
+		Name:        new("sv-policy"),
+		Description: new("schema val desc"),
+		Enabled:     new(true),
+		Type:        "modify_headers",
+		RawConfig:   rawConfigFromSetAction("X-Foo", "bar"),
 	}
 
 	desired := resources.EventGatewayProducePolicyResource{
-		EventGatewayProducePolicyCreate: kkComps.EventGatewayProducePolicyCreate{
-			EventGatewayProduceSchemaValidationPolicy: &kkComps.EventGatewayProduceSchemaValidationPolicy{
-				Name:        new("sv-policy"),
-				Description: new("schema val desc"),
-				Enabled:     new(true),
-				Config: kkComps.CreateEventGatewayProduceSchemaValidationPolicyConfigJSON(
-					kkComps.EventGatewayProduceSchemaValidationPolicyJSONConfig{
-						KeyValidationAction: &keyActionMark,
-					},
-				),
-			},
+		EventGatewayProduceSchemaValidationPolicy: &kkComps.EventGatewayProduceSchemaValidationPolicy{
+			Name:        new("sv-policy"),
+			Description: new("schema val desc"),
+			Enabled:     new(true),
+			Config: kkComps.CreateEventGatewayProduceSchemaValidationPolicyConfigJSON(
+				kkComps.EventGatewayProduceSchemaValidationPolicyJSONConfig{
+					KeyValidationAction: &keyActionMark,
+				},
+			),
 		},
 		Ref: "sv-policy-ref",
 	}
@@ -202,12 +194,10 @@ func TestShouldUpdateProducePolicy_SchemaValidationConfigChanged(t *testing.T) {
 
 func TestShouldUpdateProducePolicy_SchemaRegistryReferenceMatchesExpandedCurrentConfig(t *testing.T) {
 	current := state.EventGatewayVirtualClusterProducePolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:      "sv-1",
-			Name:    new("sv-policy"),
-			Enabled: new(true),
-			Type:    "schema_validation",
-		},
+		ID:      "sv-1",
+		Name:    new("sv-policy"),
+		Enabled: new(true),
+		Type:    "schema_validation",
 		RawConfig: map[string]any{
 			"key_validation_action":   "mark",
 			"value_validation_action": "mark",
@@ -236,7 +226,7 @@ func TestShouldUpdateProducePolicy_SchemaRegistryReferenceMatchesExpandedCurrent
 	p.resolver = NewReferenceResolver(nil, &resources.ResourceSet{
 		EventGatewayControlPlanes: []resources.EventGatewayControlPlaneResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "gateway-ref"},
+				Ref: "gateway-ref",
 				SchemaRegistries: []resources.EventGatewaySchemaRegistryResource{
 					{
 						Ref: "schema-registry-ref",
@@ -260,12 +250,10 @@ func TestShouldUpdateProducePolicy_SchemaRegistryReferenceMatchesExpandedCurrent
 
 func TestShouldUpdateProducePolicy_SchemaRegistryReferenceChanged(t *testing.T) {
 	current := state.EventGatewayVirtualClusterProducePolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:      "sv-1",
-			Name:    new("sv-policy"),
-			Enabled: new(true),
-			Type:    "schema_validation",
-		},
+		ID:      "sv-1",
+		Name:    new("sv-policy"),
+		Enabled: new(true),
+		Type:    "schema_validation",
 		RawConfig: map[string]any{
 			"key_validation_action":   "mark",
 			"value_validation_action": "mark",
@@ -294,7 +282,7 @@ func TestShouldUpdateProducePolicy_SchemaRegistryReferenceChanged(t *testing.T) 
 	p.resolver = NewReferenceResolver(nil, &resources.ResourceSet{
 		EventGatewayControlPlanes: []resources.EventGatewayControlPlaneResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "gateway-ref"},
+				Ref: "gateway-ref",
 				SchemaRegistries: []resources.EventGatewaySchemaRegistryResource{
 					{
 						Ref: "new-schema-registry-ref",
@@ -329,14 +317,12 @@ func TestShouldUpdateProducePolicy_IgnoresUnresolvedParentPolicyPlaceholder(t *t
 	}`)
 	p := newTestPlanner()
 	current := state.EventGatewayVirtualClusterProducePolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:             "encrypt-fields-id",
-			Name:           new("encrypt-fields"),
-			Enabled:        new(true),
-			Type:           "encrypt_fields",
-			ParentPolicyID: new("schema-validation-id"),
-		},
-		RawConfig: p.extractProducePolicyConfig(desired),
+		ID:             "encrypt-fields-id",
+		Name:           new("encrypt-fields"),
+		Enabled:        new(true),
+		Type:           "encrypt_fields",
+		ParentPolicyID: new("schema-validation-id"),
+		RawConfig:      p.extractProducePolicyConfig(desired),
 	}
 
 	needsUpdate, updateFields, changedFields := p.shouldUpdateProducePolicy(current, desired)
@@ -559,17 +545,15 @@ func TestShouldUpdateProducePolicy_EncryptFieldsReference(t *testing.T) {
 			p := newTestPlanner()
 			p.resolver = NewReferenceResolver(nil, &resources.ResourceSet{
 				EventGatewayStaticKeys: []resources.EventGatewayStaticKeyResource{{
-					Ref:                         "static-key-ref",
-					EventGatewayStaticKeyCreate: kkComps.EventGatewayStaticKeyCreate{Name: tt.keyName},
+					Ref:  "static-key-ref",
+					Name: tt.keyName,
 				}},
 			})
 			current := state.EventGatewayVirtualClusterProducePolicyInfo{
-				EventGatewayPolicy: kkComps.EventGatewayPolicy{
-					ID:             "policy-id",
-					Name:           new("encrypt-fields"),
-					Type:           "encrypt_fields",
-					ParentPolicyID: new("parent-id"),
-				},
+				ID:             "policy-id",
+				Name:           new("encrypt-fields"),
+				Type:           "encrypt_fields",
+				ParentPolicyID: new("parent-id"),
 				RawConfig: map[string]any{
 					"failure_mode": "reject",
 					"encrypt_fields": []any{map[string]any{

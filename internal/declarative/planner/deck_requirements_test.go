@@ -82,45 +82,33 @@ func TestPlanDeckDependenciesAdded(t *testing.T) {
 	deckBaseDir := t.TempDir()
 
 	api := resources.APIResource{
-		CreateAPIRequest: kkComps.CreateAPIRequest{
-			Name: "api",
-		},
-		BaseResource: resources.BaseResource{
-			Ref: "api",
-		},
+		Name: "api",
+		Ref:  "api",
 	}
 	api.TryMatchKonnectResource(state.API{
-		APIResponseSchema: kkComps.APIResponseSchema{
-			ID:   "api-id",
-			Name: "api",
-		},
+		ID:   "api-id",
+		Name: "api",
 	})
 
 	cp := resources.ControlPlaneResource{
-		CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{Name: cpName},
-		BaseResource: resources.BaseResource{
-			Ref: "cp",
-		},
+		Name: cpName,
+		Ref:  "cp",
 		Deck: &resources.DeckConfig{Files: []string{"gateway-service.yaml"}},
 	}
 	cp.TryMatchKonnectResource(state.ControlPlane{
-		ControlPlane: kkComps.ControlPlane{
-			ID:   cpID,
-			Name: cpName,
-		},
+		ID:   cpID,
+		Name: cpName,
 	})
 	cp.SetDeckBaseDir(deckBaseDir)
 
 	impl := resources.APIImplementationResource{
-		Ref: "impl",
-		API: "api",
-		APIImplementation: kkComps.APIImplementation{
-			Type: kkComps.APIImplementationTypeServiceReference,
-			ServiceReference: &kkComps.ServiceReference{
-				Service: &kkComps.APIImplementationService{
-					ID:             "gw-service",
-					ControlPlaneID: cpID,
-				},
+		Ref:  "impl",
+		API:  "api",
+		Type: kkComps.APIImplementationTypeServiceReference,
+		ServiceReference: &kkComps.ServiceReference{
+			Service: &kkComps.APIImplementationService{
+				ID:             "gw-service",
+				ControlPlaneID: cpID,
 			},
 		},
 	}
@@ -211,9 +199,9 @@ func TestPlanDeckDependenciesAdded(t *testing.T) {
 func TestPlanDeckDependenciesAddedToControlPlaneImplementation(t *testing.T) {
 	const controlPlaneID = "11111111-1111-1111-1111-111111111111"
 	cp := resources.ControlPlaneResource{
-		CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{Name: "cp"},
-		BaseResource:              resources.BaseResource{Ref: "cp"},
-		Deck:                      &resources.DeckConfig{Files: []string{"ace.yaml"}},
+		Name: "cp",
+		Ref:  "cp",
+		Deck: &resources.DeckConfig{Files: []string{"ace.yaml"}},
 	}
 	cp.SetKonnectID(controlPlaneID)
 	cp.SetDeckBaseDir(t.TempDir())
@@ -277,17 +265,13 @@ func TestResolveGatewayServiceIdentitiesDeckConfigNoMatch(t *testing.T) {
 	cpID := "11111111-1111-1111-1111-111111111111"
 
 	cp := resources.ControlPlaneResource{
-		CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{Name: "cp"},
-		BaseResource: resources.BaseResource{
-			Ref: "cp",
-		},
+		Name: "cp",
+		Ref:  "cp",
 		Deck: &resources.DeckConfig{Files: []string{"gateway-service.yaml"}},
 	}
 	cp.TryMatchKonnectResource(state.ControlPlane{
-		ControlPlane: kkComps.ControlPlane{
-			ID:   cpID,
-			Name: "cp",
-		},
+		ID:   cpID,
+		Name: "cp",
 	})
 
 	gw := resources.GatewayServiceResource{
@@ -319,17 +303,13 @@ func TestResolveGatewayServiceIdentitiesDeckConfigMatchesExisting(t *testing.T) 
 	serviceName := "svc-name"
 
 	cp := resources.ControlPlaneResource{
-		CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{Name: "cp"},
-		BaseResource: resources.BaseResource{
-			Ref: "cp",
-		},
+		Name: "cp",
+		Ref:  "cp",
 		Deck: &resources.DeckConfig{Files: []string{"gateway-service.yaml"}},
 	}
 	cp.TryMatchKonnectResource(state.ControlPlane{
-		ControlPlane: kkComps.ControlPlane{
-			ID:   cpID,
-			Name: "cp",
-		},
+		ID:   cpID,
+		Name: "cp",
 	})
 
 	gw := resources.GatewayServiceResource{
@@ -373,7 +353,7 @@ func TestPlanDeckExternalControlPlaneUsesResolvedKonnectName(t *testing.T) {
 		Once()
 
 	cp := resources.ControlPlaneResource{
-		BaseResource: resources.BaseResource{Ref: "external-control-plane"},
+		Ref: "external-control-plane",
 		External: &resources.ExternalBlock{
 			Selector: &resources.ExternalSelector{
 				MatchFields: map[string]string{"id": controlPlaneID},

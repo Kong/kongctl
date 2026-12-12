@@ -370,7 +370,7 @@ func AIGatewayPolicyResourceFromResponse(
 		ref = AIGatewayPolicyName(policy)
 	}
 	return AIGatewayPolicyResource{
-		BaseResource:                 BaseResource{Ref: ref},
+		Ref:                          ref,
 		AIGateway:                    gatewayRef,
 		CreateAIGatewayPolicyRequest: req,
 	}, nil

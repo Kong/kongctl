@@ -82,10 +82,8 @@ func collectExternalPrincipalAPIKeys(ctx context.Context, d *declarativeDumpCont
 		}
 		seen[ref] = true
 		key := resources.IdentityPrincipalAPIKeyResource{
-			IdentityAPIKeyFields: resources.IdentityAPIKeyFields{
-				Ref: ref, Type: value.ManagedBy[resources.IdentityAPIKeyCreateTypeKey],
-				Name: value.Name, ExpiresAt: value.ExpiresAt,
-			},
+			Ref: ref, Type: value.ManagedBy[resources.IdentityAPIKeyCreateTypeKey],
+			Name: value.Name, ExpiresAt: value.ExpiresAt,
 			Kongctl: &resources.KongctlMeta{Namespace: new(namespace)},
 		}
 		if value.ExpiresAt == nil {

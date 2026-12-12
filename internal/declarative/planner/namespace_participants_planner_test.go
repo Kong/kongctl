@@ -64,8 +64,10 @@ portals:
 
 func TestGetResourceNamespacesExternalAIGatewayMapsToExternal(t *testing.T) {
 	planner := &Planner{}
-	gateway := resources.AIGatewayResource{External: &resources.ExternalBlock{ID: "ext-gateway"}}
-	gateway.Ref = "gateway-1"
+	gateway := resources.AIGatewayResource{
+		External: &resources.ExternalBlock{ID: "ext-gateway"},
+		Ref:      "gateway-1",
+	}
 
 	rs := &resources.ResourceSet{AIGateways: []resources.AIGatewayResource{gateway}}
 

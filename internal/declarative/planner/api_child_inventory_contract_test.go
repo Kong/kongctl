@@ -39,7 +39,7 @@ func TestAPIChildTraversalOrderAndContext(t *testing.T) {
 					p.planAPIChildResourcesCreate("tenant", parent, "parent-create", plan)
 				case "existing":
 					err = p.planAPIChildResourceChanges(t.Context(), NewConfig("tenant"),
-						state.API{APIResponseSchema: kkComps.APIResponseSchema{ID: "api-id"}}, parent, plan)
+						state.API{ID: "api-id"}, parent, plan)
 				default:
 					parent.External = &resources.ExternalBlock{ID: "api-id"}
 					parent.SetKonnectID("api-id")
@@ -116,7 +116,7 @@ func TestAPIChildTraversalHonorsNestedSyncScope(t *testing.T) {
 	scope.AddChild(resources.ResourceTypeAPI, parent.GetRef(), resources.ResourceTypeAPIDocument)
 	plan := NewPlan(CurrentPlanVersion, "test", PlanModeSync)
 	require.NoError(t, p.planAPIChildResourceChanges(t.Context(), NewConfig("tenant"),
-		state.API{APIResponseSchema: kkComps.APIResponseSchema{ID: "api-id"}}, parent, plan))
+		state.API{ID: "api-id"}, parent, plan))
 	require.Equal(t, []string{ResourceTypeAPIPublication, ResourceTypeAPIDocument}, api.kinds)
 	refs := make([]string, 0, len(plan.Changes))
 	for _, change := range plan.Changes {
@@ -131,11 +131,11 @@ func TestAPIChildNewParentMergesDeclarationsAndSkipsPlannedRefs(t *testing.T) {
 	p.resources.APIVersions = append(append([]resources.APIVersionResource{}, parent.Versions...),
 		resources.APIVersionResource{
 			Ref: "extra", API: "api",
-			CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{Version: new("v2")},
+			Version: new("v2"),
 		},
 		resources.APIVersionResource{
 			Ref: "other", API: "other-api",
-			CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{Version: new("v3")},
+			Version: new("v3"),
 		})
 	p.resources.APIPublications = parent.Publications
 	p.resources.APIImplementations = parent.Implementations
@@ -158,10 +158,10 @@ func apiInventoryFixture() (*Planner, *apiInventoryObservation, resources.APIRes
 		APIVersionAPI: api, APIPublicationAPI: api, APIImplementationAPI: api, APIDocumentAPI: api,
 	}), discardPlannerLogger())
 	parent := resources.APIResource{
-		BaseResource: resources.BaseResource{Ref: "api", Kongctl: &resources.KongctlMeta{Namespace: new("tenant")}},
+		Ref: "api", Kongctl: &resources.KongctlMeta{Namespace: new("tenant")},
 		Versions: []resources.APIVersionResource{{
 			Ref: "version", API: "api",
-			CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{Version: new("v1")},
+			Version: new("v1"),
 		}},
 		Publications: []resources.APIPublicationResource{{Ref: "publication", API: "api", PortalID: "portal-id"}},
 		Implementations: []resources.APIImplementationResource{{
@@ -173,11 +173,11 @@ func apiInventoryFixture() (*Planner, *apiInventoryObservation, resources.APIRes
 		Documents: []resources.APIDocumentResource{
 			{
 				Ref: "document", API: "api",
-				CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{Slug: new("parent"), Content: "body"},
+				Slug: new("parent"), Content: "body",
 			},
 			{
 				Ref: "document-child", API: "api", ParentDocumentRef: "document",
-				CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{Slug: new("child"), Content: "body"},
+				Slug: new("child"), Content: "body",
 			},
 		},
 	}

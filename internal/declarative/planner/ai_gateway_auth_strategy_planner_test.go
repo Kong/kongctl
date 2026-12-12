@@ -380,11 +380,9 @@ func TestAIGatewayAuthStrategyPlannerNameIdentity(t *testing.T) {
 				api.children = append(api.children, child)
 			}
 			desired := resources.AIGatewayAuthStrategyResource{
-				BaseResource: resources.BaseResource{
-					Ref:     tt.ref,
-					Kongctl: &resources.KongctlMeta{Namespace: new("test-namespace")},
-				},
-				Name: tt.desiredName, Type: "key-auth", DisplayName: "Updated child",
+				Ref:     tt.ref,
+				Kongctl: &resources.KongctlMeta{Namespace: new("test-namespace")},
+				Name:    tt.desiredName, Type: "key-auth", DisplayName: "Updated child",
 			}
 			if tt.unchanged {
 				desired.DisplayName = "Original child"

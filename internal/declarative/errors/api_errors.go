@@ -155,12 +155,10 @@ func ExtractStatusCodeFromError(err error) int {
 	if err == nil {
 		return 0
 	}
-	var apiError *kkErrors.SDKError
-	if errors.As(err, &apiError) {
+	if apiError, ok := errors.AsType[*kkErrors.SDKError](err); ok {
 		return apiError.StatusCode
 	}
-	var notFound *kkErrors.NotFoundError
-	if errors.As(err, &notFound) {
+	if notFound, ok := errors.AsType[*kkErrors.NotFoundError](err); ok {
 		return int(notFound.Status)
 	}
 

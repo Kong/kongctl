@@ -140,10 +140,8 @@ func TestExternalLookupResolverResolvesAuthStrategyListInOrder(t *testing.T) {
 		slog.Default(),
 	))
 	rs := &resources.ResourceSet{APIPublications: []resources.APIPublicationResource{{
-		Ref: "publication",
-		APIPublication: kkComps.APIPublication{
-			AuthStrategyIds: []string{"literal-id", namedExternalPlaceholder(t, "!lookup", "Shared Auth")},
-		},
+		Ref:             "publication",
+		AuthStrategyIds: []string{"literal-id", namedExternalPlaceholder(t, "!lookup", "Shared Auth")},
 	}}}
 
 	require.NoError(t, resolver.resolveInlineLookups(
@@ -254,8 +252,8 @@ func TestEnsureInlineExternalParentBridgesRootChildPlanning(t *testing.T) {
 	t.Parallel()
 
 	rs := &resources.ResourceSet{AIGatewayProviders: []resources.AIGatewayProviderResource{{
-		BaseResource: resources.BaseResource{Ref: "provider"},
-		AIGateway:    "gateway-id",
+		Ref:       "provider",
+		AIGateway: "gateway-id",
 	}}}
 	require.NoError(t, ensureInlineExternalParent(rs, inlineExternalParent{
 		resourceType: resources.ResourceTypeAIGateway,
@@ -277,8 +275,8 @@ func TestEnsureInlineExternalTraversalBridgesScopedParent(t *testing.T) {
 	)
 	rs := &resources.ResourceSet{
 		EventGatewayControlPlanes: []resources.EventGatewayControlPlaneResource{{
-			BaseResource: resources.BaseResource{Ref: gatewayRef},
-			External:     &resources.ExternalBlock{ID: gatewayID},
+			Ref:      gatewayRef,
+			External: &resources.ExternalBlock{ID: gatewayID},
 		}},
 		SyncScope: resources.NewSyncScope(),
 	}
@@ -323,8 +321,8 @@ func TestEnsureInlineExternalTraversalReusesResolvedTarget(t *testing.T) {
 
 	rs := &resources.ResourceSet{
 		EventGatewayControlPlanes: []resources.EventGatewayControlPlaneResource{{
-			BaseResource: resources.BaseResource{Ref: "gateway-ref"},
-			External:     &resources.ExternalBlock{ID: "gateway-id"},
+			Ref:      "gateway-ref",
+			External: &resources.ExternalBlock{ID: "gateway-id"},
 		}},
 		EventGatewayVirtualClusters: []resources.EventGatewayVirtualClusterResource{{
 			Ref:          "virtual-cluster-ref",
@@ -357,7 +355,7 @@ func TestEnsureInlineExternalTraversalRejectsWrongAncestorType(t *testing.T) {
 
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{{
-			BaseResource: resources.BaseResource{Ref: "ancestor"},
+			Ref: "ancestor",
 		}},
 		SyncScope: resources.NewSyncScope(),
 	}
@@ -376,8 +374,8 @@ func TestExternalLookupResolverDefersDeckServiceForNewControlPlane(t *testing.T)
 
 	rs := &resources.ResourceSet{
 		ControlPlanes: []resources.ControlPlaneResource{{
-			BaseResource: resources.BaseResource{Ref: "control-plane"},
-			Deck:         &resources.DeckConfig{Files: []string{"kong.yaml"}},
+			Ref:  "control-plane",
+			Deck: &resources.DeckConfig{Files: []string{"kong.yaml"}},
 		}},
 		GatewayServices: []resources.GatewayServiceResource{{
 			Ref:          "gateway-service",
@@ -400,8 +398,8 @@ func TestExternalControlPlaneContributesOnlyExternalNamespace(t *testing.T) {
 	planner := &Planner{}
 	rs := &resources.ResourceSet{
 		ControlPlanes: []resources.ControlPlaneResource{{
-			BaseResource: resources.BaseResource{Ref: "external-control-plane"},
-			External:     &resources.ExternalBlock{ID: "control-plane-123"},
+			Ref:      "external-control-plane",
+			External: &resources.ExternalBlock{ID: "control-plane-123"},
 		}},
 	}
 
