@@ -1,8 +1,5 @@
 baseInputsPath: testdata
 
-test:
-  maturity: beta
-
 vars:
   gateway_name: cloud-gateway-adopt-e2e
   namespace: cloud-gateway-adopt-e2e
