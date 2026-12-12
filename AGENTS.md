@@ -47,49 +47,6 @@ primary guide.
   and refresh its recording in the same PR; removal requires explicit
   maintainer authorization.
 
-## Repository Overview
-
-**kongctl** is a command-line interface (CLI) tool for operating Kong Konnect
-and (eventually) Kong Gateway on-prem.
-
-- **Language**: Go 1.27 (version pinned by the `go` directive in `go.mod`)
-- **CLI Framework**: Cobra for command-line processing
-- **Configuration**: Viper for profile-based configuration management
-- **Project Size**: Medium (~14 internal packages, comprehensive test suite)
-
-## Project Structure & Module Organization
-
-```
-main.go                               # CLI entrypoint; wires build info and IO
-internal/cmd/                         # Cobra commands and shared CLI helpers
-internal/declarative/                 # Declarative config engine
-  ├── loader/                         # Configuration loading and parsing
-  ├── planner/                        # Plan generation and diffing
-  ├── executor/                       # Execution of planned changes
-  └── validator/                      # Configuration validation
-internal/konnect/                     # Konnect API integration
-  ├── auth/                          # Authentication and token management
-  ├── httpclient/                    # HTTP client with retry logic
-  └── helpers/                       # API helper functions
-internal/profile/                     # Profile management
-internal/iostreams/                   # I/O stream handling
-internal/util/                        # Utility functions
-internal/log/                         # Structured logging
-internal/build/                       # Build information
-docs/                                 # User documentation
-test/                                 # Test code
-  ├── integration/                   # Integration tests (-tags=integration)
-  ├── e2e/                           # End-to-end tests (-tags=e2e)
-  │   └── harness/                   # E2E test harness
-  ├── cmd/                           # Test helpers for commands
-  └── config/                        # Test configuration utilities
-```
-
-**Configuration Files:**
-- `Makefile`: common tasks; `.golangci.yml`, `.pre-commit-config.yaml`: lint/format hooks.
-- `.secrets.baseline`: Baseline for detect-secrets tool
-- `go.mod/go.sum`: Go module dependencies
-
 ## Build, Test, and Development Commands
 
 **CRITICAL**: CGO must be disabled for builds. Always use `make build` or set `CGO_ENABLED=0`.
@@ -97,35 +54,6 @@ test/                                 # Test code
               variables that determine cache and temp file writing for go lang tool chain. 
               You should not use `/tmp` folder for go cache or tmp file writing unless writing to
               directories provided from `go env` fail.
-
-### Essential Commands
-
-```sh
-# Build the main binary (CGO_ENABLED=0 handled by Makefile)
-make build
-
-# Run unit tests (ALWAYS run before committing)
-make test
-
-# Run all tests (unit + integration)
-make test-all
-
-# Run integration tests (requires -tags=integration)
-make test-integration
-
-# Run E2E tests (captures artifacts, requires -tags=e2e)
-make test-e2e
-
-# Auto-format code (REQUIRED before commit)
-make format  # or: make fmt
-# Uses gofumpt and golines -m 120 for 120-char line wrapping
-
-# Run linter (REQUIRED before PR)
-make lint
-
-# Generate coverage report
-make coverage
-```
 
 ### Quality Gates - MUST Pass Before PR
 
@@ -137,26 +65,6 @@ All code changes must pass these gates in order:
 4. **Lint check**: `make lint` (zero issues)
 5. **Unit tests**: `make test` (all pass)
 6. **Integration tests**: `make test-integration` (when applicable)
-
-### Common Build Issues and Solutions
-
-**Go Module Issues:**
-```sh
-go mod tidy          # Fix "missing go.sum entry" or dependency errors
-goimports -w .       # Fix broken imports
-```
-
-**Build Failures:**
-```sh
-go build -v ./...                    # Debug with verbose output
-CGO_ENABLED=0 go build -o kongctl   # Ensure CGO is disabled
-```
-
-**Test Failures:**
-```sh
-go test -v ./path/to/package   # Run specific test with verbose output
-go test -race ./...            # Check for race conditions
-```
 
 ## Architecture and Design Patterns
 
@@ -176,158 +84,15 @@ Examples:
 The verb-noun pattern describes command structure. It does not authorize new
 imperative writes; follow the human-approval rule above.
 
-**Command Implementation Pattern:**
-
-```go
-func newResourceCommand() *cobra.Command {
-    cmd := &cobra.Command{
-        Use:   "resource-name",
-        Short: "Brief description",
-        Long:  "Detailed description",
-        RunE:  runResourceCommand,
-    }
-    cmd.Flags().StringVar(&flagVar, "flag-name", "", "Description")
-    return cmd
-}
-
-func runResourceCommand(cmd *cobra.Command, args []string) error {
-    // Implementation - return errors, don't log
-    return nil
-}
-```
-
 ### Error Handling
 
 **CRITICAL**: Always return errors, never log them in functions. Bubble errors
 to the highest level possible before reporting to user on STDERR.
 
-```go
-// CORRECT: Return errors
-func doOperation() error {
-    if err := someOperation(); err != nil {
-        return fmt.Errorf("operation failed: %w", err)
-    }
-    return nil
-}
-
-// WRONG: Don't log errors in functions
-func doOperation() error {
-    if err := someOperation(); err != nil {
-        log.Error(err)  // ❌ Don't do this
-        return err
-    }
-    return nil
-}
-```
-
-### Configuration Management
-
-Uses Viper with profile-based configuration:
-
-```go
-// Get configuration values
-config := viper.GetViper()
-token := config.GetString("konnect.token")
-baseURL := config.GetString("konnect.base_url")
-
-// Check for required configuration
-if token == "" {
-    return fmt.Errorf("konnect token not configured")
-}
-```
-
-Configuration locations:
-- `$XDG_CONFIG_HOME/kongctl/config.yaml`
-- `$HOME/.config/kongctl/config.yaml`
-- Environment variables: `KONGCTL_<PROFILE>_<PATH>`
-
-### Flag Binding Pattern
-
-When binding cobra flags to config paths, use the `bindFlag` helper and a
-bindings loop to avoid repetitive flag-lookup-and-bind blocks:
-
-```go
-func bindFlag(
-    cfg config.Hook,
-    flags *pflag.FlagSet,
-    flagName, configPath string,
-) error {
-    if f := flags.Lookup(flagName); f != nil {
-        return cfg.BindFlag(configPath, f)
-    }
-    return nil
-}
-
-func BindFlags(cfg config.Hook, flags *pflag.FlagSet) error {
-    if cfg == nil || flags == nil {
-        return nil
-    }
-
-    bindings := []struct{ flag, config string }{
-        {FlagName1, ConfigPath1},
-        {FlagName2, ConfigPath2},
-    }
-
-    for _, b := range bindings {
-        if err := bindFlag(cfg, flags, b.flag, b.config); err != nil {
-            return err
-        }
-    }
-    return nil
-}
-```
-
-### Output Formatting
-
-Support multiple output formats consistently:
-
-```go
-func outputResult(data interface{}, format string) error {
-    switch format {
-    case "json":
-        return json.NewEncoder(os.Stdout).Encode(data)
-    case "yaml":
-        return yaml.NewEncoder(os.Stdout).Encode(data)
-    default:
-        return outputAsText(data)
-    }
-}
-```
-
 ## Go 1.27 Modernization Standards
 
-The codebase has been fully modernized to Go 1.27 idioms using `go fix`. All
-new code must conform to these standards, and `go fix ./...` should be run
-after making changes to catch regressions.
-
-**Required idioms (enforced by linters and `go fix`):**
-
-- Use `any` instead of `interface{}`
-- Use range-over-integer: `for i := range n` not `for i := 0; i < n; i++`
-- Use `slices` package: `slices.Contains`, `slices.Sort`, etc. instead of
-  manual loops or `sort.Slice`
-- Use `maps` package: `maps.Keys`, `maps.Values`, etc. instead of explicit
-  iteration loops that build slices
-- No redundant loop variable copies: `x := x` inside a loop body is dead code
-  in Go 1.22+ and must not be written
-- Use `strings.Builder` with `fmt.Fprintf(&b, ...)` not
-  `b.WriteString(fmt.Sprintf(...))`
-- Use `fmt.Appendf` over `[]byte(fmt.Sprintf(...))`
-- Use `min`/`max` builtins instead of if/else comparisons
-- Use `strings.Cut` over `strings.Index`/`strings.Split` for splitting on a
-  delimiter
-- Use `t.Context()` in tests instead of `context.WithCancel`
-- Use `errors.AsType[T](err)` instead of declaring a target and calling
-  `errors.As`
-- Set promoted fields of embedded structs directly in composite literals
-  (`Foo{Ref: "x"}`) instead of nesting the embedded struct literal
-
-**Available modernizers** (run via `go fix ./...`):
-`any`, `atomictypes`, `embedlit`, `errorsastype`, `fmtappendf`, `forvar`,
-`inline`, `mapsloop`, `minmax`, `newexpr`, `omitzero`, `rangeint`,
-`reflecttypefor`, `slicesbackward`, `slicescontains`, `slicessort`,
-`stditerators`, `stringsbuilder`, `stringscut`, `stringscutprefix`,
-`stringsseq`, `testingcontext`, `unsafefuncs`, `waitgroupgo`
+Run `go fix ./...` after code changes to apply Go 1.27 modernizations and
+catch regressions.
 
 **Toolchain:** `go.mod` is the single source of truth for the Go version.
 Keep `GOTOOLCHAIN=auto` (the default) and do not export a `GOROOT` that points
@@ -336,47 +101,7 @@ errors.
 
 ## Coding Style & Naming Conventions
 
-- All changes should pass coding standard gates (make format, make lint, make test-all).
-- Coding changes are not complete until the gates pass
-- **Packages**: lowercase, short, no underscores
-- **Exported identifiers**: PascalCase; **Internal identifiers**: camelCase
-- **Error wrapping**: Use `%w` format verb; avoid unused/unchecked errors (linters enforce)
-- **Line length**: Max 120 characters (enforced by golines)
-- **Comments**: Only add if they match existing style or explain complexity
 - **Documentation markdown**: Wrap at 80 characters
-
-### Identifier Constants
-
-- Declarative resource type identifiers live in
-  `internal/declarative/resources`. Planner and executor compatibility aliases
-  live in `internal/declarative/planner`.
-- Plan field identifiers live in `internal/declarative/planner`. Use `Field*`
-  constants for plan `Fields`, `References`, required fields, and executor field
-  access.
-- Konnect view/tableview identifiers live in
-  `internal/cmd/root/products/konnect/common`. Use `ViewParent*`,
-  `ViewField*`, and `ViewResource*` constants for tableview parent types, child
-  loader fields, detail contexts, and navigator resource selectors.
-- For `kongctl view` detail panels, label direct API response fields with the
-  API JSON field name, such as `created_at` or `display_name`. Use `snake_case`
-  for kongctl-derived fields, such as `value_count`. Avoid title-cased friendly
-  labels in detail renderers.
-- Do not introduce new string literals for resource types, plan fields,
-  tableview parent types, child loader keys, or navigator resource selectors.
-- Keep user-facing help text, table headers, command aliases, API payload keys,
-  JSON/YAML tags, and external schema field names as literals unless they are
-  also used as an internal contract identifier.
-
-### Declarative Defaults
-
-- Required API fields must be explicitly stated in declarative manifests.
-- `SetDefaults()` must not derive a required field from `ref`, `name`, or
-  another user-supplied field.
-- Only documented, literal API defaults may be applied automatically. Hidden
-  cross-field defaults are prohibited.
-- Existing `name`-from-`ref` fallbacks are legacy behavior, not a pattern to
-  copy. Changes to those fallbacks require separately scoped compatibility
-  work.
 
 ## Testing Guidelines
 
@@ -444,39 +169,6 @@ When creating PRs programmatically, set the PR title explicitly to this format.
 - PRs: include description, rationale, and linked issue; add tests and docs when applicable.
 - CI hygiene: run `make test-all` (lint, unit, integration) locally; attach E2E artifact path if relevant.
 
-## CI/CD Pipeline
-
-### GitHub Actions Workflows
-
-The repository runs these checks on PRs:
-
-1. **checks.yaml**: Basic validation and PR checks
-2. **test.yaml**: Unit and integration tests
-   - Runs `go test -race -count=1 ./...`
-   - Runs integration tests with `-tags=integration`
-   - Requires golangci-lint v2.10.1
-
-### Pre-commit Hooks
-
-Install with: `pre-commit install`
-
-Hooks include:
-- YAML linting
-- Secret detection (uses `.secrets.baseline`)
-- File formatting checks
-
-Run manually: `pre-commit run -a`
-
-## Authentication and Security
-
-### Authentication Methods
-
-1. **Device Flow** (Recommended): `kongctl login`
-   - Tokens stored in `.<profile>-konnect-token.json`
-   - Supports token refresh
-
-2. **Personal Access Token**: `--pat` flag or `KONGCTL_DEFAULT_KONNECT_PAT` env var
-
 ## Security & Configuration Tips
 
 - Install hooks: `pre-commit install`; run `pre-commit run -a` before pushing (YAML lint, secrets scan).
@@ -485,90 +177,12 @@ Run manually: `pre-commit run -a`
 - Use trace logging (`--log-level trace`) for debugging HTTP requests
 - Local auth/config lives under `$XDG_CONFIG_HOME/kongctl/`. Use `KONGCTL_PROFILE` and `KONGCTL_*` env vars for tests.
 
-## Error Handling Pattern
+## Scoped Guidance
 
-*Always* return errors, don't log or capture within functions. Bubble errors to the highest level possible and report to user on STDERR.
-
-```go
-func doOperation() error {
-    if err := someOperation(); err != nil {
-        return fmt.Errorf("operation failed: %w", err)
-    }
-    return nil
-}
-
-// In command functions, handle errors at the top level:
-func runCommand(cmd *cobra.Command, args []string) error {
-    if err := doOperation(); err != nil {
-        return fmt.Errorf("command failed: %w", err)
-    }
-    return nil
-}
-```
-
-## Architecture Overview
-
-Kongctl is a Go-based CLI built with the following key components:
-
-1. **Command Structure**: Uses Cobra for command-line processing with a verb-noun command pattern (e.g., `get konnect gateway control-planes`).
-    - Ideally we will build these verb-noun commands following a "Konnect first" approach, meaning that the `konnect` product will be implied in the command structure where possible.
-
-2. **Configuration Management**:
-   - Uses Viper for configuration handling
-   - Supports profiles (default, dev, prod, etc.)
-   - Config file at `$XDG_CONFIG_HOME/kongctl/config.yaml` or `$HOME/.config/kongctl/config.yaml`
-   - Configuration can be overridden via environment variables or flags
-
-3. **Authentication**:
-   - Supports both Personal Access Tokens (PAT) (--pat flag)
-   - browser-based device authorization flow which handles token storage, refresh, and expiration (kongctl login)
-
-4. **Command Organization**:
-   - Read commands include `get` and `list`; declarative workflows include
-     `dump`, `plan`, `diff`, `apply`, and `sync`.
-   - Existing write commands do not establish a default imperative CRUD
-     interface. Follow the human-approval rule above for imperative additions.
-   - Product namespaces: konnect, gateway, mesh (defaults to konnect for "Konnect First" approach)
-   - Resource types: apis, portals, control-planes, services, routes, etc.
-
-5. **I/O Handling**:
-   - Supports multiple output formats (text, json, yaml)
-   - Configurable logging levels (trace, debug, info, warn, error) --log-level
-
-## Important Patterns
-
-1. **Profile-Based Configuration**: Commands are executed in the context of a profile, which determines which configuration values to use.
-   - Users can switch profiles using the `--profile` flag or environment variable `KONGCTL_PROFILE`.
-
-4. **Error Handling**: Structured error handling with consistent logging. In functions prefer to reeturn errors and defer 
-     handling to callers. Ideally errors are bubbled as high as possible in the call stack to provide context before reporting.
-
-5. When writing markdown documentation, use the following conventions:
-    - Line width should be 80 characters or less
-
-## Debugging and Troubleshooting
-
-### HTTP Request Debugging
-
-Enable trace logging to see HTTP requests/responses:
-
-```sh
-# Via flag
-kongctl apply --plan plan.json --log-level trace
-
-# Via config file (in $XDG_CONFIG_HOME/kongctl/config.yaml or $HOME/.config/kongctl/config.yaml)
-log_level: trace
-
-# Via environment variable
-KONGCTL_LOG_LEVEL=trace kongctl apply --plan plan.json
-```
-
-### Common Issues
-
-1. **Build failures**: Ensure `CGO_ENABLED=0` (use `make build`)
-2. **Import errors**: Run `go mod tidy` and `goimports -w .`
-3. **Test failures**: Check for race conditions with `go test -race`
-4. **Lint errors**: Run `make format` before `make lint`
+- When working under `internal/declarative/`, follow
+  `internal/declarative/AGENTS.md`.
+- When working under `internal/cmd/root/products/konnect/`, follow
+  `internal/cmd/root/products/konnect/AGENTS.md`.
 
 ## Additional Resources
 

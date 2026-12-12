@@ -694,6 +694,11 @@ Show API requests/responses:
 kongctl apply -f config.yaml --log-level trace
 ```
 
+Or set `log_level: trace` in the kongctl configuration file:
+```yaml
+log_level: trace
+```
+
 ### Trace Log Analysis
 
 When trace logging is enabled:
