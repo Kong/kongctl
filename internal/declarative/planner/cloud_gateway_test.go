@@ -7,6 +7,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/Kong/sdk-konnect-go/models/components"
@@ -167,6 +168,19 @@ cloud_gateways:
 			require.Equal(t, "config-id", update.Changes[0].ResourceID)
 			require.Len(t, update.Changes[0].ChangedFields, 1)
 			require.Contains(t, update.Changes[0].ChangedFields, FieldManagedBy)
+			adopted[resources.ChildProtectedKey] = "true"
+			protectedManifest := strings.Replace(
+				manifest, "  - ref: runtime", "  - ref: runtime\n    kongctl: {protected: true}", 1,
+			)
+			require.NoError(t, os.WriteFile(path, []byte(protectedManifest), 0o600))
+			protectedUpdate := generate()
+			require.Len(t, protectedUpdate.Changes, 1)
+			require.Equal(t, ActionUpdate, protectedUpdate.Changes[0].Action)
+			require.Equal(t, true, protectedUpdate.Changes[0].Protection)
+			adopted[resources.ManagedByRefKey] = "different-existing-ref"
+			_, err = generatePlan()
+			require.ErrorContains(t, err, "is protected")
+			require.NoError(t, os.WriteFile(path, []byte(manifest), 0o600))
 			cloud.configurations[0].ManagedBy = metadata
 			require.Empty(t, generate().Changes)
 			if tc.kind == "serverless.v1" {
@@ -179,6 +193,12 @@ cloud_gateways:
 			}
 		})
 	}
+}
+
+func TestCloudGatewayUnownedDiagnosticWithoutNamespace(t *testing.T) {
+	err := ValidateCloudGatewayOwnership(components.ConfigurationManifest{ID: "config-id"}, "")
+	require.ErrorContains(t, err, "choose a namespace and run kongctl adopt cloud-gateway config-id")
+	require.NotContains(t, err.Error(), "<namespace>")
 }
 
 func TestCloudGatewayDeleteAfterParentIsGone(t *testing.T) {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"maps"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -71,6 +72,7 @@ type cloudGatewayAdoptTestAPI struct {
 	listed  []components.ConfigurationManifest
 	details map[string]components.ConfigurationManifest
 	puts    []components.CreateConfigurationRequest
+	onRead  func(components.ConfigurationManifest) components.ConfigurationManifest
 }
 
 func (api *cloudGatewayAdoptTestAPI) ListConfigurations(
@@ -88,6 +90,9 @@ func (api *cloudGatewayAdoptTestAPI) GetConfiguration(
 	_ context.Context, id string, _ ...operations.Option,
 ) (*operations.GetConfigurationResponse, error) {
 	row := api.details[id]
+	if api.onRead != nil {
+		row = api.onRead(row)
+	}
 	return &operations.GetConfigurationResponse{ConfigurationManifest: &row}, nil
 }
 
@@ -124,6 +129,7 @@ func TestCloudGatewayAdoptCommands(t *testing.T) {
 				resources.ChildProtectedKey: "true",
 			}
 			row.Kind = new(components.ConfigurationKindDedicatedV0)
+			row.Version = new("3.12")
 			row.APIAccess = new(components.APIAccessPrivate)
 			row.DataplaneGroupConfig[0].Region = "us-east-1"
 			row.DataplaneGroupConfig[0].CloudGatewayNetworkID = new("d7ff1a9c-d51c-4fa0-99a5-1b227099e12c")
@@ -151,6 +157,21 @@ func TestCloudGatewayAdoptCommands(t *testing.T) {
 			require.Contains(t, preview.stdout, cloudGatewayTestID)
 			require.Empty(t, api.puts)
 
+			reads := 0
+			api.onRead = func(observed components.ConfigurationManifest) components.ConfigurationManifest {
+				reads++
+				if reads == 3 {
+					observed.DataplaneGroupConfig = append(observed.DataplaneGroupConfig,
+						components.ConfigurationDataPlaneGroupConfig{Provider: "aws", Region: "us-east-2"})
+				}
+				return observed
+			}
+			concurrent := run(args...)
+			require.NotZero(t, concurrent.exitCode)
+			require.Contains(t, concurrent.stderr, "changed after adoption validation; retry adoption")
+			require.Empty(t, api.puts)
+			api.onRead = nil
+
 			path := filepath.Join(t.TempDir(), "adopted.yaml")
 			adopted := run(append(args, "--declarative-output", path)...)
 			require.Zero(t, adopted.exitCode, adopted.stderr)
@@ -161,6 +182,7 @@ func TestCloudGatewayAdoptCommands(t *testing.T) {
 			require.Equal(t, row.Kind, req.Kind)
 			require.Equal(t, row.Type, req.Type)
 			require.Equal(t, row.APIAccess, req.APIAccess)
+			require.Nil(t, req.Version, "hosted AI Gateway requests must omit the observed runtime version")
 			group := row.DataplaneGroupConfig[0]
 			require.Equal(t, []components.CreateConfigurationDataPlaneGroup{{
 				Provider: group.Provider, Region: group.Region, CloudGatewayNetworkID: group.CloudGatewayNetworkID,
@@ -178,9 +200,19 @@ func TestCloudGatewayAdoptCommands(t *testing.T) {
 			owned := run(args...)
 			require.NotZero(t, owned.exitCode)
 			require.Contains(t, owned.stderr, "--overwrite-namespace")
+			adoptedRow := api.details[row.ID]
+			adoptedRow.ManagedBy = maps.Clone(adoptedRow.ManagedBy)
+			adoptedRow.ManagedBy[resources.ManagedByVersionKey] = "previous"
+			api.details[row.ID], api.listed[1] = adoptedRow, adoptedRow
 			retry := run(append(args, "--overwrite-namespace")...)
 			require.Zero(t, retry.exitCode, retry.stderr)
-			require.Len(t, api.puts, 1, "identical ownership should not require another full PUT")
+			require.Len(t, api.puts, 1, "a version-only difference should not require another full PUT")
+
+			delete(adoptedRow.ManagedBy, resources.ManagedByRefKey)
+			adoptedRow.ManagedBy["outside"] = "keep"
+			overCapacity := run(append(args, "--overwrite-namespace")...)
+			require.NotZero(t, overCapacity.exitCode)
+			require.Contains(t, overCapacity.stderr, "5-entry")
 
 			row.ManagedBy = map[string]string{resources.ManagedByToolKey: "terraform"}
 			api.details[row.ID], api.listed[1] = row, row

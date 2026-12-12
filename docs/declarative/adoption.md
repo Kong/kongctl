@@ -27,9 +27,9 @@ namespace is unchanged.
 
 Valid adoption replaces kongctl-owned keys and preserves unrelated entries.
 The complete merged map must fit the API limit before any write. For
-principals and principal identities, the generated `kongctl-ref` consumes
-the fifth entry; unrelated entries cause adoption to fail rather than be
-silently dropped. Declarative writes retain their canonical map behavior.
+principals, principal identities, and Cloud Gateway configurations, the
+generated `kongctl-ref` consumes the fifth entry. Adoption fails when there
+are unrelated entries. Declarative writes retain their canonical map behavior.
 
 ## Inspect an adoption without writing
 
@@ -185,6 +185,8 @@ kongctl adopt cloud-gateway "$CONFIGURATION_ID" --namespace platform
 Adoption keeps the stored ref or uses the configuration ID if the ref is
 missing. Kongctl matches existing declarations by control plane ID and
 geography and reconciles the stored ref during the next apply or sync.
+For a protected runtime, the configuration ID fallback can be replaced by
+the declared ref while protection and runtime settings stay in place.
 Konnect uses a full replacement for ownership changes. Adoption submits the
 current configuration's settings and desired data plane groups with the new
 ownership metadata. It requires the current revision and a complete,

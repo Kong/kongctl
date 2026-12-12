@@ -145,3 +145,49 @@ func TestCloudGatewayExecutorVerifiesOwnershipAndRetries(t *testing.T) {
 	require.NoError(t, executor.Delete(t.Context(), change))
 	require.Len(t, api.writes, 2)
 }
+
+func TestCloudGatewayExecutorReconcilesProtectedAdoptionRef(t *testing.T) {
+	const configurationID = "config-id"
+	cfg := resources.CloudGatewayResource{
+		ControlPlaneID: "gateway-id", ControlPlaneGeo: "us", Kind: "serverless.v1", Type: "ai",
+		Groups: []resources.CloudGatewayGroup{{Provider: "aws", Region: "us"}},
+	}
+	metadata := resources.BuildChildManagedBy("default", true, "previous")
+	metadata[resources.ManagedByRefKey] = configurationID
+	api := &cloudGatewayExecutorAPI{current: &components.ConfigurationManifest{
+		ID: configurationID, ControlPlaneID: cfg.ControlPlaneID, ControlPlaneGeo: "us",
+		Kind: new(components.ConfigurationKindServerlessV1), Type: new(components.ConfigurationTypeAi),
+		ManagedBy:            metadata,
+		DataplaneGroupConfig: []components.ConfigurationDataPlaneGroupConfig{{Provider: "aws", Region: "us"}},
+	}}
+	executor := cloudGatewayExecutor{client: state.NewClient(state.ClientConfig{
+		CloudGatewaysAPI: api, AIGatewayAPI: &cloudGatewayExecutorParent{},
+	})}
+	change := planner.PlannedChange{
+		Action: planner.ActionUpdate, ResourceRef: "runtime", ResourceID: configurationID, Namespace: "default",
+		ResourceType: planner.ResourceTypeCloudGateway, Fields: planner.CloudGatewayFields(cfg), Protection: true,
+	}
+	cfg.Groups[0].Region = "us-east-2"
+	drifted := change
+	drifted.Fields = planner.CloudGatewayFields(cfg)
+	_, err := executor.Update(t.Context(), drifted)
+	require.ErrorContains(t, err, "is protected")
+	require.Empty(t, api.writes)
+	api.current.DataplaneGroupConfig[0].Autoscale = new(components.ConfigurationDataPlaneGroupAutoscale)
+	_, err = executor.Update(t.Context(), change)
+	require.ErrorContains(t, err, "is protected")
+	require.Empty(t, api.writes)
+	api.current.DataplaneGroupConfig[0].Autoscale = nil
+
+	id, err := executor.Update(t.Context(), change)
+	require.NoError(t, err)
+	require.Equal(t, configurationID, id)
+	require.Len(t, api.writes, 1)
+	require.Equal(t, "runtime", api.writes[0].ManagedBy[resources.ManagedByRefKey])
+	require.True(t, resources.IsChildProtected(api.writes[0].ManagedBy))
+
+	change.ResourceRef = "different-existing-ref"
+	_, err = executor.Update(t.Context(), change)
+	require.ErrorContains(t, err, "is protected")
+	require.Len(t, api.writes, 1)
+}

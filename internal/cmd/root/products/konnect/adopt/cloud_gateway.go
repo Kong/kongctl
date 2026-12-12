@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"reflect"
 
 	"github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/build"
@@ -147,18 +148,41 @@ func adoptCloudGateway(
 		planner.FieldControlPlaneID:  row.ControlPlaneID,
 		planner.FieldControlPlaneGeo: string(row.ControlPlaneGeo),
 	}
+	before, after := maps.Clone(row.ManagedBy), maps.Clone(metadata)
+	delete(before, resources.ManagedByVersionKey)
+	delete(after, resources.ManagedByVersionKey)
+	writeNeeded := !maps.Equal(before, after)
+	if !writeNeeded {
+		metadata = row.ManagedBy
+	}
 	if result, dryRun := adoptCommon.PreviewAdoption(ctx, kind, row.ID, ref, namespace,
 		parent, resources.SchemaFieldManagedBy, row.ManagedBy, metadata); dryRun {
 		return adoptCommon.FinishAdoption(ctx, result)
 	}
-	if !maps.Equal(row.ManagedBy, metadata) {
-		updated, err := client.ReplaceCloudGatewayConfiguration(
-			state.WithAdoptionMetadata(ctx),
-			components.CreateConfigurationRequest{
-				ControlPlaneID: row.ControlPlaneID, ControlPlaneGeo: row.ControlPlaneGeo, Kind: row.Kind, Type: row.Type,
-				APIAccess: row.APIAccess, DataplaneGroups: groups, ManagedBy: metadata,
-			},
-		)
+	if writeNeeded {
+		request := components.CreateConfigurationRequest{
+			ControlPlaneID: row.ControlPlaneID, ControlPlaneGeo: row.ControlPlaneGeo, Kind: row.Kind, Type: row.Type,
+			DataplaneGroups: groups, ManagedBy: metadata,
+		}
+		// Dedicated AI and Serverless requests omit the observed gateway version.
+		if *row.Kind == components.ConfigurationKindDedicatedV0 {
+			request.APIAccess = row.APIAccess
+		}
+		fresh, err := client.GetCloudGatewayConfiguration(ctx, row.ID)
+		if err != nil {
+			return nil, err
+		}
+		if fresh.ControlPlaneID != row.ControlPlaneID || fresh.ControlPlaneGeo != row.ControlPlaneGeo ||
+			fresh.EntityVersion != row.EntityVersion || !maps.Equal(fresh.ManagedBy, row.ManagedBy) ||
+			!reflect.DeepEqual(fresh.Kind, row.Kind) || !reflect.DeepEqual(fresh.Type, row.Type) ||
+			!reflect.DeepEqual(fresh.APIAccess, row.APIAccess) ||
+			!reflect.DeepEqual(fresh.DataplaneGroupConfig, row.DataplaneGroupConfig) {
+			return nil, fmt.Errorf(
+				"cloud gateway configuration %q changed after adoption validation; retry adoption",
+				row.ID,
+			)
+		}
+		updated, err := client.ReplaceCloudGatewayConfiguration(state.WithAdoptionMetadata(ctx), request)
 		if err != nil {
 			return nil, err
 		}

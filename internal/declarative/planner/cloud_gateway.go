@@ -232,7 +232,11 @@ func ValidateCloudGatewayOwnership(row components.ConfigurationManifest, namespa
 			return err
 		}
 		if namespace == "" {
-			namespace = "<namespace>"
+			return fmt.Errorf(
+				"cloud gateway configuration %q is unowned; choose a namespace and run kongctl adopt cloud-gateway %s",
+				row.ID,
+				row.ID,
+			)
 		}
 		return fmt.Errorf(
 			"cloud gateway configuration %q is unowned; run kongctl adopt cloud-gateway %s --namespace %s",
@@ -248,6 +252,30 @@ func ValidateCloudGatewayOwnership(row components.ConfigurationManifest, namespa
 		return fmt.Errorf("cloud gateway configuration %q is not owned by kongctl", row.ID)
 	}
 	return nil
+}
+
+// CloudGatewayProtectedMetadataUpdateAllowed allows only unprotection or
+// reconciliation of the configuration ID assigned as a ref during adoption.
+func CloudGatewayProtectedMetadataUpdateAllowed(
+	row components.ConfigurationManifest, desired map[string]string,
+) bool {
+	if !resources.IsChildProtected(row.ManagedBy) {
+		return false
+	}
+	expected := maps.Clone(row.ManagedBy)
+	if !resources.IsChildProtected(desired) {
+		expected[resources.ChildProtectedKey] = "false"
+	} else if expected[resources.ManagedByRefKey] == row.ID {
+		if slices.ContainsFunc(row.DataplaneGroupConfig, func(group components.ConfigurationDataPlaneGroupConfig) bool {
+			return group.Autoscale != nil || len(group.Environment) != 0
+		}) {
+			return false
+		}
+		expected[resources.ManagedByRefKey] = desired[resources.ManagedByRefKey]
+	} else {
+		return false
+	}
+	return managedByValuesEqual(expected, desired)
 }
 
 func (p *Planner) planCloudGateways(ctx context.Context, plan *Plan) error {
@@ -359,7 +387,8 @@ func (p *Planner) planCloudGateways(ctx context.Context, plan *Plan) error {
 				continue
 			}
 			wasProtected := resources.IsChildProtected(row.ManagedBy)
-			if wasProtected && (protected || len(changed) != 1 || changed[FieldManagedBy].New == nil) {
+			if wasProtected && (len(changed) != 1 || changed[FieldManagedBy].New == nil ||
+				!CloudGatewayProtectedMetadataUpdateAllowed(row, metadata)) {
 				return fmt.Errorf("cloud gateway configuration %q is protected", cfg.Ref)
 			}
 			change.Action, change.ResourceID, change.ChangedFields = ActionUpdate, row.ID, changed
