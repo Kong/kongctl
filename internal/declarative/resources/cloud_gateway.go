@@ -7,7 +7,6 @@ import (
 	"github.com/Kong/sdk-konnect-go/models/components"
 
 	"github.com/kong/kongctl/internal/declarative/tags"
-	"github.com/kong/kongctl/internal/maturity"
 )
 
 const (
@@ -142,7 +141,6 @@ func init() {
 				},
 			}),
 		),
-		WithMaturity(maturity.Metadata{Level: maturity.LevelBeta}),
 		WithNamespace(280, func(r *CloudGatewayResource) NamespaceParticipant {
 			return NamespaceParticipant{
 				Ref:               r.Ref,

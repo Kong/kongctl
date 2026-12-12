@@ -1,0 +1,102 @@
+baseInputsPath: testdata
+
+vars:
+  gateway_name: cloud-gateway-adopt-e2e
+  namespace: cloud-gateway-adopt-e2e
+
+defaults:
+  retry: {attempts: 1}
+
+steps:
+  - name: recover-ownership-after-raw-put
+    commands:
+      - name: provision-serverless-runtime
+        run: [apply, -f, '{{ .workdir }}/config.yaml', --auto-approve]
+        timeout: 16m
+      - name: find-control-plane
+        run: [get, ai-gateways]
+        recordVar:
+          name: gateway_id
+          responsePath: "[?name=='{{ .vars.gateway_name }}'] | [0].id"
+      - name: capture-configuration
+        run: [get, cloud-gateways]
+        recordVar:
+          name: configuration_id
+          responsePath: "[?control_plane_id=='{{ .vars.gateway_id }}' && control_plane_geo=='us'] | [0].id"
+      - name: read-owned-configuration
+        run: [get, cloud-gateway, '{{ .vars.configuration_id }}']
+        stdoutFile: '{{ .workdir }}/configuration.json'
+        assertions:
+          - expect:
+              fields:
+                'managed_by."kongctl-namespace"': '{{ .vars.namespace }}'
+                'managed_by."kongctl-ref"': hosted-runtime
+                length(dataplane_group_config): 1
+                'dataplane_group_config[0].provider': aws
+                'dataplane_group_config[0].region': us
+      - name: replace-configuration-without-ownership
+        exec: [python3, '{{ .workdir }}/replace_configuration.py', '{{ .workdir }}/configuration.json']
+      - name: unowned-plan-shows-adoption-command
+        run: [plan, --mode, apply, -f, '{{ .workdir }}/config.yaml']
+        outputFormat: disable
+        expectFailure:
+          exitCode: 1
+          contains: 'is unowned; run kongctl adopt cloud-gateway'
+      - name: preview-adoption
+        run: [adopt, cloud-gateway, '{{ .vars.configuration_id }}', --namespace, '{{ .vars.namespace }}', --dry-run]
+        assertions:
+          - expect:
+              fields:
+                dry_run: true
+                length(changes): 1
+                'changes[0].id': '{{ .vars.configuration_id }}'
+                'length(changes[0].before)': 0
+                'changes[0].after."kongctl-ref"': '{{ .vars.configuration_id }}'
+      - name: adopt-existing-configuration
+        run: [adopt, cloud-gateway, '{{ .vars.configuration_id }}', --namespace, '{{ .vars.namespace }}']
+        assertions:
+          - expect:
+              fields:
+                id: '{{ .vars.configuration_id }}'
+                namespace: '{{ .vars.namespace }}'
+                resource_type: cloud_gateway
+      - name: verify-adopted-configuration
+        run: [get, cloud-gateway, '{{ .vars.configuration_id }}']
+        assertions:
+          - expect:
+              fields:
+                id: '{{ .vars.configuration_id }}'
+                control_plane_id: '{{ .vars.gateway_id }}'
+                'managed_by."kongctl-namespace"': '{{ .vars.namespace }}'
+                'managed_by."kongctl-ref"': '{{ .vars.configuration_id }}'
+                'managed_by.tool': kongctl
+                length(dataplane_group_config): 1
+                'dataplane_group_config[0].provider': aws
+                'dataplane_group_config[0].region': us
+      - name: plan-only-ref-reconciliation
+        run: [plan, --mode, apply, -f, '{{ .workdir }}/config.yaml']
+        outputFormat: disable
+        assertions:
+          - select: summary
+            expect:
+              fields: {total_changes: 1, by_action.UPDATE: 1}
+          - select: 'changes[0]'
+            expect:
+              fields:
+                resource_type: cloud_gateway
+                resource_id: '{{ .vars.configuration_id }}'
+                'length(keys(changed_fields))': 1
+                'changed_fields.managed_by.new."kongctl-ref"': hosted-runtime
+      - name: reapply-existing-declaration
+        run: [apply, -f, '{{ .workdir }}/config.yaml', --auto-approve]
+        timeout: 16m
+        assertions:
+          - source:
+              plan: [--mode, apply, -f, '{{ .workdir }}/config.yaml']
+            retry: {attempts: 5, interval: 2s}
+            select: summary
+            expect:
+              fields: {total_changes: 0}
+      - name: drain-runtime-and-delete-control-plane
+        run: [delete, -f, '{{ .workdir }}/config.yaml', --auto-approve]
+        timeout: 16m

@@ -27,9 +27,9 @@ namespace is unchanged.
 
 Valid adoption replaces kongctl-owned keys and preserves unrelated entries.
 The complete merged map must fit the API limit before any write. For
-principals and principal identities, the generated `kongctl-ref` consumes
-the fifth entry; unrelated entries cause adoption to fail rather than be
-silently dropped. Declarative writes retain their canonical map behavior.
+principals, principal identities, and Cloud Gateway configurations, the
+generated `kongctl-ref` consumes the fifth entry. Adoption fails when there
+are unrelated entries. Declarative writes retain their canonical map behavior.
 
 ## Inspect an adoption without writing
 
@@ -172,6 +172,29 @@ If a file write fails after adoption, the error identifies the adopted object
 and destination, and stdout still reports that successful adoption. The last
 complete output snapshot is retained. Inspect receipts and remote state before
 retrying; there is no rollback of already completed adoptions.
+
+## Hosted AI Gateway configurations
+
+Adopt a Dedicated or Serverless AI Gateway runtime by configuration ID:
+
+```sh
+kongctl adopt cloud-gateway "$CONFIGURATION_ID" --namespace platform --dry-run
+kongctl adopt cloud-gateway "$CONFIGURATION_ID" --namespace platform
+```
+
+Adoption keeps the stored ref or uses the configuration ID if the ref is
+missing. Kongctl matches existing declarations by control plane ID and
+geography and reconciles the stored ref during the next apply or sync.
+For a protected runtime, the configuration ID fallback can be replaced by
+the declared ref while protection and runtime settings stay in place.
+Konnect uses a full replacement for ownership changes. Adoption submits the
+current configuration's settings and desired data plane groups with the new
+ownership metadata. It requires the current revision and a complete,
+supported group configuration.
+
+`--declarative-output` exports a `cloud_gateways` declaration with the
+control plane ID and any network IDs. Ownership of the control plane and
+networks is independent of the runtime.
 
 ## AI Gateway children
 
