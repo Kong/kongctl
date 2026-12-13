@@ -1482,161 +1482,86 @@ func (c *Client) DeleteControlPlane(ctx context.Context, id string) error {
 	return nil
 }
 
-// ListManagedAPIs returns all KONGCTL-managed APIs in the specified namespaces
-// If namespaces is empty, no resources are returned (breaking change from previous behavior)
-// To get all managed resources across all namespaces, pass []string{"*"}
+// ListManagedAPIs returns managed APIs in the given namespaces. Use "*" for all namespaces.
 func (c *Client) ListManagedAPIs(ctx context.Context, namespaces []string) ([]API, error) {
-	// Validate API client
+	return c.listAPIs(ctx, func(_ string, values map[string]string) bool {
+		return labels.IsManagedResource(values) && shouldIncludeNamespace(values[labels.NamespaceKey], namespaces)
+	})
+}
+
+// ListAllAPIs includes unmanaged APIs for external resource lookups.
+func (c *Client) ListAllAPIs(ctx context.Context) ([]API, error) {
+	return c.listAPIs(ctx, nil)
+}
+
+func (c *Client) listAPIs(ctx context.Context, include func(string, map[string]string) bool) ([]API, error) {
 	if err := ValidateAPIClient(c.apiAPI, "API"); err != nil {
 		return nil, err
 	}
-
-	// Create paginated lister function
-	lister := func(ctx context.Context, pageSize, pageNumber int64) ([]API, *PageMeta, error) {
-		req := kkOps.ListApisRequest{
-			PageSize:   &pageSize,
-			PageNumber: &pageNumber,
-		}
-
-		resp, err := c.apiAPI.ListApis(ctx, req)
+	return PaginateAll(ctx, func(ctx context.Context, size, page int64) ([]API, *PageMeta, error) {
+		resp, err := c.apiAPI.ListApis(ctx, kkOps.ListApisRequest{PageSize: &size, PageNumber: &page})
 		if err != nil {
 			return nil, nil, WrapAPIError(err, "list APIs", nil)
 		}
-
-		if resp.ListAPIResponse == nil {
-			return []API{}, &PageMeta{Total: 0}, nil
+		if resp == nil || resp.ListAPIResponse == nil {
+			if page > 1 {
+				return nil, nil, fmt.Errorf("incomplete API list: missing page %d", page)
+			}
+			return nil, &PageMeta{}, nil
 		}
-
-		var filteredAPIs []API
-
-		// Process and filter APIs
-		for _, a := range resp.ListAPIResponse.Data {
-			// Labels are already map[string]string in the SDK
-			normalized := a.Labels
+		body := resp.ListAPIResponse
+		var apis []API
+		for _, api := range body.Data {
+			if include != nil && !include(api.Name, api.Labels) {
+				continue
+			}
+			normalized := api.Labels
 			if normalized == nil {
 				normalized = make(map[string]string)
 			}
-
-			// Check if resource has a namespace label (new criteria for managed resources)
-			if labels.IsManagedResource(normalized) {
-				// Filter by namespace if specified
-				if shouldIncludeNamespace(normalized[labels.NamespaceKey], namespaces) {
-					api := API{
-						APIResponseSchema: a,
-						NormalizedLabels:  normalized,
-					}
-					filteredAPIs = append(filteredAPIs, api)
-				}
-			}
+			apis = append(apis, API{APIResponseSchema: api, NormalizedLabels: normalized})
 		}
-
-		// Extract pagination metadata
-		meta := &PageMeta{
-			Total:    resp.ListAPIResponse.Meta.Page.Total,
-			RawCount: len(resp.ListAPIResponse.Data),
-		}
-
-		return filteredAPIs, meta, nil
-	}
-
-	return PaginateAll(ctx, lister)
+		return apis, &PageMeta{Total: body.Meta.Page.Total, RawCount: len(body.Data)}, nil
+	})
 }
 
-// GetAPIByName finds a managed API by name
-func (c *Client) GetAPIByName(ctx context.Context, name string) (*API, error) {
-	// Get logger from context
-	logger := ctx.Value(log.LoggerKey).(*slog.Logger)
-	logger.Debug("Looking up API by name", "name", name)
-
-	// Primary strategy: Standard managed resource lookup
-	apis, err := c.ListManagedAPIs(ctx, []string{"*"})
-	if err != nil {
-		logger.Error("Failed to list managed APIs", "error", err)
+// Find the first eligible match without retaining the rest of the inventory.
+// Read every page so a later error still fails the lookup.
+func (c *Client) findAPI(ctx context.Context, name string, eligible func(map[string]string) bool) (*API, error) {
+	matches, err := c.listAPIs(ctx, func(candidate string, values map[string]string) bool {
+		return candidate == name && eligible(values)
+	})
+	if err != nil || len(matches) == 0 {
 		return nil, err
 	}
+	return &matches[0], nil
+}
 
-	logger.Debug("Found managed APIs", "count", len(apis))
-
-	for _, a := range apis {
-		if a.Name == name {
-			logger.Debug("Found API via managed lookup", "name", name, "id", a.ID)
-			return &a, nil
-		}
+// GetAPIByName reads current protection state. Prefer a managed API, then
+// accept one that still has kongctl labels during a protection change.
+func (c *Client) GetAPIByName(ctx context.Context, name string) (*API, error) {
+	api, err := c.findAPI(ctx, name, labels.IsManagedResource)
+	if err != nil || api != nil {
+		return api, err
 	}
-
-	// Fallback strategy: Look for resources that might be undergoing protection changes
-	// This includes resources that might temporarily appear "unmanaged" during updates
-	logger.Debug("API not found in managed resources, trying fallback lookup", "name", name)
-
-	allAPIs, err := c.ListAllAPIs(ctx)
+	api, err = c.findAPI(ctx, name, c.hasAnyKongctlLabels)
 	if err != nil {
-		logger.Error("Fallback lookup failed", "error", err)
 		return nil, fmt.Errorf("fallback lookup failed: %w", err)
 	}
-
-	logger.Debug("Found total APIs", "count", len(allAPIs))
-
-	for _, a := range allAPIs {
-		if a.Name == name {
-			// Check if this resource has any KONGCTL labels (indicating it was managed)
-			if c.hasAnyKongctlLabels(a.Labels) {
-				logger.Warn("Found API via fallback - may indicate protection change issue",
-					"name", name, "id", a.ID, "labels", a.Labels)
-				return &a, nil
-			}
-		}
-	}
-
-	logger.Debug("API not found in any lookup strategy", "name", name)
-	return nil, nil // Not found
+	return api, nil
 }
 
-// GetAPIByFilter finds a managed API using a filter expression
+// GetAPIByFilter supports the SDK name equality filter across all namespaces.
 func (c *Client) GetAPIByFilter(ctx context.Context, filter string) (*API, error) {
-	if err := ValidateAPIClient(c.apiAPI, "API"); err != nil {
-		return nil, err
-	}
-
-	// Use the filter in the SDK list operation
-	// For now, we'll use ListManagedAPIs and filter locally
-	// TODO: Update when SDK supports server-side filtering
-	// Search across all namespaces for backward compatibility
-	apis, err := c.ListManagedAPIs(ctx, []string{"*"})
-	if err != nil {
-		return nil, err
-	}
-
-	// Parse filter (e.g., "name[eq]=foo")
-	if after, ok := strings.CutPrefix(filter, "name[eq]="); ok {
-		name := after
-		for _, a := range apis {
-			if a.Name == name {
-				return &a, nil
-			}
-		}
-	}
-
-	return nil, nil // Not found
+	name, supported := strings.CutPrefix(filter, "name[eq]=")
+	return c.findAPI(ctx, name, func(values map[string]string) bool {
+		return supported && labels.IsManagedResource(values)
+	})
 }
 
-// GetAPIByRef finds a managed API by declarative ref (stored in labels)
-// TODO: This will be replaced by filtered lookup in Phase 2
+// GetAPIByRef retains the legacy lookup that treats the ref as a managed API name.
 func (c *Client) GetAPIByRef(ctx context.Context, ref string) (*API, error) {
-	// Search across all namespaces for backward compatibility
-	apis, err := c.ListManagedAPIs(ctx, []string{"*"})
-	if err != nil {
-		return nil, err
-	}
-
-	for _, a := range apis {
-		// For now, we'll search by name assuming ref == name
-		// This will be improved with proper identity resolution
-		if a.Name == ref {
-			return &a, nil
-		}
-	}
-
-	return nil, nil // Not found
+	return c.findAPI(ctx, ref, labels.IsManagedResource)
 }
 
 // CreateAPI creates a new API with management labels
@@ -2470,64 +2395,10 @@ func (c *Client) DeleteDashboard(ctx context.Context, id string) error {
 	return nil
 }
 
-// ListAllAPIs returns all APIs without managed filtering (for fallback lookups)
-func (c *Client) ListAllAPIs(ctx context.Context) ([]API, error) {
-	if err := ValidateAPIClient(c.apiAPI, "API"); err != nil {
-		return nil, err
-	}
-
-	var allAPIs []API
-	var pageNumber int64 = 1
-	pageSize := int64(100)
-
-	for {
-		req := kkOps.ListApisRequest{
-			PageSize:   &pageSize,
-			PageNumber: &pageNumber,
-		}
-
-		resp, err := c.apiAPI.ListApis(ctx, req)
-		if err != nil {
-			return nil, fmt.Errorf("failed to list APIs: %w", err)
-		}
-
-		if resp.ListAPIResponse == nil || len(resp.ListAPIResponse.Data) == 0 {
-			break
-		}
-
-		for _, api := range resp.ListAPIResponse.Data {
-			// Labels are already map[string]string in the SDK
-			normalized := api.Labels
-			if normalized == nil {
-				normalized = make(map[string]string)
-			}
-
-			parsedAPI := API{
-				APIResponseSchema: api,
-				NormalizedLabels:  normalized,
-			}
-			allAPIs = append(allAPIs, parsedAPI)
-		}
-
-		// Check if we've retrieved all pages
-		// Since Meta and Page are not pointers, we check the total count
-		if resp.ListAPIResponse.Meta.Page.Total <= float64(pageNumber*pageSize) {
-			break
-		}
-
-		pageNumber++
-	}
-
-	return allAPIs, nil
-}
-
 // hasAnyKongctlLabels checks if a resource has any KONGCTL labels
-func (c *Client) hasAnyKongctlLabels(labels map[string]string) bool {
-	if labels == nil {
-		return false
-	}
-	for key := range labels {
-		if strings.HasPrefix(key, "KONGCTL-") {
+func (c *Client) hasAnyKongctlLabels(values map[string]string) bool {
+	for key := range values {
+		if labels.IsKongctlLabel(key) {
 			return true
 		}
 	}

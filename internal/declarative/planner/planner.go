@@ -1282,39 +1282,25 @@ func singleExternalAIGatewayMatch(
 	return matches[0], nil
 }
 
+// Keep the first match if Konnect returns duplicate names.
+func (p *Planner) managedAPIsByName(ctx context.Context) (map[string]*state.API, error) {
+	apis, err := p.listManagedAPIs(ctx, []string{"*"})
+	if err != nil {
+		return nil, err
+	}
+	byName := make(map[string]*state.API, len(apis))
+	for i := range apis {
+		name := apis[i].Name
+		if name != "" && byName[name] == nil {
+			byName[name] = &apis[i]
+		}
+	}
+	return byName, nil
+}
+
 // resolveAPIIdentities resolves Konnect IDs for API resources
 func (p *Planner) resolveAPIIdentities(ctx context.Context, apis []resources.APIResource) error {
-	var (
-		managedByName map[string]*state.API
-		managedLoaded bool
-	)
-
-	loadManagedAPIs := func() error {
-		if managedLoaded {
-			return nil
-		}
-
-		managedAPIs, err := p.listManagedAPIs(ctx, []string{"*"})
-		if err != nil {
-			return err
-		}
-
-		managedByName = make(map[string]*state.API, len(managedAPIs))
-		for i := range managedAPIs {
-			current := &managedAPIs[i]
-			if current.Name == "" {
-				continue
-			}
-			// Keep first match to preserve stable behavior in case of unexpected duplicates.
-			if _, exists := managedByName[current.Name]; !exists {
-				managedByName[current.Name] = current
-			}
-		}
-
-		managedLoaded = true
-		return nil
-	}
-
+	var managedByName map[string]*state.API
 	for i := range apis {
 		api := &apis[i]
 
@@ -1329,12 +1315,14 @@ func (p *Planner) resolveAPIIdentities(ctx context.Context, apis []resources.API
 			continue
 		}
 
-		if strings.HasPrefix(filter, "name[eq]=") {
-			if err := loadManagedAPIs(); err != nil {
-				return fmt.Errorf("failed to list managed APIs: %w", err)
+		if name, ok := strings.CutPrefix(filter, "name[eq]="); ok {
+			if managedByName == nil {
+				var err error
+				managedByName, err = p.managedAPIsByName(ctx)
+				if err != nil {
+					return fmt.Errorf("failed to list managed APIs: %w", err)
+				}
 			}
-
-			name := strings.TrimPrefix(filter, "name[eq]=")
 			if konnectAPI, ok := managedByName[name]; ok {
 				api.TryMatchKonnectResource(konnectAPI)
 			}

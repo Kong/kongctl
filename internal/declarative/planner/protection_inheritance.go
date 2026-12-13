@@ -68,6 +68,9 @@ func (p *Planner) getInheritedProtectionState(
 	cache map[string]*inheritedProtectionState,
 	parentRef string,
 ) (*inheritedProtectionState, error) {
+	if cached, ok := cache[parentRef]; ok {
+		return cached, nil
+	}
 	topLevel, err := p.resolveTopLevelProtectingParent(parentRef)
 	if err != nil || topLevel == nil {
 		return nil, err
@@ -78,6 +81,7 @@ func (p *Planner) getInheritedProtectionState(
 		cacheKey = topLevel.ResourceType + ":" + topLevel.ResourceName
 	}
 	if cached, ok := cache[cacheKey]; ok {
+		cache[parentRef] = cached
 		return cached, nil
 	}
 
@@ -91,6 +95,7 @@ func (p *Planner) getInheritedProtectionState(
 		protected: protected,
 	}
 	cache[cacheKey] = state
+	cache[parentRef] = state
 	return state, nil
 }
 
