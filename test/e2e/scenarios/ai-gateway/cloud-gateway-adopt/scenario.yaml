@@ -1,5 +1,8 @@
 baseInputsPath: testdata
 
+test:
+  enabledByEnvVar: KONGCTL_E2E_RUN_HOSTED_CLOUD_GATEWAYS
+
 vars:
   gateway_name: cloud-gateway-adopt-e2e
   namespace: cloud-gateway-adopt-e2e

@@ -336,6 +336,10 @@ Authentication and opt-in scenarios:
 - `KONGCTL_E2E_KONNECT_PAT`: PAT used by the `e2e` profile for authenticated
   scenarios. Most scenarios require this.
 - `KONGCTL_E2E_RUN_USER_ME`: Opt in to the `auth/get-me` scenario.
+- `KONGCTL_E2E_RUN_HOSTED_CLOUD_GATEWAYS`: Set to `1` to run hosted Cloud
+  Gateway scenarios with an entitled Konnect test organization. In GitHub
+  Actions, set it on the environment for the shard's organization. The
+  `ai-gateway/cloud-gateway-adopt` scenario requires Serverless data plane quota.
 - `KONGCTL_E2E_RUN_PORTAL_APPLICATIONS`: Opt in to the Gmail-backed portal
   applications scenario.
 
