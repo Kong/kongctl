@@ -8,42 +8,28 @@ import (
 )
 
 func (e *Executor) registerEventGatewayControlPlaneExecutor() {
-	e.registerResourceExecutor(crudResourceExecutor(
-		NewManagedLabelBaseExecutor(NewEventGatewayControlPlaneControlPlaneAdapter(e.client), e.client, e.dryRun),
-	))
+	e.registerResourceExecutor(e.managedLabelResource(NewEventGatewayControlPlaneControlPlaneAdapter(e.client)))
 }
 
 // registerEventGatewayChildExecutors couples construction, payload contracts,
 // supported actions, and reference preparation. Deletes use the IDs in the plan.
 func (e *Executor) registerEventGatewayChildExecutors() {
-	client, dryRun := e.client, e.dryRun
+	client := e.client
 	registerChild := func(resource resourceExecutor, prepare func(context.Context, *planner.PlannedChange) error) {
 		e.registerResourceExecutor(prepareResourceWrites(resource, prepare))
 	}
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewEventGatewayBackendClusterAdapter(client), client, dryRun),
-	), e.prepareEventGatewayReference)
+	registerChild(e.crudResource(NewEventGatewayBackendClusterAdapter(client)), e.prepareEventGatewayReference)
 
-	virtualCluster := crudResourceExecutor(
-		NewBaseExecutor(NewEventGatewayVirtualClusterAdapter(client), client, dryRun),
-	)
+	virtualCluster := e.crudResource(NewEventGatewayVirtualClusterAdapter(client))
 	virtualCluster.create = prepareResourceWrite(virtualCluster.create, e.prepareEventGatewayVirtualClusterCreate)
 	virtualCluster.update = prepareResourceWrite(virtualCluster.update, e.prepareEventGatewayVirtualClusterUpdate)
 	e.registerResourceExecutor(virtualCluster)
 
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewEventGatewayListenerAdapter(client), client, dryRun),
-	), e.prepareEventGatewayReference)
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewEventGatewayListenerPolicyAdapter(client), client, dryRun),
-	), e.prepareEventGatewayListenerPolicy)
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewEventGatewayClusterPolicyAdapter(client), client, dryRun),
-	), e.prepareEventGatewayClusterPolicy)
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewEventGatewayProducePolicyAdapter(client), client, dryRun),
-	), e.prepareEventGatewayProducePolicy)
-	consume := crudResourceExecutor(NewBaseExecutor(NewEventGatewayConsumePolicyAdapter(client), client, dryRun))
+	registerChild(e.crudResource(NewEventGatewayListenerAdapter(client)), e.prepareEventGatewayReference)
+	registerChild(e.crudResource(NewEventGatewayListenerPolicyAdapter(client)), e.prepareEventGatewayListenerPolicy)
+	registerChild(e.crudResource(NewEventGatewayClusterPolicyAdapter(client)), e.prepareEventGatewayClusterPolicy)
+	registerChild(e.crudResource(NewEventGatewayProducePolicyAdapter(client)), e.prepareEventGatewayProducePolicy)
+	consume := e.crudResource(NewEventGatewayConsumePolicyAdapter(client))
 	consume.contract = consumeOrderContract{consume.contract}
 	updateConsume := consume.update
 	consume.update = func(ctx context.Context, change *planner.PlannedChange) (string, error) {
@@ -53,18 +39,10 @@ func (e *Executor) registerEventGatewayChildExecutors() {
 		return updateConsume(ctx, change)
 	}
 	registerChild(consume, e.prepareEventGatewayClusterPolicy)
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewEventGatewayDataPlaneCertificateAdapter(client), client, dryRun),
-	), e.prepareEventGatewayReference)
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewEventGatewaySchemaRegistryAdapter(client), client, dryRun),
-	), e.prepareEventGatewayReference)
-	registerChild(createDeleteResourceExecutor(
-		NewBaseExecutor(NewEventGatewayStaticKeyAdapter(client), client, dryRun),
-	), e.prepareEventGatewayReference)
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewEventGatewayTLSTrustBundleAdapter(client), client, dryRun),
-	), e.prepareEventGatewayReference)
+	registerChild(e.crudResource(NewEventGatewayDataPlaneCertificateAdapter(client)), e.prepareEventGatewayReference)
+	registerChild(e.crudResource(NewEventGatewaySchemaRegistryAdapter(client)), e.prepareEventGatewayReference)
+	registerChild(e.createDeleteResource(NewEventGatewayStaticKeyAdapter(client)), e.prepareEventGatewayReference)
+	registerChild(e.crudResource(NewEventGatewayTLSTrustBundleAdapter(client)), e.prepareEventGatewayReference)
 }
 
 func (e *Executor) prepareEventGatewayReference(ctx context.Context, change *planner.PlannedChange) error {

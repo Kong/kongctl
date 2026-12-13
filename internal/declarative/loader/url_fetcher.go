@@ -393,8 +393,8 @@ func redactMalformedURL(rawURL string) string {
 		suffix = authority[idx:]
 		authority = authority[:idx]
 	}
-	if idx := strings.LastIndex(authority, "@"); idx >= 0 {
-		authority = authority[idx+1:]
+	if _, host, ok := strings.CutLast(authority, "@"); ok {
+		authority = host
 	}
 	return scheme + "://" + authority + suffix
 }

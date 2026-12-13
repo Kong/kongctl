@@ -22,6 +22,9 @@ type Plan struct {
 	ExecutionGroups [][]string    `json:"execution_groups,omitempty"`
 	Summary         PlanSummary   `json:"summary"`
 	Warnings        []PlanWarning `json:"warnings,omitempty"`
+
+	// Namespace plans contribute only changes and warnings to the merged plan.
+	skipSummary bool
 }
 
 // PlanMode represents the mode of plan generation
@@ -271,12 +274,15 @@ func NewPlan(version, generator string, mode PlanMode) *Plan {
 // AddChange adds a change to the plan
 func (p *Plan) AddChange(change PlannedChange) {
 	p.Changes = append(p.Changes, change)
-	p.UpdateSummary()
+	if !p.skipSummary {
+		p.UpdateSummary()
+	}
 }
 
 // HasChange returns true if the plan already contains a change for the given resource type and ref.
 func (p *Plan) HasChange(resourceType, resourceRef string) bool {
-	for _, change := range p.Changes {
+	for i := range p.Changes {
+		change := &p.Changes[i]
 		if change.ResourceType == resourceType && change.ResourceRef == resourceRef {
 			return true
 		}

@@ -8,9 +8,7 @@ import (
 )
 
 func (e *Executor) registerControlPlaneExecutor() {
-	resource := crudResourceExecutor(
-		NewManagedLabelBaseExecutor(NewControlPlaneAdapter(e.client), e.client, e.dryRun),
-	)
+	resource := e.managedLabelResource(NewControlPlaneAdapter(e.client))
 	resource.create = afterResourceWrite(resource.create, e.syncControlPlaneGroupMembers)
 	resource.update = afterResourceWrite(resource.update, e.syncControlPlaneGroupMembers)
 	remove := resource.remove

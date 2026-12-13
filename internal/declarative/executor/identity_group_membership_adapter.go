@@ -175,9 +175,5 @@ func (a *identityGroupMembershipAdapter) Delete(ctx context.Context, id string, 
 }
 
 func (e *Executor) registerIdentityGroupMembershipExecutor() {
-	e.registerResourceExecutor(
-		createDeleteResourceExecutor(
-			NewBaseExecutor(&identityGroupMembershipAdapter{client: e.client}, e.client, e.dryRun),
-		),
-	)
+	e.registerResourceExecutor(e.createDeleteResource(&identityGroupMembershipAdapter{client: e.client}))
 }

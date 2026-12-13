@@ -234,7 +234,5 @@ func (a *IdentityGroupAdapter) Delete(ctx context.Context, id string, execCtx *E
 }
 
 func (e *Executor) registerIdentityGroupExecutor() {
-	e.registerResourceExecutor(
-		crudResourceExecutor(NewBaseExecutor(&IdentityGroupAdapter{client: e.client}, e.client, e.dryRun)),
-	)
+	e.registerResourceExecutor(e.crudResource(&IdentityGroupAdapter{client: e.client}))
 }

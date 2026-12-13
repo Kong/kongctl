@@ -1004,8 +1004,12 @@ Add resources in their family's runtime registration:
 | APIs and children | [APIs][api-execs] |
 
 The typed base executor supplies its resource kind and payload contract.
-`crudResourceExecutor` exposes create/update/delete;
-`createDeleteResourceExecutor` leaves update unsupported.
+Use `e.crudResource` for create, update, and delete operations. Use
+`e.managedLabelResource` when the adapter also manages labels. Use
+`e.createDeleteResource` to expose only create and delete on a CRUD adapter.
+These methods reuse the executor client and dry-run setting. For a dedicated
+create/delete executor, use `createDeleteResourceExecutor`. Register Portal
+singletons with `e.registerPortalSingleton`.
 Registration rejects missing contracts, empty action sets, and duplicate kinds.
 Executor construction also checks exact coverage of kinds with managed sync
 scope. Gateway services use decK/external lookup; audit-log destinations are
