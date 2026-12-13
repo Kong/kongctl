@@ -274,8 +274,7 @@ func runListByName(name string, kkClient helpers.APIAPI, helper cmd.Helper,
 ) (*kkComps.APIResponseSchema, error) {
 	var pageNumber int64 = 1
 	requestPageSize := int64(cfg.GetInt(common.RequestPageSizeConfigPath))
-
-	var allData []kkComps.APIResponseSchema
+	var totalFetched int
 
 	for {
 		req := kkOps.ListApisRequest{
@@ -293,16 +292,15 @@ func runListByName(name string, kkClient helpers.APIAPI, helper cmd.Helper,
 		}
 
 		// Filter by name since SDK doesn't support name filtering for APIs
-		for _, api := range res.ListAPIResponse.Data {
+		page := res.ListAPIResponse
+		for _, api := range page.Data {
 			if api.Name == name {
-				return &api, nil
+				return new(api), nil
 			}
 		}
 
-		allData = append(allData, res.ListAPIResponse.Data...)
-		totalItems := res.ListAPIResponse.Meta.Page.Total
-
-		if len(allData) >= int(totalItems) {
+		totalFetched += len(page.Data)
+		if totalFetched >= int(page.Meta.Page.Total) {
 			break
 		}
 

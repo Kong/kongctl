@@ -248,7 +248,7 @@ func runListByName(name string, kkClient helpers.PortalAPI, helper cmd.Helper,
 		requestPageSize = int64(common.DefaultRequestPageSize)
 	}
 
-	var allData []kkComps.ListPortalsResponsePortal
+	var totalFetched int
 
 	for {
 		req := kkOps.ListPortalsRequest{
@@ -263,16 +263,15 @@ func runListByName(name string, kkClient helpers.PortalAPI, helper cmd.Helper,
 		}
 
 		// Filter by name since SDK doesn't support name filtering for portals
-		for _, portal := range res.GetListPortalsResponse().Data {
+		page := res.GetListPortalsResponse()
+		for _, portal := range page.Data {
 			if portal.Name == name {
-				return &portal, nil
+				return new(portal), nil
 			}
 		}
 
-		allData = append(allData, res.GetListPortalsResponse().Data...)
-		totalItems := res.GetListPortalsResponse().Meta.Page.Total
-
-		if len(allData) >= int(totalItems) {
+		totalFetched += len(page.Data)
+		if totalFetched >= int(page.Meta.Page.Total) {
 			break
 		}
 
