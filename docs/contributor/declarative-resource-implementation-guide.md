@@ -554,11 +554,10 @@ should use this boundary. Initialize their typed cache in
 `newPlanningResourceCache` and keep planner listing methods as thin adapters.
 Portal child caches remain separate and keyed by portal ID.
 
-API identity and inherited protection checks share a name index across
-namespaces. The first managed match wins. On a miss, only the protection
-check can use the fallback index of APIs with any kongctl label. Build each
-index after the last page succeeds. Keep both indexes local to one plan.
-The executor reads current protection when it executes the plan.
+API identity resolution indexes the first managed API for each name.
+Inherited protection uses a fresh lookup for each distinct root. Only this
+lookup can fall back to an API that retains other kongctl labels. Count
+rows before filtering, and check all pages even after the first match.
 
 Namespace planners share observations within a run; `GeneratePlan` resets the
 cache on every invocation. Preserve request counts and order, wildcard reuse,

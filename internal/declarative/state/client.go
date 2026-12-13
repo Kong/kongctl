@@ -1484,7 +1484,7 @@ func (c *Client) DeleteControlPlane(ctx context.Context, id string) error {
 
 // ListManagedAPIs returns managed APIs in the given namespaces. Use "*" for all namespaces.
 func (c *Client) ListManagedAPIs(ctx context.Context, namespaces []string) ([]API, error) {
-	return c.listAPIs(ctx, func(values map[string]string) bool {
+	return c.listAPIs(ctx, func(_ string, values map[string]string) bool {
 		return labels.IsManagedResource(values) && shouldIncludeNamespace(values[labels.NamespaceKey], namespaces)
 	})
 }
@@ -1494,17 +1494,7 @@ func (c *Client) ListAllAPIs(ctx context.Context) ([]API, error) {
 	return c.listAPIs(ctx, nil)
 }
 
-// ListFallbackAPIs includes APIs that retain kongctl labels during a protection
-// change, even if the namespace label is missing.
-func (c *Client) ListFallbackAPIs(ctx context.Context) ([]API, error) {
-	apis, err := c.listAPIs(ctx, c.hasAnyKongctlLabels)
-	if err != nil {
-		return nil, fmt.Errorf("fallback lookup failed: %w", err)
-	}
-	return apis, nil
-}
-
-func (c *Client) listAPIs(ctx context.Context, include func(map[string]string) bool) ([]API, error) {
+func (c *Client) listAPIs(ctx context.Context, include func(string, map[string]string) bool) ([]API, error) {
 	if err := ValidateAPIClient(c.apiAPI, "API"); err != nil {
 		return nil, err
 	}
@@ -1522,7 +1512,7 @@ func (c *Client) listAPIs(ctx context.Context, include func(map[string]string) b
 		body := resp.ListAPIResponse
 		var apis []API
 		for _, api := range body.Data {
-			if include != nil && !include(api.Labels) {
+			if include != nil && !include(api.Name, api.Labels) {
 				continue
 			}
 			normalized := api.Labels
@@ -1535,51 +1525,43 @@ func (c *Client) listAPIs(ctx context.Context, include func(map[string]string) b
 	})
 }
 
-func firstAPIByName(apis []API, name string) *API {
-	for _, api := range apis {
-		if api.Name == name {
-			return &api
-		}
+// Find the first eligible match without retaining the rest of the inventory.
+// Read every page so a later error still fails the lookup.
+func (c *Client) findAPI(ctx context.Context, name string, eligible func(map[string]string) bool) (*API, error) {
+	matches, err := c.listAPIs(ctx, func(candidate string, values map[string]string) bool {
+		return candidate == name && eligible(values)
+	})
+	if err != nil || len(matches) == 0 {
+		return nil, err
 	}
-	return nil
+	return &matches[0], nil
 }
 
-// GetAPIByName reads current state for execution. Always prefer a managed match.
+// GetAPIByName reads current protection state. Prefer a managed API, then
+// accept one that still has kongctl labels during a protection change.
 func (c *Client) GetAPIByName(ctx context.Context, name string) (*API, error) {
-	api, err := c.managedAPIByName(ctx, name)
+	api, err := c.findAPI(ctx, name, labels.IsManagedResource)
 	if err != nil || api != nil {
 		return api, err
 	}
-	fallback, err := c.ListFallbackAPIs(ctx)
+	api, err = c.findAPI(ctx, name, c.hasAnyKongctlLabels)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("fallback lookup failed: %w", err)
 	}
-	return firstAPIByName(fallback, name), nil
+	return api, nil
 }
 
 // GetAPIByFilter supports the SDK name equality filter across all namespaces.
 func (c *Client) GetAPIByFilter(ctx context.Context, filter string) (*API, error) {
-	apis, err := c.ListManagedAPIs(ctx, []string{"*"})
-	if err != nil {
-		return nil, err
-	}
-	if name, ok := strings.CutPrefix(filter, "name[eq]="); ok {
-		return firstAPIByName(apis, name), nil
-	}
-	return nil, nil
+	name, supported := strings.CutPrefix(filter, "name[eq]=")
+	return c.findAPI(ctx, name, func(values map[string]string) bool {
+		return supported && labels.IsManagedResource(values)
+	})
 }
 
 // GetAPIByRef retains the legacy lookup that treats the ref as a managed API name.
 func (c *Client) GetAPIByRef(ctx context.Context, ref string) (*API, error) {
-	return c.managedAPIByName(ctx, ref)
-}
-
-func (c *Client) managedAPIByName(ctx context.Context, name string) (*API, error) {
-	apis, err := c.ListManagedAPIs(ctx, []string{"*"})
-	if err != nil {
-		return nil, err
-	}
-	return firstAPIByName(apis, name), nil
+	return c.findAPI(ctx, ref, labels.IsManagedResource)
 }
 
 // CreateAPI creates a new API with management labels

@@ -1282,6 +1282,22 @@ func singleExternalAIGatewayMatch(
 	return matches[0], nil
 }
 
+// Keep the first match if Konnect returns duplicate names.
+func (p *Planner) managedAPIsByName(ctx context.Context) (map[string]*state.API, error) {
+	apis, err := p.listManagedAPIs(ctx, []string{"*"})
+	if err != nil {
+		return nil, err
+	}
+	byName := make(map[string]*state.API, len(apis))
+	for i := range apis {
+		name := apis[i].Name
+		if name != "" && byName[name] == nil {
+			byName[name] = &apis[i]
+		}
+	}
+	return byName, nil
+}
+
 // resolveAPIIdentities resolves Konnect IDs for API resources
 func (p *Planner) resolveAPIIdentities(ctx context.Context, apis []resources.APIResource) error {
 	var managedByName map[string]*state.API

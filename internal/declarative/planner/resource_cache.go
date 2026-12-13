@@ -53,8 +53,6 @@ type planningResourceCache struct {
 	managedAuthStrategies            observationCache[state.ApplicationAuthStrategy]
 	managedDCRProviders              observationCache[state.DCRProvider]
 	managedAPIs                      observationCache[state.API]
-	managedAPIsByName                map[string]*state.API
-	fallbackAPIsByName               map[string]*state.API
 	managedCatalogServices           observationCache[state.CatalogService]
 	managedAIGateways                observationCache[state.AIGateway]
 	managedDashboards                observationCache[state.Dashboard]
@@ -177,58 +175,6 @@ func (p *Planner) listManagedAPIs(ctx context.Context, namespaces []string) ([]s
 	}
 	return cache.list(ctx, namespaces, p.namespaceFanout, p.client.ListManagedAPIs,
 		func(api state.API) string { return api.NormalizedLabels[labels.NamespaceKey] })
-}
-
-// Identity and protection lookups use the first match across all namespaces.
-// An empty index records a successful read. A failed read is never cached.
-func indexAPIsByName(apis []state.API) map[string]*state.API {
-	byName := make(map[string]*state.API, len(apis))
-	for i := range apis {
-		name := apis[i].Name
-		if name != "" && byName[name] == nil {
-			byName[name] = &apis[i]
-		}
-	}
-	return byName
-}
-
-func (p *Planner) managedAPIsByName(ctx context.Context) (map[string]*state.API, error) {
-	cache := p.resourceCache
-	if cache != nil && cache.managedAPIsByName != nil {
-		return cache.managedAPIsByName, nil
-	}
-	apis, err := p.listManagedAPIs(ctx, []string{"*"})
-	if err != nil {
-		return nil, err
-	}
-	byName := indexAPIsByName(apis)
-	if cache != nil {
-		cache.managedAPIsByName = byName
-	}
-	return byName, nil
-}
-
-// Only protection checks can fall back to APIs without a namespace label.
-func (p *Planner) apiForProtection(ctx context.Context, name string) (*state.API, error) {
-	cache := p.resourceCache
-	if cache == nil {
-		return p.client.GetAPIByName(ctx, name)
-	}
-	managed, err := p.managedAPIsByName(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if api := managed[name]; api != nil {
-		return api, nil
-	}
-	if cache.fallbackAPIsByName == nil {
-		apis, err := p.client.ListFallbackAPIs(ctx)
-		if err != nil {
-			return nil, err
-		}
-		cache.fallbackAPIsByName = indexAPIsByName(apis)
-	}
-	return cache.fallbackAPIsByName[name], nil
 }
 
 func (p *Planner) listManagedCatalogServices(

@@ -81,6 +81,7 @@ func (p *Planner) getInheritedProtectionState(
 		cacheKey = topLevel.ResourceType + ":" + topLevel.ResourceName
 	}
 	if cached, ok := cache[cacheKey]; ok {
+		cache[parentRef] = cached
 		return cached, nil
 	}
 
@@ -94,6 +95,7 @@ func (p *Planner) getInheritedProtectionState(
 		protected: protected,
 	}
 	cache[cacheKey] = state
+	cache[parentRef] = state
 	return state, nil
 }
 
@@ -129,13 +131,10 @@ func (p *Planner) resolveTopLevelProtectingParent(parentRef string) (*Protecting
 }
 
 func (p *Planner) isTopLevelProtectingParentProtected(ctx context.Context, info *ProtectingParentInfo) (bool, error) {
-	if p == nil || info == nil || p.client == nil || info.ResourceName == "" {
+	if p == nil || info == nil {
 		return false, nil
 	}
 	ctx = p.withProtectionLookupLogger(ctx)
-	if info.ResourceType == ResourceTypeAPI {
-		return protection.IsAPIProtected(ctx, info.ResourceName, p.apiForProtection)
-	}
 
 	return protection.IsManagedResourceProtected(
 		ctx,
