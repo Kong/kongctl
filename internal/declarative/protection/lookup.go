@@ -25,6 +25,19 @@ func fetchProtection(
 	return labels.IsProtectedResource(normalizedLabels), nil
 }
 
+// IsAPIProtected uses the planner's observations or the executor's live lookup.
+func IsAPIProtected(
+	ctx context.Context, name string, lookup func(context.Context, string) (*state.API, error),
+) (bool, error) {
+	return fetchProtection(name, "API", func() (map[string]string, error) {
+		api, err := lookup(ctx, name)
+		if api == nil {
+			return nil, err
+		}
+		return api.NormalizedLabels, err
+	})
+}
+
 // IsManagedResourceProtected returns whether a top-level managed resource is
 // currently protected in Konnect.
 func IsManagedResourceProtected(
@@ -63,13 +76,7 @@ func IsManagedResourceProtected(
 			return r.NormalizedLabels, err
 		})
 	case resources.ResourceTypeAPI:
-		return fetchProtection(resourceName, "API", func() (map[string]string, error) {
-			r, err := client.GetAPIByName(ctx, resourceName)
-			if r == nil {
-				return nil, err
-			}
-			return r.NormalizedLabels, err
-		})
+		return IsAPIProtected(ctx, resourceName, client.GetAPIByName)
 	case resources.ResourceTypeControlPlane:
 		return fetchProtection(resourceName, "control plane", func() (map[string]string, error) {
 			r, err := client.GetControlPlaneByName(ctx, resourceName)
