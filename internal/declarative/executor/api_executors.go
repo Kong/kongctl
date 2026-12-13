@@ -9,16 +9,14 @@ import (
 )
 
 func (e *Executor) registerAPIExecutor() {
-	e.registerResourceExecutor(crudResourceExecutor(
-		NewManagedLabelBaseExecutor(NewAPIAdapter(e.client), e.client, e.dryRun),
-	))
+	e.registerResourceExecutor(e.managedLabelResource(NewAPIAdapter(e.client)))
 }
 
 func (e *Executor) registerAPIChildExecutors() {
 	client, dryRun := e.client, e.dryRun
-	e.registerResourceExecutor(prepareResourceWrites(crudResourceExecutor(
-		NewBaseExecutor(NewAPIVersionAdapter(client), client, dryRun),
-	), e.prepareAPIReference))
+	e.registerResourceExecutor(
+		prepareResourceWrites(e.crudResource(NewAPIVersionAdapter(client)), e.prepareAPIReference),
+	)
 
 	// Publication PUT uses the create mapping and operation for both actions.
 	publicationBase := NewBaseCreateDeleteExecutor(NewAPIPublicationAdapter(client), dryRun)
@@ -27,9 +25,10 @@ func (e *Executor) registerAPIChildExecutors() {
 	publication.update = publication.create
 	e.registerResourceExecutor(prepareResourceWrites(publication, e.prepareAPIPublicationReferences))
 
-	document := prepareResourceWrites(crudResourceExecutor(
-		NewBaseExecutor(NewAPIDocumentAdapter(client), client, dryRun),
-	), e.prepareAPIParentDocumentReference)
+	document := prepareResourceWrites(
+		e.crudResource(NewAPIDocumentAdapter(client)),
+		e.prepareAPIParentDocumentReference,
+	)
 	e.registerResourceExecutor(prepareResourceExecutor(document, e.prepareAPIReference))
 
 	e.registerResourceExecutor(prepareResourceWrites(createDeleteResourceExecutor(

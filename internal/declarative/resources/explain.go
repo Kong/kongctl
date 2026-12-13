@@ -2835,8 +2835,8 @@ func scaffoldOmitFields(ancestors []ResourceType) []string {
 	for _, ancestor := range ancestors {
 		name := string(ancestor)
 		fields = append(fields, name)
-		if idx := strings.LastIndex(name, "_"); idx >= 0 {
-			fields = append(fields, name[idx+1:])
+		if _, suffix, ok := strings.CutLast(name, "_"); ok {
+			fields = append(fields, suffix)
 		}
 	}
 	return slices.Compact(fields)

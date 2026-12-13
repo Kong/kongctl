@@ -4,31 +4,17 @@ package executor
 // Each entry supplies construction, supported actions, and payload validation.
 func (e *Executor) registerAIGatewayExecutors() {
 	client, dryRun := e.client, e.dryRun
-	e.registerResourceExecutor(crudResourceExecutor(
-		NewManagedLabelBaseExecutor(NewAIGatewayAdapter(client), client, dryRun),
-	))
+	e.registerResourceExecutor(e.managedLabelResource(NewAIGatewayAdapter(client)))
 
 	registerChild := func(resource resourceExecutor) {
 		e.registerResourceExecutor(prepareResourceExecutor(resource, e.syncResolvedAIGatewayID))
 	}
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayProviderAdapter(client), client, dryRun),
-	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayAuthStrategyAdapter(client), client, dryRun),
-	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayCustomPolicyAdapter(client), client, dryRun),
-	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayPolicyAdapter(client), client, dryRun),
-	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayAgentAdapter(client), client, dryRun),
-	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayConsumerAdapter(client), client, dryRun),
-	))
+	registerChild(e.crudResource(NewAIGatewayProviderAdapter(client)))
+	registerChild(e.crudResource(NewAIGatewayAuthStrategyAdapter(client)))
+	registerChild(e.crudResource(NewAIGatewayCustomPolicyAdapter(client)))
+	registerChild(e.crudResource(NewAIGatewayPolicyAdapter(client)))
+	registerChild(e.crudResource(NewAIGatewayAgentAdapter(client)))
+	registerChild(e.crudResource(NewAIGatewayConsumerAdapter(client)))
 	credentialAdapter := NewAIGatewayConsumerCredentialAdapter(client)
 	credentialAdapter.initiallyProtectedConsumer = func(id string) bool {
 		e.mu.Lock()
@@ -39,41 +25,21 @@ func (e *Executor) registerAIGatewayExecutors() {
 		NewBaseCreateDeleteExecutor(credentialAdapter, dryRun),
 	))
 
-	consumerGroup := crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayConsumerGroupAdapter(client), client, dryRun),
-	)
+	consumerGroup := e.crudResource(NewAIGatewayConsumerGroupAdapter(client))
 	consumerGroup.create = afterResourceWrite(consumerGroup.create, e.syncAIGatewayConsumerGroupConsumers)
 	consumerGroup.update = afterResourceWrite(consumerGroup.update, e.syncAIGatewayConsumerGroupConsumers)
 	registerChild(consumerGroup)
 
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayModelAdapter(client), client, dryRun),
-	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayMCPServerAdapter(client), client, dryRun),
-	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayDatastoreAdapter(client), client, dryRun),
-	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayVaultAdapter(client), client, dryRun),
-	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayConfigStoreAdapter(client), client, dryRun),
-	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayConfigStoreSecretAdapter(client), client, dryRun),
-	))
+	registerChild(e.crudResource(NewAIGatewayModelAdapter(client)))
+	registerChild(e.crudResource(NewAIGatewayMCPServerAdapter(client)))
+	registerChild(e.crudResource(NewAIGatewayDatastoreAdapter(client)))
+	registerChild(e.crudResource(NewAIGatewayVaultAdapter(client)))
+	registerChild(e.crudResource(NewAIGatewayConfigStoreAdapter(client)))
+	registerChild(e.crudResource(NewAIGatewayConfigStoreSecretAdapter(client)))
 	registerChild(createDeleteResourceExecutor(
 		NewBaseCreateDeleteExecutor(NewAIGatewayDataPlaneCertificateAdapter(client), dryRun),
 	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayCertificateAdapter(client), client, dryRun),
-	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewayCACertificateAdapter(client), client, dryRun),
-	))
-	registerChild(crudResourceExecutor(
-		NewBaseExecutor(NewAIGatewaySNIAdapter(client), client, dryRun),
-	))
+	registerChild(e.crudResource(NewAIGatewayCertificateAdapter(client)))
+	registerChild(e.crudResource(NewAIGatewayCACertificateAdapter(client)))
+	registerChild(e.crudResource(NewAIGatewaySNIAdapter(client)))
 }

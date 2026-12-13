@@ -189,7 +189,5 @@ func (a *IdentityBasicAuthAdapter) Delete(ctx context.Context, id string, execCt
 }
 
 func (e *Executor) registerIdentityBasicAuthExecutor() {
-	e.registerResourceExecutor(
-		crudResourceExecutor(NewBaseExecutor(&IdentityBasicAuthAdapter{client: e.client}, e.client, e.dryRun)),
-	)
+	e.registerResourceExecutor(e.crudResource(&IdentityBasicAuthAdapter{client: e.client}))
 }

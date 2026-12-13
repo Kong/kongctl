@@ -341,7 +341,7 @@ func (a *identityAuthServerClientAdapter) Delete(ctx context.Context, id string,
 
 func (e *Executor) registerIdentityAuthServerClientExecutor() {
 	adapter := &identityAuthServerClientAdapter{client: e.client, executor: e}
-	e.registerResourceExecutor(crudResourceExecutor(NewManagedLabelBaseExecutor(adapter, e.client, e.dryRun)))
+	e.registerResourceExecutor(e.managedLabelResource(adapter))
 }
 
 func plannedProtectionTransition(raw any) (bool, bool, bool) {

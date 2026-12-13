@@ -269,9 +269,5 @@ func (a *identityVaultProviderCredentialAdapter) Delete(
 }
 
 func (e *Executor) registerIdentityVaultProviderCredentialExecutor() {
-	e.registerResourceExecutor(
-		crudResourceExecutor(
-			NewBaseExecutor(&identityVaultProviderCredentialAdapter{client: e.client}, e.client, e.dryRun),
-		),
-	)
+	e.registerResourceExecutor(e.crudResource(&identityVaultProviderCredentialAdapter{client: e.client}))
 }

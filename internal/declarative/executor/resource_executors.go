@@ -28,6 +28,18 @@ type crudExecutor interface {
 	Update(context.Context, planner.PlannedChange) (string, error)
 }
 
+func (e *Executor) crudResource[C, U any](ops ResourceOperations[C, U]) resourceExecutor {
+	return crudResourceExecutor(NewBaseExecutor(ops, e.client, e.dryRun))
+}
+
+func (e *Executor) managedLabelResource[C, U any](ops ManagedLabelResourceOperations[C, U]) resourceExecutor {
+	return crudResourceExecutor(NewManagedLabelBaseExecutor(ops, e.client, e.dryRun))
+}
+
+func (e *Executor) createDeleteResource[C, U any](ops ResourceOperations[C, U]) resourceExecutor {
+	return createDeleteResourceExecutor(NewBaseExecutor(ops, e.client, e.dryRun))
+}
+
 func createDeleteResourceExecutor(base createDeleteExecutor) resourceExecutor {
 	return resourceExecutor{
 		contract: base,

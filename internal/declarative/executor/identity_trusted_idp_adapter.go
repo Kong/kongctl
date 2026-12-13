@@ -213,7 +213,5 @@ func (a *identityTrustedIDPAdapter) Delete(ctx context.Context, id string, execC
 }
 
 func (e *Executor) registerIdentityTrustedIDPExecutor() {
-	e.registerResourceExecutor(
-		crudResourceExecutor(NewBaseExecutor(&identityTrustedIDPAdapter{client: e.client}, e.client, e.dryRun)),
-	)
+	e.registerResourceExecutor(e.crudResource(&identityTrustedIDPAdapter{client: e.client}))
 }

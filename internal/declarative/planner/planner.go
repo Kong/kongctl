@@ -236,19 +236,10 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 		namespacePlanner.desiredPortalEmailTemplates = rs.PortalEmailTemplates
 		namespacePlanner.desiredPortalAuditLogWebhooks = rs.PortalAuditLogWebhooks
 
-		// Create a plan for this namespace
+		// Calculate statistics once the namespace plans have been merged.
 		namespacePlan := NewPlan(CurrentPlanVersion, generator, opts.Mode)
-
-		// Generate changes using interface-based planners
-		// Pass the specific namespace to planners instead of wildcard
-		actualNamespace := namespace
-		if namespace == "*" {
-			// For sync mode with empty config, we still need to query all namespaces
-			actualNamespace = "*"
-		}
-
-		// Create planner context with namespace
-		plannerCtx := NewConfig(actualNamespace)
+		namespacePlan.skipSummary = true
+		plannerCtx := NewConfig(namespace)
 
 		if err := namespacePlanner.planRootChanges(namespaceCtx, opts, plannerCtx, namespacePlan); err != nil {
 			return nil, err
@@ -830,7 +821,7 @@ func (p *Planner) nextChangeID(action ActionType, resourceType string, ref strin
 // reassignChangeIDs updates change IDs to match execution order
 func (p *Planner) reassignChangeIDs(plan *Plan, executionOrder []string) {
 	// Create mapping from old IDs to new IDs based on execution order
-	idMapping := make(map[string]string)
+	idMapping := make(map[string]string, len(executionOrder))
 	for newPos, oldID := range executionOrder {
 		// Extract components from old ID (format: "temp-N:action:type:ref")
 		// We need to parse out the action, type, and ref parts
@@ -842,41 +833,26 @@ func (p *Planner) reassignChangeIDs(plan *Plan, executionOrder []string) {
 		}
 	}
 
-	// Update change IDs
+	remap := func(id *string) {
+		if newID, ok := idMapping[*id]; ok {
+			*id = newID
+		}
+	}
+	remapIDs := func(ids []string) {
+		for i := range ids {
+			remap(&ids[i])
+		}
+	}
 	for i := range plan.Changes {
-		if newID, ok := idMapping[plan.Changes[i].ID]; ok {
-			plan.Changes[i].ID = newID
-		}
-
-		// Update DependsOn references
-		for j := range plan.Changes[i].DependsOn {
-			if newID, ok := idMapping[plan.Changes[i].DependsOn[j]]; ok {
-				plan.Changes[i].DependsOn[j] = newID
-			}
-		}
+		remap(&plan.Changes[i].ID)
+		remapIDs(plan.Changes[i].DependsOn)
 	}
-
-	// Update execution order with new IDs
-	for i := range plan.ExecutionOrder {
-		if newID, ok := idMapping[plan.ExecutionOrder[i]]; ok {
-			plan.ExecutionOrder[i] = newID
-		}
-	}
-
-	// Update warnings
+	remapIDs(plan.ExecutionOrder)
 	for i := range plan.Warnings {
-		if newID, ok := idMapping[plan.Warnings[i].ChangeID]; ok {
-			plan.Warnings[i].ChangeID = newID
-		}
+		remap(&plan.Warnings[i].ChangeID)
 	}
-
-	// Update execution groups with new IDs
-	for i := range plan.ExecutionGroups {
-		for j := range plan.ExecutionGroups[i] {
-			if newID, ok := idMapping[plan.ExecutionGroups[i][j]]; ok {
-				plan.ExecutionGroups[i][j] = newID
-			}
-		}
+	for _, group := range plan.ExecutionGroups {
+		remapIDs(group)
 	}
 }
 

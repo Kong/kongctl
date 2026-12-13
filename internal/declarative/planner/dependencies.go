@@ -1,6 +1,7 @@
 package planner
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"slices"
@@ -20,86 +21,12 @@ func NewDependencyResolver() *DependencyResolver {
 
 // ResolveDependencies builds dependency graph and calculates execution order
 func (d *DependencyResolver) ResolveDependencies(changes []PlannedChange) ([]string, error) {
-	// Build dependency graph
-	graph := make(map[string][]string)       // change_id -> list of dependencies
-	inDegree := make(map[string]int)         // change_id -> number of incoming edges
-	allChanges := make(map[string]bool)      // set of all change IDs
-	changeDetails := make(map[string]string) // change_id -> resource details for error reporting
-
-	// Initialize graph
-	for _, change := range changes {
-		changeID := change.ID
-		allChanges[changeID] = true
-		changeDetails[changeID] = fmt.Sprintf("%s:%s:%s", change.Action, change.ResourceType, change.ResourceRef)
-
-		if _, exists := graph[changeID]; !exists {
-			graph[changeID] = []string{}
-		}
-		if _, exists := inDegree[changeID]; !exists {
-			inDegree[changeID] = 0
-		}
-
-		// Add explicit dependencies
-		for _, dep := range change.DependsOn {
-			graph[dep] = append(graph[dep], changeID)
-			inDegree[changeID]++
-		}
-
-		// Add implicit dependencies based on references
-		deps := d.findImplicitDependencies(change, changes)
-		for _, dep := range deps {
-			if !contains(change.DependsOn, dep) { // Avoid duplicates
-				graph[dep] = append(graph[dep], changeID)
-				inDegree[changeID]++
-			}
-		}
-
-		// Parent dependencies
-		if change.Parent != nil && unresolvedReferenceID(change.Parent.ID) {
-			parentDep := d.findParentChange(change.Parent.Ref, change.ResourceType, changes)
-			if parentDep != "" && !contains(change.DependsOn, parentDep) {
-				graph[parentDep] = append(graph[parentDep], changeID)
-				inDegree[changeID]++
-				// Added parent dependency
-			} else if parentDep == "" && change.Parent.Ref != "" {
-				// Parent not found in changes - this might indicate a problem
-				// TODO: Consider adding a warning or error for missing parent
-				_ = parentDep // Suppress empty block warning
-			}
-		}
+	graph := d.buildGraph(changes, false)
+	if len(changes) == 0 {
+		return []string{}, nil
 	}
-
-	// Topological sort using Kahn's algorithm
-	queue := []string{}
-	for changeID := range allChanges {
-		if inDegree[changeID] == 0 {
-			queue = append(queue, changeID)
-		}
-	}
-
-	executionOrder := []string{}
-
-	for len(queue) > 0 {
-		current := queue[0]
-		queue = queue[1:]
-		executionOrder = append(executionOrder, current)
-
-		for _, dependent := range graph[current] {
-			inDegree[dependent]--
-			if inDegree[dependent] == 0 {
-				queue = append(queue, dependent)
-			}
-		}
-	}
-
-	// Check for cycles
-	if len(executionOrder) != len(allChanges) {
-		// Find which resources are part of the cycle or have unresolved dependencies
-		cycleInfo := d.findCycleDetails(graph, inDegree, allChanges, changeDetails)
-		return nil, fmt.Errorf("circular dependency detected in plan: %s", cycleInfo)
-	}
-
-	return executionOrder, nil
+	order, _, err := graph.order(changes, slices.Sort)
+	return order, err
 }
 
 // DependencyResolutionResult holds the results of a full dependency resolution run.
@@ -123,169 +50,158 @@ type DependencyResolutionResult struct {
 func (d *DependencyResolver) ResolveDependenciesWithGroups(
 	changes []PlannedChange,
 ) (*DependencyResolutionResult, error) {
-	graph := make(map[string][]string)                 // dep -> list of dependents
-	inDegree := make(map[string]int)                   // change_id -> incoming edge count
-	allChanges := make(map[string]bool)                // set of all change IDs
-	changeDetails := make(map[string]string)           // change_id -> description for errors
-	allDepsPerNode := make(map[string]map[string]bool) // change_id -> set of its dependencies
-
-	for _, change := range changes {
-		id := change.ID
-		allChanges[id] = true
-		changeDetails[id] = fmt.Sprintf("%s:%s:%s", change.Action, change.ResourceType, change.ResourceRef)
-
-		if _, ok := graph[id]; !ok {
-			graph[id] = []string{}
-		}
-		if _, ok := inDegree[id]; !ok {
-			inDegree[id] = 0
-		}
-		if allDepsPerNode[id] == nil {
-			allDepsPerNode[id] = make(map[string]bool)
-		}
-
-		addEdge := func(dep string) {
-			if dep == "" || allDepsPerNode[id][dep] {
-				return
-			}
-			allDepsPerNode[id][dep] = true
-			graph[dep] = append(graph[dep], id)
-			inDegree[id]++
-		}
-
-		for _, dep := range change.DependsOn {
-			addEdge(dep)
-		}
-		for _, dep := range d.findImplicitDependencies(change, changes) {
-			addEdge(dep)
-		}
-		if change.Parent != nil && unresolvedReferenceID(change.Parent.ID) {
-			if parentDep := d.findParentChange(change.Parent.Ref, change.ResourceType, changes); parentDep != "" {
-				addEdge(parentDep)
-			}
-		}
+	graph := d.buildGraph(changes, true)
+	if err := graph.serializeAIGatewayChildren(changes); err != nil {
+		return nil, err
 	}
-
-	// Derive a dependency-compatible order before adding serialization edges.
-	// Serializing raw plan order can reverse deletion dependencies and create cycles.
-	order, err := d.aiGatewaySerializationOrder(changes, graph, inDegree, allChanges, changeDetails)
+	order, groups, err := graph.order(changes, slices.Sort)
 	if err != nil {
 		return nil, err
 	}
-	previousByParent := make(map[string]string)
-	for _, change := range order {
+
+	fullDeps := make(map[string][]string, len(graph.dependencies))
+	for id, deps := range graph.dependencies {
+		fullDeps[id] = slices.Sorted(maps.Keys(deps))
+	}
+	return &DependencyResolutionResult{
+		ExecutionOrder:  order,
+		ExecutionGroups: groups,
+		FullDepsMap:     fullDeps,
+	}, nil
+}
+
+type dependencyGraph struct {
+	dependencies map[string]map[string]bool
+	dependents   map[string][]string
+}
+
+func (g dependencyGraph) addEdge(id, dep string) {
+	if g.dependencies[id] == nil {
+		g.dependencies[id] = make(map[string]bool)
+	}
+	if !g.dependencies[id][dep] {
+		g.dependencies[id][dep] = true
+		g.dependents[dep] = append(g.dependents[dep], id)
+	}
+}
+
+func (d *DependencyResolver) buildGraph(changes []PlannedChange, ignoreEmpty bool) dependencyGraph {
+	graph := dependencyGraph{
+		dependencies: make(map[string]map[string]bool, len(changes)),
+		dependents:   make(map[string][]string, len(changes)),
+	}
+	creates := indexCreates(changes)
+	for i := range changes {
+		change := &changes[i]
+		add := func(dep string) {
+			if dep != "" || !ignoreEmpty {
+				graph.addEdge(change.ID, dep)
+			}
+		}
+		for _, dep := range change.DependsOn {
+			add(dep)
+		}
+		creates.visitReferences(change, add)
+		if parent := change.Parent; parent != nil && unresolvedReferenceID(parent.ID) {
+			key := parentKey{d.getParentType(change.ResourceType), parent.Ref}
+			if dep := creates.byParent[key]; dep != "" {
+				add(dep)
+			}
+		}
+	}
+	return graph
+}
+
+// Serialize siblings in dependency order. Using raw plan order can reverse
+// deletion dependencies and introduce cycles.
+func (g dependencyGraph) serializeAIGatewayChildren(changes []PlannedChange) error {
+	parents := make(map[string]string)
+	previous := make(map[string]string)
+	shared := false
+	for i := range changes {
+		change := &changes[i]
 		key := aiGatewayChildSerializationParentKey(change)
 		if key == "" {
 			continue
 		}
-		if previous := previousByParent[key]; previous != "" && !allDepsPerNode[change.ID][previous] {
-			allDepsPerNode[change.ID][previous] = true
-			graph[previous] = append(graph[previous], change.ID)
-			inDegree[change.ID]++
+		parents[change.ID] = key
+		if _, seen := previous[key]; seen {
+			shared = true
 		}
-		previousByParent[key] = change.ID
+		previous[key] = change.ID
+	}
+	if !shared {
+		return nil
 	}
 
-	// Kahn's algorithm — process one level at a time to produce both a flat order
-	// and level-grouped concurrency buckets.
-	var (
-		executionOrder  []string
-		executionGroups [][]string
-	)
+	// Preserve plan order among changes at the same topological level.
+	positions := make(map[string]int, len(changes))
+	for i := range changes {
+		positions[changes[i].ID] = i
+	}
+	order, _, err := g.order(changes, func(level []string) {
+		slices.SortFunc(level, func(a, b string) int {
+			return cmp.Compare(positions[a], positions[b])
+		})
+	})
+	if err != nil {
+		return err
+	}
+	clear(previous)
+	for _, id := range order {
+		if key := parents[id]; key != "" {
+			if dep := previous[key]; dep != "" {
+				g.addEdge(id, dep)
+			}
+			previous[key] = id
+		}
+	}
+	return nil
+}
 
-	// Seed with level-0 nodes (no dependencies), sorted for deterministic output.
+// Kahn's algorithm processes one level at a time. Only changes in the plan
+// can become ready, so a missing dependency still causes an error.
+func (g dependencyGraph) order(
+	changes []PlannedChange, sortLevel func([]string),
+) ([]string, [][]string, error) {
+	inDegree := make(map[string]int, len(changes))
+	for i := range changes {
+		id := changes[i].ID
+		inDegree[id] = len(g.dependencies[id])
+	}
 	var level []string
-	for id := range allChanges {
-		if inDegree[id] == 0 {
+	for id, degree := range inDegree {
+		if degree == 0 {
 			level = append(level, id)
 		}
 	}
-	slices.Sort(level)
-
+	var order []string
+	if len(changes) > 0 {
+		order = make([]string, 0, len(changes))
+	}
+	var groups [][]string
 	for len(level) > 0 {
-		executionGroups = append(executionGroups, level)
-		executionOrder = append(executionOrder, level...)
-
+		sortLevel(level)
+		groups = append(groups, level)
+		order = append(order, level...)
 		var next []string
 		for _, id := range level {
-			for _, dependent := range graph[id] {
+			for _, dependent := range g.dependents[id] {
 				inDegree[dependent]--
 				if inDegree[dependent] == 0 {
 					next = append(next, dependent)
 				}
 			}
 		}
-		slices.Sort(next)
 		level = next
 	}
-
-	if len(executionOrder) != len(allChanges) {
-		cycleInfo := d.findCycleDetails(graph, inDegree, allChanges, changeDetails)
-		return nil, fmt.Errorf("circular dependency detected in plan: %s", cycleInfo)
+	if len(order) != len(changes) {
+		return nil, nil, fmt.Errorf("circular dependency detected in plan: %s", g.cycleDetails(changes, inDegree))
 	}
-
-	// Build FullDepsMap with sorted slices for stable output.
-	fullDepsMap := make(map[string][]string, len(allDepsPerNode))
-	for id, depsSet := range allDepsPerNode {
-		if len(depsSet) == 0 {
-			continue
-		}
-		deps := make([]string, 0, len(depsSet))
-		for dep := range depsSet {
-			deps = append(deps, dep)
-		}
-		slices.Sort(deps)
-		fullDepsMap[id] = deps
-	}
-
-	return &DependencyResolutionResult{
-		ExecutionOrder:  executionOrder,
-		ExecutionGroups: executionGroups,
-		FullDepsMap:     fullDepsMap,
-	}, nil
+	return order, groups, nil
 }
 
-// Preserve plan order among changes at the same topological level.
-func (d *DependencyResolver) aiGatewaySerializationOrder(
-	changes []PlannedChange,
-	graph map[string][]string,
-	inDegree map[string]int,
-	allChanges map[string]bool,
-	details map[string]string,
-) ([]PlannedChange, error) {
-	degrees := maps.Clone(inDegree)
-	positions := make(map[string]int, len(changes))
-	var ready []int
-	for i, change := range changes {
-		positions[change.ID] = i
-		if degrees[change.ID] == 0 {
-			ready = append(ready, i)
-		}
-	}
-	ordered := make([]PlannedChange, 0, len(changes))
-	for len(ready) > 0 {
-		var next []int
-		for _, i := range ready {
-			change := changes[i]
-			ordered = append(ordered, change)
-			for _, dependent := range graph[change.ID] {
-				degrees[dependent]--
-				if degrees[dependent] == 0 {
-					next = append(next, positions[dependent])
-				}
-			}
-		}
-		slices.Sort(next)
-		ready = next
-	}
-	if len(ordered) != len(allChanges) {
-		return nil, fmt.Errorf("circular dependency detected in plan: %s",
-			d.findCycleDetails(graph, degrees, allChanges, details))
-	}
-	return ordered, nil
-}
-
-func aiGatewayChildSerializationParentKey(change PlannedChange) string {
+func aiGatewayChildSerializationParentKey(change *PlannedChange) string {
 	switch change.ResourceType {
 	case ResourceTypeAIGatewayProvider,
 		ResourceTypeAIGatewayAuthStrategy,
@@ -321,6 +237,10 @@ func aiGatewayChildSerializationParentKey(change PlannedChange) string {
 		}
 	}
 
+	return aiGatewayChildSerializationReferenceKey(change)
+}
+
+func aiGatewayChildSerializationReferenceKey(change *PlannedChange) string {
 	refInfo, ok := change.References[FieldAIGatewayID]
 	if !ok {
 		return ""
@@ -334,88 +254,65 @@ func aiGatewayChildSerializationParentKey(change PlannedChange) string {
 	return ""
 }
 
-func aiGatewayChildSerializationReferenceKey(change PlannedChange) string {
-	refInfo, ok := change.References[FieldAIGatewayID]
-	if !ok {
-		return ""
-	}
-	if refInfo.Ref != "" {
-		return "ref:" + refInfo.Ref
-	}
-	if !unresolvedReferenceID(refInfo.ID) {
-		return "id:" + refInfo.ID
-	}
-	return ""
+type parentKey struct {
+	resourceType string
+	ref          string
 }
 
-// findImplicitDependencies finds dependencies based on references
+type createIndex struct {
+	byRef    map[string]string
+	byParent map[parentKey]string
+}
+
+func indexCreates(changes []PlannedChange) createIndex {
+	index := createIndex{
+		byRef:    make(map[string]string),
+		byParent: make(map[parentKey]string),
+	}
+	// Reverse traversal keeps the first CREATE for each lookup, as a forward
+	// scan would. Only parent lookups also match the resource type.
+	for i := len(changes) - 1; i >= 0; i-- {
+		change := &changes[i]
+		if change.Action == ActionCreate {
+			index.byRef[change.ResourceRef] = change.ID
+			index.byParent[parentKey{change.ResourceType, change.ResourceRef}] = change.ID
+		}
+	}
+	return index
+}
+
+func (index createIndex) visitReferences(change *PlannedChange, add func(string)) {
+	addRef := func(ref string) {
+		if id, ok := index.byRef[ref]; ok {
+			add(id)
+		}
+	}
+	for _, info := range change.References {
+		if info.IsArray {
+			for _, value := range info.Refs {
+				if ref, _, ok := tags.ParseRefPlaceholder(value); ok {
+					addRef(ref)
+				}
+			}
+		} else if ref, _, ok := tags.ParseRefPlaceholder(info.Ref); ok {
+			addRef(ref)
+		} else if !tags.IsRefPlaceholder(info.Ref) && unresolvedReferenceID(info.ID) {
+			addRef(info.Ref)
+		}
+	}
+}
+
 func (d *DependencyResolver) findImplicitDependencies(change PlannedChange, allChanges []PlannedChange) []string {
-	var dependencies []string
-
-	// Check references field
-	for _, refInfo := range change.References {
-		if refInfo.IsArray {
-			for _, ref := range refInfo.Refs {
-				if !tags.IsRefPlaceholder(ref) {
-					continue
-				}
-				parsedRef, _, ok := tags.ParseRefPlaceholder(ref)
-				if !ok {
-					continue
-				}
-				for _, other := range allChanges {
-					if other.ResourceRef == parsedRef && other.Action == ActionCreate {
-						dependencies = append(dependencies, other.ID)
-						break
-					}
-				}
-			}
-			continue
-		}
-		ref := refInfo.Ref
-		isPlaceholder := tags.IsRefPlaceholder(ref)
-		if isPlaceholder {
-			parsedRef, _, ok := tags.ParseRefPlaceholder(ref)
-			if !ok {
-				continue
-			}
-			ref = parsedRef
-		}
-
-		if !isPlaceholder && !unresolvedReferenceID(refInfo.ID) {
-			continue
-		}
-
-		// Find the change that creates this resource
-		for _, other := range allChanges {
-			if other.ResourceRef == ref && other.Action == ActionCreate {
-				dependencies = append(dependencies, other.ID)
-				break
-			}
-		}
-	}
-
-	return dependencies
+	var deps []string
+	indexCreates(allChanges).visitReferences(&change, func(id string) {
+		deps = append(deps, id)
+	})
+	return deps
 }
 
 func unresolvedReferenceID(id string) bool {
 	trimmed := strings.TrimSpace(id)
 	return trimmed == "" || trimmed == resources.UnknownReferenceID
-}
-
-// findParentChange finds the change that creates the parent resource
-func (d *DependencyResolver) findParentChange(parentRef, childResourceType string, changes []PlannedChange) string {
-	parentType := d.getParentType(childResourceType)
-
-	for _, change := range changes {
-		if change.ResourceRef == parentRef &&
-			change.ResourceType == parentType &&
-			change.Action == ActionCreate {
-			return change.ID
-		}
-	}
-
-	return ""
 }
 
 // getParentType determines parent resource type from child type
@@ -467,18 +364,14 @@ func contains(slice []string, item string) bool {
 	return slices.Contains(slice, item)
 }
 
-// findCycleDetails finds and returns detailed information about circular dependencies
-func (d *DependencyResolver) findCycleDetails(
-	graph map[string][]string,
-	inDegree map[string]int,
-	allChanges map[string]bool,
-	changeDetails map[string]string,
-) string {
-	// Find nodes that still have dependencies (part of cycle)
+func (g dependencyGraph) cycleDetails(changes []PlannedChange, inDegree map[string]int) string {
+	changeDetails := make(map[string]string, len(changes))
 	var cycleNodes []string
-	for changeID := range allChanges {
-		if inDegree[changeID] > 0 {
-			cycleNodes = append(cycleNodes, changeID)
+	for i := range changes {
+		change := &changes[i]
+		changeDetails[change.ID] = fmt.Sprintf("%s:%s:%s", change.Action, change.ResourceType, change.ResourceRef)
+		if inDegree[change.ID] > 0 {
+			cycleNodes = append(cycleNodes, change.ID)
 		}
 	}
 
@@ -494,39 +387,19 @@ func (d *DependencyResolver) findCycleDetails(
 
 		// Find what this node is waiting for (incoming edges)
 		var waitingFor []string
-		for dep, dependents := range graph {
-			for _, dependent := range dependents {
-				if dependent == node {
-					if depInfo, ok := changeDetails[dep]; ok {
-						waitingFor = append(waitingFor, fmt.Sprintf("%s (%s)", dep, depInfo))
-					} else {
-						waitingFor = append(waitingFor, dep)
-					}
-				}
+		for _, dep := range slices.Sorted(maps.Keys(g.dependencies[node])) {
+			if depInfo, ok := changeDetails[dep]; ok {
+				waitingFor = append(waitingFor, fmt.Sprintf("%s (%s)", dep, depInfo))
+			} else {
+				waitingFor = append(waitingFor, dep)
 			}
 		}
 
-		// Find what depends on this node (outgoing edges)
-		deps := graph[node]
-		if len(waitingFor) > 0 {
-			fmt.Fprintf(&details, "  - %s (%s) is waiting for: %v\n", node, resourceInfo, waitingFor)
-		} else if len(deps) > 0 {
-			var depDetails []string
-			for _, dep := range deps {
-				if depInfo, ok := changeDetails[dep]; ok {
-					depDetails = append(depDetails, depInfo)
-				} else {
-					depDetails = append(depDetails, dep)
-				}
-			}
-			fmt.Fprintf(&details, "  - %s (%s) has dependents: %v\n", node, resourceInfo, depDetails)
-		} else {
-			fmt.Fprintf(&details, "  - %s (%s) has %d unresolved incoming dependencies\n", node, resourceInfo, inDegree[node])
-		}
+		fmt.Fprintf(&details, "  - %s (%s) is waiting for: %v\n", node, resourceInfo, waitingFor)
 	}
 
 	// Try to find a specific cycle path using DFS
-	cyclePath := d.findCyclePath(graph, cycleNodes[0], make(map[string]bool), []string{})
+	cyclePath := g.findCyclePath(cycleNodes[0], make(map[string]bool), nil)
 	if len(cyclePath) > 0 {
 		var pathDetails []string
 		for _, node := range cyclePath {
@@ -542,48 +415,19 @@ func (d *DependencyResolver) findCycleDetails(
 	return details.String()
 }
 
-// findCyclePath uses DFS to find a cycle path starting from a given node
-func (d *DependencyResolver) findCyclePath(
-	graph map[string][]string,
-	start string,
-	visited map[string]bool,
-	path []string,
-) []string {
-	// Check if we've found a cycle
-	for i, node := range path {
-		if node == start && len(path) > 1 {
-			// Found cycle, return the cycle portion
-			return path[i:]
-		}
-	}
-
-	// Mark as visited
+func (g dependencyGraph) findCyclePath(start string, visited map[string]bool, path []string) []string {
 	visited[start] = true
 	path = append(path, start)
-
-	// DFS on dependencies
-	for _, dep := range graph[start] {
-		if visited[dep] && contains(path, dep) {
-			// Found a cycle
-			cycleStart := -1
-			for i, node := range path {
-				if node == dep {
-					cycleStart = i
-					break
-				}
+	for _, dep := range g.dependents[start] {
+		if visited[dep] {
+			if i := slices.Index(path, dep); i >= 0 {
+				return append(path[i:], dep)
 			}
-			if cycleStart >= 0 {
-				cyclePath := append(path[cycleStart:], dep)
-				return cyclePath
-			}
+			continue
 		}
-
-		if !visited[dep] {
-			if cyclePath := d.findCyclePath(graph, dep, visited, path); len(cyclePath) > 0 {
-				return cyclePath
-			}
+		if cycle := g.findCyclePath(dep, visited, path); len(cycle) > 0 {
+			return cycle
 		}
 	}
-
 	return nil
 }

@@ -176,7 +176,5 @@ func (a *IdentityDirectoryAdapter) Delete(ctx context.Context, id string, execCt
 }
 
 func (e *Executor) registerIdentityDirectoryExecutor() {
-	e.registerResourceExecutor(crudResourceExecutor(NewBaseExecutor(
-		&IdentityDirectoryAdapter{client: e.client}, e.client, e.dryRun,
-	)))
+	e.registerResourceExecutor(e.crudResource(&IdentityDirectoryAdapter{client: e.client}))
 }
