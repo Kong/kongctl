@@ -1,6 +1,8 @@
 package planner
 
 import (
+	"slices"
+
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/tags"
 )
@@ -57,7 +59,7 @@ func adjustTeamRoleCreateDependencies(plan *Plan) {
 
 		entityKey := string(entityResourceType) + "|" + parsedRef
 		if entityChangeID, exists := changeByKey[entityKey]; exists {
-			if !containsString(change.DependsOn, entityChangeID) {
+			if !slices.Contains(change.DependsOn, entityChangeID) {
 				change.DependsOn = append(change.DependsOn, entityChangeID)
 			}
 		}
@@ -125,7 +127,7 @@ func appendRoleEntityDependency(dependencies []string, plan *Plan, entityID, ent
 	}
 
 	entityChangeID := findChangeID(plan, string(entityResourceType), entityRef)
-	if entityChangeID == "" || containsString(dependencies, entityChangeID) {
+	if entityChangeID == "" || slices.Contains(dependencies, entityChangeID) {
 		return dependencies
 	}
 	return append(dependencies, entityChangeID)

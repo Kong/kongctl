@@ -53,7 +53,6 @@ type textDisplayRecord struct {
 	ID               string
 	Name             string
 	Description      string
-	VersionCount     string
 	PublicationCount string
 	LocalCreatedTime string
 	LocalUpdatedTime string
@@ -78,10 +77,6 @@ func apiToDisplayRecord(a *kkComps.APIResponseSchema) textDisplayRecord {
 		description = *a.Description
 	}
 
-	versionCount := valueNA
-	// Version count is not directly available in APIResponseSchema
-	// It would require a separate API call to list versions
-
 	publicationCount := valueNA
 	if a.Portals != nil {
 		publicationCount = fmt.Sprintf("%d", len(a.Portals))
@@ -94,7 +89,6 @@ func apiToDisplayRecord(a *kkComps.APIResponseSchema) textDisplayRecord {
 		ID:               id,
 		Name:             name,
 		Description:      description,
-		VersionCount:     versionCount,
 		PublicationCount: publicationCount,
 		LocalCreatedTime: createdAt,
 		LocalUpdatedTime: updatedAt,
