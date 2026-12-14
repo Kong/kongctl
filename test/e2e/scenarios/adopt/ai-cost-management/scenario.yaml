@@ -1,0 +1,335 @@
+defaults:
+  retry:
+    attempts: 1
+test:
+  info: >-
+    Adopt AI Cost Management resources created outside kongctl: a Slack channel,
+    a budget with an existing notification rule, and a retry after a partial
+    budget/rule adoption. Readbacks confirm ownership and unchanged settings,
+    and the matching manifest plans no changes.
+vars:
+  namespace: ai-cost-adopt-e2e
+  api_path: /v1/ai-cost-management
+  # A fake webhook in the format Konnect validates; Slack is never called.
+  slack_webhook_path: T00000000/B00000000/kongctle2eadopt
+
+steps:
+  - name: 000-create-unmanaged-fixtures
+    skipInputs: true
+    commands:
+      - name: create-slack-channel
+        run: [api, post, '{{ .vars.api_path }}/notification-channels', --body-file, '-']
+        stdin: |
+          {
+            "name": "kongctl E2E adopt Slack alerts",
+            "type": "slack",
+            "labels": {"team": "finance"},
+            "slack": {"webhook_url": "https://hooks.slack.com/services/{{ .vars.slack_webhook_path }}"}
+          }
+        recordVar:
+          name: channel_id
+          responsePath: id
+      - name: create-monthly-budget
+        run: [api, post, '{{ .vars.api_path }}/budgets', --body-file, '-']
+        stdin: |
+          {
+            "name": "kongctl E2E adopt monthly budget",
+            "effect": "limit",
+            "priority": 10,
+            "labels": {"team": "finance"},
+            "scope": {"filters": []},
+            "limit": {"value": "2500", "currency": "USD"},
+            "window": {"type": "fixed", "interval": "P1M", "anchored_at": "2026-11-01T00:00:00+00:00[UTC]"}
+          }
+        recordVar:
+          name: budget_id
+          responsePath: id
+      - name: create-monthly-rule
+        run: [api, put, '{{ .vars.api_path }}/budgets/{{ .vars.budget_id }}/notification-rule', --body-file, '-']
+        stdin: |
+          {
+            "thresholds": [{"percent": 90}, {"percent": 50}],
+            "channels": [{"id": "{{ .vars.channel_id }}"}],
+            "message": {"subject": "kongctl E2E budget alert", "body": "AI spend crossed an alert threshold."}
+          }
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                length(actions): 1
+                length(keys(managed_by)): 0
+      - name: create-retry-budget
+        run: [api, post, '{{ .vars.api_path }}/budgets', --body-file, '-']
+        stdin: |
+          {
+            "name": "kongctl E2E adopt retry budget",
+            "effect": "limit",
+            "scope": {"filters": []},
+            "limit": {"value": "1000", "currency": "USD"},
+            "window": {"type": "fixed", "interval": "P1M", "anchored_at": "2026-11-01T00:00:00+00:00[UTC]"}
+          }
+        recordVar:
+          name: retry_budget_id
+          responsePath: id
+      - name: create-retry-rule
+        run: [api, put, '{{ .vars.api_path }}/budgets/{{ .vars.retry_budget_id }}/notification-rule', --body-file, '-']
+        stdin: |
+          {"thresholds": [{"percent": 75}]}
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                length(keys(managed_by)): 0
+
+  - name: 001-adopt-slack-channel
+    skipInputs: true
+    commands:
+      - name: adopt-channel
+        run:
+          - adopt
+          - ai
+          - cost-management
+          - notification-channel
+          - '{{ .vars.channel_id }}'
+          - --namespace
+          - '{{ .vars.namespace }}'
+          - --ref
+          - alerts
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                id: '{{ .vars.channel_id }}'
+                namespace: '{{ .vars.namespace }}'
+                resource_type: ai_cost_notification_channel
+      - name: verify-channel
+        run: [api, get, '{{ .vars.api_path }}/notification-channels/{{ .vars.channel_id }}']
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                name: kongctl E2E adopt Slack alerts
+                type: slack
+                labels.team: finance
+                length(keys(labels)): 1
+                starts_with(slack.webhook_url, 'https://hooks.slack.com/services/'): true
+                managed_by.tool: kongctl
+                'managed_by."kongctl-namespace"': '{{ .vars.namespace }}'
+                'managed_by."kongctl-ref"': alerts
+                'managed_by."kongctl-protected"': 'false'
+
+  - name: 002-adopt-budget-with-rule
+    skipInputs: true
+    commands:
+      - name: preview-budget-adoption
+        run:
+          - adopt
+          - ai
+          - cost-management
+          - budget
+          - '{{ .vars.budget_id }}'
+          - --namespace
+          - '{{ .vars.namespace }}'
+          - --ref
+          - monthly
+          - --dry-run
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                dry_run: true
+                length(changes): 2
+                changes[0].resource_type: ai_cost_budget
+                changes[1].resource_type: ai_cost_notification_rule
+      - name: verify-preview-did-not-write
+        run: [api, get, '{{ .vars.api_path }}/budgets/{{ .vars.budget_id }}/notification-rule']
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                length(keys(managed_by)): 0
+      - name: adopt-budget
+        run:
+          - adopt
+          - ai
+          - cost-management
+          - budget
+          - kongctl E2E adopt monthly budget
+          - --namespace
+          - '{{ .vars.namespace }}'
+          - --ref
+          - monthly
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                length(@): 2
+                '[0].resource_type': ai_cost_budget
+                '[0].id': '{{ .vars.budget_id }}'
+                '[1].resource_type': ai_cost_notification_rule
+                '[1].id': '{{ .vars.budget_id }}'
+      - name: reject-namespace-transfer
+        run:
+          - adopt
+          - ai
+          - cost-management
+          - budget
+          - '{{ .vars.budget_id }}'
+          - --namespace
+          - ai-cost-adopt-e2e-other
+        expectFailure:
+          contains: use --overwrite-namespace
+      - name: verify-budget
+        run: [api, get, '{{ .vars.api_path }}/budgets/{{ .vars.budget_id }}']
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                name: kongctl E2E adopt monthly budget
+                priority: 10
+                labels.team: finance
+                limit.value: '2500'
+                window.interval: P1M
+                'managed_by."kongctl-namespace"': '{{ .vars.namespace }}'
+                'managed_by."kongctl-ref"': monthly
+      - name: verify-rule
+        run: [api, get, '{{ .vars.api_path }}/budgets/{{ .vars.budget_id }}/notification-rule']
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                thresholds[0].percent: 50
+                thresholds[1].percent: 90
+                channels[0].id: '{{ .vars.channel_id }}'
+                length(actions): 1
+                actions[0].recipients.subject: false
+                message.subject: kongctl E2E budget alert
+                managed_by.tool: kongctl
+                'managed_by."kongctl-namespace"': '{{ .vars.namespace }}'
+        recordVar:
+          name: rule_updated_at
+          responsePath: updated_at
+
+  - name: 003-retry-after-partial-adoption
+    skipInputs: true
+    commands:
+      # Reproduce the state left when the budget write succeeds and the rule
+      # write fails: the budget carries adoption ownership, the rule does not.
+      - name: simulate-adopted-budget
+        run: [api, put, '{{ .vars.api_path }}/budgets/{{ .vars.retry_budget_id }}', --body-file, '-']
+        stdin: |
+          {
+            "name": "kongctl E2E adopt retry budget",
+            "effect": "limit",
+            "scope": {"filters": []},
+            "limit": {"value": "1000", "currency": "USD"},
+            "window": {"type": "fixed", "interval": "P1M", "anchored_at": "2026-11-01T00:00:00+00:00[UTC]"},
+            "managed_by": {
+              "tool": "kongctl",
+              "version": "dev",
+              "kongctl-namespace": "{{ .vars.namespace }}",
+              "kongctl-protected": "false",
+              "kongctl-ref": "retry"
+            }
+          }
+        recordVar:
+          name: retry_budget_updated_at
+          responsePath: updated_at
+      - name: retry-adoption
+        run:
+          - adopt
+          - ai
+          - cost-management
+          - budget
+          - '{{ .vars.retry_budget_id }}'
+          - --namespace
+          - '{{ .vars.namespace }}'
+          - --ref
+          - retry
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                length(@): 2
+                '[1].resource_type': ai_cost_notification_rule
+      - name: verify-retry-skipped-budget-write
+        run: [api, get, '{{ .vars.api_path }}/budgets/{{ .vars.retry_budget_id }}']
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                updated_at: '{{ .vars.retry_budget_updated_at }}'
+                'managed_by."kongctl-ref"': retry
+      - name: verify-retry-rule
+        run: [api, get, '{{ .vars.api_path }}/budgets/{{ .vars.retry_budget_id }}/notification-rule']
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                thresholds[0].percent: 75
+                'managed_by."kongctl-namespace"': '{{ .vars.namespace }}'
+      - name: rerun-completed-adoption
+        run:
+          - adopt
+          - ai
+          - cost-management
+          - budget
+          - '{{ .vars.budget_id }}'
+          - --namespace
+          - '{{ .vars.namespace }}'
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                length(@): 2
+      - name: verify-rerun-skipped-rule-write
+        run: [api, get, '{{ .vars.api_path }}/budgets/{{ .vars.budget_id }}/notification-rule']
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                updated_at: '{{ .vars.rule_updated_at }}'
+
+  - name: 004-manifest-matches
+    skipInputs: true
+    commands:
+      - name: no-op-plan
+        run: [plan, --mode, sync, -f, '{{ .scenario_dir }}/adopted.yaml']
+        outputFormat: disable
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+      - name: dump-adopted
+        run:
+          - dump
+          - declarative
+          - --resources
+          - ai.cost_management.budgets,ai.cost_management.notification_channels
+          - --include-child-resources
+          - --output-file
+          - '{{ .workdir }}/dump.yaml'
+        outputFormat: disable
+        parseAs: raw
+      - name: dump-no-op-plan
+        run: [plan, --mode, apply, -f, '{{ .workdir }}/dump.yaml']
+        outputFormat: disable
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 005-cleanup
+    skipInputs: true
+    commands:
+      - name: delete-adopted
+        run: [delete, -f, '{{ .scenario_dir }}/adopted.yaml', --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 5
+                failed: 0

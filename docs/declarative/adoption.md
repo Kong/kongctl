@@ -3,7 +3,9 @@
 `kongctl adopt` assigns ownership to an existing resource without recreating
 it or reconciling its public configuration. Every command requires an explicit
 `--namespace`. Existing ownership requires `--overwrite-namespace`, even when
-it already names the requested namespace. Adoption preserves protection.
+it already names the requested namespace. AI Cost Management adoption is the
+exception; see [AI Cost Management](#ai-cost-management). Adoption preserves
+protection.
 
 ## managed_by ownership guard
 
@@ -28,7 +30,8 @@ namespace is unchanged.
 Valid adoption replaces kongctl-owned keys and preserves unrelated entries.
 The complete merged map must fit the API limit before any write. For
 principals, principal identities, and Cloud Gateway configurations, the
-generated `kongctl-ref` consumes the fifth entry. Adoption fails when there
+generated `kongctl-ref` consumes the fifth entry. This also applies to AI
+Cost Management budgets and notification channels. Adoption fails when there
 are unrelated entries. Declarative writes retain their canonical map behavior.
 
 ## Inspect an adoption without writing
@@ -81,7 +84,8 @@ and validates the resources again.
 
 ## Export adopted resources as configuration
 
-Every adoption command accepts `--declarative-output PATH` to export exactly
+Every adoption command except the AI Cost Management commands accepts
+`--declarative-output PATH` to export exactly
 the selected resources as declarative configuration. This includes portals,
 APIs, control planes, AI Gateways, Event Gateway control planes, dashboards,
 application auth strategies, DCR providers, organization teams, Identity
@@ -195,6 +199,58 @@ supported group configuration.
 `--declarative-output` exports a `cloud_gateways` declaration with the
 control plane ID and any network IDs. Ownership of the control plane and
 networks is independent of the runtime.
+
+## AI Cost Management
+
+Adopt an existing budget or notification channel by exact name or UUID:
+
+```sh
+kongctl adopt ai cost-management notification-channel "Cost alerts" \
+  --namespace finance --ref alerts
+kongctl adopt ai cost-management budget "Monthly AI spend" \
+  --namespace finance --ref monthly --dry-run
+kongctl adopt ai cost-management budget "Monthly AI spend" \
+  --namespace finance --ref monthly
+```
+
+Names can repeat, so an ambiguous name fails; use the UUID instead.
+`--ref` sets the persisted `kongctl-ref` that matches the declaration's `ref`.
+Without it, adoption keeps the stored kongctl ref or uses the resource ID.
+Another resource of the same type with the same namespace and ref blocks
+adoption.
+
+Konnect only offers full replacement for these resources. Adoption reads the
+resource and submits its writable settings, including name and labels,
+unchanged with the new `managed_by` map. For Slack channels, the webhook URL
+is omitted so Konnect retains the stored secret. A setting kongctl cannot
+manage declaratively blocks adoption before any write. This includes Konnect
+webhook channels, which kongctl cannot declare yet.
+
+Adopting a limit budget also adopts its notification rule. Kongctl validates
+the ownership of both resources before it writes either one. It preserves the
+rule's actions and message. A rule that alerts recipients or has several
+actions cannot be declared yet, so it blocks adoption of the budget too.
+
+A replacement can re-evaluate alert thresholds, so adoption skips the write
+when a resource already has the requested ownership. For this reason,
+existing ownership with the requested namespace and ref does not require
+`--overwrite-namespace`; changing either one does. If the budget write succeeds and the rule write
+fails, kongctl reports the adopted budget. Rerun the same command to adopt the
+rule; the budget is not written again.
+
+These commands do not support `--declarative-output`. After adoption, generate
+configuration with dump and check it for drift:
+
+```sh
+kongctl dump declarative --include-child-resources \
+  --resources ai.cost_management.budgets,ai.cost_management.notification_channels \
+  --output-file adopted-cost.yaml
+kongctl plan --mode apply -f adopted-cost.yaml
+```
+
+A Slack channel declaration can omit the webhook with `slack: {}`; the stored
+webhook is preserved. See [AI Cost Management](../ai-cost-management.md) for
+webhook rotation.
 
 ## AI Gateway children
 
