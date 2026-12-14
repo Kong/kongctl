@@ -40,6 +40,11 @@ apis:
       - ref: customer-api-to-customer-portal
         portal_id: !ref customer-portal#id
         visibility: private
+    implementations:
+      - ref: customer-api-impl
+        service:
+          control_plane_id: !ref protected-impl-cp#id
+          id: !ref protected-impl-gw-svc#id
 
   # Unprotected API - can be deleted without protection flag removal
   - ref: test-api
@@ -56,3 +61,17 @@ portals:
     display_name: Customer Portal
     authentication_enabled: false
     default_api_visibility: private
+
+# Externally created fixtures for the protected API implementation
+control_planes:
+  - ref: protected-impl-cp
+    _external:
+      selector:
+        matchFields:
+          name: "e2e-protected-impl-cp"
+    gateway_services:
+      - ref: protected-impl-gw-svc
+        _external:
+          selector:
+            matchFields:
+              name: "e2e-protected-impl-gw-svc"

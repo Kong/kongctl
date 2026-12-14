@@ -692,7 +692,7 @@ func executeScenario(
 						res.ExitCode,
 					)
 				}
-				if substr := strings.TrimSpace(cmd.ExpectFail.Contains); substr != "" {
+				if substr := strings.TrimSpace(renderString(cmd.ExpectFail.Contains, tmplCtx)); substr != "" {
 					combined := res.Stderr + res.Stdout
 					if !strings.Contains(combined, substr) {
 						return fmt.Errorf(

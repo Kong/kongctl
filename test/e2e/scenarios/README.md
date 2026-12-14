@@ -119,6 +119,8 @@ Schema (YAML)
         name?: string,
         run?: ["apply", "-f", "{{ .workdir }}/portal.yaml", …],  # arbitrary kongctl args
         env?: { KEY: value },                 # command-scoped env vars (override step env)
+        expectFailure?: { exitCode?, contains? },
+          # expected failure; contains supports run-arg tokens such as {{ .vars.NAME }}
         resetOrg?: true,                              # synthetic harness command to reset org
         create?: { resource, payload?, expectStatus?, endpointParams? },
           # synthetic Konnect POST
