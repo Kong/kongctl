@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/Kong/sdk-konnect-go/models/components"
+	"github.com/kong/kongctl/internal/declarative/common"
 	"github.com/kong/kongctl/internal/declarative/planner"
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/state"
@@ -83,13 +84,7 @@ func (e cloudGatewayExecutor) write(ctx context.Context, change planner.PlannedC
 		return "", err
 	}
 	row, exists := current[[2]string{cfg.ControlPlaneID, cfg.ControlPlaneGeo}]
-	protected, _ := change.Protection.(bool)
-	if protection, ok := change.Protection.(planner.ProtectionChange); ok {
-		protected = protection.New
-	}
-	if protection, ok := change.Protection.(map[string]any); ok {
-		protected, _ = protection["new"].(bool)
-	}
+	protected := common.TargetProtectedValue(change.Protection)
 	metadata := resources.BuildChildManagedBy(change.Namespace, protected, "")
 	metadata[resources.ManagedByRefKey] = change.ResourceRef
 	if exists {

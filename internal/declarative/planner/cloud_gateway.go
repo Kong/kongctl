@@ -404,6 +404,16 @@ func (p *Planner) planCloudGateways(ctx context.Context, plan *Plan) error {
 	if !syncing && !deletingParent {
 		return nil
 	}
+	return p.planCloudGatewayOrphanRemovals(plan, rows, matched, scopeNamespaces, syncing)
+}
+
+func (p *Planner) planCloudGatewayOrphanRemovals(
+	plan *Plan,
+	rows []components.ConfigurationManifest,
+	matched map[[2]string]bool,
+	scopeNamespaces map[string]bool,
+	syncing bool,
+) error {
 	// Select by deployment identity so a historical revision cannot hide the latest owner.
 	parentIDs := make(map[string]bool)
 	for _, change := range plan.Changes {
