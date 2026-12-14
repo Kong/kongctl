@@ -6,6 +6,8 @@ env:
 vars:
   protectedAPIName: "Customer API"
   unprotectedAPIName: "Test API"
+  implControlPlaneName: "e2e-protected-impl-cp"
+  implGatewayServiceName: "e2e-protected-impl-gw-svc"
 
 defaults:
   mask:
@@ -23,6 +25,35 @@ steps:
     skipInputs: true
     commands:
       - resetOrg: true
+
+  # Create the external gateway entities referenced by the API implementation
+  - name: 000b-create-implementation-fixtures
+    skipInputs: true
+    commands:
+      - name: 000-create-control-plane
+        create:
+          resource: control_plane
+          payload:
+            inline:
+              name: "{{ .vars.implControlPlaneName }}"
+              description: "Control plane for protected implementation test"
+              cluster_type: "CLUSTER_TYPE_SERVERLESS"
+              cloud_gateway: false
+          recordVar:
+            name: controlPlaneID
+            responsePath: id
+      - name: 001-create-gateway-service
+        create:
+          resource: gateway_service
+          endpointParams:
+            controlPlaneId: "{{ .vars.controlPlaneID }}"
+          payload:
+            inline:
+              name: "{{ .vars.implGatewayServiceName }}"
+              url: https://protected-api.kongctl-e2e.test/
+          recordVar:
+            name: gatewayServiceID
+            responsePath: id
 
   # Step 1: Create the protected API and its initial children
   - name: 001-initial-sync
@@ -57,6 +88,14 @@ steps:
           - select: >-
               plan.changes[?resource_type=='api_version' &&
                             resource_ref=='customer-api-v1'] | [0]
+            expect:
+              fields:
+                action: CREATE
+
+          # Verify api_implementation child created
+          - select: >-
+              plan.changes[?resource_type=='api_implementation' &&
+                            resource_ref=='customer-api-impl'] | [0]
             expect:
               fields:
                 action: CREATE
@@ -110,6 +149,22 @@ steps:
             expect:
               fields:
                 version: "1.0.0"
+
+      # Verify api_implementation child exists
+      - name: 003-get-api-implementations
+        run: [get, api, implementations, --api-name, "{{ .vars.protectedAPIName }}", -o, json]
+        recordVar:
+          name: implementationID
+          responsePath: "[0].id"
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 1
+                "[0].service.control_plane_id": "{{ .vars.controlPlaneID }}"
+          - select: "[0].service.id"
+            expect:
+              fields:
+                "@": "{{ .vars.gatewayServiceID }}"
 
   # Step 2: Attempt to delete protected resource (should fail)
   - name: 002-attempt-delete-protected
@@ -299,6 +354,30 @@ steps:
                 "length(@)": 1
                 "[0].visibility": private
 
+  - name: 002g-attempt-protected-implementation-delete
+    inputOverlayOps:
+      - file: apis.yaml
+        match: "apis[?ref=='customer-api'] | [0]"
+        set:
+          implementations: []
+    commands:
+      - name: 000-sync-should-fail
+        run: [sync, -f, "{{ .workdir }}/apis.yaml", --auto-approve]
+        expectFailure:
+          exitCode: 1
+          contains: >-
+            api_implementation "customer-api:{{ .vars.implementationID }}" is protected via parent api "Customer API" and cannot be deleted
+      - name: 001-verify-implementation-still-exists
+        run: [get, api, implementations, --api-name, "{{ .vars.protectedAPIName }}", -o, json]
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 1
+          - select: "[0].id"
+            expect:
+              fields:
+                "@": "{{ .vars.implementationID }}"
+
   # Step 3: Unprotect the API while preserving its children
   - name: 003-unprotect-resource
     inputOverlayOps:
@@ -445,6 +524,7 @@ steps:
           versions: []
           documents: []
           publications: []
+          implementations: []
     commands:
       - name: 000-sync-delete-child
         run:
@@ -465,10 +545,18 @@ steps:
             expect:
               fields:
                 action: DELETE
+          - select: "plan.changes[?resource_type=='api_implementation'] | [0]"
+            expect:
+              fields:
+                action: DELETE
+          - select: "plan.changes[?resource_type=='api_implementation'] | [0].resource_id"
+            expect:
+              fields:
+                "@": "{{ .vars.implementationID }}"
           - select: "summary"
             expect:
               fields:
-                applied: 4
+                applied: 5
                 failed: 0
 
       - name: 001-verify-child-deleted
@@ -495,6 +583,13 @@ steps:
 
       - name: 003-verify-publications-deleted
         run: [get, api, publications, --api-name, "{{ .vars.protectedAPIName }}", -o, json]
+        assertions:
+          - expect:
+              fields:
+                "length(@)": 0
+
+      - name: 004-verify-implementations-deleted
+        run: [get, api, implementations, --api-name, "{{ .vars.protectedAPIName }}", -o, json]
         assertions:
           - expect:
               fields:
@@ -542,3 +637,9 @@ steps:
             expect:
               fields:
                 "length(@)": 0
+
+  # Step 7: Remove the externally created implementation fixtures
+  - name: 007-reset-org
+    skipInputs: true
+    commands:
+      - resetOrg: true

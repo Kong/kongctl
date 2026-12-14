@@ -692,7 +692,15 @@ func executeScenario(
 						res.ExitCode,
 					)
 				}
-				if substr := strings.TrimSpace(cmd.ExpectFail.Contains); substr != "" {
+				substr := strings.TrimSpace(renderString(cmd.ExpectFail.Contains, tmplCtx))
+				if strings.Contains(substr, "{{") {
+					return fmt.Errorf(
+						"command %s expectFailure.contains has an unrendered token: %q",
+						cmdName,
+						substr,
+					)
+				}
+				if substr != "" {
 					combined := res.Stderr + res.Stdout
 					if !strings.Contains(combined, substr) {
 						return fmt.Errorf(
