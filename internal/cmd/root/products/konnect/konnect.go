@@ -403,6 +403,7 @@ func NewKonnectCmd(verb verbs.VerbValue) (*cobra.Command, error) {
 			return nil, err
 		}
 		cmd.AddCommand(aiGatewayCmd)
+		cmd.AddCommand(adopt.NewCloudGatewayCmd(verb, addFlags, preRunE))
 
 		orgCmd, err := organization.NewOrganizationCmd(verb, addFlags, preRunE)
 		if err != nil {

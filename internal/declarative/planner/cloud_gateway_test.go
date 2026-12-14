@@ -4,8 +4,10 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/Kong/sdk-konnect-go/models/components"
@@ -104,13 +106,16 @@ cloud_gateways:
 			ai := &testAIGatewayAPI{}
 			cloud := &cloudGatewayPlanAPI{}
 			client := state.NewClient(state.ClientConfig{AIGatewayAPI: ai, CloudGatewaysAPI: cloud})
-			generate := func() *Plan {
+			generatePlan := func() (*Plan, error) {
 				rs, err := loader.New().LoadFile(path)
 				require.NoError(t, err)
-				plan, err := NewPlanner(
+				return NewPlanner(
 					client,
 					slog.Default(),
 				).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeApply})
+			}
+			generate := func() *Plan {
+				plan, err := generatePlan()
 				require.NoError(t, err)
 				return plan
 			}
@@ -150,6 +155,33 @@ cloud_gateways:
 					{State: components.ConfigurationDataPlaneGroupStateInitializing},
 				},
 			}}
+			cloud.configurations[0].ManagedBy = nil
+			_, err := generatePlan()
+			require.ErrorContains(t, err, `configuration "config-id" is unowned`)
+			require.ErrorContains(t, err, "kongctl adopt cloud-gateway config-id --namespace default")
+			adopted := maps.Clone(metadata)
+			adopted[resources.ManagedByRefKey] = cloud.configurations[0].ID
+			cloud.configurations[0].ManagedBy = adopted
+			update := generate()
+			require.Len(t, update.Changes, 1)
+			require.Equal(t, ActionUpdate, update.Changes[0].Action)
+			require.Equal(t, "config-id", update.Changes[0].ResourceID)
+			require.Len(t, update.Changes[0].ChangedFields, 1)
+			require.Contains(t, update.Changes[0].ChangedFields, FieldManagedBy)
+			adopted[resources.ChildProtectedKey] = "true"
+			protectedManifest := strings.Replace(
+				manifest, "  - ref: runtime", "  - ref: runtime\n    kongctl: {protected: true}", 1,
+			)
+			require.NoError(t, os.WriteFile(path, []byte(protectedManifest), 0o600))
+			protectedUpdate := generate()
+			require.Len(t, protectedUpdate.Changes, 1)
+			require.Equal(t, ActionUpdate, protectedUpdate.Changes[0].Action)
+			require.Equal(t, true, protectedUpdate.Changes[0].Protection)
+			adopted[resources.ManagedByRefKey] = "different-existing-ref"
+			_, err = generatePlan()
+			require.ErrorContains(t, err, "is protected")
+			require.NoError(t, os.WriteFile(path, []byte(manifest), 0o600))
+			cloud.configurations[0].ManagedBy = metadata
 			require.Empty(t, generate().Changes)
 			if tc.kind == "serverless.v1" {
 				observed := cloud.configurations[0]
@@ -161,6 +193,12 @@ cloud_gateways:
 			}
 		})
 	}
+}
+
+func TestCloudGatewayUnownedDiagnosticWithoutNamespace(t *testing.T) {
+	err := ValidateCloudGatewayOwnership(components.ConfigurationManifest{ID: "config-id"}, "")
+	require.ErrorContains(t, err, "choose a namespace and run kongctl adopt cloud-gateway config-id")
+	require.NotContains(t, err.Error(), "<namespace>")
 }
 
 func TestCloudGatewayDeleteAfterParentIsGone(t *testing.T) {

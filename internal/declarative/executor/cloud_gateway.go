@@ -111,8 +111,8 @@ func (e cloudGatewayExecutor) write(ctx context.Context, change planner.PlannedC
 			return "", fmt.Errorf("cloud gateway configuration changed since planning; replan before applying")
 		}
 		if resources.IsChildProtected(row.ManagedBy) {
-			existingMetadata[resources.ChildProtectedKey] = "false"
-			if change.Action != planner.ActionUpdate || protected || !same || !maps.Equal(existingMetadata, metadata) {
+			if change.Action != planner.ActionUpdate || !same ||
+				!planner.CloudGatewayProtectedMetadataUpdateAllowed(row, metadata) {
 				return "", fmt.Errorf("cloud gateway configuration %q is protected", row.ID)
 			}
 		}

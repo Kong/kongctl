@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect"
+	konnectAdopt "github.com/kong/kongctl/internal/cmd/root/products/konnect/adopt"
 	adoptCommon "github.com/kong/kongctl/internal/cmd/root/products/konnect/adopt/common"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/identity"
@@ -144,6 +145,7 @@ Setting this value overrides tokens obtained from the login command.
 		return nil, err
 	}
 	cmd.AddCommand(aiGatewayCmd)
+	cmd.AddCommand(konnectAdopt.NewCloudGatewayCmd(Verb, konnectAddFlags, konnectPreRunE))
 
 	orgCmd, err := NewDirectOrganizationCmd()
 	if err != nil {
