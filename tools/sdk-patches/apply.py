@@ -118,13 +118,17 @@ def configure_makefile(text, manifest):
     else:
         text = text.replace("$(wildcard .speakeasy/overlays/*.yaml)", "$(wildcard kongctl-patches/overlays/*.yaml)")
     if manifest.get("tests"):
+        text = text.replace(
+            "go test -count=1 -tags=kongctl_sdk_patched .\n",
+            "go test -count=1 -tags=kongctl_sdk_patched . ./models/components\n",
+        )
         test_hook = "\t$(MAKE) test.kongctl-patches\n"
         if test_hook not in text:
             text = text.replace(POST_GENERATE, POST_GENERATE + test_hook, 1)
         if ".PHONY: test.kongctl-patches\n" not in text:
             text += (
                 "\n.PHONY: test.kongctl-patches\ntest.kongctl-patches:\n"
-                "\tCGO_ENABLED=0 go test -count=1 -tags=kongctl_sdk_patched .\n"
+                "\tCGO_ENABLED=0 go test -count=1 -tags=kongctl_sdk_patched . ./models/components\n"
             )
     return text
 
