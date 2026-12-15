@@ -84,12 +84,12 @@ and validates the resources again.
 
 ## Export adopted resources as configuration
 
-Every adoption command except the AI Cost Management commands accepts
-`--declarative-output PATH` to export exactly
+Every adoption command accepts `--declarative-output PATH` to export exactly
 the selected resources as declarative configuration. This includes portals,
 APIs, control planes, AI Gateways, Event Gateway control planes, dashboards,
 application auth strategies, DCR providers, organization teams, Identity
-directories and auth servers, and all supported child adoption commands.
+directories and auth servers, AI Cost Management budgets and notification
+channels, and all supported child adoption commands.
 It uses the same API-to-declaration conversion capabilities as `dump`.
 
 The file contains explicit namespace/protection metadata on each adopted
@@ -238,19 +238,26 @@ existing ownership with the requested namespace and ref does not require
 fails, kongctl reports the adopted budget. Rerun the same command to adopt the
 rule; the budget is not written again.
 
-These commands do not support `--declarative-output`. After adoption, generate
-configuration with dump and check it for drift:
+Use `--declarative-output` to write the adopted resources as configuration:
 
 ```sh
-kongctl dump declarative --include-child-resources \
-  --resources ai.cost_management.budgets,ai.cost_management.notification_channels \
-  --output-file adopted-cost.yaml
-kongctl plan --mode apply -f adopted-cost.yaml
+kongctl adopt ai cost-management budget "Monthly AI spend" \
+  --namespace finance --ref monthly --declarative-output monthly.yaml
+kongctl plan --mode apply -f monthly.yaml
 ```
 
-A Slack channel declaration can omit the webhook with `slack: {}`; the stored
-webhook is preserved. See [AI Cost Management](../ai-cost-management.md) for
-webhook rotation.
+A budget's file also contains its adopted rule in
+`ai.cost_management.notification_rules`, linked with `budget: !ref <ref>#id`
+and using the default rule ref `notification-rule-<ref>`. If only the budget
+was adopted before a failure, the file contains only the budget; rerunning the
+command exports both. Rule channels are exported as UUIDs.
+
+Exported Slack channels contain `slack: {}` because the webhook URL is
+write-only and Konnect never returns it. The ownership update is a full PUT,
+but Konnect keeps the stored webhook when the request omits `webhook_url`, so
+adoption leaves it unchanged. Plans and updates also preserve it. Add
+`webhook_url` with `!secret` to recreate the channel or rotate the webhook;
+see [AI Cost Management](../ai-cost-management.md).
 
 ## AI Gateway children
 

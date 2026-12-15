@@ -2,6 +2,7 @@ package common
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"fmt"
 	"os"
@@ -33,6 +34,9 @@ type AdoptionParent struct {
 	Kind        resources.ResourceType
 	ID          string
 	DirectoryID string
+	// Ref names a parent declared in the same export, such as a budget
+	// adopted together with its notification rule.
+	Ref string
 }
 
 type exportedDeclaration struct {
@@ -139,6 +143,8 @@ func AdoptionExportFromContext(ctx context.Context) *AdoptionExport {
 	return export
 }
 
+// PrepareDeclarativeChild validates and stages one declaration. id keys the
+// staged declaration and is passed to FinishAdoption or FinishAdoptionKey.
 func PrepareDeclarativeChild(ctx context.Context, kind resources.ResourceType, id, ref, namespace string,
 	protected bool, payload any, parent AdoptionParent,
 ) error {
@@ -165,7 +171,7 @@ func PrepareDeclarativeChild(ctx context.Context, kind resources.ResourceType, i
 	}
 	fields[resources.SchemaFieldRef] = ref
 	if parent.Kind != "" {
-		parentRef := export.parentRef
+		parentRef := cmp.Or(parent.Ref, export.parentRef)
 		if parentRef == "" {
 			parentRef, err = export.externalParent(parent)
 			if err != nil {
@@ -214,11 +220,17 @@ func PrepareDeclarativeChild(ctx context.Context, kind resources.ResourceType, i
 }
 
 func FinishAdoption(ctx context.Context, result *AdoptResult) (*AdoptResult, error) {
+	return FinishAdoptionKey(ctx, result.ID, result)
+}
+
+// FinishAdoptionKey completes a declaration prepared under a key other than
+// the result ID, for resources that share an ID with their parent.
+func FinishAdoptionKey(ctx context.Context, key string, result *AdoptResult) (*AdoptResult, error) {
 	export := AdoptionExportFromContext(ctx)
 	if export == nil {
 		return result, nil
 	}
-	declaration, ok := export.prepared[result.ID]
+	declaration, ok := export.prepared[key]
 	if !ok {
 		return result, fmt.Errorf("resource %s was adopted but no declarative snapshot was prepared", result.ID)
 	}

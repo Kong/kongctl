@@ -107,6 +107,7 @@ func newAICostAdoptCmd(verb verbs.VerbValue, addFlags func(verbs.VerbValue, *cob
 	}
 	command.Flags().String("ref", "",
 		"Declarative ref to persist (default: the existing kongctl ref, otherwise the resource ID)")
+	adoptCommon.AddDeclarativeRootExportFlag(command)
 	if addFlags != nil {
 		addFlags(verb, command)
 	}
@@ -123,10 +124,11 @@ func newAICostAdoptCmd(verb verbs.VerbValue, addFlags func(verbs.VerbValue, *cob
 				return fmt.Errorf("invalid --ref: %w", err)
 			}
 		}
-		setup, err := adoptCommon.SetupAdoptRun(cmd, args)
+		setup, cleanup, err := adoptCommon.SetupExportRun(cmd, args)
 		if err != nil {
 			return err
 		}
+		defer cleanup()
 		api := state.NewAICostAPI(setup.SDK)
 		if api == nil {
 			return fmt.Errorf("AI Cost Management SDK unavailable")
@@ -141,8 +143,9 @@ func newAICostAdoptCmd(verb verbs.VerbValue, addFlags func(verbs.VerbValue, *cob
 // aiCostAdoption is one validated, not-yet-written ownership change.
 type aiCostAdoption struct {
 	kind          resources.ResourceType
-	id, name      string
+	id, name, ref string
 	writeID       string
+	exportKey     string
 	observed      state.AICostObject
 	payload       map[string]any
 	before, after map[string]string
@@ -203,7 +206,37 @@ func adoptAICost(ctx context.Context, api aiCostAdoptionAPI, kind resources.Reso
 			adoptions = append(adoptions, prepared)
 		}
 	}
+	if err := prepareAICostExport(ctx, adoptions, namespace); err != nil {
+		return nil, err
+	}
 	return writeAICostAdoptions(ctx, api, adoptions, namespace)
+}
+
+// prepareAICostExport stages --declarative-output declarations before any
+// write. A co-adopted rule shares its budget's ID, so it uses its own key and
+// references the budget declared in the same file.
+func prepareAICostExport(ctx context.Context, adoptions []aiCostAdoption, namespace string) error {
+	if adoptCommon.AdoptionExportFromContext(ctx) == nil {
+		return nil
+	}
+	for i := range adoptions {
+		adoption := &adoptions[i]
+		ref, parent := adoption.ref, adoptCommon.AdoptionParent{}
+		if adoption.kind == resources.ResourceTypeAICostRule {
+			budget := adoptions[0]
+			adoption.exportKey = adoption.id + "/" + string(adoption.kind)
+			ref = resources.AICostRuleRef(budget.ref)
+			parent = adoptCommon.AdoptionParent{Kind: budget.kind, ID: budget.id, Ref: budget.ref}
+		}
+		// Export the declarative shape: the rule's single action is declared
+		// through thresholds and channels, and the Slack webhook is omitted.
+		fields := resources.AICostWriteFields(adoption.kind, adoption.observed)
+		if err := adoptCommon.PrepareDeclarativeChild(ctx, adoption.kind, adoption.exportKey, ref, namespace,
+			resources.IsChildProtected(adoption.after), fields, parent); err != nil {
+			return fmt.Errorf("cannot export %s %q (%s): %w", adoption.kind, adoption.name, adoption.id, err)
+		}
+	}
+	return nil
 }
 
 func aiCostExistingRef(current state.AICostObject) string {
@@ -266,7 +299,7 @@ func prepareAICostAdoption(kind resources.ResourceType, observed state.AICostObj
 		return aiCostAdoption{}, err
 	}
 	adoption := aiCostAdoption{
-		kind: kind, id: id, name: name, writeID: id, observed: observed, payload: payload,
+		kind: kind, id: id, name: name, ref: ref, writeID: id, exportKey: id, observed: observed, payload: payload,
 		before: current, after: metadata,
 		write: !maps.Equal(withoutManagedByVersion(current), withoutManagedByVersion(metadata)),
 	}
@@ -442,6 +475,9 @@ func writeAICostAdoptions(ctx context.Context, api aiCostAdoptionAPI, adoptions 
 		if result, dryRun := adoptCommon.PreviewAdoption(ctx, string(adoption.kind), adoption.id, adoption.name,
 			namespace, nil, resources.SchemaFieldManagedBy, adoption.before, adoption.after); dryRun {
 			results = append(results, result)
+			if _, err := adoptCommon.FinishAdoptionKey(ctx, adoption.exportKey, result); err != nil {
+				return results, err
+			}
 			continue
 		}
 		if err := writeAICostAdoption(ctx, api, adoption); err != nil {
@@ -453,7 +489,11 @@ func writeAICostAdoptions(ctx context.Context, api aiCostAdoptionAPI, adoptions 
 				"rerun the same command to finish: %w",
 				adopted.ResourceType, adopted.Name, adopted.ID, namespace, adoption.kind, err)
 		}
-		results = append(results, adoption.result(namespace))
+		result := adoption.result(namespace)
+		results = append(results, result)
+		if _, err := adoptCommon.FinishAdoptionKey(ctx, adoption.exportKey, result); err != nil {
+			return results, err
+		}
 	}
 	return results, nil
 }

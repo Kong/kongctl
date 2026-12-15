@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"maps"
+	"os"
 	"testing"
 
 	cmdCommon "github.com/kong/kongctl/internal/cmd/common"
+	"github.com/kong/kongctl/internal/declarative/loader"
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/state"
 	"github.com/stretchr/testify/require"
@@ -271,4 +273,56 @@ func TestAICostAdoptionDryRunNeverWrites(t *testing.T) {
 	require.Empty(t, api.writes)
 	require.NoError(t, printChildAdoptions(setup, results))
 	require.Contains(t, out.String(), string(resources.ResourceTypeAICostRule))
+}
+
+func TestAICostAdoptionDeclarativeExportLoads(t *testing.T) {
+	setup, export := childExportTestSetup(t, false, "")
+	ctx := setup.Helper.GetContext()
+	api := aiCostFixture()
+	_, err := adoptAICost(ctx, api, resources.ResourceTypeAICostChannel, aiCostChannelID, "alerts", "team-a", false)
+	require.NoError(t, err)
+	_, err = adoptAICost(ctx, api, resources.ResourceTypeAICostBudget, aiCostBudgetID, "monthly", "team-a", false)
+	require.NoError(t, err)
+	require.Len(t, export.Completed, 3)
+
+	content, err := os.ReadFile(export.Path)
+	require.NoError(t, err)
+	require.NotContains(t, string(content), "webhook_url")
+	require.NotContains(t, string(content), "hooks.slack.com")
+	require.Contains(t, string(content), "budget: !ref monthly#id")
+	loaded, err := loader.New().LoadFile(export.Path)
+	require.NoError(t, err)
+	cost := loaded.CostManagement()
+	require.Len(t, cost.NotificationChannels, 1)
+	require.NotNil(t, cost.NotificationChannels[0].Slack)
+	require.Nil(t, cost.NotificationChannels[0].Slack.WebhookURL)
+	require.Len(t, cost.Budgets, 1)
+	require.Equal(t, map[string]string{"team": "finance"}, *cost.Budgets[0].Labels)
+	require.Len(t, cost.NotificationRules, 1)
+	rule := cost.NotificationRules[0]
+	require.Equal(t, resources.AICostRuleRef("monthly"), rule.Ref)
+	require.Equal(t, "monthly", resources.NormalizeResourceRef(rule.Budget))
+	require.Equal(t, []resources.AICostThreshold{{Percent: 50}, {Percent: 90}}, rule.Thresholds)
+	require.Equal(t, "team-a", resources.GetNamespace(rule.Kongctl))
+}
+
+func TestAICostAdoptionExportRetainsOnlyConfirmedAdoptions(t *testing.T) {
+	setup, export := childExportTestSetup(t, false, "")
+	api := aiCostFixture()
+	api.fail = map[resources.ResourceType]error{resources.ResourceTypeAICostRule: errors.New("HTTP 503")}
+	_, err := adoptAICost(setup.Helper.GetContext(), api, resources.ResourceTypeAICostBudget, aiCostBudgetID,
+		"monthly", "team-a", false)
+	require.ErrorContains(t, err, "rerun the same command")
+	require.Len(t, export.Completed, 1)
+
+	// The retry exports the already adopted budget and the newly adopted rule.
+	api.fail = nil
+	setup, export = childExportTestSetup(t, false, "")
+	_, err = adoptAICost(setup.Helper.GetContext(), api, resources.ResourceTypeAICostBudget, aiCostBudgetID,
+		"monthly", "team-a", false)
+	require.NoError(t, err)
+	require.Len(t, export.Completed, 2)
+	loaded, err := loader.New().LoadFile(export.Path)
+	require.NoError(t, err)
+	require.Len(t, loaded.CostManagement().NotificationRules, 1)
 }

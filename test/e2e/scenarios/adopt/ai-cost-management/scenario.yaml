@@ -95,6 +95,8 @@ steps:
           - '{{ .vars.namespace }}'
           - --ref
           - alerts
+          - --declarative-output
+          - '{{ .workdir }}/channel.yaml'
         assertions:
           - select: '@'
             expect:
@@ -117,6 +119,14 @@ steps:
                 'managed_by."kongctl-namespace"': '{{ .vars.namespace }}'
                 'managed_by."kongctl-ref"': alerts
                 'managed_by."kongctl-protected"': 'false'
+      - name: channel-export-no-op
+        run: [plan, --mode, apply, -f, '{{ .workdir }}/channel.yaml']
+        outputFormat: disable
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
 
   - name: 002-adopt-budget-with-rule
     skipInputs: true
@@ -159,6 +169,8 @@ steps:
           - '{{ .vars.namespace }}'
           - --ref
           - monthly
+          - --declarative-output
+          - '{{ .workdir }}/monthly.yaml'
         assertions:
           - select: '@'
             expect:
@@ -209,6 +221,14 @@ steps:
         recordVar:
           name: rule_updated_at
           responsePath: updated_at
+      - name: budget-export-no-op
+        run: [plan, --mode, apply, -f, '{{ .workdir }}/monthly.yaml']
+        outputFormat: disable
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
 
   - name: 003-retry-after-partial-adoption
     skipInputs: true
@@ -246,6 +266,8 @@ steps:
           - '{{ .vars.namespace }}'
           - --ref
           - retry
+          - --declarative-output
+          - '{{ .workdir }}/retry.yaml'
         assertions:
           - select: '@'
             expect:
@@ -268,6 +290,14 @@ steps:
               fields:
                 thresholds[0].percent: 75
                 'managed_by."kongctl-namespace"': '{{ .vars.namespace }}'
+      - name: retry-export-no-op
+        run: [plan, --mode, apply, -f, '{{ .workdir }}/retry.yaml']
+        outputFormat: disable
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
       - name: rerun-completed-adoption
         run:
           - adopt

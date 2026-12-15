@@ -116,6 +116,7 @@ kongctl adopt ai cost-management budget "Monthly AI spend" \
 ```
 
 Adopting a limit budget also adopts its notification rule, which keeps the
-rule's firing and delivery history. See
+rule's firing and delivery history. Add `--declarative-output FILE` to write
+the adopted resources as configuration. See
 [AI Cost Management adoption](declarative/adoption.md#ai-cost-management)
 for the guarantees and limitations.

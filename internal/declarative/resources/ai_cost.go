@@ -397,10 +397,15 @@ func (rs *ResourceSet) NormalizeAICostRules() error {
 	for i := range cost.NotificationRules {
 		rule := &cost.NotificationRules[i]
 		if rule.Ref == "" {
-			rule.Ref = "notification-rule-" + NormalizeResourceRef(rule.Budget)
+			rule.Ref = AICostRuleRef(rule.Budget)
 		}
 	}
 	return nil
+}
+
+// AICostRuleRef is the ref of a budget's notification rule when none is declared.
+func AICostRuleRef(budget string) string {
+	return "notification-rule-" + NormalizeResourceRef(budget)
 }
 
 func (r *AICostChannel) MutablePayloadMap() (map[string]any, error) { return AICostFields(r) }
