@@ -302,14 +302,6 @@ func (index createIndex) visitReferences(change *PlannedChange, add func(string)
 	}
 }
 
-func (d *DependencyResolver) findImplicitDependencies(change PlannedChange, allChanges []PlannedChange) []string {
-	var deps []string
-	indexCreates(allChanges).visitReferences(&change, func(id string) {
-		deps = append(deps, id)
-	})
-	return deps
-}
-
 func unresolvedReferenceID(id string) bool {
 	trimmed := strings.TrimSpace(id)
 	return trimmed == "" || trimmed == resources.UnknownReferenceID
@@ -357,11 +349,6 @@ func (d *DependencyResolver) getParentType(childType string) string {
 	default:
 		return ""
 	}
-}
-
-// contains checks if string is in slice
-func contains(slice []string, item string) bool {
-	return slices.Contains(slice, item)
 }
 
 func (g dependencyGraph) cycleDetails(changes []PlannedChange, inDegree map[string]int) string {

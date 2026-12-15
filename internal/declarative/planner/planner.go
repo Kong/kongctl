@@ -176,7 +176,7 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 			}
 		} else {
 			for _, ns := range defaultNamespaces {
-				if ns != "" && !containsString(namespaces, ns) {
+				if ns != "" && !slices.Contains(namespaces, ns) {
 					namespaces = append(namespaces, ns)
 				}
 			}
@@ -785,19 +785,15 @@ func publicationReferencesAuthStrategy(publication, authDelete *PlannedChange) b
 		return false
 	}
 
-	if authDelete.ResourceID != "" && containsString(ids, authDelete.ResourceID) {
+	if authDelete.ResourceID != "" && slices.Contains(ids, authDelete.ResourceID) {
 		return true
 	}
 
-	if authDelete.ResourceRef != "" && containsString(ids, authDelete.ResourceRef) {
+	if authDelete.ResourceRef != "" && slices.Contains(ids, authDelete.ResourceRef) {
 		return true
 	}
 
 	return false
-}
-
-func containsString(values []string, target string) bool {
-	return slices.Contains(values, target)
 }
 
 // nextChangeID generates temporary change IDs during planning phase

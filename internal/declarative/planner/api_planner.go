@@ -1226,7 +1226,7 @@ func (p *Planner) shouldUpdateAPIPublication(
 	// Compare auth strategy IDs (order-independent comparison)
 	if desired.AuthStrategyIds != nil {
 		resolvedDesired := p.resolveAuthStrategyIDsForComparison(desired.AuthStrategyIds)
-		if !p.compareStringSlices(current.AuthStrategyIDs, resolvedDesired) {
+		if !compareStringSlices(current.AuthStrategyIDs, resolvedDesired) {
 			updates[FieldAuthStrategyIDs] = desired.AuthStrategyIds
 			changedFields[FieldAuthStrategyIDs] = FieldChange{
 				Old: current.AuthStrategyIDs,
@@ -1291,7 +1291,7 @@ func (p *Planner) resolveAuthStrategyIDsForComparison(desired []string) []string
 }
 
 // compareStringSlices compares two string slices for equality (order-independent)
-func (p *Planner) compareStringSlices(a, b []string) bool {
+func compareStringSlices(a, b []string) bool {
 	if len(a) != len(b) {
 		return false
 	}
