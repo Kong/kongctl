@@ -47,6 +47,19 @@ primary guide.
   and refresh its recording in the same PR; removal requires explicit
   maintainer authorization.
 
+### Communicate clearly
+
+- Use [ASD-STE100 Simplified Technical English][ste] as the default style for
+  user-facing explanations and technical docs. Treat 80% adherence as a rough
+  target. Use short sentences, active voice, and one idea per sentence. Use
+  familiar words and keep technical terms when they add precision.
+- If the user asks essentially the same question again and your explanation
+  still has not resolved it, simplify your wording and use a visual in your
+  next answer. Choose a small diagram, text sketch, or image that shows the
+  point the user is asking about. Add a brief caption if needed.
+
+[ste]: https://www.asd-ste100.org/STE_faq.html
+
 ## Build, Test, and Development Commands
 
 **CRITICAL**: CGO must be disabled for builds. Always use `make build` or set `CGO_ENABLED=0`.
