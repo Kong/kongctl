@@ -198,8 +198,10 @@ func (p *Planner) shouldUpdateAIGatewayModel(
 	)
 	restoreAIGatewayModelMaxRequestBodySize(currentPayload, currentCompare)
 	restoreAIGatewayModelMaxRequestBodySize(desiredPayload, desiredCompare)
+	normalizeAIGatewayModelVisibilityForComparison(currentCompare, desiredCompare)
 	normalizeAIGateway23References(desiredCompare, p.resources, desired.AIGateway)
 	normalizeAIGatewayModelVectorDBForComparison(currentCompare, desiredCompare)
+	normalizeAIGatewaySessionAffinityForComparison(currentCompare, desiredCompare)
 	currentCompare, desiredCompare = normalizeAIGatewayModelSelectorForComparison(currentCompare, desiredCompare)
 	currentCompare, desiredCompare = normalizeAIGatewayPolicyReferencesForComparison(
 		currentCompare,
@@ -218,6 +220,14 @@ func (p *Planner) shouldUpdateAIGatewayModel(
 	}
 
 	return true, clonePayloadMap(desiredPayload), changedFields, nil
+}
+
+func normalizeAIGatewayModelVisibilityForComparison(current, desired map[string]any) {
+	currentConfig, _ := current[FieldConfig].(map[string]any)
+	desiredConfig, _ := desired[FieldConfig].(map[string]any)
+	defaults := map[string]any{FieldListed: true}
+	pruneAIGatewayLiteralDefaults(currentConfig, desiredConfig, defaults)
+	pruneAIGatewayLiteralDefaults(desiredConfig, currentConfig, defaults)
 }
 
 func normalizeAIGatewayModelSelectorForComparison(

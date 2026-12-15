@@ -37,6 +37,7 @@ var capabilities = []Capability{
 	{resources.ResourceTypeAIGatewayAgent, "/config/upstream/auth/secret_access_key", true, true},
 	{resources.ResourceTypeAIGatewayAgent, "/config/upstream/auth/session_token", true, true},
 	{resources.ResourceTypeAIGatewayAgent, "/config/proxy/auth/password", true, true},
+	{resources.ResourceTypeAIGatewayModel, "/config/balancer/session_affinity/storage/password", true, true},
 	{resources.ResourceTypeAIGatewayDatastore, "/config/sentinel_password", true, true},
 	{
 		resources.ResourceTypeAIGatewayDatastore,
@@ -99,6 +100,7 @@ var capabilities = []Capability{
 	{resources.ResourceTypeEventGatewayBackendCluster, "/authentication/password", true, true},
 	{resources.ResourceTypeAIGatewayAuthStrategy, "/config/http_proxy_authorization", true, true},
 	{resources.ResourceTypeAIGatewayAuthStrategy, "/config/https_proxy_authorization", true, true},
+	{resources.ResourceTypeAIGatewayAuthStrategy, "/config/principals_cache/pepper", true, true},
 	{resources.ResourceTypePortalIdentityProvider, "/config/client_secret", true, true},
 	{resources.ResourceTypeDCRProvider, "/dcr_config/initial_client_secret", true, true},
 	{resources.ResourceTypeDCRProvider, "/dcr_config/dcr_token", true, true},

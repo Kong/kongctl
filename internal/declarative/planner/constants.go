@@ -119,6 +119,7 @@ const (
 	FieldConfigStoreID         = "config_store_id"
 	FieldConfigs               = "configs"
 	FieldModel                 = "model"
+	FieldListed                = "listed"
 	FieldRoute                 = "route"
 	FieldTools                 = "tools"
 	FieldConsumers             = "consumers"
@@ -144,6 +145,7 @@ const (
 	FieldRegistrationEndpoint  = "registration_endpoint"
 	FieldScopes                = "scopes"
 	FieldClientSecret          = "client_secret"
+	FieldPepper                = "pepper"
 	FieldToken                 = "token"
 	FieldMetadata              = "metadata"
 	FieldDataURL               = "data_url"
@@ -174,7 +176,10 @@ const (
 	FieldAIGatewayConsumerID          = "ai_gateway_consumer_id"
 	FieldAccess                       = "access"
 	FieldAuthStrategies               = "auth_strategies"
+	FieldPrincipals                   = "principals"
+	FieldActors                       = "actors"
 	FieldSources                      = "sources"
+	FieldMaxDepth                     = "max_depth"
 	FieldIdentityProviders            = "identity_providers"
 	FieldACLAttributeType             = "acl_attribute_type"
 	FieldDCRProvider                  = "dcr_provider"
@@ -195,6 +200,8 @@ const (
 	FieldRoleName                     = "role_name"
 	FieldControlPlane                 = "control_plane"
 	FieldService                      = "service"
+	FieldUpstream                     = "upstream"
+	FieldAuth                         = "auth"
 	FieldSlugPath                     = "slug_path"
 	FieldTeamID                       = "team_id"
 	FieldUserID                       = "user_id"
@@ -271,6 +278,7 @@ const (
 // Common gateway and event-gateway plan field identifiers.
 const (
 	FieldACLMode                                    = "acl_mode"
+	FieldAddress                                    = "address"
 	FieldAddresses                                  = "addresses"
 	FieldAuthentication                             = "authentication"
 	FieldAuthType                                   = fieldcontracts.FieldAuthType
@@ -289,6 +297,7 @@ const (
 	FieldRuntimeAutoUpgrade                         = "runtime_auto_upgrade"
 	FieldPorts                                      = "ports"
 	FieldBalancer                                   = "balancer"
+	FieldSessionAffinity                            = "session_affinity"
 	FieldEmbeddings                                 = "embeddings"
 	FieldProvider                                   = "provider"
 	FieldProxyURLs                                  = fieldcontracts.FieldProxyURLs

@@ -1,0 +1,5 @@
+_defaults:
+  kongctl:
+    namespace: ai-gateway-auth-strategy-e2e
+
+ai_gateways: []
