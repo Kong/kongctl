@@ -1,0 +1,41 @@
+_defaults:
+  kongctl:
+    namespace: ai-cost-adopt-e2e
+ai:
+  cost_management:
+    notification_channels:
+      - ref: alerts
+        name: kongctl E2E adopt Slack alerts
+        type: slack
+        labels: {team: finance}
+        slack: {}
+    budgets:
+      - ref: monthly
+        name: kongctl E2E adopt monthly budget
+        effect: limit
+        priority: 10
+        labels: {team: finance}
+        scope: {filters: []}
+        limit: {value: "2500", currency: USD}
+        window:
+          type: fixed
+          interval: P1M
+          anchored_at: "2026-11-01T00:00:00+00:00[UTC]"
+        notification_rule:
+          thresholds: [{percent: 50}, {percent: 90}]
+          channels:
+            - id: !ref alerts#id
+          message:
+            subject: kongctl E2E budget alert
+            body: AI spend crossed an alert threshold.
+      - ref: retry
+        name: kongctl E2E adopt retry budget
+        effect: limit
+        scope: {filters: []}
+        limit: {value: "1000", currency: USD}
+        window:
+          type: fixed
+          interval: P1M
+          anchored_at: "2026-11-01T00:00:00+00:00[UTC]"
+        notification_rule:
+          thresholds: [{percent: 75}]

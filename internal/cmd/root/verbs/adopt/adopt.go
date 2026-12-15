@@ -45,6 +45,10 @@ var (
   %[1]s adopt dcr-provider my-dcr-provider --namespace team-alpha
   # Adopt an AI Gateway by display name
   %[1]s adopt ai-gateway my-ai-gateway --namespace team-alpha
+  # Adopt an AI Cost Management budget and its notification rule
+  %[1]s adopt ai cost-management budget "Monthly AI spend" --namespace finance
+  # Adopt an AI Cost Management notification channel
+  %[1]s adopt ai cost-management notification-channel "Cost alerts" --namespace finance
   # Adopt an API explicitly via the konnect product
   %[1]s adopt konnect api my-api --namespace team-alpha
 `, meta.CLIName)))
@@ -146,6 +150,7 @@ Setting this value overrides tokens obtained from the login command.
 	}
 	cmd.AddCommand(aiGatewayCmd)
 	cmd.AddCommand(konnectAdopt.NewCloudGatewayCmd(Verb, konnectAddFlags, konnectPreRunE))
+	cmd.AddCommand(konnectAdopt.NewAICostCmd(Verb, konnectAddFlags, konnectPreRunE))
 
 	orgCmd, err := NewDirectOrganizationCmd()
 	if err != nil {

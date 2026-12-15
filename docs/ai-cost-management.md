@@ -102,3 +102,21 @@ kongctl dump declarative --resources ai.cost_management.budgets
 Add `--include-child-resources` to include budget notification rules.
 
 Manage attribution plugin installations through Konnect or `kongctl api`.
+
+## Adopt existing budgets and channels
+
+Budgets and notification channels created in the Konnect UI or API can be
+brought under declarative management without recreating them:
+
+```sh
+kongctl adopt ai cost-management notification-channel "Finance alerts" \
+  --namespace finance --ref finance-email
+kongctl adopt ai cost-management budget "Monthly AI spend" \
+  --namespace finance --ref monthly
+```
+
+Adopting a limit budget also adopts its notification rule, which keeps the
+rule's firing and delivery history. Add `--declarative-output FILE` to write
+the adopted resources as configuration. See
+[AI Cost Management adoption](declarative/adoption.md#ai-cost-management)
+for the guarantees and limitations.
