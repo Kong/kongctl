@@ -480,14 +480,19 @@ func writeAICostAdoptions(ctx context.Context, api aiCostAdoptionAPI, adoptions 
 			}
 			continue
 		}
-		if err := writeAICostAdoption(ctx, api, adoption); err != nil {
+		if attempted, err := writeAICostAdoption(ctx, api, adoption); err != nil {
+			outcome := "was not changed"
+			if attempted {
+				outcome = "may have been adopted; inspect it before retrying"
+			}
 			if len(results) == 0 {
-				return nil, fmt.Errorf("cannot adopt %s %q (%s): %w", adoption.kind, adoption.name, adoption.id, err)
+				return nil, fmt.Errorf("cannot adopt %s %q (%s); it %s: %w",
+					adoption.kind, adoption.name, adoption.id, outcome, err)
 			}
 			adopted := results[len(results)-1]
-			return results, fmt.Errorf("%s %q (%s) was adopted into namespace %q, but adopting its %s failed; "+
-				"rerun the same command to finish: %w",
-				adopted.ResourceType, adopted.Name, adopted.ID, namespace, adoption.kind, err)
+			return results, fmt.Errorf("%s %q (%s) was adopted into namespace %q, but adopting its %s failed "+
+				"(it %s); rerun the same command to finish: %w",
+				adopted.ResourceType, adopted.Name, adopted.ID, namespace, adoption.kind, outcome, err)
 		}
 		result := adoption.result(namespace)
 		results = append(results, result)
@@ -498,22 +503,30 @@ func writeAICostAdoptions(ctx context.Context, api aiCostAdoptionAPI, adoptions 
 	return results, nil
 }
 
-func writeAICostAdoption(ctx context.Context, api aiCostAdoptionAPI, adoption aiCostAdoption) error {
+// writeAICostAdoption reports whether the replacement was attempted, so
+// callers do not claim an unchanged resource when the PUT may have applied.
+func writeAICostAdoption(ctx context.Context, api aiCostAdoptionAPI, adoption aiCostAdoption) (bool, error) {
 	fresh, err := api.Get(ctx, adoption.kind, adoption.writeID)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if fresh == nil {
-		return fmt.Errorf("%s no longer exists", adoption.kind)
+		return false, fmt.Errorf("%s no longer exists", adoption.kind)
 	}
 	expected := aiCostSnapshot(adoption.kind, adoption.observed)
 	if !reflect.DeepEqual(aiCostSnapshot(adoption.kind, fresh), expected) {
-		return fmt.Errorf("%s changed after adoption validation; retry adoption", adoption.kind)
+		return false, fmt.Errorf("%s changed after adoption validation; retry adoption", adoption.kind)
 	}
 	// Replacements re-evaluate alert thresholds; never write unchanged ownership.
 	if !adoption.write {
-		return nil
+		return false, nil
 	}
+	return true, replaceAICostOwnership(ctx, api, adoption, expected)
+}
+
+func replaceAICostOwnership(ctx context.Context, api aiCostAdoptionAPI, adoption aiCostAdoption,
+	expected map[string]any,
+) error {
 	updated, err := api.Write(state.WithAdoptionMetadata(ctx), adoption.kind, adoption.writeID,
 		maps.Clone(adoption.payload))
 	if err != nil {

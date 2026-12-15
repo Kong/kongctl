@@ -30,6 +30,8 @@ type fakeAICostAPI struct {
 	items  map[resources.ResourceType]map[string]state.AICostObject
 	writes []aiCostWrite
 	fail   map[resources.ResourceType]error
+	onGet  func(resources.ResourceType, int)
+	gets   int
 }
 
 func (f *fakeAICostAPI) List(_ context.Context, kind resources.ResourceType, _ int64) ([]state.AICostObject, error) {
@@ -41,6 +43,10 @@ func (f *fakeAICostAPI) List(_ context.Context, kind resources.ResourceType, _ i
 }
 
 func (f *fakeAICostAPI) Get(_ context.Context, kind resources.ResourceType, id string) (state.AICostObject, error) {
+	f.gets++
+	if f.onGet != nil {
+		f.onGet(kind, f.gets)
+	}
 	value, ok := f.items[kind][id]
 	if !ok {
 		return nil, nil
@@ -325,4 +331,22 @@ func TestAICostAdoptionExportRetainsOnlyConfirmedAdoptions(t *testing.T) {
 	loaded, err := loader.New().LoadFile(export.Path)
 	require.NoError(t, err)
 	require.Len(t, loaded.CostManagement().NotificationRules, 1)
+}
+
+func TestAICostAdoptionErrorsDistinguishAttemptedWrites(t *testing.T) {
+	api := aiCostFixture()
+	api.fail = map[resources.ResourceType]error{resources.ResourceTypeAICostChannel: errors.New("connection reset")}
+	_, err := adoptAICost(t.Context(), api, resources.ResourceTypeAICostChannel, aiCostChannelID, "", "finance", false)
+	require.ErrorContains(t, err, "may have been adopted; inspect it before retrying")
+
+	// A change detected before the PUT means nothing was written.
+	api = aiCostFixture()
+	api.onGet = func(kind resources.ResourceType, call int) {
+		if call == 2 {
+			api.items[kind][aiCostChannelID]["name"] = "Renamed"
+		}
+	}
+	_, err = adoptAICost(t.Context(), api, resources.ResourceTypeAICostChannel, aiCostChannelID, "", "finance", false)
+	require.ErrorContains(t, err, "was not changed")
+	require.Empty(t, api.writes)
 }
