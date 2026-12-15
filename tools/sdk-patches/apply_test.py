@@ -112,7 +112,9 @@ class PatchTests(unittest.TestCase):
         result = patches.configure_makefile(original, self.manifest)
         self.assertLess(result.index(patches.POST_GENERATE), result.index("\t$(MAKE) test.kongctl-patches"))
         self.assertLess(result.index("\t$(MAKE) test.kongctl-patches"), result.index("\tgo mod tidy"))
-        self.assertIn("go test -count=1 -tags=kongctl_sdk_patched .", result)
+        self.assertIn("go test -count=1 -tags=kongctl_sdk_patched . ./models/components", result)
+        previous = result.replace(" . ./models/components", " .")
+        self.assertEqual(patches.configure_makefile(previous, self.manifest), result)
         self.assertEqual(patches.configure_makefile(result, self.manifest), result)
 
     def test_multiple_replacements_in_one_file_accumulate_and_fail_atomically(self):
