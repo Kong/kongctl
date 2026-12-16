@@ -1,0 +1,241 @@
+package konnect
+
+import (
+	"context"
+	"errors"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kong/kongctl/internal/cmd"
+	"github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
+	"github.com/kong/kongctl/internal/iostreams"
+	"github.com/kong/kongctl/internal/konnect/auth"
+	"github.com/kong/kongctl/test/identity"
+	"github.com/spf13/cobra"
+	"github.com/stretchr/testify/require"
+)
+
+type connectedCommandConfig struct {
+	stubConfig
+	values map[string]string
+}
+
+func (c connectedCommandConfig) GetString(key string) string { return c.values[key] }
+
+func commandIdentityClient(t *testing.T, server *identity.Server) {
+	t.Helper()
+	previous := newIdentityHTTPClient
+	newIdentityHTTPClient = func() *http.Client { return server.Client }
+	t.Cleanup(func() { newIdentityHTTPClient = previous })
+}
+
+func newConnectedCommandConfig(t *testing.T) connectedCommandConfig {
+	t.Helper()
+	return connectedCommandConfig{
+		profile: "default", path: filepath.Join(t.TempDir(), "config.yaml"),
+		values: map[string]string{},
+	}
+}
+
+func TestConnectedAppsLoginCommand(t *testing.T) {
+	for _, scenario := range []string{
+		"success", "read-only", "browser-failure", "registration-failure", "exchange-failure", "invalid-client",
+	} {
+		t.Run(scenario, func(t *testing.T) {
+			t.Setenv("KONGCTL_AUTH_MODE", "connected-apps")
+			cfg := newConnectedCommandConfig(t)
+			server := identity.New(t)
+			commandIdentityClient(t, server)
+			if scenario == "registration-failure" {
+				server.RegistrationStatus = 500
+			}
+			if scenario == "read-only" {
+				server.Token = func(w http.ResponseWriter, _ *http.Request) {
+					_, _ = io.WriteString(
+						w,
+						`{"access_token":"access","refresh_token":"refresh","expires_in":300,"scope":"konnect:read"}`,
+					)
+				}
+			}
+			if scenario == "exchange-failure" || scenario == "invalid-client" {
+				server.Token = func(w http.ResponseWriter, _ *http.Request) {
+					w.WriteHeader(400)
+					if scenario == "invalid-client" {
+						_, _ = io.WriteString(w, `{"error":"invalid_client"}`)
+					} else {
+						_, _ = io.WriteString(w, `{"error":"invalid_grant"}`)
+					}
+				}
+			}
+			require.NoError(
+				t,
+				auth.SaveAccessToken(
+					cfg,
+					&auth.AccessToken{Token: &auth.AccessTokenResponse{AuthToken: "existing-token"}},
+				),
+			)
+			tokenPath := filepath.Join(filepath.Dir(cfg.path), ".default-konnect-token.json")
+			before, err := os.ReadFile(tokenPath)
+			require.NoError(t, err)
+			oldOpener := openLoginBrowser
+			t.Cleanup(func() { openLoginBrowser = oldOpener })
+			opened := false
+			openLoginBrowser = func(address string) error {
+				opened = true
+				endpoint, err := url.Parse(address)
+				require.NoError(t, err)
+				query := endpoint.Query()
+				callback, err := url.Parse(query.Get("redirect_uri"))
+				require.NoError(t, err)
+				callback.RawQuery = url.Values{"state": {query.Get("state")}, "code": {"authorization-code"}}.Encode()
+				// Simulate a manual browser visit even if the OS opener reports failure.
+				resp, err := http.Get(callback.String())
+				require.NoError(t, err)
+				resp.Body.Close()
+				if scenario == "browser-failure" {
+					return errors.New("no browser")
+				}
+				return nil
+			}
+			streams, _, out, _ := iostreams.NewTestIOStreams()
+			helper := cmd.NewMockHelper(t)
+			helper.EXPECT().GetConfig().Return(cfg, nil)
+			helper.EXPECT().GetLogger().Return(slog.New(slog.NewTextHandler(io.Discard, nil)), nil)
+			helper.EXPECT().GetStreams().Return(streams)
+			helper.EXPECT().GetContext().Return(context.Background())
+			command := loginKonnectCmd{Command: &cobra.Command{}, noImage: true}
+			require.NoError(t, command.validate(helper))
+			err = command.run(helper)
+			failed := scenario == "registration-failure" || scenario == "exchange-failure" ||
+				scenario == "invalid-client"
+			if failed {
+				require.Error(t, err)
+				after, readErr := os.ReadFile(tokenPath)
+				require.NoError(t, readErr)
+				require.Equal(t, before, after)
+				require.NotContains(t, out.String(), "successfully authorized")
+			} else {
+				require.NoError(t, err)
+				require.Contains(t, out.String(), "successfully authorized")
+				require.Contains(t, out.String(), "https://test.identity.konghq.com/authorize?")
+				data, err := os.ReadFile(tokenPath)
+				require.NoError(t, err)
+				require.Contains(t, string(data), `"auth_mode":"connected-apps"`)
+				require.NotContains(t, string(data), "secret")
+			}
+			if scenario == "registration-failure" {
+				require.False(t, opened)
+			} else {
+				require.True(t, opened)
+			}
+			if scenario == "invalid-client" {
+				require.NoFileExists(t, filepath.Join(filepath.Dir(cfg.path), ".default-konnect-client.json"))
+			}
+			if scenario == "read-only" {
+				require.Contains(t, out.String(), "does not include konnect:write")
+			}
+			require.Zero(t, server.Calls("/v3/internal/oauth/device/authorize"))
+			require.Zero(t, server.Calls("/v3/internal/oauth/device/token"))
+		})
+	}
+}
+
+func TestLoginInvalidGateBeforeNetwork(t *testing.T) {
+	t.Setenv("KONGCTL_AUTH_MODE", "unknown")
+	helper := cmd.NewMockHelper(t)
+	command := loginKonnectCmd{Command: &cobra.Command{}}
+	require.ErrorContains(t, command.run(helper), "allowed: device, connected-apps")
+}
+
+func TestConnectedAppsLogoutCommand(t *testing.T) {
+	for _, status := range []int{200, 500} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			t.Setenv("KONGCTL_AUTH_MODE", "ignored-invalid-gate")
+			cfg := newConnectedCommandConfig(t)
+			server := identity.New(t)
+			commandIdentityClient(t, server)
+			require.NoError(
+				t,
+				auth.SaveAccessToken(
+					cfg,
+					&auth.AccessToken{
+						AuthMode:      auth.ConnectedAppsMode,
+						ClientID:      "client",
+						TokenEndpoint: identity.BaseURL + "/token",
+						Token:         &auth.AccessTokenResponse{RefreshToken: "refresh"},
+						ReceivedAt:    time.Now(),
+					},
+				),
+			)
+			clientPath := filepath.Join(filepath.Dir(cfg.path), ".default-konnect-client.json")
+			require.NoError(t, os.WriteFile(clientPath, []byte(`{"client_id":"client"}`), 0o600))
+			server.Revoke = func(w http.ResponseWriter, r *http.Request) {
+				require.NoError(t, r.ParseForm())
+				require.Equal(
+					t,
+					url.Values{"token": {"refresh"}, "token_type_hint": {"refresh_token"}, "client_id": {"client"}},
+					r.Form,
+				)
+				w.WriteHeader(status)
+			}
+			streams, _, out, _ := iostreams.NewTestIOStreams()
+			helper := cmd.NewMockHelper(t)
+			helper.EXPECT().GetConfig().Return(cfg, nil)
+			helper.EXPECT().GetStreams().Return(streams)
+			helper.EXPECT().GetContext().Return(context.Background())
+			if status == 500 {
+				helper.EXPECT().GetLogger().Return(slog.New(slog.NewTextHandler(io.Discard, nil)), nil)
+			}
+			command := logoutKonnectCmd{Command: &cobra.Command{}}
+			require.NoError(t, command.run(helper))
+			require.Equal(t, 1, server.Calls("/revoke"))
+			require.NoFileExists(t, filepath.Join(filepath.Dir(cfg.path), ".default-konnect-token.json"))
+			require.FileExists(t, clientPath)
+			require.Contains(t, out.String(), "Removed stored Konnect credentials")
+			require.NotContains(t, out.String(), "revoked")
+		})
+	}
+}
+
+func TestResolveIdentityEnvironment(t *testing.T) {
+	for _, environment := range []string{"", "production", "tech"} {
+		cfg := newConnectedCommandConfig(t)
+		cfg.values[common.EnvironmentConfigPath] = environment
+		address, err := common.ResolveIdentityBaseURL(&cobra.Command{}, cfg)
+		require.NoError(t, err)
+		expected := common.IdentityBaseURLDefault
+		if environment == "tech" {
+			expected = common.TechIdentityBaseURLDefault
+		}
+		require.Equal(t, expected, address)
+		cfg.values[common.IdentityBaseURLConfigPath] = "https://override.identity.konghq.tech"
+		address, err = common.ResolveIdentityBaseURL(&cobra.Command{}, cfg)
+		require.NoError(t, err)
+		require.Equal(t, cfg.values[common.IdentityBaseURLConfigPath], address)
+	}
+}
+
+func TestLoginDefaultGateKeepsDeviceValidation(t *testing.T) {
+	for _, mode := range []string{"", "device", "connected-apps"} {
+		t.Run(mode, func(t *testing.T) {
+			t.Setenv("KONGCTL_AUTH_MODE", mode)
+			cfg := newConnectedCommandConfig(t)
+			cfg.values[common.IdentityBaseURLConfigPath] = "http://untrusted.example"
+			helper := cmd.NewMockHelper(t)
+			helper.EXPECT().GetConfig().Return(cfg, nil)
+			command := loginKonnectCmd{Command: &cobra.Command{}}
+			err := command.validate(helper)
+			if mode == "connected-apps" {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
+			}
+		})
+	}
+}
