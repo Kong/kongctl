@@ -112,7 +112,7 @@ func (c *loginKonnectCmd) validate(helper cmd.Helper) error {
 		return err
 	}
 
-	mode, err := auth.ParseLoginAuthMode(os.Getenv("KONGCTL_AUTH_MODE"))
+	mode, err := auth.ParseLoginMode(os.Getenv(auth.LoginModeEnv))
 	if err != nil {
 		return err
 	}
@@ -597,7 +597,7 @@ func waitForDeviceAuthorization(
 }
 
 func (c *loginKonnectCmd) run(helper cmd.Helper) error {
-	mode, err := auth.ParseLoginAuthMode(os.Getenv("KONGCTL_AUTH_MODE"))
+	mode, err := auth.ParseLoginMode(os.Getenv(auth.LoginModeEnv))
 	if err != nil {
 		return err
 	}

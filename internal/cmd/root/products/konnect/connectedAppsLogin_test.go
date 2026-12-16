@@ -50,7 +50,7 @@ func TestConnectedAppsLoginCommand(t *testing.T) {
 		"browser-failure", "registration-failure", "exchange-failure", "invalid-client",
 	} {
 		t.Run(scenario, func(t *testing.T) {
-			t.Setenv("KONGCTL_AUTH_MODE", "connected-apps")
+			t.Setenv(auth.LoginModeEnv, "connected-apps")
 			cfg := newConnectedCommandConfig(t)
 			server := identity.New(t)
 			commandIdentityClient(t, server)
@@ -162,7 +162,7 @@ func TestConnectedAppsLoginCommand(t *testing.T) {
 }
 
 func TestLoginInvalidGateBeforeNetwork(t *testing.T) {
-	t.Setenv("KONGCTL_AUTH_MODE", "unknown")
+	t.Setenv(auth.LoginModeEnv, "unknown")
 	helper := cmd.NewMockHelper(t)
 	command := loginKonnectCmd{Command: &cobra.Command{}}
 	require.ErrorContains(t, command.run(helper), "allowed: device, connected-apps")
@@ -175,7 +175,7 @@ func TestConnectedAppsLogoutCommand(t *testing.T) {
 			name = "no-revocation"
 		}
 		t.Run(name, func(t *testing.T) {
-			t.Setenv("KONGCTL_AUTH_MODE", "ignored-invalid-gate")
+			t.Setenv(auth.LoginModeEnv, "ignored-invalid-gate")
 			cfg := newConnectedCommandConfig(t)
 			server := identity.New(t)
 			commandIdentityClient(t, server)
@@ -250,7 +250,7 @@ func TestResolveIdentityEnvironment(t *testing.T) {
 func TestLoginDefaultGateKeepsDeviceValidation(t *testing.T) {
 	for _, mode := range []string{"", "device", "connected-apps"} {
 		t.Run(mode, func(t *testing.T) {
-			t.Setenv("KONGCTL_AUTH_MODE", mode)
+			t.Setenv(auth.LoginModeEnv, mode)
 			cfg := newConnectedCommandConfig(t)
 			cfg.values[common.IdentityBaseURLConfigPath] = "http://untrusted.example"
 			helper := cmd.NewMockHelper(t)

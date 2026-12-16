@@ -24,10 +24,10 @@ func connectedConfig(t *testing.T) stubConfig {
 	return stubConfig{profile: "default", path: t.TempDir() + "/config.yaml"}
 }
 
-func TestParseLoginAuthMode(t *testing.T) {
+func TestParseLoginMode(t *testing.T) {
 	for _, value := range []string{"", "device", "connected-apps", "invalid", "DEVICE", " device "} {
 		t.Run(value, func(t *testing.T) {
-			got, err := ParseLoginAuthMode(value)
+			got, err := ParseLoginMode(value)
 			switch value {
 			case "", "device":
 				require.NoError(t, err)
@@ -37,6 +37,7 @@ func TestParseLoginAuthMode(t *testing.T) {
 				require.Equal(t, value, got)
 			default:
 				require.ErrorContains(t, err, "allowed: device, connected-apps")
+				require.ErrorContains(t, err, LoginModeEnv)
 			}
 		})
 	}
@@ -231,7 +232,7 @@ func TestConnectedAppsBrowserAuthorization(t *testing.T) {
 			case "cancel":
 				require.ErrorIs(t, err, context.Canceled)
 			case "timeout":
-				require.ErrorContains(t, err, "unset KONGCTL_AUTH_MODE")
+				require.ErrorContains(t, err, "unset "+LoginModeEnv)
 			case "invalid_client":
 				require.ErrorContains(t, err, "run login again")
 				require.NoFileExists(t, clientFilePath(cfg))
@@ -259,7 +260,7 @@ func TestConnectedAppsTokenSource(t *testing.T) {
 		"rotation", "401", "invalid_client", "invalid_grant", "reread", "reread-expired", "PAT",
 	} {
 		t.Run(scenario, func(t *testing.T) {
-			t.Setenv("KONGCTL_AUTH_MODE", "invalid-value-ignored")
+			t.Setenv(LoginModeEnv, "invalid-value-ignored")
 			cfg := connectedConfig(t)
 			server := identity.New(t)
 			useIdentityClient(t, server.Client)

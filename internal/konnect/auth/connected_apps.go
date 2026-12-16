@@ -27,21 +27,23 @@ import (
 )
 
 const (
+	// LoginModeEnv selects only the login flow, not stored credential refresh.
+	LoginModeEnv             = "KONGCTL_LOGIN_MODE"
 	ConnectedAppsMode        = "connected-apps"
 	connectedAppsRedirectURI = "http://127.0.0.1/callback"
 	ConnectedAppsTimeout     = 5 * time.Minute
 )
 
-// ParseLoginAuthMode reads the experimental login gate. Other commands must use
+// ParseLoginMode parses the experimental login gate. Other commands must use
 // the mode in the saved credential instead.
-func ParseLoginAuthMode(value string) (string, error) {
+func ParseLoginMode(value string) (string, error) {
 	switch value {
 	case "", "device":
 		return "device", nil
 	case ConnectedAppsMode:
 		return value, nil
 	default:
-		return "", fmt.Errorf("invalid KONGCTL_AUTH_MODE %q (allowed: device, connected-apps)", value)
+		return "", fmt.Errorf("invalid %s %q (allowed: device, connected-apps)", LoginModeEnv, value)
 	}
 }
 
@@ -350,7 +352,7 @@ func (f *BrowserAuthorization) Wait(ctx context.Context) (*AccessToken, error) {
 	select {
 	case <-ctx.Done():
 		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-			return nil, errors.New("login timed out; retry, or unset KONGCTL_AUTH_MODE to use device login")
+			return nil, fmt.Errorf("login timed out; retry, or unset %s to use device login", LoginModeEnv)
 		}
 		return nil, ctx.Err()
 	case result := <-f.result:
