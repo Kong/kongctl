@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -45,13 +46,22 @@ func newConnectedCommandConfig(t *testing.T) connectedCommandConfig {
 
 func TestConnectedAppsLoginCommand(t *testing.T) {
 	for _, scenario := range []string{
-		"success", "read-only", "browser-failure", "registration-failure", "exchange-failure", "invalid-client",
+		"success", "read-only", "omitted-scope", "no-revocation",
+		"browser-failure", "registration-failure", "exchange-failure", "invalid-client",
 	} {
 		t.Run(scenario, func(t *testing.T) {
 			t.Setenv("KONGCTL_AUTH_MODE", "connected-apps")
 			cfg := newConnectedCommandConfig(t)
 			server := identity.New(t)
 			commandIdentityClient(t, server)
+			if scenario == "no-revocation" {
+				delete(server.Discovery, "revocation_endpoint")
+			}
+			if scenario == "omitted-scope" {
+				server.Token = func(w http.ResponseWriter, _ *http.Request) {
+					_, _ = io.WriteString(w, `{"access_token":"access","refresh_token":"refresh","expires_in":300}`)
+				}
+			}
 			if scenario == "registration-failure" {
 				server.RegistrationStatus = 500
 			}
@@ -83,11 +93,14 @@ func TestConnectedAppsLoginCommand(t *testing.T) {
 			tokenPath := filepath.Join(filepath.Dir(cfg.path), ".default-konnect-token.json")
 			before, err := os.ReadFile(tokenPath)
 			require.NoError(t, err)
+			streams, _, out, _ := iostreams.NewTestIOStreams()
 			oldOpener := openLoginBrowser
 			t.Cleanup(func() { openLoginBrowser = oldOpener })
 			opened := false
 			openLoginBrowser = func(address string) error {
 				opened = true
+				require.Contains(t, out.String(), address, "print the full URL before launching the browser")
+				require.Equal(t, 1, strings.Count(out.String(), address))
 				endpoint, err := url.Parse(address)
 				require.NoError(t, err)
 				query := endpoint.Query()
@@ -103,7 +116,6 @@ func TestConnectedAppsLoginCommand(t *testing.T) {
 				}
 				return nil
 			}
-			streams, _, out, _ := iostreams.NewTestIOStreams()
 			helper := cmd.NewMockHelper(t)
 			helper.EXPECT().GetConfig().Return(cfg, nil)
 			helper.EXPECT().GetLogger().Return(slog.New(slog.NewTextHandler(io.Discard, nil)), nil)
@@ -137,8 +149,11 @@ func TestConnectedAppsLoginCommand(t *testing.T) {
 			if scenario == "invalid-client" {
 				require.NoFileExists(t, filepath.Join(filepath.Dir(cfg.path), ".default-konnect-client.json"))
 			}
-			if scenario == "read-only" {
+			switch scenario {
+			case "read-only":
 				require.Contains(t, out.String(), "does not include konnect:write")
+			case "omitted-scope":
+				require.NotContains(t, out.String(), "does not include konnect:write")
 			}
 			require.Zero(t, server.Calls("/v3/internal/oauth/device/authorize"))
 			require.Zero(t, server.Calls("/v3/internal/oauth/device/token"))
@@ -154,12 +169,19 @@ func TestLoginInvalidGateBeforeNetwork(t *testing.T) {
 }
 
 func TestConnectedAppsLogoutCommand(t *testing.T) {
-	for _, status := range []int{200, 500} {
-		t.Run(http.StatusText(status), func(t *testing.T) {
+	for _, status := range []int{200, 500, 0} {
+		name := http.StatusText(status)
+		if status == 0 {
+			name = "no-revocation"
+		}
+		t.Run(name, func(t *testing.T) {
 			t.Setenv("KONGCTL_AUTH_MODE", "ignored-invalid-gate")
 			cfg := newConnectedCommandConfig(t)
 			server := identity.New(t)
 			commandIdentityClient(t, server)
+			if status == 0 {
+				delete(server.Discovery, "revocation_endpoint")
+			}
 			require.NoError(
 				t,
 				auth.SaveAccessToken(
@@ -194,7 +216,11 @@ func TestConnectedAppsLogoutCommand(t *testing.T) {
 			}
 			command := logoutKonnectCmd{Command: &cobra.Command{}}
 			require.NoError(t, command.run(helper))
-			require.Equal(t, 1, server.Calls("/revoke"))
+			expectedRevokes := 1
+			if status == 0 {
+				expectedRevokes = 0
+			}
+			require.Equal(t, expectedRevokes, server.Calls("/revoke"))
 			require.NoFileExists(t, filepath.Join(filepath.Dir(cfg.path), ".default-konnect-token.json"))
 			require.FileExists(t, clientPath)
 			require.Contains(t, out.String(), "Removed stored Konnect credentials")
@@ -236,6 +262,27 @@ func TestLoginDefaultGateKeepsDeviceValidation(t *testing.T) {
 			} else {
 				require.NoError(t, err)
 			}
+		})
+	}
+}
+
+func TestConnectedAppsAnimationKeepsURLInPrintedInstructions(t *testing.T) {
+	for _, styled := range []bool{false, true} {
+		name := "plain"
+		if styled {
+			name = "styled"
+		}
+		t.Run(name, func(t *testing.T) {
+			address := identity.BaseURL + "/authorize?state=" + strings.Repeat("a", 256)
+			printed := connectedAppsInstructions(address, styled)
+			require.Contains(t, printed, address)
+			require.Equal(t, 1, strings.Count(printed, address))
+			model := newLoginAnimationModel(t.Context(), []string{"frame"},
+				connectedAppsAnimationStatus(styled), 0, time.Now().Add(time.Minute), nil)
+			animated := model.View().Content
+			require.Contains(t, animated, "Waiting for authorization in your browser...")
+			require.NotContains(t, animated, address)
+			require.NotContains(t, animated, "https://")
 		})
 	}
 }

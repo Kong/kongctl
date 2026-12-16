@@ -56,6 +56,14 @@ func connectedAppsInstructions(address string, styled bool) string {
 	)
 }
 
+func connectedAppsAnimationStatus(styled bool) string {
+	status := "Waiting for authorization in your browser..."
+	if styled {
+		return loginUI().muted.Render(status)
+	}
+	return status
+}
+
 func (c *loginKonnectCmd) runConnectedApps(
 	helper cmd.Helper,
 	cfg config.Hook,
@@ -93,7 +101,7 @@ func (c *loginKonnectCmd) runConnectedApps(
 		token, err = runAnimatedLoginInstructions(
 			ctx,
 			streams,
-			instructions,
+			connectedAppsAnimationStatus(styled),
 			0,
 			time.Now().Add(auth.ConnectedAppsTimeout),
 			flow.Wait,
@@ -112,7 +120,8 @@ func (c *loginKonnectCmd) runConnectedApps(
 		return err
 	}
 	displayLoginSuccess(streams.Out, styled)
-	if !slices.Contains(strings.Fields(token.Token.Scope), "konnect:write") {
+	grantedScope := strings.Fields(token.Token.Scope)
+	if len(grantedScope) > 0 && !slices.Contains(grantedScope, "konnect:write") {
 		fmt.Fprintln(streams.Out, "Notice: the granted scope does not include konnect:write.")
 	}
 	return nil

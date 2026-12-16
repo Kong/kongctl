@@ -92,10 +92,14 @@ func discoverIdentity(ctx context.Context, client *http.Client, base string) (*i
 	if !slices.Contains(discovery.ChallengeMethods, "S256") {
 		return nil, errors.New("identity discovery does not support PKCE S256")
 	}
-	for _, endpoint := range []string{
+	endpoints := []string{
 		discovery.Issuer, discovery.AuthorizationEndpoint, discovery.TokenEndpoint,
-		discovery.RegistrationEndpoint, discovery.RevocationEndpoint,
-	} {
+		discovery.RegistrationEndpoint,
+	}
+	if discovery.RevocationEndpoint != "" {
+		endpoints = append(endpoints, discovery.RevocationEndpoint)
+	}
+	for _, endpoint := range endpoints {
 		if err := ValidateKonnectURL(endpoint); err != nil {
 			return nil, fmt.Errorf("invalid identity discovery endpoint: %w", err)
 		}
@@ -426,6 +430,9 @@ func RevokeConnectedApps(ctx context.Context, cfg config.Hook, client *http.Clie
 	discovery, err := discoverIdentity(ctx, client, base)
 	if err != nil {
 		return err
+	}
+	if discovery.RevocationEndpoint == "" {
+		return nil
 	}
 	values := url.Values{
 		"token":           {token.Token.RefreshToken},

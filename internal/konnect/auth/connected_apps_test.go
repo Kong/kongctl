@@ -93,7 +93,8 @@ func TestConnectedAppsRegistration(t *testing.T) {
 func TestConnectedAppsDiscoveryValidation(t *testing.T) {
 	for _, invalid := range []string{
 		"base", "registration", "S256", "issuer", "authorization_endpoint",
-		"token_endpoint", "revocation_endpoint", "redirect",
+		"token_endpoint", "revocation_endpoint", "untrusted-revocation", "redirect",
+		"issuer-empty", "authorization_endpoint-empty", "token_endpoint-empty",
 	} {
 		t.Run(invalid, func(t *testing.T) {
 			cfg := connectedConfig(t)
@@ -106,6 +107,10 @@ func TestConnectedAppsDiscoveryValidation(t *testing.T) {
 				delete(server.Discovery, "registration_endpoint")
 			case "S256":
 				server.Discovery["code_challenge_methods_supported"] = []string{"plain"}
+			case "issuer-empty", "authorization_endpoint-empty", "token_endpoint-empty":
+				server.Discovery[strings.TrimSuffix(invalid, "-empty")] = ""
+			case "untrusted-revocation":
+				server.Discovery["revocation_endpoint"] = "https://untrusted.example/revoke"
 			case "redirect":
 				server.Discovery["registration_endpoint"] = "https://evil.example.com/register"
 			default:
