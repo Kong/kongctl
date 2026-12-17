@@ -482,7 +482,7 @@ In sync mode, omit `policies.acls` to leave ACLs alone. An explicit
 `policies: {acls: []}` removes managed ACLs in the selected namespace.
 Review `kongctl diff --mode sync` before you use an empty list.
 
-See the [access policy examples](declarative/examples/policies/) for
+See the [access policy examples](examples/declarative/policies/) for
 directory references, resource selectors, read commands, and cleanup.
 
 ## AI Gateways
@@ -547,7 +547,7 @@ runtime of `2.4`.
 Both `apply` and `sync` leave omitted groups alone. Each supplied group
 replaces that entire group. To reset a group to its server defaults, use
 `null`. To remove settings labels, use `labels: {}`. See the
-[settings example](declarative/examples/ai-gateway/settings/) for reads,
+[settings example](examples/declarative/ai-gateway/settings/) for reads,
 resets, and exports.
 
 When upgrading configurations that relied on UUID refs or display-name
