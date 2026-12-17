@@ -1,5 +1,5 @@
 {
-  "speakeasy_version": "1.808.1",
+  "speakeasy_version": "1.814.5",
   "overlays": [
     "ai-gateway-pgvector-connection-defaults.yaml",
     "ai-gateway-update-runtime-defaults.yaml",
@@ -100,6 +100,12 @@
       "file": "models/components/updateclient.go",
       "before": "TokenEndpointAuthMethod *UpdateTokenEndpointAuthMethod `default:\"client_secret_post\" json:\"token_endpoint_auth_method\"`",
       "after": "TokenEndpointAuthMethod *UpdateTokenEndpointAuthMethod `json:\"token_endpoint_auth_method,omitempty\"`",
+      "optional_file": true
+    },
+    {
+      "file": "models/operations/listidentityacls.go",
+      "before": "Page *components.CursorPageParameters `queryParam:\"style=form,explode=true,name=page\"`",
+      "after": "Page *components.CursorPageParameters `queryParam:\"style=deepObject,explode=true,name=page\"`",
       "optional_file": true
     },
     {
