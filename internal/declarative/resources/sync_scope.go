@@ -9,6 +9,7 @@ import (
 // declarative input. Sync planning uses this to distinguish omitted collections
 // from collections intentionally set to zero desired resources.
 type SyncScope struct {
+	PolicyACLNamespaces    map[string]struct{}
 	CloudGatewayNamespaces map[string]struct{}
 	AICostNamespaces       map[ResourceType]map[string]struct{}
 	// ChildNamespaces records independently owned collection scope per family and parent.
@@ -307,6 +308,9 @@ func (s *SyncScope) Merge(other *SyncScope) {
 		for namespace := range other.IdentityDirectoryNamespaces {
 			s.IdentityDirectoryNamespaces[namespace] = struct{}{}
 		}
+	}
+	for namespace := range other.PolicyACLNamespaces {
+		s.addPolicyACLNamespace(namespace)
 	}
 	for namespace := range other.CloudGatewayNamespaces {
 		s.addCloudGatewayNamespace(namespace)

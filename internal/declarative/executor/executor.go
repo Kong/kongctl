@@ -130,6 +130,7 @@ func NewWithOptions(client *state.Client, reporter ProgressReporter, dryRun bool
 	e.registerIdentityAuthServerClientExecutor()
 	e.registerIdentityDirectoryExecutor()
 	e.registerAICostExecutors()
+	e.registerPolicyACLExecutor()
 	e.registerIdentityVaultKeyExecutor()
 	e.registerIdentityVaultProviderExecutor()
 	e.registerIdentityVaultProviderCredentialExecutor()
@@ -778,8 +779,9 @@ func (e *Executor) validateChangePreExecution(ctx context.Context, change planne
 		return nil
 	case planner.ActionUpdate, planner.ActionDelete:
 		// For update/delete, verify resource still exists and check protection
-		// Special case: singleton portal children without their own ID
+		// Singleton children use the parent's ID.
 		if change.ResourceID == "" &&
+			change.ResourceType != planner.ResourceTypeAIGatewaySettings &&
 			change.ResourceType != planner.ResourceTypePortalCustomization &&
 			change.ResourceType != planner.ResourceTypePortalAuthSettings &&
 			change.ResourceType != planner.ResourceTypePortalIntegration &&

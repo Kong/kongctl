@@ -28,6 +28,7 @@ import (
 type ClientConfig struct {
 	// SystemAccountRolePageSize controls assigned-role reads; nonpositive values use the internal pagination default.
 	SystemAccountRolePageSize         int64
+	PolicyACLs                        *PolicyACLAPI
 	AICostAPI                         *AICostAPI
 	IdentityPrincipalKeysAPI          helpers.IdentityPrincipalKeysAPI
 	IdentityGroupKeysAPI              helpers.IdentityGroupKeysAPI
@@ -58,6 +59,7 @@ type ClientConfig struct {
 	ControlPlaneGroupsAPI             helpers.ControlPlaneGroupsAPI
 	CatalogServiceAPI                 helpers.CatalogServicesAPI
 	CloudGatewaysAPI                  helpers.CloudGatewaysAPI
+	AIGatewaySettingsAPI              helpers.AIGatewaySettingsAPI
 	AIGatewayAPI                      helpers.AIGatewayAPI
 	AIGatewayProvidersAPI             helpers.AIGatewayProvidersAPI
 	AIGatewayAuthStrategiesAPI        helpers.AIGatewayAuthStrategiesAPI
@@ -129,6 +131,7 @@ type ClientConfig struct {
 // Client wraps Konnect SDK for state management
 type Client struct {
 	systemAccountRolePageSize         int64
+	PolicyACLs                        *PolicyACLAPI
 	Cost                              *AICostAPI
 	identityPrincipalKeysAPI          helpers.IdentityPrincipalKeysAPI
 	identityGroupKeysAPI              helpers.IdentityGroupKeysAPI
@@ -159,6 +162,7 @@ type Client struct {
 	controlPlaneGroupsAPI             helpers.ControlPlaneGroupsAPI
 	catalogServiceAPI                 helpers.CatalogServicesAPI
 	cloudGatewaysAPI                  helpers.CloudGatewaysAPI
+	aiGatewaySettingsAPI              helpers.AIGatewaySettingsAPI
 	aiGatewayAPI                      helpers.AIGatewayAPI
 	aiGatewayProvidersAPI             helpers.AIGatewayProvidersAPI
 	aiGatewayAuthStrategiesAPI        helpers.AIGatewayAuthStrategiesAPI
@@ -239,6 +243,7 @@ func NewClient(config ClientConfig) *Client {
 	}
 	return &Client{
 		systemAccountRolePageSize:         rolePageSize,
+		PolicyACLs:                        config.PolicyACLs,
 		Cost:                              config.AICostAPI,
 		identityStaticVaultCredentialsAPI: config.IdentityStaticVaultCredentialsAPI,
 
@@ -270,6 +275,7 @@ func NewClient(config ClientConfig) *Client {
 		controlPlaneGroupsAPI:             config.ControlPlaneGroupsAPI,
 		catalogServiceAPI:                 config.CatalogServiceAPI,
 		cloudGatewaysAPI:                  config.CloudGatewaysAPI,
+		aiGatewaySettingsAPI:              config.AIGatewaySettingsAPI,
 		aiGatewayAPI:                      config.AIGatewayAPI,
 		aiGatewayProvidersAPI:             config.AIGatewayProvidersAPI,
 		aiGatewayAuthStrategiesAPI:        config.AIGatewayAuthStrategiesAPI,

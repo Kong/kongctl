@@ -38,6 +38,7 @@ func buildDeclarativeCollectors() map[string]declarativeCollector {
 	registrations := []declarativeCollector{
 		identityDirectoryCollector(),
 		cloudGatewayCollector(),
+		policyACLCollector(),
 		aiCostBudgetCollector(),
 		aiCostChannelCollector(),
 		aiCostScheduleCollector(),

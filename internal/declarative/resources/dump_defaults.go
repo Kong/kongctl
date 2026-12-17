@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/Kong/sdk-konnect-go/optionalnullable"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -173,6 +174,10 @@ func buildDumpDefaultSchema() (*dumpSchema, error) {
 func (b *dumpSchemaBuilder) build(typ reflect.Type) (*dumpSchema, error) {
 	for typ.Kind() == reflect.Pointer {
 		typ = typ.Elem()
+	}
+	if optionalnullable.IsOptionalNullableType(typ) {
+		// The SDK stores presence in a map[bool]*T. YAML only contains T or null.
+		return b.build(typ.Elem())
 	}
 	if schema, ok := b.cache[typ]; ok {
 		return schema, nil

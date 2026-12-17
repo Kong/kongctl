@@ -327,6 +327,37 @@ func ResolveExplainSubject(path string) (*ExplainSubject, error) {
 	}
 
 	segments := strings.Split(path, ".")
+	if segments[0] == "policies" {
+		if len(segments) == 1 {
+			subject, err := ResolveExplainSubject(PolicyACLCollection)
+			if err != nil {
+				return nil, err
+			}
+			// The group is an object. Keep its ACL collection in the starter YAML.
+			subject.DisplayPath = path
+			subject.Node = subject.ScaffoldTrail[0].Node
+			subject.Doc = &ExplainDoc{
+				CanonicalAlias: path,
+				RootKey:        path,
+				ResourceClass:  explainResourceClassGrouped,
+				SupportsRoot:   true,
+				Schema:         subject.Node,
+				Maturity:       subject.Doc.Maturity,
+			}
+			return subject, nil
+		}
+		if segments[1] != "acls" {
+			return nil, fmt.Errorf("unsupported resource path %q", path)
+		}
+		subject, err := ResolveExplainSubject(
+			strings.Join(append([]string{string(ResourceTypePolicyACL)}, segments[2:]...), "."),
+		)
+		if err != nil {
+			return nil, err
+		}
+		subject.DisplayPath = path
+		return subject, nil
+	}
 	if len(segments) >= 3 && segments[0] == "ai" && segments[1] == "cost_management" {
 		kind, ok := aiCostExplainKind(segments[2])
 		if !ok {
@@ -435,6 +466,17 @@ func ResolveExplainSubject(path string) (*ExplainSubject, error) {
 			Step: ExplainScaffoldStep{Name: doc.RootKey, Array: true},
 			Node: doc.Schema.clone(),
 		}}
+	}
+	if doc.ResourceType == ResourceTypePolicyACL {
+		root, err := policyACLExplainRoot()
+		if err != nil {
+			return nil, err
+		}
+		subject.ScaffoldSteps = []ExplainScaffoldStep{{Name: "policies"}, {Name: "acls", Array: true}}
+		subject.ScaffoldTrail = []ExplainScaffoldNode{
+			{Step: subject.ScaffoldSteps[0], Node: root},
+			{Step: subject.ScaffoldSteps[1], Node: doc.Schema.clone()},
+		}
 	}
 	if collection := aiCostExplainCollection(doc.ResourceType); collection != "" {
 		if err := applyAICostScaffold(subject, collection); err != nil {
@@ -975,6 +1017,20 @@ func organizationSystemAccountExplainNode() (*ExplainNode, error) {
 	return autoExplainNode(reflect.TypeFor[OrganizationSystemAccountResource](), nil, hints, nil)
 }
 
+func policyACLExplainRoot() (*ExplainNode, error) {
+	root, err := autoExplainNode(reflect.TypeFor[PoliciesResource](), nil, defaultExplainHints(""), nil)
+	if err != nil {
+		return nil, err
+	}
+	doc, ok := explainDocByType(ResourceTypePolicyACL)
+	if !ok {
+		return nil, fmt.Errorf("missing policy ACL registration")
+	}
+	collection, _ := root.property("acls")
+	collection.Node.Items = doc.Schema.clone()
+	return root, nil
+}
+
 func analyticsExplainNode() (*ExplainNode, error) {
 	return autoExplainNode(reflect.TypeFor[AnalyticsResource](), nil, defaultExplainHints(""), nil)
 }
@@ -1010,6 +1066,8 @@ func preferredExplainResourcePath(doc *ExplainDoc, visiting map[ResourceType]str
 		return "organization.system-accounts." + SchemaFieldTeams
 	case ResourceTypeOrganizationSystemAccountRole:
 		return "organization.system-accounts." + SchemaFieldRoles
+	case ResourceTypePolicyACL:
+		return PolicyACLCollection
 	case ResourceTypeDashboard:
 		return "analytics.dashboards"
 	case ResourceTypeIdentityAuthServer:
@@ -1125,6 +1183,9 @@ func buildExplainDoc(rt ResourceType) (*ExplainDoc, error) {
 	applyManagedByInputPolicy(node, rt)
 
 	rootKey := resourceSetRootKey(reg.typ)
+	if rt == ResourceTypePolicyACL {
+		rootKey = PolicyACLCollection
+	}
 	if collection := aiCostExplainCollection(rt); collection != "" {
 		rootKey = "ai.cost_management." + collection
 	}
@@ -1846,7 +1907,11 @@ func renderExplainResourceBlock(b *strings.Builder, doc *ExplainDoc) {
 	fmt.Fprintf(b, "MATURITY: %s\n", doc.Maturity.Level.DisplayName())
 	fmt.Fprintf(b, "RESOURCE CLASS: %s\n", doc.ResourceClass)
 	if doc.RootKey != "" {
-		fmt.Fprintf(b, "ROOT KEY: %s[]\n", doc.RootKey)
+		root := doc.RootKey
+		if doc.ResourceType != "" {
+			root += "[]"
+		}
+		fmt.Fprintf(b, "ROOT KEY: %s\n", root)
 	}
 	fmt.Fprintf(b, "SUPPORTS ROOT: %t\n", doc.SupportsRoot)
 	fmt.Fprintf(b, "SUPPORTS NESTED DECLARATION: %t\n", doc.SupportsNestedDeclaration)

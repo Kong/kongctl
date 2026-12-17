@@ -17,6 +17,16 @@ func (p *Planner) planAIGatewayChildren(
 	gatewayChangeID string,
 	plan *Plan,
 ) error {
+	if p.shouldPlanChild(
+		plan,
+		resources.ResourceTypeAIGateway,
+		desiredGateway.Ref,
+		resources.ResourceTypeAIGatewaySettings,
+	) {
+		if err := p.planAIGatewaySettings(ctx, namespace, desiredGateway, gatewayID, gatewayChangeID, plan); err != nil {
+			return err
+		}
+	}
 	configStores := p.resources.GetAIGatewayConfigStoresForGateway(desiredGateway.Ref)
 	if p.shouldPlanChild(
 		plan,

@@ -216,6 +216,11 @@ func TestPopulateAIGatewayChildrenExportContract(t *testing.T) {
 				}
 				status := http.StatusOK
 				body := `{"data":` + data + `,"meta":{"page":{"size":100}}}`
+				if path == "settings" {
+					require.Equal(t, "stored", req.URL.Query().Get("view"))
+					body = `{"access_policy_engine":{"enabled":false},"labels":{"team":"support"},` +
+						`"managed_by":{"tool":"kongctl"},"created_at":"2026-01-01T00:00:00Z"}`
+				}
 				if failProviders && path == "model-providers" {
 					status, body = http.StatusForbidden, `{"message":"denied"}`
 				}
@@ -228,6 +233,7 @@ func TestPopulateAIGatewayChildrenExportContract(t *testing.T) {
 				kkSDK.WithServerURL("https://example.test"), kkSDK.WithClient(httpClient),
 			)}
 			client := declstate.NewClient(declstate.ClientConfig{
+				AIGatewaySettingsAPI:              sdk.GetAIGatewaySettingsAPI(),
 				AIGatewayProvidersAPI:             sdk.GetAIGatewayProvidersAPI(),
 				AIGatewayAuthStrategiesAPI:        sdk.GetAIGatewayAuthStrategiesAPI(),
 				AIGatewayPoliciesAPI:              sdk.GetAIGatewayPoliciesAPI(),
@@ -265,9 +271,17 @@ func TestPopulateAIGatewayChildrenExportContract(t *testing.T) {
 				"model-providers", "auth-strategies", "custom-policies", "policies", "agents",
 				"consumers", "consumers/consumer-id/credentials", "consumer-groups", "models", "mcp-servers",
 				"config-stores", "config-stores/store-id/secrets", "datastores", "vaults", "data-plane-certificates",
-				"certificates", "ca-certificates", "snis",
+				"certificates", "ca-certificates", "snis", "settings",
 			}, calls, logs.String())
 			gateway := gateways[1]
+			require.NotNil(t, gateway.Settings)
+			settings, err := json.Marshal(gateway.Settings)
+			require.NoError(t, err)
+			require.JSONEq(
+				t,
+				`{"access_policy_engine":{"enabled":false},"labels":{"team":"support"}}`,
+				string(settings),
+			)
 			require.Len(t, gateway.CustomPolicies, 1)
 			require.Equal(t, "plugin", gateway.CustomPolicies[0].Ref)
 			require.Equal(t, "return {}", gateway.CustomPolicies[0].Schema)

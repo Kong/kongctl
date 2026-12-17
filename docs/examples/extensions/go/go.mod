@@ -5,7 +5,7 @@ go 1.27.5
 require github.com/kong/kongctl v1.32.0
 
 require (
-	github.com/Kong/sdk-konnect-go v0.93.1-0.20261215174404-2a751cf2e393 // indirect
+	github.com/Kong/sdk-konnect-go v0.96.1-0.20261217133343-c7751e7f1d45 // indirect
 	github.com/ajg/form v1.9.0 // indirect
 	github.com/alecthomas/chroma/v3 v3.1.0 // indirect
 	github.com/dlclark/regexp2/v2 v2.13.0 // indirect

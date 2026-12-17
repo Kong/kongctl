@@ -172,6 +172,9 @@ const (
 	FieldControlPlaneName             = "control_plane_name"
 	FieldControlPlaneRef              = "control_plane_ref"
 	FieldDefaultApplicationStrategyID = "default_application_auth_strategy_id"
+	FieldAccessPolicyEngine           = resources.SchemaFieldAccessPolicyEngine
+	FieldBudgetStatus                 = resources.SchemaFieldBudgetStatus
+	FieldObservability                = resources.SchemaFieldObservability
 	FieldAIGatewayID                  = "ai_gateway_id"
 	FieldAIGatewayConsumerID          = "ai_gateway_consumer_id"
 	FieldAccess                       = "access"
@@ -351,6 +354,7 @@ const (
 	ResourceTypeAIGatewayConfigStore             = string(resources.ResourceTypeAIGatewayConfigStore)
 	ResourceTypeAIGatewayConfigStoreSecret       = string(resources.ResourceTypeAIGatewayConfigStoreSecret)
 	ResourceTypeAIGatewayVault                   = string(resources.ResourceTypeAIGatewayVault)
+	ResourceTypeAIGatewaySettings                = string(resources.ResourceTypeAIGatewaySettings)
 	ResourceTypeAIGatewayDatastore               = string(resources.ResourceTypeAIGatewayDatastore)
 	ResourceTypeAIGatewayDataPlaneCertificate    = string(resources.ResourceTypeAIGatewayDataPlaneCertificate)
 	ResourceTypeAIGatewayCertificate             = string(resources.ResourceTypeAIGatewayCertificate)

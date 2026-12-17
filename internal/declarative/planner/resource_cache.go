@@ -15,6 +15,7 @@ import (
 )
 
 type planningResourceCache struct {
+	policyACLs                     observationCache[state.PolicyACL]
 	aiCostRules                    map[string]state.AICostObject
 	aiCost                         map[resources.ResourceType][]state.AICostObject
 	identityBasicAuths             map[string][]state.IdentityBasicAuth
@@ -75,6 +76,7 @@ func newPlanningResourceCache() *planningResourceCache {
 		identityAuthClients:            make(map[string][]kkComps.Client),
 		identityAuthServers:            newObservationCache[state.IdentityAuthServer](),
 		identityPrincipals:             make(map[string][]state.IdentityPrincipal),
+		policyACLs:                     newObservationCache[state.PolicyACL](),
 		identityDirectories:            newObservationCache[state.IdentityDirectory](),
 		ownedChildrenPlanned:           make(map[string]bool),
 		aiGatewaySNIs:                  make(map[string][]state.AIGatewaySNI),

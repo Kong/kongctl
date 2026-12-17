@@ -244,6 +244,7 @@ func runDeclarativeDump(helper cmdpkg.Helper, opts declarativeOptions) error {
 			DataPlaneCertificateAPI:             sdk.GetDataPlaneCertificateAPI(),
 			ControlPlaneGroupsAPI:               sdk.GetControlPlaneGroupsAPI(),
 			CatalogServiceAPI:                   sdk.GetCatalogServicesAPI(),
+			AIGatewaySettingsAPI:                sdk.GetAIGatewaySettingsAPI(),
 			AIGatewayAPI:                        sdk.GetAIGatewayAPI(),
 			CloudGatewaysAPI:                    sdk.GetCloudGatewaysAPI(),
 			AIGatewayProvidersAPI:               sdk.GetAIGatewayProvidersAPI(),

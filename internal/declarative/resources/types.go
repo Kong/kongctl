@@ -51,6 +51,7 @@ const (
 	ResourceTypeAIGatewayConfigStore                    ResourceType = "ai_gateway_config_store"
 	ResourceTypeAIGatewayConfigStoreSecret              ResourceType = "ai_gateway_config_store_secret"
 	ResourceTypeAIGatewayVault                          ResourceType = "ai_gateway_vault"
+	ResourceTypeAIGatewaySettings                       ResourceType = "ai_gateway_settings"
 	ResourceTypeAIGatewayDatastore                      ResourceType = "ai_gateway_datastore"
 	ResourceTypeAIGatewayDataPlaneCertificate           ResourceType = "ai_gateway_data_plane_certificate"
 	ResourceTypeAIGatewayCertificate                    ResourceType = "ai_gateway_certificate"
@@ -131,6 +132,10 @@ const (
 	SchemaFieldRoles                = "roles"
 	SchemaFieldUser                 = "user"
 	SchemaFieldSystemAccount        = "system_account"
+	SchemaFieldSettings             = "settings"
+	SchemaFieldAccessPolicyEngine   = "access_policy_engine"
+	SchemaFieldBudgetStatus         = "budget_status"
+	SchemaFieldObservability        = "observability"
 	SchemaFieldAIGateway            = "ai_gateway"
 	SchemaFieldEventGateway         = "event_gateway"
 	SchemaFieldAIGatewayConsumer    = "ai_gateway_consumer"
@@ -174,6 +179,7 @@ func NormalizeResourceRef(value string) string {
 
 // ResourceSet contains all declarative resources from configuration files
 type ResourceSet struct {
+	Policies *PoliciesResource `yaml:"policies,omitempty" json:"policies,omitempty"`
 	AI       *AIResource       `yaml:"ai,omitempty" json:"ai,omitempty"`
 	Identity *IdentityResource `yaml:"identity,omitempty" json:"identity,omitempty"`
 	Portals  []PortalResource  `yaml:"portals,omitempty"                                        json:"portals,omitempty"`
@@ -183,24 +189,25 @@ type ResourceSet struct {
 	ApplicationAuthStrategies []ApplicationAuthStrategyResource `yaml:"application_auth_strategies,omitempty"                    json:"application_auth_strategies,omitempty"` //nolint:lll
 	DCRProviders              []DCRProviderResource             `yaml:"dcr_providers,omitempty"                                  json:"dcr_providers,omitempty"`               //nolint:lll
 	// ControlPlanes contains control plane configurations
-	ControlPlanes                     []ControlPlaneResource                     `yaml:"control_planes,omitempty"                                 json:"control_planes,omitempty"`                        //nolint:lll
-	CatalogServices                   []CatalogServiceResource                   `yaml:"catalog_services,omitempty"                               json:"catalog_services,omitempty"`                      //nolint:lll
-	CloudGateways                     []CloudGatewayResource                     `yaml:"cloud_gateways,omitempty" json:"cloud_gateways,omitempty"`                                                        //nolint:lll
-	CloudGatewayNetworks              []CloudGatewayNetwork                      `yaml:"cloud_gateway_networks,omitempty" json:"cloud_gateway_networks,omitempty"`                                        //nolint:lll
-	AIGateways                        []AIGatewayResource                        `yaml:"ai_gateways,omitempty"                                    json:"ai_gateways,omitempty"`                           //nolint:lll
-	AIGatewayProviders                []AIGatewayProviderResource                `yaml:"ai_gateway_model_providers,omitempty"                    json:"ai_gateway_model_providers,omitempty"`             //nolint:lll
-	AIGatewayAuthStrategies           []AIGatewayAuthStrategyResource            `yaml:"ai_gateway_auth_strategies,omitempty"                 json:"ai_gateway_auth_strategies,omitempty"`                //nolint:lll
-	AIGatewayCustomPolicies           []AIGatewayCustomPolicyResource            `yaml:"ai_gateway_custom_policies,omitempty"                     json:"ai_gateway_custom_policies,omitempty"`            //nolint:lll
-	AIGatewayPolicies                 []AIGatewayPolicyResource                  `yaml:"ai_gateway_policies,omitempty"                           json:"ai_gateway_policies,omitempty"`                    //nolint:lll
-	AIGatewayAgents                   []AIGatewayAgentResource                   `yaml:"ai_gateway_agents,omitempty"                             json:"ai_gateway_agents,omitempty"`                      //nolint:lll
-	AIGatewayConsumers                []AIGatewayConsumerResource                `yaml:"ai_gateway_consumers,omitempty"                          json:"ai_gateway_consumers,omitempty"`                   //nolint:lll
-	AIGatewayConsumerCredentials      []AIGatewayConsumerCredentialResource      `yaml:"ai_gateway_consumer_credentials,omitempty"               json:"ai_gateway_consumer_credentials,omitempty"`        //nolint:lll
-	AIGatewayConsumerGroups           []AIGatewayConsumerGroupResource           `yaml:"ai_gateway_consumer_groups,omitempty"                    json:"ai_gateway_consumer_groups,omitempty"`             //nolint:lll
-	AIGatewayModels                   []AIGatewayModelResource                   `yaml:"ai_gateway_models,omitempty"                              json:"ai_gateway_models,omitempty"`                     //nolint:lll
-	AIGatewayMCPServers               []AIGatewayMCPServerResource               `yaml:"ai_gateway_mcp_servers,omitempty"                         json:"ai_gateway_mcp_servers,omitempty"`                //nolint:lll
-	AIGatewayConfigStores             []AIGatewayConfigStoreResource             `yaml:"ai_gateway_config_stores,omitempty"                       json:"ai_gateway_config_stores,omitempty"`              //nolint:lll
-	AIGatewayConfigStoreSecrets       []AIGatewayConfigStoreSecretResource       `yaml:"ai_gateway_config_store_secrets,omitempty"                json:"ai_gateway_config_store_secrets,omitempty"`       //nolint:lll
-	AIGatewayVaults                   []AIGatewayVaultResource                   `yaml:"ai_gateway_vaults,omitempty"                              json:"ai_gateway_vaults,omitempty"`                     //nolint:lll
+	ControlPlanes                     []ControlPlaneResource                     `yaml:"control_planes,omitempty"                                 json:"control_planes,omitempty"`                  //nolint:lll
+	CatalogServices                   []CatalogServiceResource                   `yaml:"catalog_services,omitempty"                               json:"catalog_services,omitempty"`                //nolint:lll
+	CloudGateways                     []CloudGatewayResource                     `yaml:"cloud_gateways,omitempty" json:"cloud_gateways,omitempty"`                                                  //nolint:lll
+	CloudGatewayNetworks              []CloudGatewayNetwork                      `yaml:"cloud_gateway_networks,omitempty" json:"cloud_gateway_networks,omitempty"`                                  //nolint:lll
+	AIGateways                        []AIGatewayResource                        `yaml:"ai_gateways,omitempty"                                    json:"ai_gateways,omitempty"`                     //nolint:lll
+	AIGatewayProviders                []AIGatewayProviderResource                `yaml:"ai_gateway_model_providers,omitempty"                    json:"ai_gateway_model_providers,omitempty"`       //nolint:lll
+	AIGatewayAuthStrategies           []AIGatewayAuthStrategyResource            `yaml:"ai_gateway_auth_strategies,omitempty"                 json:"ai_gateway_auth_strategies,omitempty"`          //nolint:lll
+	AIGatewayCustomPolicies           []AIGatewayCustomPolicyResource            `yaml:"ai_gateway_custom_policies,omitempty"                     json:"ai_gateway_custom_policies,omitempty"`      //nolint:lll
+	AIGatewayPolicies                 []AIGatewayPolicyResource                  `yaml:"ai_gateway_policies,omitempty"                           json:"ai_gateway_policies,omitempty"`              //nolint:lll
+	AIGatewayAgents                   []AIGatewayAgentResource                   `yaml:"ai_gateway_agents,omitempty"                             json:"ai_gateway_agents,omitempty"`                //nolint:lll
+	AIGatewayConsumers                []AIGatewayConsumerResource                `yaml:"ai_gateway_consumers,omitempty"                          json:"ai_gateway_consumers,omitempty"`             //nolint:lll
+	AIGatewayConsumerCredentials      []AIGatewayConsumerCredentialResource      `yaml:"ai_gateway_consumer_credentials,omitempty"               json:"ai_gateway_consumer_credentials,omitempty"`  //nolint:lll
+	AIGatewayConsumerGroups           []AIGatewayConsumerGroupResource           `yaml:"ai_gateway_consumer_groups,omitempty"                    json:"ai_gateway_consumer_groups,omitempty"`       //nolint:lll
+	AIGatewayModels                   []AIGatewayModelResource                   `yaml:"ai_gateway_models,omitempty"                              json:"ai_gateway_models,omitempty"`               //nolint:lll
+	AIGatewayMCPServers               []AIGatewayMCPServerResource               `yaml:"ai_gateway_mcp_servers,omitempty"                         json:"ai_gateway_mcp_servers,omitempty"`          //nolint:lll
+	AIGatewayConfigStores             []AIGatewayConfigStoreResource             `yaml:"ai_gateway_config_stores,omitempty"                       json:"ai_gateway_config_stores,omitempty"`        //nolint:lll
+	AIGatewayConfigStoreSecrets       []AIGatewayConfigStoreSecretResource       `yaml:"ai_gateway_config_store_secrets,omitempty"                json:"ai_gateway_config_store_secrets,omitempty"` //nolint:lll
+	AIGatewayVaults                   []AIGatewayVaultResource                   `yaml:"ai_gateway_vaults,omitempty"                              json:"ai_gateway_vaults,omitempty"`               //nolint:lll
+	AIGatewaySettings                 []AIGatewaySettingsResource                `yaml:"-" json:"-"`
 	AIGatewayDatastores               []AIGatewayDatastoreResource               `yaml:"ai_gateway_datastores,omitempty"                              json:"ai_gateway_datastores,omitempty"`             //nolint:lll
 	AIGatewayDataPlaneCertificates    []AIGatewayDataPlaneCertificateResource    `yaml:"ai_gateway_data_plane_certificates,omitempty"              json:"ai_gateway_data_plane_certificates,omitempty"`   //nolint:lll
 	AIGatewayCertificates             []AIGatewayCertificateResource             `yaml:"ai_gateway_certificates,omitempty"                         json:"ai_gateway_certificates,omitempty"`              //nolint:lll

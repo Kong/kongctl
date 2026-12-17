@@ -1,4 +1,4 @@
-sdk_version: v0.93.1-0.20261215174404-2a751cf2e393
+sdk_version: v0.96.1-0.20261217133343-c7751e7f1d45
 schema_version: 1
 resources:
   - resource_type: ai_cost_budget
@@ -690,6 +690,22 @@ resources:
       - path: runtime_auto_upgrade
         type: boolean
         value: true
+        source: sdk
+      - path: settings.access_policy_engine.enabled
+        type: boolean
+        value: false
+        source: sdk
+      - path: settings.budget_status.exposed
+        type: boolean
+        value: false
+        source: sdk
+      - path: settings.observability.access_logs.enabled
+        type: boolean
+        value: false
+        source: sdk
+      - path: settings.observability.payload_capture.enabled
+        type: boolean
+        value: false
         source: sdk
       - path: vaults.config.api_token_file
         type: string
@@ -1494,6 +1510,26 @@ resources:
         value: true
         source: sdk
       - path: global
+        type: boolean
+        value: false
+        source: sdk
+    overrides: []
+    exclusions: []
+  - resource_type: ai_gateway_settings
+    defaults:
+      - path: access_policy_engine.enabled
+        type: boolean
+        value: false
+        source: sdk
+      - path: budget_status.exposed
+        type: boolean
+        value: false
+        source: sdk
+      - path: observability.access_logs.enabled
+        type: boolean
+        value: false
+        source: sdk
+      - path: observability.payload_capture.enabled
         type: boolean
         value: false
         source: sdk
@@ -2332,6 +2368,10 @@ resources:
     overrides: []
     exclusions: []
   - resource_type: organization_user_team_membership
+    defaults: []
+    overrides: []
+    exclusions: []
+  - resource_type: policy_acl
     defaults: []
     overrides: []
     exclusions: []

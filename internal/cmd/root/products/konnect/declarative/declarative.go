@@ -1509,6 +1509,7 @@ func displayTextDiff(command *cobra.Command, plan *planner.Plan, fullContent boo
 		// Display each change in this namespace
 		for _, change := range changesByNamespace[namespace] {
 			out.resourceType = resources.ResourceType(change.ResourceType)
+			out.payloadRefs = change.PayloadReferences
 
 			switch change.Action {
 			case planner.ActionCreate:
@@ -2771,6 +2772,7 @@ func createStateClient(kkClient helpers.SDKAPI, cfg config.Hook) *state.Client {
 		PortalAPI:                         kkClient.GetPortalAPI(),
 		APIAPI:                            kkClient.GetAPIAPI(),
 		AppAuthAPI:                        kkClient.GetAppAuthStrategiesAPI(),
+		PolicyACLs:                        state.NewPolicyACLAPI(kkClient),
 		AICostAPI:                         state.NewAICostAPI(kkClient),
 		IdentityDirectoriesAPI:            kkClient.GetIdentityDirectoriesAPI(),
 		IdentityDirectoryDependenciesAPI:  kkClient.GetIdentityDirectoryDependenciesAPI(),
@@ -2797,6 +2799,7 @@ func createStateClient(kkClient helpers.SDKAPI, cfg config.Hook) *state.Client {
 		DataPlaneCertificateAPI:           kkClient.GetDataPlaneCertificateAPI(),
 		CatalogServiceAPI:                 kkClient.GetCatalogServicesAPI(),
 		CloudGatewaysAPI:                  kkClient.GetCloudGatewaysAPI(),
+		AIGatewaySettingsAPI:              kkClient.GetAIGatewaySettingsAPI(),
 		AIGatewayAPI:                      kkClient.GetAIGatewayAPI(),
 		AIGatewayProvidersAPI:             kkClient.GetAIGatewayProvidersAPI(),
 		AIGatewayAuthStrategiesAPI:        kkClient.GetAIGatewayAuthStrategiesAPI(),
