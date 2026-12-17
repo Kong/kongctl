@@ -59,6 +59,28 @@ func TestCLIConfigFileIsolation(t *testing.T) {
 	}
 }
 
+func TestRunProgramIsolatesNestedCLIConfig(t *testing.T) {
+	dir := t.TempDir()
+	hostConfig := filepath.Join(dir, "workspace.yaml")
+	t.Setenv("KONGCTL_CONFIG_FILE", hostConfig)
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	cfgDir := filepath.Join(dir, "scenario config")
+	cli := &CLI{ConfigDir: cfgDir, Env: cliEnvironment(cfgDir)}
+
+	// Like the TLS helper, the external command starts another program. It
+	// can't use the --config-file flag the harness adds to direct CLI calls.
+	nested := []string{"-c", `exec sh -c 'printf "%s\n" "$KONGCTL_CONFIG_FILE" "$XDG_CONFIG_HOME"'`}
+	res, err := cli.RunProgram(t.Context(), "sh", nested, nil, "")
+	require.NoError(t, err)
+	require.Equal(t, filepath.Join(cfgDir, "kongctl", "config.yaml")+"\n"+cfgDir+"\n", res.Stdout)
+
+	custom := filepath.Join(dir, "custom.yaml")
+	res, err = cli.RunProgram(t.Context(), "sh", nested, map[string]string{"KONGCTL_CONFIG_FILE": custom}, "")
+	require.NoError(t, err)
+	require.Equal(t, custom+"\n"+cfgDir+"\n", res.Stdout)
+	require.Equal(t, hostConfig, os.Getenv("KONGCTL_CONFIG_FILE"))
+}
+
 func TestWriteProfileConfigIncludesHTTPSettings(t *testing.T) {
 	clearKonnectTargetEnv(t)
 	t.Setenv("KONGCTL_E2E_HTTP_TIMEOUT", "13s")
