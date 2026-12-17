@@ -103,10 +103,14 @@ func TestConnectedAppsLoginCommand(t *testing.T) {
 				require.Equal(t, 1, strings.Count(out.String(), address))
 				endpoint, err := url.Parse(address)
 				require.NoError(t, err)
-				query := endpoint.Query()
-				callback, err := url.Parse(query.Get("redirect_uri"))
+				browser := *server.Client
+				browser.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+				authorize, err := browser.Get(endpoint.String())
 				require.NoError(t, err)
-				callback.RawQuery = url.Values{"state": {query.Get("state")}, "code": {"authorization-code"}}.Encode()
+				authorize.Body.Close()
+				require.Equal(t, http.StatusFound, authorize.StatusCode)
+				callback, err := authorize.Location()
+				require.NoError(t, err)
 				// Simulate a manual browser visit even if the OS opener reports failure.
 				resp, err := http.Get(callback.String())
 				require.NoError(t, err)
@@ -256,6 +260,9 @@ func TestLoginDefaultGateKeepsDeviceValidation(t *testing.T) {
 			helper := cmd.NewMockHelper(t)
 			helper.EXPECT().GetConfig().Return(cfg, nil)
 			command := loginKonnectCmd{Command: &cobra.Command{}}
+			if mode == "connected-apps" {
+				helper.EXPECT().GetCmd().Return(command.Command)
+			}
 			err := command.validate(helper)
 			if mode == "connected-apps" {
 				require.Error(t, err)
@@ -283,6 +290,31 @@ func TestConnectedAppsAnimationKeepsURLInPrintedInstructions(t *testing.T) {
 			require.Contains(t, animated, "Waiting for authorization in your browser...")
 			require.NotContains(t, animated, address)
 			require.NotContains(t, animated, "https://")
+		})
+	}
+}
+
+func TestConnectedAppsValidationWrapsIdentityErrors(t *testing.T) {
+	for _, failure := range []string{"resolve", "validate"} {
+		t.Run(failure, func(t *testing.T) {
+			t.Setenv(auth.LoginModeEnv, auth.ConnectedAppsMode)
+			cfg := newConnectedCommandConfig(t)
+			if failure == "resolve" {
+				cfg.values[common.EnvironmentConfigPath] = "unsupported"
+			} else {
+				cfg.values[common.IdentityBaseURLConfigPath] = "http://untrusted.example"
+			}
+			command := loginKonnectCmd{Command: &cobra.Command{}}
+			helper := cmd.NewMockHelper(t)
+			helper.EXPECT().GetConfig().Return(cfg, nil)
+			helper.EXPECT().GetCmd().Return(command.Command)
+			err := command.validate(helper)
+			var executionError *cmd.ExecutionError
+			require.ErrorAs(t, err, &executionError)
+			require.Equal(t, "invalid identity URL", executionError.Msg)
+			require.Error(t, executionError.Err)
+			require.True(t, command.SilenceUsage)
+			require.True(t, command.SilenceErrors)
 		})
 	}
 }

@@ -2,7 +2,9 @@
 package identity
 
 import (
+	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -10,7 +12,10 @@ import (
 	"testing"
 )
 
-const BaseURL = "https://test.identity.konghq.com"
+const (
+	BaseURL               = "https://test.identity.konghq.com"
+	RegisteredRedirectURI = "http://127.0.0.1/callback"
+)
 
 // Server routes trusted HTTPS identity URLs to an in-process httptest server.
 // URL validation remains enabled in the production code under test.
@@ -62,12 +67,45 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	case "/auth/.well-known/openid-configuration":
 		_ = json.NewEncoder(w).Encode(s.Discovery)
 	case "/register":
+		body, err := io.ReadAll(r.Body)
+		_ = r.Body.Close()
+		var registration struct {
+			RedirectURIs []string `json:"redirect_uris"`
+		}
+		if err != nil || json.Unmarshal(body, &registration) != nil || len(registration.RedirectURIs) != 1 ||
+			registration.RedirectURIs[0] != RegisteredRedirectURI {
+			rejectRedirect(w)
+			return
+		}
+		r.Body = io.NopCloser(bytes.NewReader(body))
 		if s.Register != nil {
 			s.Register(r)
 		}
 		w.WriteHeader(s.RegistrationStatus)
 		_ = json.NewEncoder(w).Encode(s.Registration)
+	case "/authorize":
+		redirect := r.URL.Query().Get("redirect_uri")
+		if !matchesLoopbackRedirect(redirect) {
+			rejectRedirect(w)
+			return
+		}
+		callback, _ := url.Parse(redirect)
+		query := callback.Query()
+		query.Set("code", "authorization-code")
+		query.Set("state", r.URL.Query().Get("state"))
+		callback.RawQuery = query.Encode()
+		w.Header().Set("Location", callback.String())
+		w.WriteHeader(http.StatusFound)
 	case "/token":
+		if err := r.ParseForm(); err != nil {
+			rejectRedirect(w)
+			return
+		}
+		if (r.Form.Get("grant_type") == "authorization_code" || r.Form.Has("redirect_uri")) &&
+			!matchesLoopbackRedirect(r.Form.Get("redirect_uri")) {
+			rejectRedirect(w)
+			return
+		}
 		if s.Token != nil {
 			s.Token(w, r)
 			return
@@ -85,6 +123,22 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	default:
 		http.NotFound(w, r)
 	}
+}
+
+// matchesLoopbackRedirect implements the registered native client's port exception.
+// Every URI component other than the loopback port must match exactly.
+func matchesLoopbackRedirect(raw string) bool {
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return false
+	}
+	parsed.Host = parsed.Hostname()
+	return parsed.String() == RegisteredRedirectURI
+}
+
+func rejectRedirect(w http.ResponseWriter) {
+	w.WriteHeader(http.StatusBadRequest)
+	_ = json.NewEncoder(w).Encode(map[string]string{"error": "invalid_request"})
 }
 
 type rewriteTransport struct {

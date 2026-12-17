@@ -119,9 +119,12 @@ func (c *loginKonnectCmd) validate(helper cmd.Helper) error {
 	if mode == auth.ConnectedAppsMode {
 		base, err := common.ResolveIdentityBaseURL(c.Command, cfg)
 		if err != nil {
-			return err
+			return cmd.PrepareExecutionErrorWithHelper(helper, "invalid identity URL", err)
 		}
-		return auth.ValidateKonnectURL(base)
+		if err := auth.ValidateKonnectURL(base); err != nil {
+			return cmd.PrepareExecutionErrorWithHelper(helper, "invalid identity URL", err)
+		}
+		return nil
 	}
 	authURL, pollURL := resolveAuthURLs(cfg)
 	if err := auth.ValidateKonnectURL(authURL); err != nil {

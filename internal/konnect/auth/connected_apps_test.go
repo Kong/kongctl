@@ -209,7 +209,15 @@ func TestConnectedAppsBrowserAuthorization(t *testing.T) {
 					values.Del("code")
 				}
 				status := sendCallback(t, flow, values)
-				if result == "state" || result == "error" || result == "no-code" {
+				if result == "state" {
+					require.Equal(t, 400, status)
+					require.False(t, flow.received.Load())
+					require.Empty(t, flow.result)
+					require.Zero(t, server.Calls("/token"))
+					values.Set("state", flow.state)
+					status = sendCallback(t, flow, values)
+				}
+				if result == "error" || result == "no-code" {
 					require.Equal(t, 400, status)
 				} else {
 					require.Equal(t, 200, status)
@@ -217,14 +225,12 @@ func TestConnectedAppsBrowserAuthorization(t *testing.T) {
 			}
 			token, err := flow.Wait(ctx)
 			switch result {
-			case "success":
+			case "success", "state":
 				require.NoError(t, err)
 				require.Equal(t, ConnectedAppsMode, token.AuthMode)
 				require.Equal(t, "public-client", token.ClientID)
 				require.Equal(t, identity.BaseURL+"/token", token.TokenEndpoint)
 				require.Equal(t, 300, token.Token.ExpiresAfter)
-			case "state":
-				require.ErrorContains(t, err, "state does not match")
 			case "error":
 				require.ErrorContains(t, err, "access_denied: user denied consent")
 			case "no-code":
@@ -239,7 +245,9 @@ func TestConnectedAppsBrowserAuthorization(t *testing.T) {
 			case "server-error":
 				require.ErrorContains(t, err, "HTTP 500")
 			}
-			if result != "success" && result != "invalid_client" && result != "server-error" {
+			if result == "success" || result == "state" || result == "invalid_client" || result == "server-error" {
+				require.Equal(t, 1, server.Calls("/token"))
+			} else {
 				require.Zero(t, server.Calls("/token"))
 			}
 			_, err = http.Get(flow.redirectURI)
@@ -257,7 +265,7 @@ func useIdentityClient(t *testing.T, client *http.Client) {
 
 func TestConnectedAppsTokenSource(t *testing.T) {
 	for _, scenario := range []string{
-		"rotation", "401", "invalid_client", "invalid_grant", "reread", "reread-expired", "PAT",
+		"rotation", "no-rotation", "401", "invalid_client", "invalid_grant", "reread", "reread-expired", "PAT",
 	} {
 		t.Run(scenario, func(t *testing.T) {
 			t.Setenv(LoginModeEnv, "invalid-value-ignored")
@@ -309,6 +317,10 @@ func TestConnectedAppsTokenSource(t *testing.T) {
 					_, _ = io.WriteString(w, `{"error":"invalid_grant"}`)
 					return
 				}
+				if scenario == "no-rotation" {
+					_, _ = io.WriteString(w, `{"access_token":"new-access","expires_in":300}`)
+					return
+				}
 				_, _ = io.WriteString(w, `{"access_token":"new-access","refresh_token":"new-refresh","expires_in":300}`)
 			}
 			opts := TokenSourceOptions{}
@@ -349,6 +361,9 @@ func TestConnectedAppsTokenSource(t *testing.T) {
 			saved, err := loadAccessTokenFromDisk(credentialFilePath(cfg))
 			require.NoError(t, err)
 			require.Equal(t, value, saved.Token.AuthToken)
+			if scenario == "no-rotation" {
+				require.Equal(t, "old-refresh", saved.Token.RefreshToken)
+			}
 			require.Equal(t, ConnectedAppsMode, saved.AuthMode)
 			info, err := os.Stat(credentialFilePath(cfg))
 			require.NoError(t, err)
@@ -453,4 +468,104 @@ func TestConnectedAppsErrorsDoNotExposeResponseSecrets(t *testing.T) {
 	_, err := exchangeConnectedToken(t.Context(), server.Client, identity.BaseURL+"/token", "client", url.Values{})
 	require.ErrorContains(t, err, "invalid_grant")
 	require.NotContains(t, err.Error(), "sensitive")
+}
+
+func TestConnectedAppsExchangeRefreshTokenRequirements(t *testing.T) {
+	for _, scenario := range []struct {
+		name        string
+		grant       string
+		access      string
+		refresh     string
+		wantRefresh string
+		wantError   string
+	}{
+		{
+			name: "login-pair", grant: "authorization_code", access: "access",
+			refresh: "new-refresh", wantRefresh: "new-refresh",
+		},
+		{name: "login-needs-refresh", grant: "authorization_code", access: "access", wantError: "no refresh token"},
+		{name: "refresh-retains-previous", grant: "refresh_token", access: "access", wantRefresh: "previous-refresh"},
+		{
+			name: "refresh-rotates", grant: "refresh_token", access: "access",
+			refresh: "new-refresh", wantRefresh: "new-refresh",
+		},
+		{name: "login-needs-access", grant: "authorization_code", refresh: "new-refresh", wantError: "no access token"},
+		{name: "refresh-needs-access", grant: "refresh_token", refresh: "new-refresh", wantError: "no access token"},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
+			server := identity.New(t)
+			server.Token = func(w http.ResponseWriter, _ *http.Request) {
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"access_token": scenario.access, "refresh_token": scenario.refresh, "expires_in": 300,
+				})
+			}
+			values := url.Values{"grant_type": {scenario.grant}, "refresh_token": {"previous-refresh"}}
+			if scenario.grant == "authorization_code" {
+				values.Set("redirect_uri", "http://127.0.0.1:49152/callback")
+			}
+			token, err := exchangeConnectedToken(
+				t.Context(),
+				server.Client,
+				identity.BaseURL+"/token",
+				"client",
+				values,
+			)
+			if scenario.wantError != "" {
+				require.ErrorContains(t, err, scenario.wantError)
+				return
+			}
+			require.NoError(t, err)
+			require.Equal(t, scenario.wantRefresh, token.Token.RefreshToken)
+		})
+	}
+}
+
+func TestConnectedAppsExchangeHasSeparateDeadline(t *testing.T) {
+	for _, callerDeadline := range []bool{false, true} {
+		name := "exchange-window"
+		if callerDeadline {
+			name = "caller-window"
+		}
+		t.Run(name, func(t *testing.T) {
+			server := identity.New(t)
+			ctx := t.Context()
+			if callerDeadline {
+				var cancel context.CancelFunc
+				ctx, cancel = context.WithTimeout(ctx, 5*time.Second)
+				defer cancel()
+			}
+			flow, err := BeginConnectedApps(ctx, connectedConfig(t), server.Client, identity.BaseURL, "")
+			require.NoError(t, err)
+			defer flow.Close()
+			flow.client = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				deadline, ok := r.Context().Deadline()
+				require.True(t, ok)
+				if callerDeadline {
+					parentDeadline, _ := ctx.Deadline()
+					require.Equal(t, parentDeadline, deadline)
+				} else {
+					require.Greater(t, time.Until(deadline), 25*time.Second)
+					require.LessOrEqual(t, time.Until(deadline), 30*time.Second)
+				}
+				return server.Client.Transport.RoundTrip(r)
+			})}
+			require.Equal(t, 200, sendCallback(t, flow, url.Values{"state": {flow.state}, "code": {"code"}}))
+			token, err := flow.wait(ctx, time.Second)
+			require.NoError(t, err)
+			require.NotNil(t, token)
+			require.Equal(t, 1, server.Calls("/token"))
+		})
+	}
+}
+
+func TestConnectedAppsWrongStateWaitsForAuthorizationTimeout(t *testing.T) {
+	server := identity.New(t)
+	flow, err := BeginConnectedApps(t.Context(), connectedConfig(t), server.Client, identity.BaseURL, "")
+	require.NoError(t, err)
+	defer flow.Close()
+	require.Equal(t, 400, sendCallback(t, flow, url.Values{"state": {"wrong"}, "code": {"code"}}))
+	_, err = flow.wait(t.Context(), time.Millisecond)
+	require.ErrorContains(t, err, "login timed out")
+	require.False(t, flow.received.Load())
+	require.Zero(t, server.Calls("/token"))
 }

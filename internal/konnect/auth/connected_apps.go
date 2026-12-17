@@ -321,10 +321,15 @@ func (f *BrowserAuthorization) callback(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	query := r.URL.Query()
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	const failurePage = "Login failed. Return to kongctl."
+	if subtle.ConstantTimeCompare([]byte(query.Get("state")), []byte(f.state)) != 1 {
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = io.WriteString(w, failurePage)
+		return
+	}
 	result := callbackResult{code: query.Get("code")}
 	switch {
-	case subtle.ConstantTimeCompare([]byte(query.Get("state")), []byte(f.state)) != 1:
-		result.err = errors.New("login callback state does not match")
 	case query.Get("error") != "":
 		result.err = fmt.Errorf("authorization failed: %s: %s", query.Get("error"), query.Get("error_description"))
 	case result.code == "":
@@ -334,10 +339,9 @@ func (f *BrowserAuthorization) callback(w http.ResponseWriter, r *http.Request) 
 		http.Error(w, "Login callback already received.", http.StatusConflict)
 		return
 	}
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	if result.err != nil {
 		w.WriteHeader(http.StatusBadRequest)
-		_, _ = io.WriteString(w, "Login failed. Return to kongctl.")
+		_, _ = io.WriteString(w, failurePage)
 	} else {
 		_, _ = io.WriteString(w, "Login complete. Return to kongctl.")
 	}
@@ -346,20 +350,27 @@ func (f *BrowserAuthorization) callback(w http.ResponseWriter, r *http.Request) 
 }
 
 func (f *BrowserAuthorization) Wait(ctx context.Context) (*AccessToken, error) {
+	return f.wait(ctx, ConnectedAppsTimeout)
+}
+
+func (f *BrowserAuthorization) wait(ctx context.Context, authorizationTimeout time.Duration) (*AccessToken, error) {
 	defer f.Close()
-	ctx, cancel := context.WithTimeout(ctx, ConnectedAppsTimeout)
+	authorizationCtx, cancel := context.WithTimeout(ctx, authorizationTimeout)
 	defer cancel()
 	select {
-	case <-ctx.Done():
-		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+	case <-authorizationCtx.Done():
+		if errors.Is(authorizationCtx.Err(), context.DeadlineExceeded) {
 			return nil, fmt.Errorf("login timed out; retry, or unset %s to use device login", LoginModeEnv)
 		}
-		return nil, ctx.Err()
+		return nil, authorizationCtx.Err()
 	case result := <-f.result:
+		cancel()
 		if result.err != nil {
 			return nil, result.err
 		}
-		token, err := exchangeConnectedToken(ctx, f.client, f.tokenEndpoint, f.clientID, url.Values{
+		exchangeCtx, exchangeCancel := context.WithTimeout(ctx, 30*time.Second)
+		defer exchangeCancel()
+		token, err := exchangeConnectedToken(exchangeCtx, f.client, f.tokenEndpoint, f.clientID, url.Values{
 			"grant_type":    {"authorization_code"},
 			"code":          {result.code},
 			"redirect_uri":  {f.redirectURI},
@@ -391,8 +402,16 @@ func exchangeConnectedToken(
 	if err := identityJSON(client, req, &response); err != nil {
 		return nil, err
 	}
-	if response.AuthToken == "" || response.RefreshToken == "" {
-		return nil, errors.New("identity response has no access or refresh token")
+	if response.AuthToken == "" {
+		return nil, errors.New("identity response has no access token")
+	}
+	if response.RefreshToken == "" {
+		switch values.Get("grant_type") {
+		case "authorization_code":
+			return nil, errors.New("identity response has no refresh token")
+		case "refresh_token":
+			response.RefreshToken = values.Get("refresh_token")
+		}
 	}
 	if secs, err := jwtExpiresIn(response.AuthToken); err == nil {
 		response.ExpiresAfter = secs
