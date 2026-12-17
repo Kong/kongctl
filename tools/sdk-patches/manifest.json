@@ -75,6 +75,11 @@
       "after": "`optionalnullable.OptionalNullable[components.AIGatewaySettingsAccessPolicyEngine]`"
     },
     {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "Labels map[string]string `json:\"labels,omitempty\"`",
+      "after": "Labels map[string]string `json:\"labels,omitzero\"`"
+    },
+    {
       "file": "models/components/aigatewayauthstrategykeyauthresponse.go",
       "before": "IdentityRealms []IdentityRealms `json:\"identity_realms,omitempty\"`",
       "after": "IdentityRealms []IdentityRealms `json:\"identity_realms,omitzero\"`",

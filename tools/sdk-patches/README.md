@@ -108,7 +108,9 @@ for `access_policy_engine`, `budget_status` and `observability`. Omission
 preserves the stored record. An explicit null clears it. An object replaces
 the entire record, including any nested fields. The SDK getters retain
 their pointer types. Check the field's `IsSet` and `IsNull` methods when
-the distinction matters. The GET response and PUT request are unchanged.
+the distinction matters. The PATCH request uses `omitzero` on `labels` to
+send an explicit empty map when clearing labels. The server rejects null
+for labels. The GET response and PUT request are unchanged.
 Remove these replacements when upstream passes the Settings wire test.
 
 AI Gateway OpenID Connect auth strategies patch only

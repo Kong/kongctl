@@ -42,6 +42,11 @@ func TestKongctlAIGatewaySettingsPatch(t *testing.T) {
 	}{
 		{name: "omitted", body: `{}`},
 		{
+			name: "clear labels",
+			body: `{"labels":{}}`,
+			req:  c.PatchAIGatewaySettingsRequest{Labels: map[string]string{}},
+		},
+		{
 			name: "clear",
 			body: `{"access_policy_engine":null,"budget_status":null,"observability":null}`,
 			req: c.PatchAIGatewaySettingsRequest{
