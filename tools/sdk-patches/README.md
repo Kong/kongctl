@@ -103,6 +103,14 @@ that predate the field. The API supplies the default of `true` when supported.
 The SDK sends explicit `false` and `true`, and the planner treats `true` as
 equivalent to omission for comparison.
 
+AI Gateway Settings PATCH requests use `optionalnullable.OptionalNullable`
+for `access_policy_engine`, `budget_status` and `observability`. Omission
+preserves the stored record. An explicit null clears it. An object replaces
+the entire record, including any nested fields. The SDK getters retain
+their pointer types. Check the field's `IsSet` and `IsNull` methods when
+the distinction matters. The GET response and PUT request are unchanged.
+Remove these replacements when upstream passes the Settings wire test.
+
 AI Gateway OpenID Connect auth strategies patch only
 `upstream_access_token_header` in the generated request and response config
 structs. That field uses `optionalnullable.OptionalNullable[string]` with

@@ -25,6 +25,56 @@
       "after": "Listed *bool `json:\"listed,omitempty\"`"
     },
     {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "package components\n\n// PatchAIGatewaySettingsRequest",
+      "after": "package components\n\nimport \"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\n// PatchAIGatewaySettingsRequest"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "Observability *AIGatewaySettingsObservability `json:\"observability,omitempty\"`",
+      "after": "Observability optionalnullable.OptionalNullable[AIGatewaySettingsObservability] `json:\"observability,omitempty\"`"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "\treturn p.Observability\n}",
+      "after": "\tvalue, _ := p.Observability.Get()\n\treturn value\n}"
+    },
+    {
+      "file": "docs/models/components/patchaigatewaysettingsrequest.md",
+      "before": "[*components.AIGatewaySettingsObservability](../../models/components/aigatewaysettingsobservability.md)",
+      "after": "`optionalnullable.OptionalNullable[components.AIGatewaySettingsObservability]`"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "BudgetStatus *AIGatewaySettingsBudgetStatus `json:\"budget_status,omitempty\"`",
+      "after": "BudgetStatus optionalnullable.OptionalNullable[AIGatewaySettingsBudgetStatus] `json:\"budget_status,omitempty\"`"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "\treturn p.BudgetStatus\n}",
+      "after": "\tvalue, _ := p.BudgetStatus.Get()\n\treturn value\n}"
+    },
+    {
+      "file": "docs/models/components/patchaigatewaysettingsrequest.md",
+      "before": "[*components.AIGatewaySettingsBudgetStatus](../../models/components/aigatewaysettingsbudgetstatus.md)",
+      "after": "`optionalnullable.OptionalNullable[components.AIGatewaySettingsBudgetStatus]`"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "AccessPolicyEngine *AIGatewaySettingsAccessPolicyEngine `json:\"access_policy_engine,omitempty\"`",
+      "after": "AccessPolicyEngine optionalnullable.OptionalNullable[AIGatewaySettingsAccessPolicyEngine] `json:\"access_policy_engine,omitempty\"`"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "\treturn p.AccessPolicyEngine\n}",
+      "after": "\tvalue, _ := p.AccessPolicyEngine.Get()\n\treturn value\n}"
+    },
+    {
+      "file": "docs/models/components/patchaigatewaysettingsrequest.md",
+      "before": "[*components.AIGatewaySettingsAccessPolicyEngine](../../models/components/aigatewaysettingsaccesspolicyengine.md)",
+      "after": "`optionalnullable.OptionalNullable[components.AIGatewaySettingsAccessPolicyEngine]`"
+    },
+    {
       "file": "models/components/aigatewayauthstrategykeyauthresponse.go",
       "before": "IdentityRealms []IdentityRealms `json:\"identity_realms,omitempty\"`",
       "after": "IdentityRealms []IdentityRealms `json:\"identity_realms,omitzero\"`",
@@ -501,9 +551,19 @@
     "tests/ai_gateway_oidc_config_typed_test.go.txt": "kongctl_ai_gateway_oidc_config_typed_test.go",
     "tests/ai_gateway_oidc_config_baseline.json": "kongctl_oidc_config_baseline.json",
     "tests/identity_regional_routing_test.go.txt": "identity_regional_routing_kongctl_test.go",
-    "tests/identity_group_member_legacy_decode_test.go.txt": "models/components/identity_group_member_legacy_decode_test.go"
+    "tests/identity_group_member_legacy_decode_test.go.txt": "models/components/identity_group_member_legacy_decode_test.go",
+    "tests/ai_gateway_settings_test.go.txt": "kongctl_ai_gateway_settings_test.go"
   },
   "post_generation_doc_sections": [
+    {
+      "file": "docs/sdks/aigatewaysettings/README.md",
+      "section": "PatchAiGatewaySettings",
+      "before": "        Observability: &components.AIGatewaySettingsObservability{\n            AccessLogs: &components.AIGatewaySettingsObservabilityAccessLogs{\n                Enabled: sdkkonnectgo.Pointer(true),\n            },\n            PayloadCapture: &components.AIGatewaySettingsObservabilityPayloadCapture{\n                Enabled: sdkkonnectgo.Pointer(true),\n                SamplingRule: sdkkonnectgo.Pointer(\"consumer.username == 'support-bot'\"),\n            },\n        },\n        BudgetStatus: &components.AIGatewaySettingsBudgetStatus{\n            Exposed: sdkkonnectgo.Pointer(true),\n        },\n        AccessPolicyEngine: &components.AIGatewaySettingsAccessPolicyEngine{\n            Enabled: sdkkonnectgo.Pointer(true),\n        },\n",
+      "after": "        Observability: optionalnullable.From(&components.AIGatewaySettingsObservability{\n            AccessLogs: &components.AIGatewaySettingsObservabilityAccessLogs{\n                Enabled: sdkkonnectgo.Pointer(true),\n            },\n            PayloadCapture: &components.AIGatewaySettingsObservabilityPayloadCapture{\n                Enabled: sdkkonnectgo.Pointer(true),\n                SamplingRule: sdkkonnectgo.Pointer(\"consumer.username == 'support-bot'\"),\n            },\n        }),\n        BudgetStatus: optionalnullable.From(&components.AIGatewaySettingsBudgetStatus{\n            Exposed: sdkkonnectgo.Pointer(true),\n        }),\n        AccessPolicyEngine: optionalnullable.From(&components.AIGatewaySettingsAccessPolicyEngine{\n            Enabled: sdkkonnectgo.Pointer(true),\n        }),\n",
+      "imports": [
+        "github.com/Kong/sdk-konnect-go/optionalnullable"
+      ]
+    },
     {
       "file": "docs/sdks/kongprincipalcredential/README.md",
       "section": "UpdatePrincipalKey",
