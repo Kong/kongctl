@@ -30,7 +30,7 @@ require (
 	github.com/muesli/reflow v0.3.0
 	github.com/muesli/termenv v0.16.0
 	github.com/oapi-codegen/oapi-codegen/v2 v2.9.0
-	github.com/oapi-codegen/runtime v1.9.1
+	github.com/oapi-codegen/runtime v1.10.0
 	github.com/pb33f/go-yaml v0.2.0
 	github.com/pb33f/jsonschema/v6 v6.0.3
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
