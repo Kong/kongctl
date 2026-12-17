@@ -73,6 +73,24 @@ func TestPolicyACLRejectsStalePlanBeforeWrite(t *testing.T) {
 	}
 }
 
+func TestPolicyACLRejectsConcurrentEditBeforeReplacement(t *testing.T) {
+	metadata := resources.BuildChildManagedBy("ops", false, "dev")
+	metadata[resources.ManagedByRefKey] = "rule"
+	handler := newPolicyACLTestExecutor(t, metadata)
+
+	// Only the rename was reviewed. Writing the saved body would also roll
+	// back the live Cedar policy, which changed after the plan was saved.
+	change := policyACLChange()
+	change.Action, change.ResourceID = planner.ActionUpdate, policyACLID
+	change.Fields[planner.FieldDisplayName] = "Renamed"
+	change.Fields[planner.FieldCedarPolicy] = "prior policy"
+	change.ChangedFields = map[string]planner.FieldChange{
+		planner.FieldDisplayName: {Old: "Rule", New: "Renamed"},
+	}
+	_, err := handler.write(t.Context(), &change)
+	require.ErrorContains(t, err, "changed since planning")
+}
+
 func TestPolicyACLCreateCannotDuplicateAndUnprotectCannotHideContentChange(t *testing.T) {
 	current := resources.BuildChildManagedBy("ops", true, "dev")
 	current[resources.ManagedByRefKey] = "rule"

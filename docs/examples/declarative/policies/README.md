@@ -80,8 +80,10 @@ resources of one type.
 ## Update, export, and remove
 
 Keep `ref` and `kongctl.namespace` stable when you change `display_name`.
-Konnect replaces the full ACL. Removing an anchor from a definition
-expands its scope to the whole organization. Review the diff first.
+Konnect replaces the full ACL. If another edit changes the ACL after you
+save an update plan, kongctl stops before replacing it. Generate a new plan
+and review the diff. Removing an anchor from a definition expands its scope
+to the whole organization.
 
 ```sh
 kongctl dump declarative --resources policies.acls

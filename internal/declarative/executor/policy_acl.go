@@ -125,16 +125,8 @@ func (a *policyACLExecutor) write(ctx context.Context, change *planner.PlannedCh
 		if current == nil {
 			return "", fmt.Errorf("policy ACL disappeared after planning")
 		}
-		if resources.IsChildProtected(current.ManagedBy) {
-			before, err := current.PayloadMap()
-			if err != nil {
-				return "", err
-			}
-			after := maps.Clone(change.Fields)
-			delete(after, planner.FieldManagedBy)
-			if !childUnprotectOnly(change, current.ManagedBy, metadata) || !reflect.DeepEqual(before, after) {
-				return "", fmt.Errorf("policy ACL is protected; unprotect in a separate update")
-			}
+		if err := validatePolicyACLReplacement(current, change, metadata); err != nil {
+			return "", err
 		}
 	}
 	result, err := a.api.Write(ctx, change.ResourceID, change.Fields)
@@ -148,6 +140,42 @@ func (a *policyACLExecutor) write(ctx context.Context, change *planner.PlannedCh
 		return "", fmt.Errorf("policy ACL %s did not retain kongctl ownership", result.ID)
 	}
 	return result.ID, nil
+}
+
+func validatePolicyACLReplacement(
+	current *state.PolicyACL,
+	change *planner.PlannedChange,
+	metadata map[string]string,
+) error {
+	live, err := current.PayloadMap()
+	if err != nil {
+		return err
+	}
+	expected := maps.Clone(change.Fields)
+	delete(expected, planner.FieldManagedBy)
+	if resources.IsChildProtected(current.ManagedBy) {
+		if !childUnprotectOnly(change, current.ManagedBy, metadata) || !reflect.DeepEqual(live, expected) {
+			return fmt.Errorf("policy ACL is protected; unprotect in a separate update")
+		}
+		return nil
+	}
+
+	// PUT replaces even fields absent from the diff. Reverse the planned
+	// changes to recover the complete writable ACL observed during planning.
+	for key, field := range change.ChangedFields {
+		if key == planner.FieldManagedBy {
+			continue
+		}
+		if field.Old == nil {
+			delete(expected, key)
+		} else {
+			expected[key] = field.Old
+		}
+	}
+	if !reflect.DeepEqual(live, expected) {
+		return fmt.Errorf("policy ACL %q changed since planning; regenerate the plan", change.ResourceRef)
+	}
+	return nil
 }
 
 func (a *policyACLExecutor) remove(ctx context.Context, change *planner.PlannedChange) error {

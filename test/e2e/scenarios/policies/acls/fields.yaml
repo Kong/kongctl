@@ -1,0 +1,57 @@
+_defaults:
+  kongctl:
+    namespace: policy-acl-e2e
+
+identity:
+  directories:
+    - ref: people
+      _external:
+        selector:
+          matchFields:
+            name: default
+      groups:
+        - ref: reviewers
+          name: KongctlPolicyACLReviewers
+          type: group
+
+policies:
+  acls:
+    - ref: review-models
+      display_name: Kongctl ACL review models
+      type: definition
+      effect: allow
+      anchor:
+        type: group
+        directory_id: !ref people#id
+        id: !ref reviewers#id
+      resources:
+        - type: Model
+          model_id: kongctl-acl-e2e-model
+          provider: kongctl-acl-e2e-provider
+        - type: Model
+          model_id: kongctl-acl-e2e-preview-*
+      labels:
+        suite: policy-acl-e2e
+        stage: reviewed
+
+    - ref: restrict-tools
+      display_name: Kongctl ACL restricted access
+      type: definition
+      effect: deny
+      anchor:
+        type: user
+      resources:
+        - type: McpServer
+          name: kongctl-acl-e2e-reports
+          tools: [kongctl-acl-e2e-export, kongctl-acl-e2e-delete-*]
+      labels:
+        suite: policy-acl-e2e
+
+    - ref: raw-deny
+      display_name: Kongctl ACL raw deny
+      type: raw
+      cedar_policy: |
+        forbid(principal, action == Action::"CallModel", resource)
+        when { resource.model_id == "kongctl-acl-e2e-raw-updated" };
+      labels:
+        suite: policy-acl-e2e

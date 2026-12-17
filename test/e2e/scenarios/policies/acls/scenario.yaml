@@ -136,6 +136,16 @@ steps:
           id: '{{ .vars.acl_id }}'
           type(anchor): 'null'
           length(keys(labels)): 0
+  - name: save-restore-before-intervening-edits
+    run: [plan, --mode, sync, -f, '{{ .scenario_dir }}/initial.yaml']
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/restore.json'
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 1
+          by_action.UPDATE: 1
   - name: restore-anchor
     run: [apply, -f, '{{ .scenario_dir }}/initial.yaml', --auto-approve]
     assertions:
@@ -144,6 +154,60 @@ steps:
         fields:
           applied: 1
           failed: 0
+  - name: plan-field-updates
+    run: [plan, --mode, sync, -f, '{{ .scenario_dir }}/fields.yaml']
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/fields.json'
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 3
+          by_action.UPDATE: 3
+    - select: "changes[?resource_ref=='review-models'] | [0].changed_fields"
+      expect:
+        fields:
+          effect.old: deny
+          effect.new: allow
+          labels.new.stage: reviewed
+          'resources.new[0].provider': kongctl-acl-e2e-provider
+          'resources.new[1].model_id': kongctl-acl-e2e-preview-*
+    - select: "changes[?resource_ref=='restrict-tools'] | [0].changed_fields"
+      expect:
+        fields:
+          anchor.new.type: user
+          'resources.new[0].name': kongctl-acl-e2e-reports
+          'resources.new[0].tools[1]': kongctl-acl-e2e-delete-*
+    - select: "changes[?resource_ref=='raw-deny'] | [0].changed_fields"
+      expect:
+        fields:
+          "contains(cedar_policy.new, 'kongctl-acl-e2e-raw-updated')": true
+  - name: sync-field-updates
+    run: [sync, --plan, '{{ .workdir }}/fields.json', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 3
+          failed: 0
+  - name: reject-stale-apply
+    run: [apply, --plan, '{{ .workdir }}/update.json', --auto-approve]
+    expectFailure:
+      exitCode: 1
+      contains: changed since planning
+  - name: reject-stale-sync
+    run: [sync, --plan, '{{ .workdir }}/restore.json', --auto-approve]
+    expectFailure:
+      exitCode: 1
+      contains: changed since planning
+  - name: field-updates-preserved
+    run: [plan, --mode, sync, -f, '{{ .scenario_dir }}/fields.yaml']
+    outputFormat: disable
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 0
   - name: plan-delete
     run: [plan, --mode, delete, -f, '{{ .scenario_dir }}/initial.yaml']
     outputFormat: disable
@@ -169,6 +233,16 @@ steps:
         fields:
           applied: 1
           failed: 0
+  - name: preview-prune
+    run: [diff, --mode, sync, -f, '{{ .scenario_dir }}/empty.yaml', --color, never]
+    outputFormat: text
+    parseAs: raw
+    assertions:
+    - select: stdout
+      expect:
+        fields:
+          "contains(@, '1 to destroy')": true
+          "contains(@, 'policy_acl \"review-models\" will be deleted')": true
   - name: prune
     run: [sync, -f, '{{ .scenario_dir }}/empty.yaml', --auto-approve]
     assertions:

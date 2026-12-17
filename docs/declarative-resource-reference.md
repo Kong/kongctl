@@ -478,6 +478,10 @@ To rename an ACL, keep the ref and namespace and change `display_name`.
 Remove `kongctl.protected` in a separate apply before you edit or delete a
 protected ACL.
 
+Konnect replaces the entire ACL on update. Before writing, kongctl reads
+the ACL again. If its writable fields changed since planning, generate a
+new plan and review the diff before applying it.
+
 In sync mode, omit `policies.acls` to leave ACLs alone. An explicit
 `policies: {acls: []}` removes managed ACLs in the selected namespace.
 Review `kongctl diff --mode sync` before you use an empty list.

@@ -1376,8 +1376,8 @@ func runDiff(command *cobra.Command, args []string) error {
 			return err
 		}
 
-		totalResources := resourceSet.ResourceCount()
-		if totalResources == 0 {
+		// Sync can remove managed resources even when a collection is empty.
+		if resourceSet.ResourceCount() == 0 && planMode != planner.PlanModeSync {
 			return fmt.Errorf("no resources found in configuration files")
 		}
 
