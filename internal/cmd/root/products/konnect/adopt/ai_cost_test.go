@@ -146,6 +146,7 @@ func TestAICostChannelAdoptionRejectsUnmanageableTypes(t *testing.T) {
 
 func TestAICostBudgetAdoptionAdoptsRuleAndPreservesConfiguration(t *testing.T) {
 	api := aiCostFixture()
+	api.items[resources.ResourceTypeAICostBudget][aiCostBudgetID]["live_override_count"] = 2
 	results, err := adoptAICost(t.Context(), api, resources.ResourceTypeAICostBudget, "Monthly AI spend", "monthly",
 		"finance", false)
 	require.NoError(t, err)
@@ -156,6 +157,7 @@ func TestAICostBudgetAdoptionAdoptsRuleAndPreservesConfiguration(t *testing.T) {
 	require.Equal(t, resources.ResourceTypeAICostBudget, budget.kind)
 	require.Equal(t, map[string]any{"team": "finance"}, budget.fields["labels"])
 	require.NotContains(t, budget.fields, "enforcement")
+	require.NotContains(t, budget.fields, "live_override_count")
 	require.NotContains(t, budget.fields, "created_by")
 	require.Equal(t, "monthly", budget.fields["managed_by"].(map[string]string)[resources.ManagedByRefKey])
 
@@ -174,6 +176,14 @@ func TestAICostBudgetAdoptionAdoptsRuleAndPreservesConfiguration(t *testing.T) {
 	api.writes = nil
 	_, err = adoptAICost(t.Context(), api, resources.ResourceTypeAICostBudget, aiCostBudgetID, "", "finance", false)
 	require.NoError(t, err)
+	require.Empty(t, api.writes)
+}
+
+func TestAICostBudgetAdoptionRejectsUnknownFields(t *testing.T) {
+	api := aiCostFixture()
+	api.items[resources.ResourceTypeAICostBudget][aiCostBudgetID]["unrecognized_setting"] = false
+	_, err := adoptAICost(t.Context(), api, resources.ResourceTypeAICostBudget, aiCostBudgetID, "", "finance", false)
+	require.ErrorContains(t, err, `cannot manage field "unrecognized_setting" declaratively`)
 	require.Empty(t, api.writes)
 }
 
@@ -273,6 +283,7 @@ func TestAICostAdoptionSelectionAndRefCollisions(t *testing.T) {
 func TestAICostAdoptionDryRunNeverWrites(t *testing.T) {
 	setup, out := childTestSetup(t, true, cmdCommon.JSON)
 	api := aiCostFixture()
+	api.items[resources.ResourceTypeAICostBudget][aiCostBudgetID]["live_override_count"] = 0
 	results, err := adoptAICost(setup.Helper.GetContext(), api, resources.ResourceTypeAICostBudget, aiCostBudgetID,
 		"", "team-a", false)
 	require.NoError(t, err)

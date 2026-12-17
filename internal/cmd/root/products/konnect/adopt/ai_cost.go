@@ -343,6 +343,10 @@ func aiCostAdoptionPayload(kind resources.ResourceType, observed state.AICostObj
 		if value == nil || aiCostReadOnlyFields[key] || resources.AICostWriteField(kind, key) {
 			continue
 		}
+		// The service computes this count from the budget's active and scheduled overrides.
+		if kind == resources.ResourceTypeAICostBudget && key == "live_override_count" {
+			continue
+		}
 		if kind == resources.ResourceTypeAICostRule && (key == aiCostActionsKey || key == aiCostRecipientsKey) {
 			continue
 		}
