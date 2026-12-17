@@ -230,6 +230,7 @@ func TestConnectedAppsBrowserAuthorization(t *testing.T) {
 				require.Equal(t, ConnectedAppsMode, token.AuthMode)
 				require.Equal(t, "public-client", token.ClientID)
 				require.Equal(t, identity.BaseURL+"/token", token.TokenEndpoint)
+				require.Equal(t, identity.BaseURL+"/revoke", token.RevocationEndpoint)
 				require.Equal(t, 300, token.Token.ExpiresAfter)
 			case "error":
 				require.ErrorContains(t, err, "access_denied: user denied consent")
@@ -275,6 +276,7 @@ func TestConnectedAppsTokenSource(t *testing.T) {
 			require.NoError(t, atomicJSON(clientFilePath(cfg), map[string]string{"client_id": "public-client"}))
 			original := &AccessToken{
 				AuthMode: ConnectedAppsMode, ClientID: "public-client", TokenEndpoint: identity.BaseURL + "/token",
+				RevocationEndpoint: identity.BaseURL + "/revoke",
 				Token: &AccessTokenResponse{
 					AuthToken:    "old-access",
 					RefreshToken: "old-refresh",
@@ -361,6 +363,7 @@ func TestConnectedAppsTokenSource(t *testing.T) {
 			saved, err := loadAccessTokenFromDisk(credentialFilePath(cfg))
 			require.NoError(t, err)
 			require.Equal(t, value, saved.Token.AuthToken)
+			require.Equal(t, original.RevocationEndpoint, saved.RevocationEndpoint)
 			if scenario == "no-rotation" {
 				require.Equal(t, "old-refresh", saved.Token.RefreshToken)
 			}

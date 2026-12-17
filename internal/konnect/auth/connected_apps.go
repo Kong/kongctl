@@ -231,18 +231,19 @@ type callbackResult struct {
 // BrowserAuthorization owns the loopback listener until Close. Wait exchanges
 // the first callback, with the original redirect URI and PKCE verifier.
 type BrowserAuthorization struct {
-	URL           string
-	server        *http.Server
-	listener      net.Listener
-	result        chan callbackResult
-	received      atomic.Bool
-	state         string
-	verifier      string
-	redirectURI   string
-	clientID      string
-	tokenEndpoint string
-	client        *http.Client
-	cfg           config.Hook
+	URL                string
+	server             *http.Server
+	listener           net.Listener
+	result             chan callbackResult
+	received           atomic.Bool
+	state              string
+	verifier           string
+	redirectURI        string
+	clientID           string
+	tokenEndpoint      string
+	revocationEndpoint string
+	client             *http.Client
+	cfg                config.Hook
 }
 
 func BeginConnectedApps(
@@ -272,15 +273,16 @@ func BeginConnectedApps(
 		return nil, err
 	}
 	flow := &BrowserAuthorization{
-		listener:      listener,
-		result:        make(chan callbackResult, 1),
-		state:         base64.RawURLEncoding.EncodeToString(stateBytes),
-		verifier:      base64.RawURLEncoding.EncodeToString(verifierBytes),
-		redirectURI:   "http://" + listener.Addr().String() + "/callback",
-		clientID:      record.ClientID,
-		tokenEndpoint: discovery.TokenEndpoint,
-		client:        client,
-		cfg:           cfg,
+		listener:           listener,
+		result:             make(chan callbackResult, 1),
+		state:              base64.RawURLEncoding.EncodeToString(stateBytes),
+		verifier:           base64.RawURLEncoding.EncodeToString(verifierBytes),
+		redirectURI:        "http://" + listener.Addr().String() + "/callback",
+		clientID:           record.ClientID,
+		tokenEndpoint:      discovery.TokenEndpoint,
+		revocationEndpoint: discovery.RevocationEndpoint,
+		client:             client,
+		cfg:                cfg,
 	}
 	challenge := sha256.Sum256([]byte(flow.verifier))
 	endpoint, _ := url.Parse(discovery.AuthorizationEndpoint) // Validated by discovery.
@@ -376,6 +378,9 @@ func (f *BrowserAuthorization) wait(ctx context.Context, authorizationTimeout ti
 			"redirect_uri":  {f.redirectURI},
 			"code_verifier": {f.verifier},
 		})
+		if err == nil {
+			token.RevocationEndpoint = f.revocationEndpoint
+		}
 		return token, handleConnectedTokenError(f.cfg, err)
 	}
 }
@@ -437,7 +442,7 @@ func handleConnectedTokenError(cfg config.Hook, err error) error {
 
 // RevokeConnectedApps revokes a saved connected-apps refresh token. Callers
 // treat errors as best effort and still remove the local credential.
-func RevokeConnectedApps(ctx context.Context, cfg config.Hook, client *http.Client, base string) error {
+func RevokeConnectedApps(ctx context.Context, cfg config.Hook, client *http.Client) error {
 	token, err := loadAccessTokenFromDisk(credentialFilePath(cfg))
 	if err != nil {
 		return err
@@ -445,15 +450,14 @@ func RevokeConnectedApps(ctx context.Context, cfg config.Hook, client *http.Clie
 	if token.AuthMode != ConnectedAppsMode {
 		return nil
 	}
-	if token.Token == nil {
-		return errors.New("stored credential has no token")
+	if token.RevocationEndpoint == "" {
+		return nil
 	}
-	discovery, err := discoverIdentity(ctx, client, base)
-	if err != nil {
+	if err := ValidateKonnectURL(token.RevocationEndpoint); err != nil {
 		return err
 	}
-	if discovery.RevocationEndpoint == "" {
-		return nil
+	if token.Token == nil {
+		return errors.New("stored credential has no token")
 	}
 	values := url.Values{
 		"token":           {token.Token.RefreshToken},
@@ -463,7 +467,7 @@ func RevokeConnectedApps(ctx context.Context, cfg config.Hook, client *http.Clie
 	req, err := http.NewRequestWithContext(
 		ctx,
 		http.MethodPost,
-		discovery.RevocationEndpoint,
+		token.RevocationEndpoint,
 		strings.NewReader(values.Encode()),
 	)
 	if err != nil {

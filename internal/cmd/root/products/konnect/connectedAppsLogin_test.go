@@ -1,7 +1,9 @@
 package konnect
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
@@ -144,6 +146,14 @@ func TestConnectedAppsLoginCommand(t *testing.T) {
 				require.NoError(t, err)
 				require.Contains(t, string(data), `"auth_mode":"connected-apps"`)
 				require.NotContains(t, string(data), "secret")
+				var credential auth.AccessToken
+				require.NoError(t, json.Unmarshal(data, &credential))
+				expectedRevocation := identity.BaseURL + "/revoke"
+				if scenario == "no-revocation" {
+					expectedRevocation = ""
+					require.NotContains(t, string(data), `"revocation_endpoint"`)
+				}
+				require.Equal(t, expectedRevocation, credential.RevocationEndpoint)
 			}
 			if scenario == "registration-failure" {
 				require.False(t, opened)
@@ -173,62 +183,72 @@ func TestLoginInvalidGateBeforeNetwork(t *testing.T) {
 }
 
 func TestConnectedAppsLogoutCommand(t *testing.T) {
-	for _, status := range []int{200, 500, 0} {
-		name := http.StatusText(status)
-		if status == 0 {
-			name = "no-revocation"
-		}
-		t.Run(name, func(t *testing.T) {
+	for _, scenario := range []struct {
+		name     string
+		endpoint string
+		status   int
+		revoke   bool
+		debug    bool
+	}{
+		{name: "stored-endpoint", endpoint: identity.BaseURL + "/revoke", status: 200, revoke: true},
+		{name: "server-error", endpoint: identity.BaseURL + "/revoke", status: 500, revoke: true, debug: true},
+		{name: "legacy-no-endpoint"},
+		{name: "untrusted-endpoint", endpoint: "https://untrusted.example/revoke", debug: true},
+		{name: "insecure-endpoint", endpoint: "http://test.identity.konghq.com/revoke", debug: true},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
 			t.Setenv(auth.LoginModeEnv, "ignored-invalid-gate")
 			cfg := newConnectedCommandConfig(t)
+			cfg.values[common.EnvironmentConfigPath] = common.EnvironmentTech
+			cfg.values[common.IdentityBaseURLConfigPath] = "https://different.identity.konghq.tech"
 			server := identity.New(t)
+			server.Discovery["revocation_endpoint"] = "https://different.identity.konghq.tech/revoke"
 			commandIdentityClient(t, server)
-			if status == 0 {
-				delete(server.Discovery, "revocation_endpoint")
-			}
-			require.NoError(
-				t,
-				auth.SaveAccessToken(
-					cfg,
-					&auth.AccessToken{
-						AuthMode:      auth.ConnectedAppsMode,
-						ClientID:      "client",
-						TokenEndpoint: identity.BaseURL + "/token",
-						Token:         &auth.AccessTokenResponse{RefreshToken: "refresh"},
-						ReceivedAt:    time.Now(),
-					},
-				),
-			)
+			require.NoError(t, auth.SaveAccessToken(cfg, &auth.AccessToken{
+				AuthMode: auth.ConnectedAppsMode, ClientID: "client", TokenEndpoint: identity.BaseURL + "/token",
+				RevocationEndpoint: scenario.endpoint,
+				Token:              &auth.AccessTokenResponse{RefreshToken: "refresh"}, ReceivedAt: time.Now(),
+			}))
 			clientPath := filepath.Join(filepath.Dir(cfg.path), ".default-konnect-client.json")
 			require.NoError(t, os.WriteFile(clientPath, []byte(`{"client_id":"client"}`), 0o600))
 			server.Revoke = func(w http.ResponseWriter, r *http.Request) {
+				require.Equal(t, "test.identity.konghq.com", r.Host)
 				require.NoError(t, r.ParseForm())
 				require.Equal(
 					t,
 					url.Values{"token": {"refresh"}, "token_type_hint": {"refresh_token"}, "client_id": {"client"}},
 					r.Form,
 				)
-				w.WriteHeader(status)
+				w.WriteHeader(scenario.status)
 			}
 			streams, _, out, _ := iostreams.NewTestIOStreams()
 			helper := cmd.NewMockHelper(t)
 			helper.EXPECT().GetConfig().Return(cfg, nil)
 			helper.EXPECT().GetStreams().Return(streams)
 			helper.EXPECT().GetContext().Return(context.Background())
-			if status == 500 {
-				helper.EXPECT().GetLogger().Return(slog.New(slog.NewTextHandler(io.Discard, nil)), nil)
+			var logs bytes.Buffer
+			if scenario.debug {
+				helper.EXPECT().GetLogger().Return(slog.New(slog.NewTextHandler(&logs,
+					&slog.HandlerOptions{Level: slog.LevelDebug})), nil)
 			}
 			command := logoutKonnectCmd{Command: &cobra.Command{}}
 			require.NoError(t, command.run(helper))
-			expectedRevokes := 1
-			if status == 0 {
-				expectedRevokes = 0
+			expectedRevokes := 0
+			if scenario.revoke {
+				expectedRevokes = 1
 			}
 			require.Equal(t, expectedRevokes, server.Calls("/revoke"))
+			require.Zero(t, server.Calls("/auth/.well-known/openid-configuration"))
 			require.NoFileExists(t, filepath.Join(filepath.Dir(cfg.path), ".default-konnect-token.json"))
 			require.FileExists(t, clientPath)
 			require.Contains(t, out.String(), "Removed stored Konnect credentials")
 			require.NotContains(t, out.String(), "revoked")
+			if scenario.debug {
+				require.Contains(t, logs.String(), "level=DEBUG")
+				require.NotContains(t, logs.String(), "level=ERROR")
+				require.NotContains(t, logs.String(), "level=WARN")
+				require.NotContains(t, logs.String(), "refresh")
+			}
 		})
 	}
 }

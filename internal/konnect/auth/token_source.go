@@ -254,9 +254,14 @@ func (s *TokenSource) exchangeRefresh(
 	client *http.Client,
 	token *AccessToken,
 ) (*AccessToken, error) {
-	return exchangeConnectedToken(ctx, client, token.TokenEndpoint, token.ClientID, url.Values{
+	refreshed, err := exchangeConnectedToken(ctx, client, token.TokenEndpoint, token.ClientID, url.Values{
 		"grant_type": {"refresh_token"}, "refresh_token": {token.Token.RefreshToken},
 	})
+	if err != nil {
+		return nil, err
+	}
+	refreshed.RevocationEndpoint = token.RevocationEndpoint
+	return refreshed, nil
 }
 
 var newConnectedAppsHTTPClient = httpclient.NewHTTPClientWithConfig

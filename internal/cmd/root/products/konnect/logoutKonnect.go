@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/kong/kongctl/internal/cmd"
-	"github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
 	"github.com/kong/kongctl/internal/cmd/root/verbs"
 	"github.com/kong/kongctl/internal/konnect/auth"
 	"github.com/kong/kongctl/internal/meta"
@@ -49,11 +48,7 @@ func (c *logoutKonnectCmd) run(helper cmd.Helper) error {
 
 	// Revocation is best effort. Local logout must succeed even if identity is unavailable.
 	if auth.HasConnectedAppsCredential(cfg) {
-		base, revokeErr := common.ResolveIdentityBaseURL(c.Command, cfg)
-		if revokeErr == nil {
-			revokeErr = auth.RevokeConnectedApps(helper.GetContext(), cfg, newIdentityHTTPClient(), base)
-		}
-		if revokeErr != nil {
+		if revokeErr := auth.RevokeConnectedApps(helper.GetContext(), cfg, newIdentityHTTPClient()); revokeErr != nil {
 			if logger, err := helper.GetLogger(); err == nil {
 				logger.Debug("Connected-apps revocation failed", "error", revokeErr)
 			}

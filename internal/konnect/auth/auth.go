@@ -98,11 +98,12 @@ type AccessTokenResponse struct {
 }
 
 type AccessToken struct {
-	AuthMode      string               `json:"auth_mode,omitempty"`
-	ClientID      string               `json:"client_id,omitempty"`
-	TokenEndpoint string               `json:"token_endpoint,omitempty"`
-	Token         *AccessTokenResponse `json:"token"`
-	ReceivedAt    time.Time            `json:"received_at"`
+	AuthMode           string               `json:"auth_mode,omitempty"`
+	ClientID           string               `json:"client_id,omitempty"`
+	TokenEndpoint      string               `json:"token_endpoint,omitempty"`
+	RevocationEndpoint string               `json:"revocation_endpoint,omitempty"`
+	Token              *AccessTokenResponse `json:"token"`
+	ReceivedAt         time.Time            `json:"received_at"`
 }
 
 // trustedKonnectDomains is the allow list of Kong-owned domains accepted as
