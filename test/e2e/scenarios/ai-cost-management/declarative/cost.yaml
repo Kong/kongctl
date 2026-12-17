@@ -4,8 +4,8 @@ _defaults:
 ai:
   cost_management:
     budgets:
-      - ref: monthly
-        name: kongctl E2E monthly AI spend
+      - ref: monthly-spend
+        name: kongctl E2E cost budget
         effect: limit
         priority: 10
         labels: {team: finance}
@@ -18,16 +18,16 @@ ai:
         notification_rule:
           thresholds: [{percent: 100}, {percent: 80}]
           channels:
-            - id: !ref alerts#id
+            - id: !ref cost-alerts#id
     notification_channels:
-      - ref: alerts
+      - ref: cost-alerts
         name: kongctl E2E cost alerts
         type: email
         email:
           recipients: [finance@example.com]
     export_schedules:
       - ref: monthly-export
-        name: kongctl E2E monthly usage
+        name: kongctl E2E cost export
         dataset: usage_events
         cadence: monthly
         status: paused

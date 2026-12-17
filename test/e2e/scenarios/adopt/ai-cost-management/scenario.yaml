@@ -338,11 +338,19 @@ steps:
           - declarative
           - --resources
           - ai.cost_management.budgets,ai.cost_management.notification_channels
+          - '--filter-name=kongctl E2E adopt *'
           - --include-child-resources
-          - --output-file
-          - '{{ .workdir }}/dump.yaml'
-        outputFormat: disable
-        parseAs: raw
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: '{{ .workdir }}/dump.yaml'
+        assertions:
+          - select: ai.cost_management
+            expect:
+              fields:
+                length(budgets): 2
+                length(budgets[].notification_rule): 2
+                length(notification_channels): 1
+                notification_channels[0].ref: alerts
       - name: dump-no-op-plan
         run: [plan, --mode, apply, -f, '{{ .workdir }}/dump.yaml']
         outputFormat: disable
