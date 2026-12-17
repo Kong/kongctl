@@ -140,6 +140,24 @@ func (s AIGatewaySettingsResource) MutablePayloadMap() (map[string]any, error) {
 	return marshalObjectToMap(s, "AI Gateway settings")
 }
 
+// ValidateAIGatewaySettingsWrite checks stored metadata before planning or
+// applying a PATCH. Settings inherit ownership and protection from the gateway.
+func ValidateAIGatewaySettingsWrite(gateway string, metadata map[string]string) error {
+	if err := ValidateForeignChildOwnership("AI Gateway settings", metadata); err != nil {
+		return err
+	}
+	if metadata[ChildNamespaceKey] != "" {
+		return fmt.Errorf("AI Gateway %q settings have separate namespace ownership", gateway)
+	}
+	if IsChildProtected(metadata) {
+		return fmt.Errorf("AI Gateway %q settings are protected", gateway)
+	}
+	if value, ok := metadata[ChildProtectedKey]; ok && value != "false" {
+		return fmt.Errorf("AI Gateway %q settings have invalid %s metadata", gateway, ChildProtectedKey)
+	}
+	return nil
+}
+
 // AIGatewaySettingsFromResponse exports only the records actually configured.
 func AIGatewaySettingsFromResponse(current *kkComps.AIGatewaySettings) *AIGatewaySettingsResource {
 	if current == nil {

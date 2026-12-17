@@ -62,6 +62,9 @@ func TestAIGatewaySettingsScopeAndDiff(t *testing.T) {
 	}
 	require.Empty(t, plan(desired).Changes, "resetting absent values is a no-op")
 	require.Equal(t, 1, reader.calls)
+	reader.current.ManagedBy = map[string]string{resources.ChildProtectedKey: "true"}
+	require.Empty(t, plan(desired).Changes, "protection must not block a no-op")
+	reader.current.ManagedBy = nil
 	desired.Observability = optionalnullable.From(&kkComps.AIGatewaySettingsObservability{
 		AccessLogs: &kkComps.AIGatewaySettingsObservabilityAccessLogs{Enabled: new(true)},
 	})
@@ -71,6 +74,9 @@ func TestAIGatewaySettingsScopeAndDiff(t *testing.T) {
 	require.Equal(t, ActionUpdate, change.Action)
 	require.Equal(t, ResourceTypeAIGatewaySettings, change.ResourceType)
 	require.Equal(t, "gateway-id", change.Parent.ID)
+	require.NotNil(t, change.ProtectingParent)
+	require.Equal(t, ResourceTypeAIGateway, change.ProtectingParent.ResourceType)
+	require.Equal(t, gateway.Name, change.ProtectingParent.ResourceName)
 	require.NotContains(t, change.Fields, FieldAccessPolicyEngine)
 	require.NotContains(t, change.Fields, FieldBudgetStatus)
 	require.NotContains(t, change.Fields, FieldLabels)
@@ -81,21 +87,43 @@ func TestAIGatewaySettingsScopeAndDiff(t *testing.T) {
 
 func TestAIGatewaySettingsFailClosed(t *testing.T) {
 	for _, tc := range []struct {
-		name      string
-		err       error
-		metadata  map[string]string
-		protected bool
-		want      string
+		name            string
+		err             error
+		metadata        map[string]string
+		protected       bool
+		protectOnUpdate bool
+		external        bool
+		want            string
 	}{
 		{name: "read error", err: errors.New("read failed"), want: "read failed"},
 		{name: "other manager", metadata: map[string]string{"tool": "terraform"}, want: "unrecognized managed_by"},
+		{
+			name: "separate owner", metadata: map[string]string{resources.ChildNamespaceKey: "other"},
+			want: "separate namespace",
+		},
+		{
+			name: "protected settings", metadata: map[string]string{resources.ChildProtectedKey: "true"},
+			want: "settings are protected",
+		},
+		{
+			name: "invalid protection", metadata: map[string]string{resources.ChildProtectedKey: "bad"},
+			want: "invalid kongctl-protected",
+		},
 		{name: "protected gateway", protected: true, want: "protected"},
+		{name: "protect with settings", protectOnUpdate: true, want: "protected"},
+		{name: "protected external ID", protected: true, external: true, want: "protected"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			current := testAIGateway()
 			desired := testAIGatewayResource()
 			if tc.protected {
 				current.Labels[labels.ProtectedKey] = "true"
+			}
+			if tc.external {
+				desired = resources.AIGatewayResource{
+					Ref: desired.Ref, External: &resources.ExternalBlock{ID: current.ID},
+				}
+			} else if tc.protected || tc.protectOnUpdate {
 				desired.Kongctl.Protected = new(true)
 			}
 			client := state.NewClient(state.ClientConfig{

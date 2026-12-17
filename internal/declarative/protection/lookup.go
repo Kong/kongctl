@@ -9,6 +9,26 @@ import (
 	"github.com/kong/kongctl/internal/declarative/state"
 )
 
+// ValidateAIGatewaySettingsParent checks the gateway targeted by the PATCH.
+// External references can have only an ID. A managed gateway must still
+// belong to the namespace that produced the plan.
+func ValidateAIGatewaySettingsParent(ctx context.Context, client *state.Client, id, namespace string) error {
+	gateway, err := client.GetAIGatewayByID(ctx, id)
+	if err != nil {
+		return fmt.Errorf("check AI Gateway %q before changing settings: %w", id, err)
+	}
+	if gateway == nil {
+		return fmt.Errorf("AI Gateway %q no longer exists", id)
+	}
+	if labels.IsProtectedResource(gateway.NormalizedLabels) {
+		return fmt.Errorf("AI Gateway %q is protected and its settings cannot be changed", id)
+	}
+	if namespace != resources.NamespaceExternal && gateway.NormalizedLabels[labels.NamespaceKey] != namespace {
+		return fmt.Errorf("AI Gateway %q no longer belongs to namespace %q", id, namespace)
+	}
+	return nil
+}
+
 // fetchProtection calls fetch to retrieve normalized labels for the named
 // resource and returns whether the resource is protected.
 func fetchProtection(

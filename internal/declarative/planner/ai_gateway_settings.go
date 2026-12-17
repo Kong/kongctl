@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"reflect"
 
+	"github.com/kong/kongctl/internal/declarative/protection"
 	"github.com/kong/kongctl/internal/declarative/resources"
 )
 
@@ -41,11 +42,20 @@ func (p *Planner) planAIGatewaySettings(
 	if len(changed) == 0 {
 		return nil
 	}
-	if err := resources.ValidateForeignChildOwnership("AI Gateway settings", metadata); err != nil {
+	if err := resources.ValidateAIGatewaySettingsWrite(gateway.Ref, metadata); err != nil {
 		return err
 	}
-	if metadata[resources.ChildNamespaceKey] != "" {
-		return fmt.Errorf("AI Gateway %q settings have separate namespace ownership", gateway.Ref)
+	// The gateway change runs before the settings PATCH. Protecting the
+	// gateway in that change would block the PATCH partway through apply.
+	if gateway.Kongctl.IsProtected() {
+		return fmt.Errorf(
+			"AI Gateway %q settings cannot change while protected. Configure protection separately", gateway.Ref,
+		)
+	}
+	if gateway.IsExternal() {
+		if err := protection.ValidateAIGatewaySettingsParent(ctx, p.client, gatewayID, namespace); err != nil {
+			return err
+		}
 	}
 	change := PlannedChange{
 		ID:           p.nextChangeID(ActionUpdate, ResourceTypeAIGatewaySettings, desired.GetRef()),

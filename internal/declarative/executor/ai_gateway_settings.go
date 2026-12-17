@@ -6,6 +6,7 @@ import (
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/planner"
+	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/state"
 )
 
@@ -36,5 +37,12 @@ func (*aiGatewaySettingsAdapter) MapUpdateFields(
 func (a *aiGatewaySettingsAdapter) Update(
 	ctx context.Context, gatewayID string, req kkComps.PatchAIGatewaySettingsRequest,
 ) error {
+	stored, err := a.client.GetAIGatewaySettings(ctx, gatewayID)
+	if err != nil {
+		return fmt.Errorf("get settings for AI Gateway %q: %w", gatewayID, err)
+	}
+	if err := resources.ValidateAIGatewaySettingsWrite(gatewayID, stored.ManagedBy); err != nil {
+		return err
+	}
 	return a.client.PatchAIGatewaySettings(ctx, gatewayID, req)
 }
