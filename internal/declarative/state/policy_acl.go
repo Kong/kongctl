@@ -69,9 +69,11 @@ func (a *PolicyACLAPI) List(
 	if a == nil {
 		return nil, fmt.Errorf("policy ACL client unavailable")
 	}
-	if size < 1 || size > 100 {
-		return nil, fmt.Errorf("policy ACL page size must be between 1 and 100")
+	if size < 1 {
+		return nil, fmt.Errorf("policy ACL page size must be positive")
 	}
+	// The global page size can exceed the Policies API limit.
+	size = min(size, 100)
 	request := operations.ListIdentityAclsRequest{Filter: filter, Page: &components.CursorPageParameters{Size: &size}}
 	var tracker pagination.CursorTracker
 	rows := []PolicyACL{}

@@ -15,11 +15,17 @@ import (
 // A root-only dump has no child state client. The collector must still follow
 // cursors, omit unmanaged ACLs and strip response-only fields from definitions.
 func TestPolicyACLDumpWithoutChildren(t *testing.T) {
+	t.Run("small pages", func(t *testing.T) { checkPolicyACLDump(t, 1, "1") })
+	t.Run("above the API limit", func(t *testing.T) { checkPolicyACLDump(t, 250, "100") })
+}
+
+func checkPolicyACLDump(t *testing.T, pageSize int64, wantSize string) {
+	t.Helper()
 	const common = `"display_name":"Duplicated name","labels":{"env":"stage"},
 	"created_at":"2026-12-01T00:00:00Z","updated_at":"2026-12-01T00:00:00Z"`
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
-		if r.Method != http.MethodGet || r.URL.Path != "/v1/policies/acls" || q.Get("page[size]") != "1" {
+		if r.Method != http.MethodGet || r.URL.Path != "/v1/policies/acls" || q.Get("page[size]") != wantSize {
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL)
 			w.WriteHeader(http.StatusBadRequest)
 			return
@@ -50,7 +56,7 @@ func TestPolicyACLDumpWithoutChildren(t *testing.T) {
 	defer server.Close()
 	ctx := &declarativeDumpContext{
 		sdk:      &helpers.KonnectSDK{SDK: sdk.New(sdk.WithServerURL(server.URL), sdk.WithClient(server.Client()))},
-		pageSize: 1,
+		pageSize: pageSize,
 	}
 	var rs resources.ResourceSet
 	err := policyACLCollector().collect(t.Context(), ctx, &rs)
