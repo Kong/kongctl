@@ -1,0 +1,229 @@
+defaults:
+  retry:
+    attempts: 1
+
+test:
+  info: Manage the single settings document on a 2.4 AI Gateway.
+
+steps:
+  - name: settings
+    skipInputs: true
+    commands:
+      - name: plan-create
+        run: [plan, --mode, apply, -f, '{{ .scenario_dir }}/gateway.yaml']
+        outputFormat: disable
+        stdoutFile: '{{ .workdir }}/create.json'
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 2
+                by_resource.ai_gateway: 1
+                by_resource.ai_gateway_settings: 1
+          - select: "changes[?resource_type=='ai_gateway_settings'] | [0]"
+            expect:
+              fields:
+                action: UPDATE
+                parent.ref: support
+                "length(depends_on)": 1
+                fields.access_policy_engine.enabled: true
+                fields.budget_status.exposed: false
+      - name: apply-create
+        run: [apply, --plan, '{{ .workdir }}/create.json', --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 2
+                failed: 0
+      - name: gateway-id
+        run: [get, ai-gateway, 'Settings E2E']
+        recordVars:
+          - name: gateway_id
+            responsePath: id
+      - name: stored-by-name
+        run: [get, ai-gateway, settings, --gateway-name, kongctl-settings-e2e]
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                access_policy_engine.enabled: true
+                budget_status.exposed: false
+                observability.access_logs.enabled: true
+                observability.payload_capture.enabled: true
+                observability.payload_capture.sampling_rule: "consumer.username == 'support-bot'"
+                labels.team: support
+                managed_by.tool: kongctl
+      - name: text-shows-each-setting
+        run: [get, aigw, settings, --gateway-name, kongctl-settings-e2e, -o, text]
+        outputFormat: disable
+        parseAs: raw
+        assertions:
+          - expect:
+              fields:
+                "contains(stdout, 'access_policy_engine')": true
+                "contains(stdout, 'budget_status')": true
+                "contains(stdout, 'access_logs.enabled')": true
+                "contains(stdout, 'payload_capture.enabled')": true
+                "contains(stdout, 'payload_capture.sampling_rule')": true
+                "contains(stdout, 'labels')": true
+      - name: check-policy-engine
+        outputFormat: json
+        run:
+          - get
+          - aigw
+          - settings
+          - --gateway-name
+          - kongctl-settings-e2e
+          - --view
+          - effective
+          - --jq
+          - '{"enabled": .access_policy_engine.enabled}'
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                enabled: true
+      - name: no-drift
+        run: [plan, -f, '{{ .scenario_dir }}/gateway.yaml', --mode, sync]
+        outputFormat: disable
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+      - name: dump-stored
+        run:
+          - dump
+          - declarative
+          - --resources=ai_gateways
+          - '--filter-id={{ .vars.gateway_id }}'
+          - --include-child-resources
+          - --default-namespace=kongctl-settings-e2e
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: '{{ .workdir }}/dump.yaml'
+        assertions:
+          - select: ai_gateways[0].settings
+            expect:
+              fields:
+                "contains(keys(@), 'ref')": false
+                "contains(keys(@), 'managed_by')": false
+                access_policy_engine.enabled: true
+                budget_status.exposed: false
+                observability.access_logs.enabled: true
+                labels.team: support
+      - name: dump-round-trip
+        run: [plan, --mode, apply, -f, '{{ .workdir }}/dump.yaml']
+        outputFormat: disable
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+      - name: dump-without-defaults
+        run:
+          - dump
+          - declarative
+          - --resources=ai_gateways
+          - --filter-name=kongctl-settings-e2e
+          - --include-child-resources
+          - --skip-defaults
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: '{{ .workdir }}/compact.yaml'
+        assertions:
+          - select: ai_gateways[0].settings
+            expect:
+              fields:
+                "length(keys(budget_status))": 0
+                access_policy_engine.enabled: true
+                observability.access_logs.enabled: true
+      - name: compact-dump-round-trip
+        run: [plan, --mode, apply, -f, '{{ .workdir }}/compact.yaml']
+        outputFormat: disable
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+      - name: plan-partial-reset
+        run: [plan, --mode, sync, -f, '{{ .scenario_dir }}/update.yaml']
+        outputFormat: disable
+        stdoutFile: '{{ .workdir }}/update.json'
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 1
+                by_resource.ai_gateway_settings: 1
+          - select: changes[0].fields
+            expect:
+              fields:
+                "contains(keys(@), 'observability')": false
+                "contains(keys(@), 'budget_status')": true
+                "type(budget_status)": 'null'
+                "length(keys(labels))": 0
+      - name: apply-saved-reset
+        run: [sync, --plan, '{{ .workdir }}/update.json', --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+      - name: stored-by-id
+        run: [get, aigw, settings, --gateway-id, '{{ .vars.gateway_id }}', --view, stored]
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                "contains(keys(@), 'budget_status')": false
+                "contains(keys(@), 'labels')": false
+                access_policy_engine.enabled: false
+                observability.access_logs.enabled: true
+                observability.payload_capture.enabled: true
+      - name: effective-by-id
+        outputFormat: yaml
+        parseAs: yaml
+        run: [get, aigw, settings, --gateway-id, '{{ .vars.gateway_id }}', --view, effective]
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                access_policy_engine.enabled: false
+                budget_status.exposed: false
+                observability.access_logs.enabled: true
+      - name: reset-is-idempotent
+        run: [plan, --mode, apply, -f, '{{ .scenario_dir }}/update.yaml']
+        outputFormat: disable
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+      - name: clear-other-records
+        run: [apply, -f, '{{ .scenario_dir }}/clear.yaml', --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+      - name: cleared
+        run: [get, ai-gateway, settings, --gateway-name, 'Settings E2E']
+        assertions:
+          - select: '@'
+            expect:
+              fields:
+                "contains(keys(@), 'access_policy_engine')": false
+                "contains(keys(@), 'budget_status')": false
+                "contains(keys(@), 'observability')": false
+      - name: delete-gateway
+        run: [delete, -f, '{{ .scenario_dir }}/gateway.yaml', --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0

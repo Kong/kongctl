@@ -1,0 +1,117 @@
+env:
+  KONGCTL_E2E_MODEL_PROVIDER_KEY: placeholder
+defaults:
+  retry:
+    attempts: 1
+test:
+  info: An organization ACL selects a directory agent and an AI Gateway model by name.
+steps:
+- name: agent-model-access
+  skipInputs: true
+  commands:
+  - name: plan
+    run:
+    - plan
+    - --mode
+    - apply
+    - -f
+    - '{{ .scenario_dir }}/gateway.yaml'
+    - -f
+    - '{{ .scenario_dir }}/config.yaml'
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/create.json'
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 6
+          by_resource.ai_gateway: 1
+          by_resource.ai_gateway_settings: 1
+          by_resource.ai_gateway_model_provider: 1
+          by_resource.ai_gateway_model: 1
+          by_resource.identity_principal: 1
+          by_resource.policy_acl: 1
+  - name: apply
+    run: [apply, --plan, '{{ .workdir }}/create.json', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 6
+          failed: 0
+  - name: gateway-evaluates-organization-policies
+    run: [get, ai-gateway, settings, --gateway-name, Kongctl Policies ACL E2E, --view, effective]
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          access_policy_engine.enabled: true
+  - name: agent
+    run: [get, identity, principals, --display-name, Kongctl ACL test agent]
+    assertions:
+    - select: '[0]'
+      expect:
+        fields:
+          type: agent
+          active: false
+    recordVars:
+    - name: agent_id
+      responsePath: '[0].id'
+  - name: model
+    run: [get, ai-gateway, models, --gateway-name, Kongctl Policies ACL E2E, --model-name, kongctl-acl-client-model]
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          name: kongctl-acl-client-model
+          'targets[0].name': gpt-4o
+    recordVars:
+    - name: model
+      responsePath: name
+    - name: provider
+      responsePath: 'targets[0].provider'
+  - name: match-model-by-client-name
+    run: [get, policies, acls, --anchor-type, agent, --anchor-id, '{{ .vars.agent_id }}', --effect, allow]
+    assertions:
+    - select: '[0]'
+      expect:
+        fields:
+          anchor.id: '{{ .vars.agent_id }}'
+          'resources[0].model_id': '{{ .vars.model }}'
+          'resources[0].provider': '{{ .vars.provider }}'
+          effect: allow
+    recordVars:
+    - name: acl_id
+      responsePath: '[0].id'
+  - name: no-drift
+    run: [plan, --mode, sync, -f, '{{ .scenario_dir }}/gateway.yaml', -f, '{{ .scenario_dir }}/config.yaml']
+    outputFormat: disable
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 0
+  - name: delete-only-gateway
+    run: [delete, -f, '{{ .scenario_dir }}/gateway.yaml', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 1
+          failed: 0
+  - name: acl-lives-outside-gateway
+    run: [get, policies, acl, '{{ .vars.acl_id }}']
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          anchor.id: '{{ .vars.agent_id }}'
+          'resources[0].model_id': '{{ .vars.model }}'
+  - name: delete-acl-and-agent
+    run: [delete, -f, '{{ .scenario_dir }}/gateway.yaml', -f, '{{ .scenario_dir }}/config.yaml', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 2
+          failed: 0
