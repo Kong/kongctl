@@ -457,6 +457,34 @@ inspect one configuration, including group state and proxy hostnames.
 See the [hosted AI Gateway examples](examples/declarative/ai-gateway/hosted/)
 for complete Dedicated and Serverless manifests.
 
+## Access policies
+
+Use the root collection `policies.acls` for organization-wide access control
+lists in the Konnect Policies API. The `policies` field under an AI Gateway
+manages a separate set of gateway policies.
+
+AI Gateway 2.4 evaluates organization ACLs when its
+`access_policy_engine.enabled` setting is `true`. The default is `false`.
+Applying `policies.acls` leaves that setting unchanged.
+
+A `definition` includes `display_name`, `effect`, and `resources`. Its optional
+`anchor` limits the subject to one Identity group or principal, or to all
+subjects of one type. A `raw` ACL includes `display_name` and `cedar_policy`.
+Use inline Cedar or load a file with `!file`.
+
+Each ACL requires a stable `ref`. Kongctl stores ownership, the namespace,
+the ref, and protection in `managed_by`. Use `labels` for your own metadata.
+To rename an ACL, keep the ref and namespace and change `display_name`.
+Remove `kongctl.protected` in a separate apply before you edit or delete a
+protected ACL.
+
+In sync mode, omit `policies.acls` to leave ACLs alone. An explicit
+`policies: {acls: []}` removes managed ACLs in the selected namespace.
+Review `kongctl diff --mode sync` before you use an empty list.
+
+See the [access policy examples](declarative/examples/policies/) for
+directory references, resource selectors, read commands, and cleanup.
+
 ## AI Gateways
 
 This section covers the root AI Gateway resource backed by the Konnect
@@ -468,6 +496,7 @@ AI Gateway Datastores,
 AI Gateway Data Plane Certificates, runtime Certificates, CA Certificates, and
 SNIs. Use
 `kongctl explain ai_gateway --output yaml`,
+`kongctl explain ai_gateway.settings --output yaml`,
 `kongctl explain ai_gateway_model_provider --output yaml`,
 `kongctl explain ai_gateway_auth_strategy --output yaml`,
 `kongctl explain ai_gateway.agents --output yaml`,
@@ -496,8 +525,7 @@ from `ref`. Use `display_name` for the human-readable name shown in Konnect.
 AI Gateway Model Providers, Auth Strategies, Policies, Agents, Consumers,
 Consumer Credentials, Consumer Groups, Models, MCP Servers, Config Stores,
 and Vaults use their required `name` field as the stable Konnect child name.
-Every managed declaration must supply `name`, including nested children;
-omitting it or setting it to an empty string fails validation even when `ref`
+Each of these named resources requires a nonempty `name`, even when `ref`
 is present. This applies to all model, MCP server, and vault variants.
 These resources match only by `name` within their parent gateway, except
 Consumer Credentials, which match within their parent consumer. UUID refs
@@ -511,6 +539,16 @@ Models, providers, auth strategies, policies, custom policy definitions,
 agents, MCP servers, vaults, consumers, consumer groups, CA certificates, and
 SNIs accept independent `kongctl` namespace/protection metadata stored in
 `managed_by`. Other child entries retain their existing inherited scope.
+
+A gateway has one optional `settings` block. It inherits the gateway's
+namespace and protection. Omit `ref`, `name`, and `kongctl` inside this block.
+The access policy engine, budget status, and observability require a minimum
+runtime of `2.4`.
+Both `apply` and `sync` leave omitted groups alone. Each supplied group
+replaces that entire group. To reset a group to its server defaults, use
+`null`. To remove settings labels, use `labels: {}`. See the
+[settings example](declarative/examples/ai-gateway/settings/) for reads,
+resets, and exports.
 
 When upgrading configurations that relied on UUID refs or display-name
 matching, explicitly set each gateway and name-bearing child's `name` to its
@@ -602,6 +640,7 @@ ai_gateways:
    name: string required
    display_name: string required
    description: string
+   min_runtime_version: string
    proxy_urls: array[object]
      - host: string required
        port: integer required
@@ -611,6 +650,18 @@ ai_gateways:
    kongctl:
      namespace: string
      protected: boolean
+   settings:
+     access_policy_engine:
+       enabled: boolean
+     budget_status:
+       exposed: boolean
+     observability:
+       access_logs:
+         enabled: boolean
+       payload_capture:
+         enabled: boolean
+         sampling_rule: string
+     labels: object [string]string
    model_providers:
      - ref: string
        name: string required

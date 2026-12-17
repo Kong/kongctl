@@ -242,6 +242,8 @@ this guide to load the detailed behavior needed for the current task.
 ## Examples and Troubleshooting
 
 Browse [example configurations](examples/declarative/) for complete manifests.
+See [Access policies](declarative/examples/policies/) for examples that
+use Identity groups, AI models, MCP tools, and raw Cedar.
 Use the [GitHub Actions quickstart][cicd] to automate diffs on pull requests and
 apply merged configuration. See [Troubleshooting](troubleshooting.md) for
 authentication, planning, and file-loading failures.

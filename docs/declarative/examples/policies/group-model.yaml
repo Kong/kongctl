@@ -1,0 +1,32 @@
+_defaults:
+  kongctl:
+    namespace: example-group-access
+
+identity:
+  directories:
+    - ref: people
+      _external:
+        selector:
+          matchFields:
+            name: default
+      groups:
+        - ref: reviewers
+          name: ExampleModelReviewers
+          type: group
+
+policies:
+  acls:
+    - ref: restrict-preview-models
+      display_name: Restrict preview models for reviewers
+      type: definition
+      effect: deny
+      anchor:
+        type: group
+        directory_id: !ref people#id
+        id: !ref reviewers#id
+      resources:
+        - type: Model
+          model_id: kongctl-example-preview-*
+          provider: example-provider
+      labels:
+        owner: reviewers
