@@ -96,6 +96,11 @@ func (p *Planner) rootPlanners() []rootPlanner {
 			displayName:  "Kong Identity directory",
 			planner:      &identityDirectoryPlanner{BasePlanner: base},
 		},
+		{
+			resourceType: resources.ResourceTypePolicyACL,
+			displayName:  "policy ACL",
+			planner:      &policyACLPlanner{BasePlanner: base},
+		},
 	}
 	kinds := make([]resources.ResourceType, 0, len(roots))
 	for _, root := range roots {

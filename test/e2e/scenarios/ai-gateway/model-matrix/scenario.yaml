@@ -186,3 +186,35 @@ steps:
                 applied: 6
                 failed: 0
                 status: success
+
+  - name: 003-sync-delete-gateway
+    skipInputs: true
+    commands:
+      - name: delete-gateway
+        run: [sync, -f, "-", --auto-approve]
+        stdin: |
+          _defaults:
+            kongctl:
+              namespace: {{ .vars.namespace }}
+          ai_gateways: []
+        outputFormat: json
+        assertions:
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.DELETE: 1
+                by_resource.ai_gateway: 1
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+                status: success
+      - name: gateway-absent
+        run: [get, ai-gateways]
+        assertions:
+          - select: "[?display_name=='{{ .vars.gateway_name }}']"
+            expect:
+              fields:
+                "length(@)": 0

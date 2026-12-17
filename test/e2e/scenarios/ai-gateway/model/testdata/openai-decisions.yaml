@@ -1,0 +1,52 @@
+_defaults:
+  kongctl:
+    namespace: ai-gateway-model-e2e
+
+ai_gateways:
+  - ref: ai-gateway-model-e2e
+    _external:
+      selector:
+        matchFields: {name: ai-gateway-model-e2e}
+    model_providers:
+      - ref: visibility-azure
+        name: visibility-azure
+        type: azure
+        display_name: Azure Default Visibility
+        config:
+          instance: visibility-azure
+          auth:
+            type: basic
+            headers:
+              - name: api-key
+                value: !secret {source: !env KONGCTL_E2E_MODEL_PROVIDER_KEY}
+    models:
+      - ref: openai-decisions
+        name: openai-decisions
+        display_name: OpenAI Decisions
+        type: model
+        config:
+          listed: false
+          route:
+            model: {body_param: model, values: [openai-decisions]}
+        formats: [{type: openai}]
+        capabilities: [decisions]
+        targets:
+          - name: gpt-4o
+            provider: support-openai
+            config: {type: openai}
+      - ref: azure-default-visibility
+        name: azure-default-visibility
+        display_name: Azure Default Visibility
+        type: model
+        config:
+          route:
+            model: {body_param: model, values: [azure-default-visibility]}
+        formats: [{type: openai}]
+        capabilities: [generate]
+        targets:
+          - name: gpt-4o
+            provider: visibility-azure
+            config:
+              type: azure
+              deployment_id: gpt-4o
+              api_version: "2024-06-01"

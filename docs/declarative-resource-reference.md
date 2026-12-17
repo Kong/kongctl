@@ -457,6 +457,38 @@ inspect one configuration, including group state and proxy hostnames.
 See the [hosted AI Gateway examples](examples/declarative/ai-gateway/hosted/)
 for complete Dedicated and Serverless manifests.
 
+## Access policies
+
+Use the root collection `policies.acls` for organization-wide access control
+lists in the Konnect Policies API. The `policies` field under an AI Gateway
+manages a separate set of gateway policies.
+
+AI Gateway 2.4 evaluates organization ACLs when its
+`access_policy_engine.enabled` setting is `true`. The default is `false`.
+Applying `policies.acls` leaves that setting unchanged.
+
+A `definition` includes `display_name`, `effect`, and `resources`. Its optional
+`anchor` limits the subject to one Identity group or principal, or to all
+subjects of one type. A `raw` ACL includes `display_name` and `cedar_policy`.
+Use inline Cedar or load a file with `!file`.
+
+Each ACL requires a stable `ref`. Kongctl stores ownership, the namespace,
+the ref, and protection in `managed_by`. Use `labels` for your own metadata.
+To rename an ACL, keep the ref and namespace and change `display_name`.
+Remove `kongctl.protected` in a separate apply before you edit or delete a
+protected ACL.
+
+Konnect replaces the entire ACL on update. Before writing, kongctl reads
+the ACL again. If its writable fields changed since planning, generate a
+new plan and review the diff before applying it.
+
+In sync mode, omit `policies.acls` to leave ACLs alone. An explicit
+`policies: {acls: []}` removes managed ACLs in the selected namespace.
+Review `kongctl diff --mode sync` before you use an empty list.
+
+See the [access policy examples](examples/declarative/policies/) for
+directory references, resource selectors, read commands, and cleanup.
+
 ## AI Gateways
 
 This section covers the root AI Gateway resource backed by the Konnect
@@ -468,6 +500,7 @@ AI Gateway Datastores,
 AI Gateway Data Plane Certificates, runtime Certificates, CA Certificates, and
 SNIs. Use
 `kongctl explain ai_gateway --output yaml`,
+`kongctl explain ai_gateway.settings --output yaml`,
 `kongctl explain ai_gateway_model_provider --output yaml`,
 `kongctl explain ai_gateway_auth_strategy --output yaml`,
 `kongctl explain ai_gateway.agents --output yaml`,
@@ -496,8 +529,7 @@ from `ref`. Use `display_name` for the human-readable name shown in Konnect.
 AI Gateway Model Providers, Auth Strategies, Policies, Agents, Consumers,
 Consumer Credentials, Consumer Groups, Models, MCP Servers, Config Stores,
 and Vaults use their required `name` field as the stable Konnect child name.
-Every managed declaration must supply `name`, including nested children;
-omitting it or setting it to an empty string fails validation even when `ref`
+Each of these named resources requires a nonempty `name`, even when `ref`
 is present. This applies to all model, MCP server, and vault variants.
 These resources match only by `name` within their parent gateway, except
 Consumer Credentials, which match within their parent consumer. UUID refs
@@ -511,6 +543,16 @@ Models, providers, auth strategies, policies, custom policy definitions,
 agents, MCP servers, vaults, consumers, consumer groups, CA certificates, and
 SNIs accept independent `kongctl` namespace/protection metadata stored in
 `managed_by`. Other child entries retain their existing inherited scope.
+
+A gateway has one optional `settings` block. It inherits the gateway's
+namespace and protection. Omit `ref`, `name`, and `kongctl` inside this block.
+The access policy engine, budget status, and observability require a minimum
+runtime of `2.4`.
+Both `apply` and `sync` leave omitted groups alone. Each supplied group
+replaces that entire group. To reset a group to its server defaults, use
+`null`. To remove settings labels, use `labels: {}`. See the
+[settings example](examples/declarative/ai-gateway/settings/) for reads,
+resets, and exports.
 
 When upgrading configurations that relied on UUID refs or display-name
 matching, explicitly set each gateway and name-bearing child's `name` to its
@@ -602,6 +644,7 @@ ai_gateways:
    name: string required
    display_name: string required
    description: string
+   min_runtime_version: string
    proxy_urls: array[object]
      - host: string required
        port: integer required
@@ -611,6 +654,18 @@ ai_gateways:
    kongctl:
      namespace: string
      protected: boolean
+   settings:
+     access_policy_engine:
+       enabled: boolean
+     budget_status:
+       exposed: boolean
+     observability:
+       access_logs:
+         enabled: boolean
+       payload_capture:
+         enabled: boolean
+         sampling_rule: string
+     labels: object [string]string
    model_providers:
      - ref: string
        name: string required
@@ -694,6 +749,7 @@ ai_gateways:
       enabled: boolean
       config:
         route: object required
+        listed: boolean # type model only, 2.4+, defaults to true
         model: object required
       formats:
        - type: string required
@@ -904,6 +960,9 @@ ai_gateway_consumer_groups:
      key: value
 ```
 
+For AI Gateway 2.4 or later, set `config.listed: false` on a model to hide
+it from model discovery. The gateway can still serve requests to the model.
+
 AI Gateway Models can also be declared as root resources. Include
 `ai_gateway` to point at the parent gateway `ref`.
 
@@ -937,6 +996,7 @@ ai_gateway_models:
          # path_param: model
          # values:
          #  - string
+     listed: boolean # type model only, 2.4+, defaults to true
      model:
        name_header: boolean
    formats:
@@ -959,6 +1019,34 @@ ai_gateway_models:
 
 AI Gateway MCP Servers can also be declared as root resources. Include
 `ai_gateway` to point at the parent gateway `ref`.
+
+MCP Servers support AWS IAM (SigV4) upstream authentication through
+`config.upstream.auth` with `type: aws`. This requires gateway runtime 2.4 or
+later for `conversion-only`, `conversion-listener`, and `upstream-server`.
+`passthrough-listener` also supports it on earlier runtimes. A `listener`
+aggregates sources and does not accept `config.upstream`.
+
+kongctl checks the configuration structure and lets Konnect enforce runtime
+support. It does not infer the running gateway version from the declared
+`min_runtime_version`. If Konnect rejects the configuration, the execution
+error includes its explanation and field-level validation reasons.
+
+For example, add this to an upstream-bearing MCP Server's `config`:
+
+```yaml
+upstream:
+  auth:
+    type: aws
+    region: us-east-1
+    access_key_id: '{vault://aws/access-key-id}'
+    secret_access_key: !secret {source: !env MCP_AWS_SECRET_ACCESS_KEY}
+    session_token: !secret {source: !env MCP_AWS_SESSION_TOKEN}
+```
+
+AWS credential fields are optional. `secret_access_key` and `session_token`,
+when supplied, require deferred
+`!secret` declarations or supported public vault references. For
+`upstream-server`, also explicitly declare `config.tools_cache_ttl_seconds`.
 
 ```yaml
 ai_gateway_mcp_servers:

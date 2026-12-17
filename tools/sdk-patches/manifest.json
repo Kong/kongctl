@@ -1,5 +1,5 @@
 {
-  "speakeasy_version": "1.808.1",
+  "speakeasy_version": "1.814.5",
   "overlays": [
     "ai-gateway-pgvector-connection-defaults.yaml",
     "ai-gateway-update-runtime-defaults.yaml",
@@ -18,9 +18,77 @@
   ],
   "post_generation": [
     {
-      "file": "models/components/aigwkeyauthgeneratedconfig.go",
+      "file": "models/components/aigatewaymodelmodelconfigoutput.go",
+      "optional_field": "Listed",
+      "count": 2,
+      "before": "Listed *bool `default:\"true\" json:\"listed\"`",
+      "after": "Listed *bool `json:\"listed,omitempty\"`"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "package components\n\n// PatchAIGatewaySettingsRequest",
+      "after": "package components\n\nimport \"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\n// PatchAIGatewaySettingsRequest"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "Observability *AIGatewaySettingsObservability `json:\"observability,omitempty\"`",
+      "after": "Observability optionalnullable.OptionalNullable[AIGatewaySettingsObservability] `json:\"observability,omitempty\"`"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "\treturn p.Observability\n}",
+      "after": "\tvalue, _ := p.Observability.Get()\n\treturn value\n}"
+    },
+    {
+      "file": "docs/models/components/patchaigatewaysettingsrequest.md",
+      "before": "[*components.AIGatewaySettingsObservability](../../models/components/aigatewaysettingsobservability.md)",
+      "after": "`optionalnullable.OptionalNullable[components.AIGatewaySettingsObservability]`"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "BudgetStatus *AIGatewaySettingsBudgetStatus `json:\"budget_status,omitempty\"`",
+      "after": "BudgetStatus optionalnullable.OptionalNullable[AIGatewaySettingsBudgetStatus] `json:\"budget_status,omitempty\"`"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "\treturn p.BudgetStatus\n}",
+      "after": "\tvalue, _ := p.BudgetStatus.Get()\n\treturn value\n}"
+    },
+    {
+      "file": "docs/models/components/patchaigatewaysettingsrequest.md",
+      "before": "[*components.AIGatewaySettingsBudgetStatus](../../models/components/aigatewaysettingsbudgetstatus.md)",
+      "after": "`optionalnullable.OptionalNullable[components.AIGatewaySettingsBudgetStatus]`"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "AccessPolicyEngine *AIGatewaySettingsAccessPolicyEngine `json:\"access_policy_engine,omitempty\"`",
+      "after": "AccessPolicyEngine optionalnullable.OptionalNullable[AIGatewaySettingsAccessPolicyEngine] `json:\"access_policy_engine,omitempty\"`"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "\treturn p.AccessPolicyEngine\n}",
+      "after": "\tvalue, _ := p.AccessPolicyEngine.Get()\n\treturn value\n}"
+    },
+    {
+      "file": "docs/models/components/patchaigatewaysettingsrequest.md",
+      "before": "[*components.AIGatewaySettingsAccessPolicyEngine](../../models/components/aigatewaysettingsaccesspolicyengine.md)",
+      "after": "`optionalnullable.OptionalNullable[components.AIGatewaySettingsAccessPolicyEngine]`"
+    },
+    {
+      "file": "models/components/patchaigatewaysettingsrequest.go",
+      "before": "Labels map[string]string `json:\"labels,omitempty\"`",
+      "after": "Labels map[string]string `json:\"labels,omitzero\"`"
+    },
+    {
+      "file": "models/components/aigatewayauthstrategykeyauthresponse.go",
       "before": "IdentityRealms []IdentityRealms `json:\"identity_realms,omitempty\"`",
       "after": "IdentityRealms []IdentityRealms `json:\"identity_realms,omitzero\"`",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/aigatewayauthstrategykeyauth.go",
+      "before": "IdentityRealms []AIGatewayAuthStrategyKeyAuthIdentityRealms `json:\"identity_realms,omitempty\"`",
+      "after": "IdentityRealms []AIGatewayAuthStrategyKeyAuthIdentityRealms `json:\"identity_realms,omitzero\"`",
       "optional_file": true
     },
     {
@@ -84,6 +152,18 @@
       "optional_file": true
     },
     {
+      "file": "models/components/updateclient.go",
+      "before": "TokenEndpointAuthMethod *UpdateTokenEndpointAuthMethod `default:\"client_secret_post\" json:\"token_endpoint_auth_method\"`",
+      "after": "TokenEndpointAuthMethod *UpdateTokenEndpointAuthMethod `json:\"token_endpoint_auth_method,omitempty\"`",
+      "optional_file": true
+    },
+    {
+      "file": "models/operations/listidentityacls.go",
+      "before": "Page *components.CursorPageParameters `queryParam:\"style=form,explode=true,name=page\"`",
+      "after": "Page *components.CursorPageParameters `queryParam:\"style=deepObject,explode=true,name=page\"`",
+      "optional_file": true
+    },
+    {
       "file": "models/operations/listkongdirectories.go",
       "before": "Page *components.CursorPageParameters `queryParam:\"style=form,explode=true,name=page\"`",
       "after": "Page *components.CursorPageParameters `queryParam:\"style=deepObject,explode=true,name=page\"`",
@@ -144,13 +224,31 @@
       "optional_file": true
     },
     {
+      "file": "docs/models/components/creategroupkeybodyv1.md",
+      "before": "[*time.Time](https://pkg.go.dev/time#Time)",
+      "after": "`optionalnullable.OptionalNullable[time.Time]`",
+      "optional_file": true
+    },
+    {
       "file": "docs/models/components/createprincipalkeybodyimported.md",
       "before": "[*time.Time](https://pkg.go.dev/time#Time)",
       "after": "`optionalnullable.OptionalNullable[time.Time]`",
       "optional_file": true
     },
     {
+      "file": "docs/models/components/creategroupkeybodyimported.md",
+      "before": "[*time.Time](https://pkg.go.dev/time#Time)",
+      "after": "`optionalnullable.OptionalNullable[time.Time]`",
+      "optional_file": true
+    },
+    {
       "file": "docs/models/components/updateprincipalkeybody.md",
+      "before": "[*time.Time](https://pkg.go.dev/time#Time)",
+      "after": "`optionalnullable.OptionalNullable[time.Time]`",
+      "optional_file": true
+    },
+    {
+      "file": "docs/models/components/updategroupkeybody.md",
       "before": "[*time.Time](https://pkg.go.dev/time#Time)",
       "after": "`optionalnullable.OptionalNullable[time.Time]`",
       "optional_file": true
@@ -234,24 +332,6 @@
       "optional_file": true
     },
     {
-      "file": "models/components/createprincipalkeybodyimported.go",
-      "before": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"time\"\n)",
-      "after": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\t\"time\"\n)",
-      "optional_file": true
-    },
-    {
-      "file": "models/components/createprincipalkeybodyimported.go",
-      "before": "\tExpiresAt *time.Time `json:\"expires_at,omitempty\"`",
-      "after": "\tExpiresAt optionalnullable.OptionalNullable[time.Time] `json:\"expires_at,omitempty\"`",
-      "optional_file": true
-    },
-    {
-      "file": "models/components/createprincipalkeybodyimported.go",
-      "before": "func (c *CreatePrincipalKeyBodyImported) GetExpiresAt() *time.Time {",
-      "after": "func (c *CreatePrincipalKeyBodyImported) GetExpiresAt() optionalnullable.OptionalNullable[time.Time] {",
-      "optional_file": true
-    },
-    {
       "file": "models/components/creategroupkeybodyv1.go",
       "before": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"time\"\n)",
       "after": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\t\"time\"\n)",
@@ -267,6 +347,24 @@
       "file": "models/components/creategroupkeybodyv1.go",
       "before": "func (c *CreateGroupKeyBodyv1) GetExpiresAt() *time.Time {",
       "after": "func (c *CreateGroupKeyBodyv1) GetExpiresAt() optionalnullable.OptionalNullable[time.Time] {",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/createprincipalkeybodyimported.go",
+      "before": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"time\"\n)",
+      "after": "import (\n\t\"github.com/Kong/sdk-konnect-go/internal/utils\"\n\t\"github.com/Kong/sdk-konnect-go/optionalnullable\"\n\t\"time\"\n)",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/createprincipalkeybodyimported.go",
+      "before": "\tExpiresAt *time.Time `json:\"expires_at,omitempty\"`",
+      "after": "\tExpiresAt optionalnullable.OptionalNullable[time.Time] `json:\"expires_at,omitempty\"`",
+      "optional_file": true
+    },
+    {
+      "file": "models/components/createprincipalkeybodyimported.go",
+      "before": "func (c *CreatePrincipalKeyBodyImported) GetExpiresAt() *time.Time {",
+      "after": "func (c *CreatePrincipalKeyBodyImported) GetExpiresAt() optionalnullable.OptionalNullable[time.Time] {",
       "optional_file": true
     },
     {
@@ -458,9 +556,19 @@
     "tests/ai_gateway_oidc_config_typed_test.go.txt": "kongctl_ai_gateway_oidc_config_typed_test.go",
     "tests/ai_gateway_oidc_config_baseline.json": "kongctl_oidc_config_baseline.json",
     "tests/identity_regional_routing_test.go.txt": "identity_regional_routing_kongctl_test.go",
-    "tests/identity_group_member_legacy_decode_test.go.txt": "models/components/identity_group_member_legacy_decode_test.go"
+    "tests/identity_group_member_legacy_decode_test.go.txt": "models/components/identity_group_member_legacy_decode_test.go",
+    "tests/ai_gateway_settings_test.go.txt": "kongctl_ai_gateway_settings_test.go"
   },
   "post_generation_doc_sections": [
+    {
+      "file": "docs/sdks/aigatewaysettings/README.md",
+      "section": "PatchAiGatewaySettings",
+      "before": "        Observability: &components.AIGatewaySettingsObservability{\n            AccessLogs: &components.AIGatewaySettingsObservabilityAccessLogs{\n                Enabled: sdkkonnectgo.Pointer(true),\n            },\n            PayloadCapture: &components.AIGatewaySettingsObservabilityPayloadCapture{\n                Enabled: sdkkonnectgo.Pointer(true),\n                SamplingRule: sdkkonnectgo.Pointer(\"consumer.username == 'support-bot'\"),\n            },\n        },\n        BudgetStatus: &components.AIGatewaySettingsBudgetStatus{\n            Exposed: sdkkonnectgo.Pointer(true),\n        },\n        AccessPolicyEngine: &components.AIGatewaySettingsAccessPolicyEngine{\n            Enabled: sdkkonnectgo.Pointer(true),\n        },\n",
+      "after": "        Observability: optionalnullable.From(&components.AIGatewaySettingsObservability{\n            AccessLogs: &components.AIGatewaySettingsObservabilityAccessLogs{\n                Enabled: sdkkonnectgo.Pointer(true),\n            },\n            PayloadCapture: &components.AIGatewaySettingsObservabilityPayloadCapture{\n                Enabled: sdkkonnectgo.Pointer(true),\n                SamplingRule: sdkkonnectgo.Pointer(\"consumer.username == 'support-bot'\"),\n            },\n        }),\n        BudgetStatus: optionalnullable.From(&components.AIGatewaySettingsBudgetStatus{\n            Exposed: sdkkonnectgo.Pointer(true),\n        }),\n        AccessPolicyEngine: optionalnullable.From(&components.AIGatewaySettingsAccessPolicyEngine{\n            Enabled: sdkkonnectgo.Pointer(true),\n        }),\n",
+      "imports": [
+        "github.com/Kong/sdk-konnect-go/optionalnullable"
+      ]
+    },
     {
       "file": "docs/sdks/kongprincipalcredential/README.md",
       "section": "UpdatePrincipalKey",

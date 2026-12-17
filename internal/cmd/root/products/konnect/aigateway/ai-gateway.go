@@ -33,6 +33,9 @@ func NewAIGatewayCmd(
 
 	if verb == verbs.Get || verb == verbs.List {
 		root := newGetAIGatewayCmd(verb, &baseCmd, addParentFlags, parentPreRun).Command
+		if verb == verbs.Get {
+			root.AddCommand(newGetAIGatewaySettingsCmd(addParentFlags, parentPreRun))
+		}
 		root.AddCommand(newGetAIGatewayProvidersCmd(verb, addParentFlags, parentPreRun))
 		root.AddCommand(newGetAIGatewayAuthStrategiesCmd(verb, addParentFlags, parentPreRun))
 		customPolicies := newGetAIGatewayCustomPoliciesCmd(verb, addParentFlags, parentPreRun)

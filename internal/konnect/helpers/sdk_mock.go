@@ -42,6 +42,7 @@ type MockKonnectSDK struct {
 	ControlPlaneGroupsFactory               func() ControlPlaneGroupsAPI
 	PortalFactory                           func() PortalAPI
 	APIFactory                              func() APIFullAPI
+	AIGatewaySettingsFactory                func() AIGatewaySettingsAPI
 	AIGatewayFactory                        func() AIGatewayAPI
 	AIGatewayProvidersFactory               func() AIGatewayProvidersAPI
 	AIGatewayAuthStrategiesFactory          func() AIGatewayAuthStrategiesAPI
@@ -400,6 +401,13 @@ func (m *MockKonnectSDK) GetAIGatewayConfigStoresAPI() AIGatewayConfigStoresAPI 
 func (m *MockKonnectSDK) GetAIGatewayVaultsAPI() AIGatewayVaultsAPI {
 	if m.AIGatewayVaultsFactory != nil {
 		return m.AIGatewayVaultsFactory()
+	}
+	return nil
+}
+
+func (m *MockKonnectSDK) GetAIGatewaySettingsAPI() AIGatewaySettingsAPI {
+	if m.AIGatewaySettingsFactory != nil {
+		return m.AIGatewaySettingsFactory()
 	}
 	return nil
 }

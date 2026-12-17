@@ -2775,7 +2775,7 @@ func isContextDefaultHeader(header string) bool {
 	switch header {
 	case "TYPE", "SPEC TYPE", "STATUS", "STATE", "ACTIVE", "ENABLED", "SYSTEM", "MANAGED", "VISIBILITY",
 		"SUCCESS", "ACTION", "ROLE", "ENTITY TYPE", "REGION", "REGIONS", "VALUE COUNT", "DNS LABEL", "SERVICE",
-		"LOG FORMAT", "PROFILE", "KIND":
+		"LOG FORMAT", "PROFILE", "KIND", "EFFECT", "ANCHOR":
 		return true
 	}
 	if strings.Contains(header, "SYSTEM") {

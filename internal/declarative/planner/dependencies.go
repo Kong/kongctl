@@ -216,6 +216,7 @@ func aiGatewayChildSerializationParentKey(change *PlannedChange) string {
 		ResourceTypeAIGatewayConfigStore,
 		ResourceTypeAIGatewayConfigStoreSecret,
 		ResourceTypeAIGatewayVault,
+		ResourceTypeAIGatewaySettings,
 		ResourceTypeAIGatewayDatastore,
 		ResourceTypeAIGatewayDataPlaneCertificate:
 	default:
@@ -339,6 +340,7 @@ func (d *DependencyResolver) getParentType(childType string) string {
 		ResourceTypeAIGatewayMCPServer,
 		ResourceTypeAIGatewayConfigStore,
 		ResourceTypeAIGatewayVault,
+		ResourceTypeAIGatewaySettings,
 		ResourceTypeAIGatewayDatastore,
 		ResourceTypeAIGatewayDataPlaneCertificate:
 		return ResourceTypeAIGateway

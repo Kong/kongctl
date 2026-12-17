@@ -322,6 +322,34 @@ func TestAIGatewayModelPlannerFlagsExplicitMaxRequestBodySizeAgainstOmitted(t *t
 	require.Contains(t, changed, FieldConfig)
 }
 
+func TestNormalizeAIGatewayModelVisibility(t *testing.T) {
+	payload := func(model map[string]any) map[string]any {
+		return map[string]any{FieldConfig: model}
+	}
+	for _, tt := range []struct {
+		name             string
+		current, desired map[string]any
+		matches          bool
+	}{
+		{"observed default", map[string]any{FieldListed: true}, map[string]any{}, true},
+		{"explicit default", map[string]any{}, map[string]any{FieldListed: true}, true},
+		{"hide default", map[string]any{}, map[string]any{FieldListed: false}, false},
+		{"restore default", map[string]any{FieldListed: false}, map[string]any{}, false},
+		{"hide model", map[string]any{FieldListed: true}, map[string]any{FieldListed: false}, false},
+		{"relist model", map[string]any{FieldListed: false}, map[string]any{FieldListed: true}, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			current, desired := payload(tt.current), payload(tt.desired)
+			normalizeAIGatewayModelVisibilityForComparison(current, desired)
+			if tt.matches {
+				require.Equal(t, desired, current)
+			} else {
+				require.NotEqual(t, desired, current)
+			}
+		})
+	}
+}
+
 func TestNormalizeAIGatewayModelSelectorPrunesEmptyRoute(t *testing.T) {
 	current := map[string]any{
 		FieldConfig: map[string]any{

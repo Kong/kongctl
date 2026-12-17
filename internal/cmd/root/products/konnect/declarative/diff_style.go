@@ -7,6 +7,7 @@ import (
 
 	"github.com/charmbracelet/colorprofile"
 	cmdcommon "github.com/kong/kongctl/internal/cmd/common"
+	"github.com/kong/kongctl/internal/declarative/planner"
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/iostreams"
 	"github.com/kong/kongctl/internal/theme"
@@ -21,6 +22,7 @@ type diffOutput struct {
 	palette      theme.Palette
 	styled       bool
 	resourceType resources.ResourceType
+	payloadRefs  []planner.PayloadReference
 	path         string
 }
 

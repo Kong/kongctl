@@ -1,0 +1,5 @@
+_defaults:
+  kongctl:
+    namespace: ai-gateway-model-provider-e2e
+
+ai_gateways: []

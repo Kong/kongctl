@@ -10,7 +10,9 @@ import (
 	"strings"
 
 	"github.com/kong/kongctl/internal/declarative/planner"
+	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/secrets"
+	"github.com/kong/kongctl/internal/declarative/tags"
 	"github.com/kong/kongctl/internal/konnect/httpclient"
 	"github.com/kong/kongctl/internal/theme"
 	"github.com/kong/kongctl/internal/util"
@@ -122,6 +124,18 @@ func displayDiffChange(
 func (output *diffOutput) formatValue(value any, indent string, fullContent bool) string {
 	if value != nil && output.sensitive(value) {
 		return diffFieldRedactedValue
+	}
+	// Show deferred ID references as the user wrote them. A marker in a
+	// literal string is not a reference without a corresponding plan binding.
+	if text, ok := value.(string); ok && len(output.payloadRefs) > 0 {
+		if ref, field, ok := tags.ParseRefPlaceholder(text); ok && field == planner.FieldID &&
+			resources.ValidateRef(ref) == nil {
+			for _, binding := range output.payloadRefs {
+				if binding.Path == output.path && binding.Ref == ref && binding.Selector == field {
+					return "!ref " + ref + "#" + field
+				}
+			}
+		}
 	}
 	var parts []string
 	var opening, closing string

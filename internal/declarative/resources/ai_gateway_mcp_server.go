@@ -147,6 +147,44 @@ func (a AIGatewayMCPServerResource) Validate() error {
 			)
 		}
 	}
+	switch a.MCPServerType() {
+	case "conversion-only":
+		cfg := a.AIGatewayMCPServerConversionOnly.Config
+		if err := ValidateAIGatewayUpstreamTargetsConfig(
+			"AI Gateway MCP Server", a.Ref,
+			cfg.URL != nil && *cfg.URL != "", len(cfg.Targets) > 0,
+			cfg.Balancer != nil, cfg.Protocol != nil, cfg.Path != nil,
+		); err != nil {
+			return err
+		}
+	case "conversion-listener":
+		cfg := a.AIGatewayMCPServerConversionListener.Config
+		if err := ValidateAIGatewayUpstreamTargetsConfig(
+			"AI Gateway MCP Server", a.Ref,
+			cfg.URL != nil && *cfg.URL != "", len(cfg.Targets) > 0,
+			cfg.Balancer != nil, cfg.Protocol != nil, cfg.Path != nil,
+		); err != nil {
+			return err
+		}
+	case "passthrough-listener":
+		cfg := a.AIGatewayMCPServerPassthroughListener.Config
+		if err := ValidateAIGatewayUpstreamTargetsConfig(
+			"AI Gateway MCP Server", a.Ref,
+			cfg.URL != nil && *cfg.URL != "", len(cfg.Targets) > 0,
+			cfg.Balancer != nil, cfg.Protocol != nil, cfg.Path != nil,
+		); err != nil {
+			return err
+		}
+	case "upstream-server":
+		cfg := a.AIGatewayMCPServerUpstreamServer.Config
+		if err := ValidateAIGatewayUpstreamTargetsConfig(
+			"AI Gateway MCP Server", a.Ref,
+			cfg.URL != nil && *cfg.URL != "", len(cfg.Targets) > 0,
+			cfg.Balancer != nil, cfg.Protocol != nil, cfg.Path != nil,
+		); err != nil {
+			return err
+		}
+	}
 	payload, err := a.PayloadMap()
 	if err != nil {
 		return err
@@ -656,6 +694,14 @@ func aiGatewayMCPServerExplainNode(_ ExplainBuildContext) (*ExplainNode, error) 
 		for _, name := range []string{SchemaFieldConfig, "datastores", "token_vault", "rate_limiting"} {
 			if field, ok := sdk.OneOf[i].property(name); ok {
 				explainReplaceField(branch, field)
+			}
+		}
+		serverType, _ := branch.property("type")
+		switch serverType.Node.Const {
+		case "conversion-only", "conversion-listener", "upstream-server":
+			if upstream, ok := branch.lookup([]string{SchemaFieldConfig, "upstream"}); ok {
+				upstream.Description = "Upstream authentication requires gateway runtime 2.4 or later. " +
+					"Konnect validates runtime support; kongctl does not infer it from min_runtime_version."
 			}
 		}
 	}

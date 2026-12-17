@@ -568,7 +568,10 @@ The harness keeps artifacts by default for local debugging and CI upload.
   an output flag.
 - Log level: the harness injects `--log-level` unless the command already sets
   one.
-- Profile config: the harness writes `config.yaml` for the `e2e` profile.
+- The harness writes `config.yaml` for the `e2e` profile. It sets
+  `XDG_CONFIG_HOME` and `KONGCTL_CONFIG_FILE` for subprocesses so external
+  helpers use the same config as direct commands. Helpers that invoke
+  `kongctl` should pass `--profile e2e`.
 - Declarative concurrency: scenarios can set `maxConcurrency` at the default,
   step, or command level. Command wins over step, step wins over defaults, and
   explicit `--max-concurrency` in `run` still has normal CLI precedence.

@@ -372,6 +372,9 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 	adjustAPIVersionTransitionDependencies(basePlan.Changes)
 
 	adjustIdentityDirectoryDeleteDependencies(basePlan.Changes)
+	if err := p.orderPolicyACLDetachments(ctx, basePlan); err != nil {
+		return nil, err
+	}
 	if err := p.resolveIdentityVaultProviderDeletes(ctx, basePlan); err != nil {
 		return nil, err
 	}

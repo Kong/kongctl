@@ -1,0 +1,26 @@
+_defaults:
+  kongctl:
+    namespace: ai-settings-example
+
+ai_gateways:
+  - ref: support
+    name: support
+    display_name: Support
+    min_runtime_version: "2.4"
+    runtime_auto_upgrade: false
+    proxy_urls:
+      - host: support.example.com
+        protocol: https
+        port: 443
+    settings:
+      access_policy_engine:
+        enabled: true
+      budget_status:
+        exposed: false
+      observability:
+        access_logs:
+          enabled: true
+        payload_capture:
+          enabled: false
+      labels:
+        team: support

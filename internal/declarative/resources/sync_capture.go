@@ -96,7 +96,7 @@ func (s *SyncScope) CaptureDeclared(raw map[string]any) error {
 		}
 	}
 	for _, collection := range collections {
-		if collection.ParentType != "" {
+		if collection.ParentType != "" && len(collection.RootPath) != 0 {
 			if err := s.captureRootChild(raw, collection); err != nil {
 				return err
 			}

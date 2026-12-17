@@ -1,0 +1,28 @@
+_defaults:
+  kongctl:
+    namespace: ai-gateway-mcp-server-e2e
+
+ai_gateways:
+  - ref: ai-gateway-mcp-e2e
+    _external:
+      selector:
+        matchFields:
+          name: ai-gateway-mcp-e2e
+    mcp_servers:
+      - ref: pre24-aws-tools
+        name: pre24-aws-tools
+        display_name: Pre-2.4 AWS Tools
+        type: conversion-only
+        tools:
+          - name: lookup
+            description: Look up a customer
+            method: GET
+            path: /lookup
+        config:
+          url: https://example.com/mcp
+          upstream:
+            auth:
+              type: aws
+              region: us-east-1
+              access_key_id: fake-mcp-access-key
+              secret_access_key: !secret {source: !env KONGCTL_E2E_MCP_AWS_SECRET}

@@ -12,6 +12,7 @@ import (
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/cloudgateway"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/identity"
+	"github.com/kong/kongctl/internal/cmd/root/products/konnect/policies"
 	profileCmd "github.com/kong/kongctl/internal/cmd/root/profile"
 	"github.com/kong/kongctl/internal/cmd/root/verbs"
 	extensioncmd "github.com/kong/kongctl/internal/cmd/root/verbs/extensions"
@@ -111,7 +112,12 @@ Setting this value overrides tokens obtained from the login command.
 	if err != nil {
 		return nil, err
 	}
-	cmd.AddCommand(identityCmd, aicost.NewDirectCmd(Verb), cloudgateway.NewDirectCmd(Verb))
+	cmd.AddCommand(
+		identityCmd,
+		aicost.NewDirectCmd(Verb),
+		policies.NewDirectCmd(Verb),
+		cloudgateway.NewDirectCmd(Verb),
+	)
 
 	cmd.AddCommand(profileCmd.NewProfileCmd())
 

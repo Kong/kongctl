@@ -479,6 +479,10 @@ Co-locate [scope capabilities][scope-capabilities] with registration:
 - `WithChildSyncScope(ownerType, options...)` handles child collections whose
   sync owner matches `GetParentRef()` and a root-only parent relationship.
   Owners may themselves be children; nested paths follow that ownership chain.
+- `WithNestedSingletonSyncScope(ownerType)` handles an update-only child
+  declared only under its parent. AI Gateway settings use the parent
+  `ref` to derive a plan key. Keep the normalized slice out of root YAML
+  with `yaml:"-"`. Omission leaves the singleton alone in both modes.
 - `WithChildSyncScopeFrom(ownerType, accessor, options...)` supplies a typed
   owner accessor when the sync owner differs from `GetParentRef()` or that
   interface is absent. Portal team roles use their portal as sync owner while

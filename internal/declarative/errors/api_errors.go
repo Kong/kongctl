@@ -1,6 +1,7 @@
 package decerrors
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -62,6 +63,9 @@ func EnhanceAPIError(err error, ctx APIErrorContext) error {
 	if err == nil {
 		return nil
 	}
+	if ctx.ResourceType == string(resources.ResourceTypeAIGatewayMCPServer) {
+		ctx.StatusCode, err = mcpServerValidationDetails(err, ctx.StatusCode)
+	}
 
 	// Build base error message with resource context
 	var baseMsg string
@@ -91,6 +95,51 @@ func EnhanceAPIError(err error, ctx APIErrorContext) error {
 	}
 
 	return fmt.Errorf("%s%s: %w", baseMsg, statusInfo, err)
+}
+
+type mcpServerValidationError struct {
+	cause   error
+	message string
+}
+
+func (e *mcpServerValidationError) Error() string { return e.message }
+func (e *mcpServerValidationError) Unwrap() error { return e.cause }
+
+func mcpServerValidationDetails(err error, status int) (int, error) {
+	body := err.Error()
+	if sdkErr, ok := errors.AsType[*kkErrors.SDKError](err); ok {
+		body = sdkErr.Body
+	}
+	var details struct {
+		Status            int    `json:"status"`
+		Detail            string `json:"detail"`
+		InvalidParameters []struct {
+			Field  string `json:"field"`
+			Reason string `json:"reason"`
+		} `json:"invalid_parameters"`
+	}
+	if json.Unmarshal([]byte(body), &details) != nil {
+		return status, err
+	}
+	if status == 0 {
+		status = details.Status
+	}
+	if status != http.StatusBadRequest && status != http.StatusUnprocessableEntity {
+		return status, err
+	}
+	var parts []string
+	if details.Detail != "" {
+		parts = append(parts, details.Detail)
+	}
+	for _, param := range details.InvalidParameters {
+		if param.Reason != "" {
+			parts = append(parts, param.Field+": "+param.Reason)
+		}
+	}
+	if len(parts) == 0 {
+		return status, err
+	}
+	return status, &mcpServerValidationError{cause: err, message: strings.Join(parts, "; ")}
 }
 
 // generateHint provides actionable hints based on the error context

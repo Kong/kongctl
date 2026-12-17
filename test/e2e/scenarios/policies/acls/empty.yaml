@@ -1,0 +1,5 @@
+_defaults:
+  kongctl:
+    namespace: policy-acl-e2e
+policies:
+  acls: []

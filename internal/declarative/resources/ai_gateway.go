@@ -67,6 +67,7 @@ type AIGatewayResource struct {
 	BaseResource `yaml:",inline" json:",inline"`
 	kkComps.CreateAIGatewayRequest
 	External              *ExternalBlock                          `yaml:"_external,omitempty" json:"_external,omitempty"`
+	Settings              *AIGatewaySettingsResource              `json:"settings,omitempty" yaml:"settings,omitempty"`
 	Providers             []AIGatewayProviderResource             `yaml:"model_providers,omitempty" json:"model_providers,omitempty"`         //nolint:lll
 	AuthStrategies        []AIGatewayAuthStrategyResource         `yaml:"auth_strategies,omitempty" json:"auth_strategies,omitempty"`         //nolint:lll
 	CustomPolicies        []AIGatewayCustomPolicyResource         `yaml:"custom_policies,omitempty"         json:"custom_policies,omitempty"` //nolint:lll
@@ -113,6 +114,7 @@ type aiGatewayAlias struct {
 
 	DeploymentType *kkComps.CreateAIGatewayRequestDeploymentType `json:"deployment_type,omitempty" yaml:"deployment_type,omitempty"` //nolint:lll
 
+	Settings              *AIGatewaySettingsResource              `json:"settings,omitempty" yaml:"settings,omitempty"`
 	Providers             []AIGatewayProviderResource             `json:"model_providers,omitempty" yaml:"model_providers,omitempty"`         //nolint:lll
 	AuthStrategies        []AIGatewayAuthStrategyResource         `json:"auth_strategies,omitempty" yaml:"auth_strategies,omitempty"`         //nolint:lll
 	CustomPolicies        []AIGatewayCustomPolicyResource         `json:"custom_policies,omitempty"         yaml:"custom_policies,omitempty"` //nolint:lll
@@ -144,6 +146,7 @@ func (a AIGatewayResource) aiGatewayAlias() aiGatewayAlias {
 		Description:           a.Description,
 		ProxyURLs:             a.ProxyUrls,
 		Labels:                a.Labels,
+		Settings:              a.Settings,
 		Providers:             a.Providers,
 		AuthStrategies:        a.AuthStrategies,
 		CustomPolicies:        a.CustomPolicies,
@@ -222,6 +225,10 @@ func (a *AIGatewayResource) UnmarshalYAML(unmarshal func(any) error) error {
 	}
 	a.External = raw.External
 	a.CreateAIGatewayRequest = request
+	a.Settings, err = decodeAIGatewaySettings(fields)
+	if err != nil {
+		return err
+	}
 	a.Providers = raw.Providers
 	a.AuthStrategies = raw.AuthStrategies
 	a.CustomPolicies = raw.CustomPolicies
@@ -297,6 +304,10 @@ func (a *AIGatewayResource) UnmarshalJSON(data []byte) error {
 	}
 	a.External = raw.External
 	a.CreateAIGatewayRequest = request
+	a.Settings, err = decodeAIGatewaySettings(fields)
+	if err != nil {
+		return err
+	}
 	a.Providers = raw.Providers
 	a.AuthStrategies = raw.AuthStrategies
 	a.CustomPolicies = raw.CustomPolicies
@@ -325,6 +336,7 @@ func aiGatewayRequestFromDeclarativeFields(
 		SchemaFieldRef,
 		SchemaFieldKongctl,
 		"_external",
+		SchemaFieldSettings,
 		aiGatewayModelProvidersField,
 		SchemaFieldAuthStrategies,
 		"custom_policies",
@@ -519,6 +531,7 @@ func aiGatewayExplainNode(_ ExplainBuildContext) (*ExplainNode, error) {
 			Kind:       explainKindObject,
 			Additional: explainStringNode("value"),
 		}, false, false),
+		explainField(SchemaFieldSettings, inlineExplainNode(aiGatewaySettingsExplainNode), false, false),
 		explainField(
 			"model_providers",
 			explainArrayOf(inlineExplainNode(aiGatewayProviderExplainNode)),

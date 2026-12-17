@@ -49,6 +49,7 @@ type SDKAPI interface {
 	GetAPIAPI() APIFullAPI // TODO: Change to APIAPI once refactoring is complete
 	GetCloudGatewaysAPI() CloudGatewaysAPI
 	GetAIGatewayAPI() AIGatewayAPI
+	GetAIGatewaySettingsAPI() AIGatewaySettingsAPI
 	GetAIGatewayProvidersAPI() AIGatewayProvidersAPI
 	GetAIGatewayAuthStrategiesAPI() AIGatewayAuthStrategiesAPI
 	GetAIGatewayCustomPoliciesAPI() AIGatewayCustomPoliciesAPI

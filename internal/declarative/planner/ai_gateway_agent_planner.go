@@ -236,9 +236,9 @@ func aiGatewayAgentPolicyCreateDependencies(
 func scrubAIGatewayAgentWriteOnlyFields(payload map[string]any) map[string]any {
 	result := normalizeAIGatewayJSONMap(payload)
 	config, _ := result[FieldConfig].(map[string]any)
-	upstream, _ := config["upstream"].(map[string]any)
-	if auth, ok := upstream["auth"].(map[string]any); ok {
-		upstream["auth"] = scrubAIGatewayUpstreamWriteOnlyFields(auth)
+	upstream, _ := config[FieldUpstream].(map[string]any)
+	if auth, ok := upstream[FieldAuth].(map[string]any); ok {
+		upstream[FieldAuth] = scrubAIGatewayUpstreamWriteOnlyFields(auth)
 	}
 	proxy, _ := config["proxy"].(map[string]any)
 	if auth, ok := proxy["auth"].(map[string]any); ok {

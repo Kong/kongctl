@@ -9,6 +9,7 @@ func (e *Executor) registerAIGatewayExecutors() {
 	registerChild := func(resource resourceExecutor) {
 		e.registerResourceExecutor(prepareResourceExecutor(resource, e.syncResolvedAIGatewayID))
 	}
+	registerChild(e.aiGatewaySettingsExecutor())
 	registerChild(e.crudResource(NewAIGatewayProviderAdapter(client)))
 	registerChild(e.crudResource(NewAIGatewayAuthStrategyAdapter(client)))
 	registerChild(e.crudResource(NewAIGatewayCustomPolicyAdapter(client)))

@@ -26,6 +26,7 @@ func TestAIGatewayChildLoadRegistrations(t *testing.T) {
 		ResourceTypeAIGatewayCertificate,
 		ResourceTypeAIGatewayCACertificate,
 		ResourceTypeAIGatewaySNI,
+		ResourceTypeAIGatewaySettings,
 	}
 
 	got := make([]ResourceType, 0, len(childValidators[ResourceTypeAIGateway]))

@@ -36,17 +36,17 @@ valid against the corrected API.
 Directory, principal, principal-group, principal-identity, principal API-key,
 basic-auth, password, group, group key, group membership, Trusted IdP,
 associated-principal, Vault key, Vault provider, provider credential,
-principal Vault credential and
-credential-provider template lists use bracketed
-`page[size]` and `page[after]` query names. The shared API parameter omits
+principal Vault credential, credential-provider template and Konnect
+Policies ACL lists use bracketed `page[size]` and `page[after]` query names.
+The shared API parameter omits
 `style: deepObject`, so generated form/explode encoding sends flat keys that
 the deployed API ignores (Q22). Targeted request-tag replacements correct
-these seventeen operations without changing unrelated SDK resources. Provider
-credential, principal Vault-credential and group-key lists use the same
-correction; an unfiltered empty-dependency guard does not require page arguments.
-A wire regression verifies the bracketed names and cursor encoding; it fails
-before the patches. Skip SDKs without these operations. Remove replacements
-when upstream generation preserves the documented/deployed cursor shape.
+these operations without changing unrelated SDK resources. Policies uses
+`PoliciesAcls.ListIdentityAcls` in the public SDK from v0.96.0. Gateway
+consumer ACLs use the separate `ACLs` client.
+A wire regression verifies the bracketed names and cursor encoding. It skips
+operations absent from older SDKs. Remove the replacements when upstream
+generation preserves the documented cursor shape.
 
 SDK 0.83 includes a dedicated writable nullable expiration schema for the six
 Identity credential requests. No preview-spec correction is needed for that
@@ -97,6 +97,21 @@ SDK defaults must not turn omitted fields into explicit model overrides.
 Explicit values, including values equal to API defaults, remain supported.
 The planner separately accounts for datastore-expanded response fields and
 inline API defaults.
+
+AI Gateway model requests preserve omitted `config.listed` for gateways
+that predate the field. The API supplies the default of `true` when supported.
+The SDK sends explicit `false` and `true`, and the planner treats `true` as
+equivalent to omission for comparison.
+
+AI Gateway Settings PATCH requests use `optionalnullable.OptionalNullable`
+for `access_policy_engine`, `budget_status` and `observability`. Omission
+preserves the stored record. An explicit null clears it. An object replaces
+the entire record, including any nested fields. The SDK getters retain
+their pointer types. Check the field's `IsSet` and `IsNull` methods when
+the distinction matters. The PATCH request uses `omitzero` on `labels` to
+send an explicit empty map when clearing labels. The server rejects null
+for labels. The GET response and PUT request are unchanged.
+Remove these replacements when upstream passes the Settings wire test.
 
 AI Gateway OpenID Connect auth strategies patch only
 `upstream_access_token_header` in the generated request and response config
@@ -217,6 +232,12 @@ version rather than whichever executable happens to be on the shell's PATH.
 
 In a linked SDK worktree, Speakeasy may require fetching the baseline generation
 snapshot recorded in the release's workflow lockfile before generation.
+
+For a public AI Gateway prerelease preview, pin a Platform API revision and
+set `info.x-latest-public-runtime-version` in the local AI Gateway spec to the
+target runtime. Run Platform API's public `tools/gen_go_sdk.sh`, then apply
+this patch bundle in an `sdk-konnect-go` checkout. Push the result to a preview
+branch and require its pseudo-version directly in kongctl.
 
 Commit the snapshot, workflow changes, generated SDK code, and regression tests
 to `patch/v<VERSION>/targeted-patch-defaults`, then push the SDK branch. Update
