@@ -11,6 +11,19 @@ import (
 // BaseOutputFormats are the --output values accepted by every command.
 var BaseOutputFormats = []string{"json", "yaml", "text"}
 
+const restrictedOutputFormatsAnnotation = "kongctl.output.restricted-formats"
+
+// RestrictOutputFormats sets the formats for cmd only.
+func RestrictOutputFormats(cmd *cobra.Command, formats ...string) {
+	if cmd == nil || len(formats) == 0 {
+		return
+	}
+	if cmd.Annotations == nil {
+		cmd.Annotations = map[string]string{}
+	}
+	cmd.Annotations[restrictedOutputFormatsAnnotation] = strings.Join(formats, ",")
+}
+
 // AllowExtraOutputFormats marks cobraCmd as accepting these additional
 // --output values beyond the base set. Values are stored as a comma-separated
 // list in the command's Annotations under ExtraOutputFormatsAnnotation and
@@ -141,9 +154,14 @@ func HiddenInheritedFlags(cmd *cobra.Command) map[string]struct{} {
 }
 
 // AllowedOutputFormats returns the full list of --output values accepted by
-// cmd: the base set plus any extras declared via AllowExtraOutputFormats on
-// cmd itself or any of its ancestors.
+// cmd. A local restriction takes precedence. Other commands accept the base
+// set and any extras declared on the command or its ancestors.
 func AllowedOutputFormats(cmd *cobra.Command) []string {
+	if cmd != nil {
+		if formats := cmd.Annotations[restrictedOutputFormatsAnnotation]; formats != "" {
+			return strings.Split(formats, ",")
+		}
+	}
 	allowed := slices.Clone(BaseOutputFormats)
 	seen := map[string]struct{}{}
 	for _, v := range allowed {

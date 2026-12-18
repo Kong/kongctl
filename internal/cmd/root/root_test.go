@@ -2023,6 +2023,11 @@ type rootCommandResult struct {
 
 func executeRootForTest(t *testing.T, args ...string) rootCommandResult {
 	t.Helper()
+	return executeRootForTestContext(context.Background(), t, args...)
+}
+
+func executeRootForTestContext(ctx context.Context, t *testing.T, args ...string) rootCommandResult {
+	t.Helper()
 
 	oldRootCmd := rootCmd
 	oldDefaultConfigFilePath := defaultConfigFilePath
@@ -2098,7 +2103,7 @@ func executeRootForTest(t *testing.T, args ...string) rootCommandResult {
 	rootCmd.SetOut(&stdout)
 	rootCmd.SetErr(&stderr)
 
-	executed, err := rootCmd.ExecuteContextC(context.Background())
+	executed, err := rootCmd.ExecuteContextC(ctx)
 	exitCode := 0
 	if err != nil {
 		renderCommandError(&stderr, executed, err)

@@ -129,7 +129,7 @@ Set to 0 for unlimited.`)
 }
 
 // ConfigureTailPullCommand configures a command as a continuous audit-log pull.
-func ConfigureTailPullCommand(command *cobra.Command, addListener bool) *cobra.Command {
+func ConfigureTailPullCommand(command *cobra.Command) *cobra.Command {
 	options := pullAuditLogsOptions{
 		Follow:       true,
 		PollInterval: defaultPollInterval,
@@ -149,9 +149,7 @@ events until interrupted. Use the listener child for the webhook-based flow.`
 		return executePullAuditLogs(cmdObj, args, options)
 	}
 	addPullAuditLogsFlags(command, &options)
-	if addListener {
-		command.AddCommand(newTailListenerAuditLogsCmd())
-	}
+	command.AddCommand(newTailListenerAuditLogsCmd())
 	return command
 }
 

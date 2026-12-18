@@ -50,6 +50,26 @@ kongctl get ai cost-management usage-events -o json --jq 'map(.id)'
 kongctl get ai cost-management usage-events --limit 0 -o jsonl --jq '.id'
 ```
 
+### Follow usage events
+
+```sh
+kongctl tail ai cost-management usage-events
+kongctl tail ai cost-management usage-events -n 0 -o jsonl --jq '{time, id}'
+```
+
+The command prints the 10 most recent events oldest first, then polls for
+new events until you press Ctrl+C. Use `-n` to change the startup count or
+`-n 0` to show only events discovered after the initial scan. Use
+`--poll-interval` to change the default 10-second wait between scans.
+
+Text output shows the invocation time, model, and reported cost. JSON Lines
+supports per-event `--jq` filters. Each poll looks for up to one page of
+overlap with the previous scan and checks at most 10 pages. It suppresses
+events already seen in the previous scan. If a poll hits the
+page cap without finding an event from the previous scan, the command
+reports a possible gap on stderr. The API orders by invocation time, so an
+event reported late can fall outside the pages the command scans.
+
 ## Manage resources
 
 Manage budgets, notification channels, notification rules, and export schedules

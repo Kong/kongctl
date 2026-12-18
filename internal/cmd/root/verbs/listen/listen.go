@@ -10,6 +10,7 @@ import (
 	"github.com/kong/kongctl/internal/cmd/output/jq"
 	"github.com/kong/kongctl/internal/cmd/root/products"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect"
+	"github.com/kong/kongctl/internal/cmd/root/products/konnect/aicost"
 	konnectAuditLogs "github.com/kong/kongctl/internal/cmd/root/products/konnect/auditlogs"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
 	"github.com/kong/kongctl/internal/cmd/root/verbs"
@@ -64,13 +65,12 @@ func NewListenCmd() (*cobra.Command, error) {
 	})
 }
 
-// NewTailCmd builds the audit-log pull follow command.
+// NewTailCmd builds the tail verb.
 func NewTailCmd() (*cobra.Command, error) {
 	command := &cobra.Command{
 		Use:     tailUse,
-		Short:   "Follow Konnect organization audit logs",
-		Long:    "Follow Konnect organization audit logs through the audit-log pull API.",
-		Example: "  kongctl tail audit-logs\n  kongctl tail audit-logs --output jsonl",
+		Short:   "Follow Konnect events",
+		Example: "  kongctl tail audit-logs\n  kongctl tail ai cost-management usage-events -n 10 -o jsonl",
 		PersistentPreRunE: func(c *cobra.Command, args []string) error {
 			ctx := context.WithValue(c.Context(), verbs.Verb, Verb)
 			ctx = context.WithValue(ctx, products.Product, konnect.Product)
@@ -78,34 +78,21 @@ func NewTailCmd() (*cobra.Command, error) {
 			return bindKonnectFlags(c, args)
 		},
 	}
+	cmdpkg.ConfigureRequiresSubcommand(command)
 	addKonnectTailPersistentFlags(command)
-	konnectAuditLogs.ConfigureTailPullCommand(command, false)
-	addTailPageSizeFlag(command)
-
-	directAuditLogs := &cobra.Command{
-		Use:     konnectAuditLogs.CommandName,
-		Aliases: []string{"audit-log"},
-	}
-	konnectAuditLogs.ConfigureTailPullCommand(directAuditLogs, true)
-	addTailPageSizeFlag(directAuditLogs)
-	command.AddCommand(directAuditLogs)
 
 	konnectCommand := &cobra.Command{
 		Use:     konnect.Product.String(),
 		Short:   "Follow Konnect resources",
 		Aliases: []string{"k", "K"},
-		RunE: func(c *cobra.Command, args []string) error {
-			return cmdpkg.RequireSubcommand(c, args)
-		},
 	}
-	cmdpkg.MarkRequiresSubcommand(konnectCommand)
-	explicitAuditLogs := &cobra.Command{
-		Use:     konnectAuditLogs.CommandName,
-		Aliases: []string{"audit-log"},
+	cmdpkg.ConfigureRequiresSubcommand(konnectCommand)
+	for _, parent := range []*cobra.Command{command, konnectCommand} {
+		auditLogs := &cobra.Command{Use: konnectAuditLogs.CommandName, Aliases: []string{"audit-log"}}
+		konnectAuditLogs.ConfigureTailPullCommand(auditLogs)
+		addTailPageSizeFlag(auditLogs)
+		parent.AddCommand(auditLogs, aicost.NewTailCmd())
 	}
-	konnectAuditLogs.ConfigureTailPullCommand(explicitAuditLogs, true)
-	addTailPageSizeFlag(explicitAuditLogs)
-	konnectCommand.AddCommand(explicitAuditLogs)
 	command.AddCommand(konnectCommand)
 
 	return command, nil
