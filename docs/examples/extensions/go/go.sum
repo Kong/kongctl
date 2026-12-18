@@ -1,5 +1,5 @@
-github.com/Kong/sdk-konnect-go v0.96.1-0.20261217133343-c7751e7f1d45 h1:qjOGVAXbmy9RPrNpffxwh3imbauSkqsarvGRZcOAlsc=
-github.com/Kong/sdk-konnect-go v0.96.1-0.20261217133343-c7751e7f1d45/go.mod h1:L+sWqLK9BsdoTJtraNKhdAX/jsXl8ZRuAWJFybQ2L/8=
+github.com/Kong/sdk-konnect-go v0.96.1-0.20261218135010-0b299127bbf2 h1:CYt322tSsF7fStu0280xiKIMmncU+Rlmn5gXAcSXSBo=
+github.com/Kong/sdk-konnect-go v0.96.1-0.20261218135010-0b299127bbf2/go.mod h1:L+sWqLK9BsdoTJtraNKhdAX/jsXl8ZRuAWJFybQ2L/8=
 github.com/ajg/form v1.9.0 h1:S01Z5HQq9ukm7hu1Kd7iWDN+e5mtLo+Xo3Uj+aj2UZc=
 github.com/ajg/form v1.9.0/go.mod h1:HL757PzLyNkj5AIfptT6L+iGNeXTlnrr/oDePGc/y7Q=
 github.com/alecthomas/assert/v2 v2.11.0 h1:2Q9r3ki8+JYXvGsDyBXwH3LcJ+WK5D0gc5E8vS6K3D0=

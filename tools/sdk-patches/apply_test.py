@@ -71,6 +71,32 @@ class PatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             patches.replace_tag("field\nadditional\nfield", patch)
 
+    def test_intelligent_balancer_patch_requires_removal_when_sdk_supports_it(self):
+        filename = "models/components/aigatewaymodelbalancerconfigoutput.go"
+        entries = [patch for patch in self.manifest["post_generation"] if patch["file"] == filename]
+        decoder_patch = next(patch for patch in entries if "upstream_pattern" in patch)
+        unpatched = "\n".join(patch["before"] for patch in entries)
+        native_case = '\tcase "intelligent":\n\t\treturn decodeIntelligent(data)\n'
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = Path(directory)
+            target = sdk / filename
+            target.parent.mkdir(parents=True)
+            manifest = {"post_generation": entries}
+            target.write_text(unpatched)
+            patches.post_generate(sdk, manifest)
+            patched = target.read_text()
+            self.assertIn(decoder_patch["after"], patched)
+            patches.post_generate(sdk, manifest)
+            self.assertEqual(target.read_text(), patched)
+
+            for source in (unpatched, patched):
+                with self.subTest(already_patched=source == patched):
+                    native = source.replace(decoder_patch["before"], decoder_patch["before"] + native_case)
+                    target.write_text(native)
+                    with self.assertRaisesRegex(ValueError, "native SDK support detected; remove the compatibility patch"):
+                        patches.post_generate(sdk, manifest)
+                    self.assertEqual(target.read_text(), native)
+
     def test_replacement_checks_an_explicit_match_count(self):
         patch = {"file": "model.go", "before": "field", "after": "patched", "count": 2}
         self.assertEqual(patches.replace_tag("field\nfield\nother", patch), "patched\npatched\nother")
