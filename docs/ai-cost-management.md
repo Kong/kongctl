@@ -8,11 +8,75 @@ kongctl get ai cost-management budget
 kongctl get ai cost-management budget <budget-id>
 kongctl get ai cost-management budget balance --budget-id <budget-id>
 kongctl get ai cost-management budget notification-rule --budget-id <budget-id>
-kongctl get ai cost-management budget notification-rule firing --budget-id <budget-id>
+kongctl get ai cost-management budget notification-rule firing \
+  --budget-id <budget-id>
 kongctl get ai cost-management notifications channels
 kongctl get ai cost-management notifications events
 kongctl get ai cost-management forecast
 ```
+
+## Retrieve usage events
+
+The command streams events as each page arrives, latest first. By default,
+it stops after 100 events or 10 pages, whichever comes first. If the page
+cap stops a run while more pages are available, the command writes a notice
+to stderr.
+
+Use `--limit` to set the total event count and remove the default page cap.
+Use `--page-size` to control the number of events requested per page.
+
+```sh
+kongctl get ai cost-management usage-events --limit 10 -o json
+```
+
+Use `--limit 0` to retrieve the full history. JSON Lines writes one complete
+event per line and works well for large exports.
+
+```sh
+kongctl get ai cost-management usage-events --limit 0 -o jsonl \
+  > usage-events.jsonl
+```
+
+Check the exit status before using an export. If a later page fails, JSON
+Lines keeps the events already written readable. JSON and YAML output can
+be incomplete.
+
+With `-o jsonl`, the built-in `--jq` filter runs on each event as it arrives.
+With `-o json` or `-o yaml`, `--jq` receives the full result array before it
+produces output. Use JSON Lines and an event-level filter for large exports
+to avoid holding the full history in memory. The event limit counts events
+before the filter runs.
+
+```sh
+kongctl get ai cost-management usage-events -o json --jq 'map(.id)'
+kongctl get ai cost-management usage-events --limit 0 -o jsonl --jq '.id'
+```
+
+## Follow usage events
+
+```sh
+kongctl tail ai cost-management usage-events -o text
+kongctl tail ai cost-management usage-events -n 0 -o jsonl --jq '{time, id}'
+```
+
+The command prints the 10 most recent events oldest first, then polls for
+new events until you press Ctrl+C. Use `-n` to change the startup count or
+`-n 0` to show only events discovered after the initial scan. Use
+`--poll-interval` to change the default 10-second wait between scans.
+
+Tail accepts text and JSON Lines. Use `-o text` or `-o jsonl` to override
+a profile that uses JSON or YAML. The tail page size must be 1–100. If
+`konnect.page-size` is outside that range, set `--page-size` for this command.
+
+Text output shows the invocation time, model, and reported cost. JSON Lines
+supports per-event `--jq` filters. Each poll looks for up to one page of
+overlap with the previous scan and checks at most 10 pages. It suppresses
+events already seen in the previous scan. If a poll hits the
+page cap without finding an event from the previous scan, the command
+reports a possible gap on stderr. The API orders by invocation time, so an
+event reported late can fall outside the pages the command scans.
+
+## Manage resources
 
 Manage budgets, notification channels, notification rules, and export schedules
 under `ai.cost_management` in a declarative manifest. See the

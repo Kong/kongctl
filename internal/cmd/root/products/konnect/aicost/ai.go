@@ -3,12 +3,15 @@ package aicost
 import (
 	"context"
 	"fmt"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/kong/kongctl/internal/declarative/state"
 
 	cmdpkg "github.com/kong/kongctl/internal/cmd"
 	cmdcommon "github.com/kong/kongctl/internal/cmd/common"
+	"github.com/kong/kongctl/internal/cmd/output/columns"
+	jqoutput "github.com/kong/kongctl/internal/cmd/output/jq"
 	"github.com/kong/kongctl/internal/cmd/root/products"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
 	"github.com/kong/kongctl/internal/cmd/root/verbs"
@@ -37,7 +40,10 @@ const (
 	requiredBudget
 )
 
-const budgetIDFlag = "budget-id"
+const (
+	budgetIDFlag = "budget-id"
+	usageEvents  = "usage-events"
+)
 
 func NewDirectCmd(verb verbs.VerbValue) *cobra.Command {
 	return NewCmd(verb, nil, func(cmd *cobra.Command, _ []string) error {
@@ -104,7 +110,7 @@ func NewCmd(verb verbs.VerbValue, flags func(verbs.VerbValue, *cobra.Command),
 			kind: resources.ResourceTypeAICostSchedule, detail: true,
 		},
 		{name: "exports", description: "List or get usage export jobs", detail: true},
-		{name: "usage-events", description: "List AI usage events"},
+		{name: usageEvents, description: "List AI usage events"},
 		{name: "forecast", description: "Get the monthly AI cost forecast"},
 	} {
 		cost.AddCommand(newCommand(resource))
@@ -126,6 +132,17 @@ func newReadCommand(verb verbs.VerbValue, flags func(verbs.VerbValue, *cobra.Com
 	if flags != nil {
 		flags(verb, command)
 	}
+	var limit int
+	if resource.name == usageEvents {
+		command.Long = fmt.Sprintf(
+			"Stream AI usage events, latest first. By default, stop after %d events or %d pages.",
+			defaultUsageEventLimit,
+			defaultUsageEventPageLimit,
+		)
+		command.Flags().IntVar(&limit, usageEventLimitFlag, defaultUsageEventLimit,
+			"Maximum events to return. An explicit limit removes the default page cap. Use 0 for full history.")
+		cmdcommon.AllowLocalExtraOutputFormats(command, jsonLinesOutput)
+	}
 	if resource.budgetScope != unscoped {
 		command.Flags().String(budgetIDFlag, "", "Budget UUID")
 		if resource.budgetScope == requiredBudget {
@@ -133,6 +150,14 @@ func newReadCommand(verb verbs.VerbValue, flags func(verbs.VerbValue, *cobra.Com
 		}
 	}
 	command.RunE = func(c *cobra.Command, args []string) error {
+		if resource.name == usageEvents && c.Flags().Changed(columns.FlagName) {
+			return &cmdpkg.ConfigurationError{
+				Err: fmt.Errorf("--%s is not supported for usage-events", columns.FlagName),
+			}
+		}
+		if limit < 0 {
+			return fmt.Errorf("--limit must be non-negative")
+		}
 		var id string
 		if resource.budgetScope != unscoped {
 			var err error
@@ -149,12 +174,12 @@ func newReadCommand(verb verbs.VerbValue, flags func(verbs.VerbValue, *cobra.Com
 				return fmt.Errorf("%s requires a UUID", resource.name)
 			}
 		}
-		return run(c, args, resource, id)
+		return run(c, args, resource, id, limit)
 	}
 	return command
 }
 
-func run(command *cobra.Command, args []string, resource readResource, id string) error {
+func run(command *cobra.Command, args []string, resource readResource, id string, limit int) error {
 	helper := cmdpkg.BuildHelper(command, args)
 	cfg, err := helper.GetConfig()
 	if err != nil {
@@ -168,14 +193,28 @@ func run(command *cobra.Command, args []string, resource readResource, id string
 	if err != nil {
 		return err
 	}
-	format, err := helper.GetOutputFormat()
-	if err != nil {
-		return err
-	}
 	api := state.NewAICostAPI(sdk)
 	size := int64(cfg.GetInt(common.RequestPageSizeConfigPath))
 	if size == 0 {
 		size = 20
+	}
+	if resource.name == usageEvents {
+		format := strings.TrimSpace(cfg.GetString(cmdcommon.OutputConfigPath))
+		if format == "" {
+			format = cmdcommon.DefaultOutputFormat
+		}
+		if err := cmdcommon.ValidateOutputFormat(command, format); err != nil {
+			return err
+		}
+		settings, err := jqoutput.ResolveSettings(command, cfg)
+		if err != nil {
+			return err
+		}
+		return streamUsageEvents(helper, api, size, limit, format, settings)
+	}
+	format, err := helper.GetOutputFormat()
+	if err != nil {
+		return err
 	}
 	data, err := read(helper.GetContext(), api, resource, id, size)
 	if err != nil {
