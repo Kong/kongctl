@@ -1,7 +1,9 @@
+---
 baseInputsPath: testdata
 
 env:
   KONGCTL_LOG_LEVEL: info
+  KONGCTL_E2E_DELETE_DCR_API_KEY: e2e_delete_dcr_token  # pragma: allowlist secret
 
 vars:
   portalName: "delete-test-portal"
@@ -11,6 +13,9 @@ vars:
   teamName: "delete-test-team-alpha"
   authStrategyName: "delete-test-key-auth"
   aiGatewayName: "delete-test-ai-gw"
+  eventGatewayName: "delete-test-event-gw"
+  dcrProviderName: "delete-test-dcr-http"
+  dashboardName: "Delete Test Traffic Dashboard"
 
 defaults:
   mask:
@@ -45,12 +50,23 @@ steps:
           - "{{ .workdir }}/auth-strategies.yaml"
           - -f
           - "{{ .workdir }}/ai-gateways.yaml"
+          - -f
+          - "{{ .workdir }}/event-gateways.yaml"
+          - -f
+          - "{{ .workdir }}/dcr-providers.yaml"
+          - -f
+          - "{{ .workdir }}/analytics-dashboards.yaml"
           - --auto-approve
         assertions:
           - select: plan.metadata
             expect:
               fields:
                 mode: apply
+          - select: plan.summary
+            expect:
+              fields:
+                total_changes: 17
+                by_action.CREATE: 17
           - select: summary
             expect:
               fields:
@@ -160,6 +176,46 @@ steps:
                 name: "{{ .vars.aiGatewayName }}"
                 display_name: "Delete Test AI Gateway"
 
+      - name: 009-get-event-gateways
+        run: ["get", "event-gateways", "-o", "json"]
+        assertions:
+          - select: "[?name=='{{ .vars.eventGatewayName }}'] | [0]"
+            expect:
+              fields:
+                name: "{{ .vars.eventGatewayName }}"
+
+      - name: 010-get-event-gateway-backend-clusters
+        run: ["get", "event-gateway", "backend-clusters", "--gateway-name", "{{ .vars.eventGatewayName }}", "-o", "json"]
+        assertions:
+          - select: "[?name=='delete-test-event-backend'] | [0]"
+            expect:
+              fields:
+                name: "delete-test-event-backend"
+
+      - name: 011-get-event-gateway-virtual-clusters
+        run: ["get", "event-gateway", "virtual-clusters", "--gateway-name", "{{ .vars.eventGatewayName }}", "-o", "json"]
+        assertions:
+          - select: "[?name=='delete-test-event-virtual'] | [0]"
+            expect:
+              fields:
+                name: "delete-test-event-virtual"
+
+      - name: 012-get-dcr-providers
+        run: ["get", "dcr-providers", "-o", "json"]
+        assertions:
+          - select: "[?name=='{{ .vars.dcrProviderName }}'] | [0]"
+            expect:
+              fields:
+                name: "{{ .vars.dcrProviderName }}"
+
+      - name: 013-get-analytics-dashboards
+        run: ["get", "analytics", "dashboards", "-o", "json"]
+        assertions:
+          - select: "[?name=='{{ .vars.dashboardName }}'] | [0]"
+            expect:
+              fields:
+                name: "{{ .vars.dashboardName }}"
+
   # Step 2: Delete all resources using delete -f
   - name: 002-delete-resources
     commands:
@@ -179,6 +235,12 @@ steps:
           - "{{ .workdir }}/auth-strategies.yaml"
           - -f
           - "{{ .workdir }}/ai-gateways.yaml"
+          - -f
+          - "{{ .workdir }}/event-gateways.yaml"
+          - -f
+          - "{{ .workdir }}/dcr-providers.yaml"
+          - -f
+          - "{{ .workdir }}/analytics-dashboards.yaml"
           - --mode
           - delete
         assertions:
@@ -189,9 +251,22 @@ steps:
           - select: summary
             expect:
               fields:
-                total_changes: 7
-                by_action.DELETE: 7
+                # Deleting a root resource also removes its children.
+                total_changes: 10
+                by_action.DELETE: 10
           - select: "changes[?resource_type=='application_auth_strategy'] | [0]"
+            expect:
+              fields:
+                action: DELETE
+          - select: "changes[?resource_type=='event_gateway'] | [0]"
+            expect:
+              fields:
+                action: DELETE
+          - select: "changes[?resource_type=='dcr_provider'] | [0]"
+            expect:
+              fields:
+                action: DELETE
+          - select: "changes[?resource_type=='dashboard'] | [0]"
             expect:
               fields:
                 action: DELETE
@@ -211,6 +286,12 @@ steps:
           - "{{ .workdir }}/auth-strategies.yaml"
           - -f
           - "{{ .workdir }}/ai-gateways.yaml"
+          - -f
+          - "{{ .workdir }}/event-gateways.yaml"
+          - -f
+          - "{{ .workdir }}/dcr-providers.yaml"
+          - -f
+          - "{{ .workdir }}/analytics-dashboards.yaml"
           - --auto-approve
         assertions:
           - select: summary
@@ -271,6 +352,30 @@ steps:
         run: ["get", "ai-gateways", "-o", "json"]
         assertions:
           - select: "[?name=='{{ .vars.aiGatewayName }}']"
+            expect:
+              fields:
+                "length(@)": 0
+
+      - name: 006-get-event-gateways
+        run: ["get", "event-gateways", "-o", "json"]
+        assertions:
+          - select: "[?name=='{{ .vars.eventGatewayName }}']"
+            expect:
+              fields:
+                "length(@)": 0
+
+      - name: 007-get-dcr-providers
+        run: ["get", "dcr-providers", "-o", "json"]
+        assertions:
+          - select: "[?name=='{{ .vars.dcrProviderName }}']"
+            expect:
+              fields:
+                "length(@)": 0
+
+      - name: 008-get-analytics-dashboards
+        run: ["get", "analytics", "dashboards", "-o", "json"]
+        assertions:
+          - select: "[?name=='{{ .vars.dashboardName }}']"
             expect:
               fields:
                 "length(@)": 0

@@ -1,0 +1,9 @@
+---
+dcr_providers:
+  - ref: delete-test-dcr-http
+    name: delete-test-dcr-http
+    provider_type: http
+    issuer: https://e2e-delete-dcr.example.com/oauth2/default
+    dcr_config:
+      dcr_base_url: https://e2e-delete-dcr.example.com/v1/dcr
+      api_key: !secret {source: !env KONGCTL_E2E_DELETE_DCR_API_KEY}

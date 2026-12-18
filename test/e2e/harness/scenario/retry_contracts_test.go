@@ -128,19 +128,31 @@ func TestScenarioContractsAfterPartialMutation(t *testing.T) {
     "mode": "delete"
   },
   "summary": {
-    "total_changes": 7,
+    "total_changes": 10,
     "by_action": {
-      "DELETE": 7
+      "DELETE": 10
     }
   },
   "changes": [
     {
       "resource_type": "application_auth_strategy",
       "action": "DELETE"
+    },
+    {
+      "resource_type": "event_gateway",
+      "action": "DELETE"
+    },
+    {
+      "resource_type": "dcr_provider",
+      "action": "DELETE"
+    },
+    {
+      "resource_type": "dashboard",
+      "action": "DELETE"
     }
   ]
 }`,
-			[]string{`[]`, `[]`, `[]`, `[]`, `[]`, `[]`},
+			[]string{`[]`, `[]`, `[]`, `[]`, `[]`, `[]`, `[]`, `[]`, `[]`},
 			false,
 		},
 		{
