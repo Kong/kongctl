@@ -30,6 +30,7 @@
     {
       "file": "models/components/aigatewaymodelbalancerconfigoutput.go",
       "before": "\tswitch dis.Algorithm {\n",
+      "upstream_pattern": "^[ \\t]*case[ \\t]+\"intelligent\"[ \\t]*:",
       "after": "\tswitch dis.Algorithm {\n\tcase \"intelligent\":\n\t\tu.Intelligent = append(json.RawMessage(nil), data...)\n\t\tu.Type = AIGatewayModelBalancerConfigOutputTypeIntelligent\n\t\treturn nil\n"
     },
     {

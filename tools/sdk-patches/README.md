@@ -104,8 +104,11 @@ The SDK sends explicit `false` and `true`, and the planner treats `true` as
 equivalent to omission for comparison.
 
 The public AI Gateway model response union accepts the `intelligent` balancer
-algorithm and preserves its full JSON object for structured output. Remove
-this response patch when the public SDK can round-trip intelligent balancers.
+algorithm and preserves its full JSON object for structured output. SDK
+generation stops when the generated decoder has a native `intelligent` case.
+Remove the intelligent balancer patch entries from `manifest.json` and run
+`TestAIGatewayListModelsWithIntelligentRouting` against the native SDK to check
+that the model page and balancer configuration survive in JSON and YAML.
 
 AI Gateway Settings PATCH requests use `optionalnullable.OptionalNullable`
 for `access_policy_engine`, `budget_status` and `observability`. Omission

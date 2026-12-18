@@ -53,6 +53,13 @@ def replace_tag(text, patch):
     optional_field = patch.get("optional_field")
     if optional_field and not re.search(r"^\s*" + re.escape(optional_field) + r"\s", text, re.M):
         return text
+    upstream_pattern = patch.get("upstream_pattern")
+    # Ignore our own replacement when checking for native support on a rerun.
+    if upstream_pattern and re.search(upstream_pattern, text.replace(after, ""), re.M):
+        raise ValueError(
+            f"{patch['file']}: native SDK support detected; remove the compatibility patch "
+            "and run the CLI regression test against the native SDK"
+        )
     if text.count(before) == count and after not in text:
         return text.replace(before, after, count)
     if text.count(after) == count and before not in text.replace(after, ""):
