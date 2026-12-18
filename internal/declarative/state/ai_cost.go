@@ -59,41 +59,56 @@ func costObject[T any](value *T) (AICostObject, error) {
 }
 
 func costPages[T any](size int64, nextPage func(*int64, *string) ([]T, c.CursorMeta, error)) ([]AICostObject, error) {
-	return collectCostPages(size, 0, nextPage)
+	values := []AICostObject{}
+	_, err := visitCostPages(size, 0, 0, nextPage, func(value AICostObject) error {
+		values = append(values, value)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return values, nil
 }
 
-func collectCostPages[T any](
+func visitCostPages[T any](
 	size int64,
-	limit int,
+	limit, pageLimit int,
 	nextPage func(*int64, *string) ([]T, c.CursorMeta, error),
-) ([]AICostObject, error) {
+	emit func(AICostObject) error,
+) (bool, error) {
 	if size < 1 || size > 100 {
-		return nil, fmt.Errorf("AI Cost Management page size must be between 1 and 100")
+		return false, fmt.Errorf("AI Cost Management page size must be between 1 and 100")
 	}
-	values := []AICostObject{}
+	var count int
 	var cursor *string
 	var tracker pagination.CursorTracker
-	for {
+	for page := 1; ; page++ {
 		data, meta, err := nextPage(&size, cursor)
 		if err != nil {
-			return nil, err
+			return false, err
 		}
 		for _, value := range data {
 			decoded, err := costObject(&value)
 			if err != nil {
-				return nil, err
+				return false, err
 			}
-			values = append(values, decoded)
-			if limit > 0 && len(values) == limit {
-				return values, nil
+			if err := emit(decoded); err != nil {
+				return false, err
+			}
+			count++
+			if limit > 0 && count == limit {
+				return false, nil
 			}
 		}
 		next, err := tracker.Next(meta.Page.Next)
 		if err != nil {
-			return nil, err
+			return false, err
 		}
 		if next == "" {
-			return values, nil
+			return false, nil
+		}
+		if pageLimit > 0 && page == pageLimit {
+			return true, nil
 		}
 		cursor = &next
 	}
@@ -378,17 +393,18 @@ func (a *AICostAPI) ReadReport(ctx context.Context, name, id string, size int64)
 	return nil, fmt.Errorf("unsupported AI Cost Management report %q", name)
 }
 
-// ListUsageEvents returns up to limit events. A zero limit fetches every page.
-func (a *AICostAPI) ListUsageEvents(ctx context.Context, size int64, limit int) ([]AICostObject, error) {
+// StreamUsageEvents emits events in API order. Zero limits are unlimited.
+// It reports whether the page limit stopped a request that had more pages.
+func (a *AICostAPI) StreamUsageEvents(
+	ctx context.Context, size int64, limit, pageLimit int, emit func(AICostObject) error,
+) (bool, error) {
 	if a == nil {
-		return nil, fmt.Errorf("AI Cost Management SDK unavailable")
+		return false, fmt.Errorf("AI Cost Management SDK unavailable")
 	}
-	return collectCostPages(size, limit, func(size *int64, after *string) ([]c.AICostUsageEvent, c.CursorMeta, error) {
-		return costPage(
-			a.sdk.UsageEvents.ListCostUsageEvents(
-				ctx,
-				o.ListCostUsageEventsRequest{PageSize: size, PageAfter: after},
-			),
-		)
-	})
+	nextPage := func(size *int64, after *string) ([]c.AICostUsageEvent, c.CursorMeta, error) {
+		return costPage(a.sdk.UsageEvents.ListCostUsageEvents(
+			ctx, o.ListCostUsageEventsRequest{PageSize: size, PageAfter: after},
+		))
+	}
+	return visitCostPages(size, limit, pageLimit, nextPage, emit)
 }

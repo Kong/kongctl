@@ -16,16 +16,28 @@ kongctl get ai cost-management forecast
 
 ### Retrieve usage events
 
-Use `--limit` to return up to the specified number of events. The command
-stops requesting pages as soon as it has enough events. Use `--page-size`
-to control the number of events requested per page.
+The command streams events as each page arrives, latest first. By default,
+it stops after 100 events or 10 pages, whichever comes first. If the page
+cap stops a run while more pages are available, the command writes a notice
+to stderr.
+
+Use `--limit` to set the total event count and remove the default page cap.
+Use `--page-size` to control the number of events requested per page.
 
 ```sh
 kongctl get ai cost-management usage-events --limit 10 -o json
 ```
 
-To retrieve the full history, omit `--limit` or set it to `0`. The command
-fetches all pages before printing the results.
+Use `--limit 0` to retrieve the full history. JSON Lines writes one complete
+event per line and works well for large exports.
+
+```sh
+kongctl get ai cost-management usage-events --limit 0 -o jsonl > usage-events.jsonl
+```
+
+Check the exit status before using an export. If a later page fails, JSON
+Lines keeps the events already written readable. JSON and YAML output can
+be incomplete.
 
 ## Manage resources
 

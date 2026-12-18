@@ -3,6 +3,7 @@ package aicost
 import (
 	"context"
 	"fmt"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/kong/kongctl/internal/declarative/state"
@@ -131,8 +132,14 @@ func newReadCommand(verb verbs.VerbValue, flags func(verbs.VerbValue, *cobra.Com
 	}
 	var limit int
 	if resource.name == usageEvents {
-		command.Long = "List AI usage events. By default, the command fetches the full history before printing."
-		command.Flags().IntVar(&limit, "limit", 0, "Maximum total usage events to return (0 fetches every page)")
+		command.Long = fmt.Sprintf(
+			"Stream AI usage events, latest first. By default, stop after %d events or %d pages.",
+			defaultUsageEventLimit,
+			defaultUsageEventPageLimit,
+		)
+		command.Flags().IntVar(&limit, usageEventLimitFlag, defaultUsageEventLimit,
+			"Maximum events to return. An explicit limit removes the default page cap. Use 0 for full history.")
+		cmdcommon.AllowLocalExtraOutputFormats(command, jsonLinesOutput)
 	}
 	if resource.budgetScope != unscoped {
 		command.Flags().String(budgetIDFlag, "", "Budget UUID")
@@ -179,16 +186,26 @@ func run(command *cobra.Command, args []string, resource readResource, id string
 	if err != nil {
 		return err
 	}
-	format, err := helper.GetOutputFormat()
-	if err != nil {
-		return err
-	}
 	api := state.NewAICostAPI(sdk)
 	size := int64(cfg.GetInt(common.RequestPageSizeConfigPath))
 	if size == 0 {
 		size = 20
 	}
-	data, err := read(helper.GetContext(), api, resource, id, size, limit)
+	if resource.name == usageEvents {
+		format := strings.TrimSpace(cfg.GetString(cmdcommon.OutputConfigPath))
+		if format == "" {
+			format = cmdcommon.DefaultOutputFormat
+		}
+		if err := cmdcommon.ValidateOutputFormat(command, format); err != nil {
+			return err
+		}
+		return streamUsageEvents(helper, api, size, limit, format)
+	}
+	format, err := helper.GetOutputFormat()
+	if err != nil {
+		return err
+	}
+	data, err := read(helper.GetContext(), api, resource, id, size)
 	if err != nil {
 		return err
 	}
@@ -213,17 +230,7 @@ func run(command *cobra.Command, args []string, resource readResource, id string
 	return nil
 }
 
-func read(
-	ctx context.Context,
-	api *state.AICostAPI,
-	resource readResource,
-	id string,
-	size int64,
-	limit int,
-) (any, error) {
-	if resource.name == usageEvents {
-		return api.ListUsageEvents(ctx, size, limit)
-	}
+func read(ctx context.Context, api *state.AICostAPI, resource readResource, id string, size int64) (any, error) {
 	if resource.kind == "" {
 		report := resource.report
 		if report == "" {

@@ -1,17 +1,20 @@
 package root
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
 
 	sdk "github.com/Kong/sdk-konnect-go"
 	"github.com/kong/kongctl/internal/konnect/helpers"
+	"sigs.k8s.io/yaml"
 )
 
 func TestAICostUsageEventLimit(t *testing.T) {
@@ -85,6 +88,123 @@ func TestAICostUsageEventLimit(t *testing.T) {
 			}
 			if !slices.Equal(ids, tc.events) {
 				t.Errorf("got events %v, want %v", ids, tc.events)
+			}
+		})
+	}
+}
+
+type usageEventTestClient func(*http.Request) (*http.Response, error)
+
+func (f usageEventTestClient) Do(request *http.Request) (*http.Response, error) {
+	return f(request)
+}
+
+func TestAICostUsageEventStreaming(t *testing.T) {
+	for _, tc := range []struct {
+		name, format, limit string
+		pageSize, pages     int
+		wantPages, events   int
+		pageLimited, fail   bool
+	}{
+		{name: "default event cap", format: "json", pageSize: 30, pages: 12, wantPages: 4, events: 100},
+		{
+			name: "default page cap", format: "yaml", pageSize: 1, pages: 12, wantPages: 10, events: 10,
+			pageLimited: true,
+		},
+		{name: "exactly ten pages", format: "text", pageSize: 1, pages: 10, wantPages: 10, events: 10},
+		{name: "explicit limit", format: "jsonl", limit: "--limit=11", pageSize: 1, pages: 12, wantPages: 11, events: 11},
+		{name: "full history", format: "jsonl", limit: "--limit=0", pageSize: 10, pages: 12, wantPages: 12, events: 120},
+		{name: "later request fails", format: "jsonl", pageSize: 1, pages: 2, wantPages: 2, events: 1, fail: true},
+		{name: "empty JSON sequence", format: "json", pageSize: 1, pages: 0, wantPages: 1},
+		{name: "empty YAML sequence", format: "yaml", pageSize: 1, pages: 0, wantPages: 1},
+		{name: "empty JSON Lines", format: "jsonl", pageSize: 1, pages: 0, wantPages: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			requests := 0
+			client := usageEventTestClient(func(r *http.Request) (*http.Response, error) {
+				requests++
+				if requests == 2 && !strings.Contains(streams.Out.(*bytes.Buffer).String(), "first-event") {
+					t.Error("first event must be written before the second page is requested")
+				}
+				w := httptest.NewRecorder()
+				if requests > tc.wantPages || (requests == 2 && tc.fail) {
+					w.WriteHeader(http.StatusBadRequest)
+					return w.Result(), nil
+				}
+				query := r.URL.Query()
+				wantCursor := ""
+				if requests > 1 {
+					wantCursor = strconv.Itoa(requests - 1)
+				}
+				if query.Get("page[after]") != wantCursor || query.Get("page[size]") != strconv.Itoa(tc.pageSize) {
+					t.Errorf("unexpected query for page %d: %s", requests, r.URL)
+				}
+				events := make([]map[string]string, 0, tc.pageSize)
+				if tc.pages > 0 {
+					for i := range tc.pageSize {
+						id := strconv.Itoa((requests-1)*tc.pageSize + i)
+						if requests == 1 && i == 0 {
+							id = "first-event"
+						}
+						events = append(events, map[string]string{"id": id})
+					}
+				}
+				page := map[string]any{"size": tc.pageSize}
+				if requests < tc.pages {
+					page["next"] = "?page%5Bafter%5D=" + strconv.Itoa(requests)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				err := json.NewEncoder(w).Encode(map[string]any{"data": events, "meta": map[string]any{"page": page}})
+				return w.Result(), err
+			})
+			installRootTokenSDK(t, &helpers.KonnectSDK{SDK: sdk.New(sdk.WithClient(client))})
+
+			args := []string{
+				"get", "ai", "cost-management", "usage-events",
+				"--page-size", strconv.Itoa(tc.pageSize), "-o", tc.format,
+			}
+			if tc.limit != "" {
+				args = append(args, tc.limit)
+			}
+			result := executeRootForTest(t, args...)
+			if requests != tc.wantPages {
+				t.Errorf("got %d page requests, want %d", requests, tc.wantPages)
+			}
+			if (result.exitCode != 0) != tc.fail {
+				t.Fatalf("unexpected exit code %d: %s", result.exitCode, result.stderr)
+			}
+			if got := strings.Contains(result.stderr, "Stopped after 10 pages."); got != tc.pageLimited {
+				t.Errorf("unexpected stderr: %q", result.stderr)
+			}
+
+			var events []struct {
+				ID string `json:"id"`
+			}
+			if tc.format == "jsonl" {
+				for line := range strings.Lines(result.stdout) {
+					var event struct {
+						ID string `json:"id"`
+					}
+					requireNoError(t, json.Unmarshal([]byte(line), &event))
+					events = append(events, event)
+				}
+			} else {
+				requireNoError(t, yaml.Unmarshal([]byte(result.stdout), &events))
+				if tc.events == 0 && events == nil {
+					t.Errorf("empty output must be a sequence, got %q", result.stdout)
+				}
+			}
+			if len(events) != tc.events {
+				t.Fatalf("got %d events, want %d", len(events), tc.events)
+			}
+			for i, event := range events {
+				want := strconv.Itoa(i)
+				if i == 0 {
+					want = "first-event"
+				}
+				if event.ID != want {
+					t.Errorf("event %d: got id %q, want %q", i, event.ID, want)
+				}
 			}
 		})
 	}
