@@ -18,6 +18,26 @@
   ],
   "post_generation": [
     {
+      "file": "models/components/aigatewaymodelbalancerconfigoutput.go",
+      "before": "const (\n",
+      "after": "const (\n\tAIGatewayModelBalancerConfigOutputTypeIntelligent       AIGatewayModelBalancerConfigOutputType = \"intelligent\"\n"
+    },
+    {
+      "file": "models/components/aigatewaymodelbalancerconfigoutput.go",
+      "before": "\n\tType AIGatewayModelBalancerConfigOutputType\n",
+      "after": "\n\t// Intelligent preserves the configuration as received from the API.\n\tIntelligent json.RawMessage\n\n\tType AIGatewayModelBalancerConfigOutputType\n"
+    },
+    {
+      "file": "models/components/aigatewaymodelbalancerconfigoutput.go",
+      "before": "\tswitch dis.Algorithm {\n",
+      "after": "\tswitch dis.Algorithm {\n\tcase \"intelligent\":\n\t\tu.Intelligent = append(json.RawMessage(nil), data...)\n\t\tu.Type = AIGatewayModelBalancerConfigOutputTypeIntelligent\n\t\treturn nil\n"
+    },
+    {
+      "file": "models/components/aigatewaymodelbalancerconfigoutput.go",
+      "before": "func (u AIGatewayModelBalancerConfigOutput) MarshalJSON() ([]byte, error) {\n",
+      "after": "func (u AIGatewayModelBalancerConfigOutput) MarshalJSON() ([]byte, error) {\n\tif u.Intelligent != nil {\n\t\treturn u.Intelligent.MarshalJSON()\n\t}\n\n"
+    },
+    {
       "file": "models/components/aigatewaymodelmodelconfigoutput.go",
       "optional_field": "Listed",
       "count": 2,

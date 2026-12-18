@@ -103,6 +103,10 @@ that predate the field. The API supplies the default of `true` when supported.
 The SDK sends explicit `false` and `true`, and the planner treats `true` as
 equivalent to omission for comparison.
 
+The public AI Gateway model response union accepts the `intelligent` balancer
+algorithm and preserves its full JSON object for structured output. Remove
+this response patch when the public SDK can round-trip intelligent balancers.
+
 AI Gateway Settings PATCH requests use `optionalnullable.OptionalNullable`
 for `access_policy_engine`, `budget_status` and `observability`. Omission
 preserves the stored record. An explicit null clears it. An object replaces
