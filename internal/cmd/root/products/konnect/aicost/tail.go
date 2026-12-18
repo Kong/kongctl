@@ -63,7 +63,9 @@ func NewTailCmd() *cobra.Command {
 		"Maximum startup events to print. Use 0 to follow new events only.")
 	command.Flags().DurationVar(&options.pollInterval, "poll-interval", defaultTailPollInterval,
 		"Time to wait between scans for new events.")
-	command.Flags().Int(common.RequestPageSizeFlagName, 20, "Maximum events requested per page (1–100).")
+	command.Flags().Int(common.RequestPageSizeFlagName, common.DefaultRequestPageSize,
+		fmt.Sprintf("Maximum events requested per page (1–100).\n- Config path: [ %s ]", common.RequestPageSizeConfigPath),
+	)
 	cmdcommon.RestrictOutputFormats(command, cmdcommon.TEXT.String(), jsonLinesOutput)
 	jqoutput.AddFlags(command.Flags())
 	cost.AddCommand(command)
@@ -83,7 +85,7 @@ func runUsageEventsTail(helper cmd.Helper, options usageEventTailOptions) error 
 	}
 	options.pageSize = int64(cfg.GetInt(common.RequestPageSizeConfigPath))
 	if options.pageSize < 1 || options.pageSize > 100 {
-		return fmt.Errorf("--page-size must be between 1 and 100")
+		return fmt.Errorf("--page-size (%s) must be between 1 and 100", common.RequestPageSizeConfigPath)
 	}
 	format := strings.TrimSpace(cfg.GetString(cmdcommon.OutputConfigPath))
 	if format == "" {

@@ -32,6 +32,11 @@ func TestAICostUsageEventTailOutputFormats(t *testing.T) {
 	if result.exitCode == 0 || !strings.Contains(result.stderr, "must be one of [text jsonl]") {
 		t.Fatalf("tail should reject a JSON array: %+v", result)
 	}
+	t.Setenv("KONGCTL_DEFAULT_KONNECT_PAGE_SIZE", "500")
+	result = executeRootForTest(t, append(path, "-o", "text")...)
+	if result.exitCode == 0 || !strings.Contains(result.stderr, "--page-size (konnect.page-size)") {
+		t.Fatalf("expected the page-size error to identify the config key: %+v", result)
+	}
 }
 
 func TestAICostUsageEventTail(t *testing.T) {
@@ -43,6 +48,7 @@ func TestAICostUsageEventTail(t *testing.T) {
 		{lines: "0", want: "c\nb\n"},
 	} {
 		t.Run("lines="+tc.lines, func(t *testing.T) {
+			t.Setenv("KONGCTL_DEFAULT_OUTPUT", "json")
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
 			type event struct {
@@ -73,10 +79,10 @@ func TestAICostUsageEventTail(t *testing.T) {
 					wantCursor, next = "second", "older"
 				}
 				query := r.URL.Query()
-				if query.Get("page[after]") != wantCursor || query.Get("page[size]") != "20" {
+				if query.Get("page[after]") != wantCursor || query.Get("page[size]") != "10" {
 					t.Errorf("unexpected request %d: %s", requests, r.URL)
 				}
-				page := map[string]any{"size": 20, "next": next}
+				page := map[string]any{"size": 10, "next": next}
 				err := json.NewEncoder(w).Encode(map[string]any{"data": items, "meta": map[string]any{"page": page}})
 				return w.Result(), err
 			})

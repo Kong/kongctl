@@ -10,6 +10,7 @@ import (
 
 	cmdpkg "github.com/kong/kongctl/internal/cmd"
 	cmdcommon "github.com/kong/kongctl/internal/cmd/common"
+	"github.com/kong/kongctl/internal/cmd/output/columns"
 	jqoutput "github.com/kong/kongctl/internal/cmd/output/jq"
 	"github.com/kong/kongctl/internal/cmd/root/products"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
@@ -149,6 +150,11 @@ func newReadCommand(verb verbs.VerbValue, flags func(verbs.VerbValue, *cobra.Com
 		}
 	}
 	command.RunE = func(c *cobra.Command, args []string) error {
+		if resource.name == usageEvents && c.Flags().Changed(columns.FlagName) {
+			return &cmdpkg.ConfigurationError{
+				Err: fmt.Errorf("--%s is not supported for usage-events", columns.FlagName),
+			}
+		}
 		if limit < 0 {
 			return fmt.Errorf("--limit must be non-negative")
 		}

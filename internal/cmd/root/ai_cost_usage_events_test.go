@@ -101,10 +101,10 @@ func (f usageEventTestClient) Do(request *http.Request) (*http.Response, error) 
 
 func TestAICostUsageEventStreaming(t *testing.T) {
 	for _, tc := range []struct {
-		name, format, limit string
-		pageSize, pages     int
-		wantPages, events   int
-		pageLimited, fail   bool
+		name, format, limit, command  string
+		pageSize, pages               int
+		wantPages, events             int
+		pageLimited, fail, configured bool
 	}{
 		{name: "default event cap", format: "json", pageSize: 30, pages: 12, wantPages: 4, events: 100},
 		{
@@ -118,6 +118,15 @@ func TestAICostUsageEventStreaming(t *testing.T) {
 		{name: "empty JSON sequence", format: "json", pageSize: 1, pages: 0, wantPages: 1},
 		{name: "empty YAML sequence", format: "yaml", pageSize: 1, pages: 0, wantPages: 1},
 		{name: "empty JSON Lines", format: "jsonl", pageSize: 1, pages: 0, wantPages: 1},
+		{name: "list JSON Lines", command: "list", format: "jsonl", pageSize: 1, pages: 2, wantPages: 2, events: 2},
+		{
+			name: "explicit list JSON Lines", command: "list konnect",
+			format: "jsonl", pageSize: 1, pages: 2, wantPages: 2, events: 2,
+		},
+		{
+			name: "get configured JSON Lines", command: "get konnect", configured: true,
+			format: "jsonl", pageSize: 1, pages: 2, wantPages: 2, events: 2,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			requests := 0
@@ -159,9 +168,16 @@ func TestAICostUsageEventStreaming(t *testing.T) {
 			})
 			installRootTokenSDK(t, &helpers.KonnectSDK{SDK: sdk.New(sdk.WithClient(client))})
 
-			args := []string{
-				"get", "ai", "cost-management", "usage-events",
-				"--page-size", strconv.Itoa(tc.pageSize), "-o", tc.format,
+			command := tc.command
+			if command == "" {
+				command = "get"
+			}
+			args := append(strings.Fields(command), "ai", "cost-management", "usage-events",
+				"--page-size", strconv.Itoa(tc.pageSize))
+			if tc.configured {
+				t.Setenv("KONGCTL_DEFAULT_OUTPUT", tc.format)
+			} else {
+				args = append(args, "-o", tc.format)
 			}
 			if tc.limit != "" {
 				args = append(args, tc.limit)
@@ -205,6 +221,18 @@ func TestAICostUsageEventStreaming(t *testing.T) {
 				if event.ID != want {
 					t.Errorf("event %d: got id %q, want %q", i, event.ID, want)
 				}
+			}
+		})
+	}
+}
+
+func TestAICostUsageEventRejectsColumns(t *testing.T) {
+	for _, format := range []string{"text", "jsonl"} {
+		t.Run(format, func(t *testing.T) {
+			result := executeRootForTest(t, "get", "ai", "cost-management", "usage-events",
+				"-o", format, "--columns", "ID=.id")
+			if result.exitCode == 0 || !strings.Contains(result.stderr, "--columns") || result.stdout != "" {
+				t.Fatalf("expected --columns to be rejected, got %+v", result)
 			}
 		})
 	}
