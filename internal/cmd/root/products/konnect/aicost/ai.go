@@ -37,7 +37,10 @@ const (
 	requiredBudget
 )
 
-const budgetIDFlag = "budget-id"
+const (
+	budgetIDFlag = "budget-id"
+	usageEvents  = "usage-events"
+)
 
 func NewDirectCmd(verb verbs.VerbValue) *cobra.Command {
 	return NewCmd(verb, nil, func(cmd *cobra.Command, _ []string) error {
@@ -104,7 +107,7 @@ func NewCmd(verb verbs.VerbValue, flags func(verbs.VerbValue, *cobra.Command),
 			kind: resources.ResourceTypeAICostSchedule, detail: true,
 		},
 		{name: "exports", description: "List or get usage export jobs", detail: true},
-		{name: "usage-events", description: "List AI usage events"},
+		{name: usageEvents, description: "List AI usage events"},
 		{name: "forecast", description: "Get the monthly AI cost forecast"},
 	} {
 		cost.AddCommand(newCommand(resource))
@@ -126,6 +129,11 @@ func newReadCommand(verb verbs.VerbValue, flags func(verbs.VerbValue, *cobra.Com
 	if flags != nil {
 		flags(verb, command)
 	}
+	var limit int
+	if resource.name == usageEvents {
+		command.Long = "List AI usage events. By default, the command fetches the full history before printing."
+		command.Flags().IntVar(&limit, "limit", 0, "Maximum total usage events to return (0 fetches every page)")
+	}
 	if resource.budgetScope != unscoped {
 		command.Flags().String(budgetIDFlag, "", "Budget UUID")
 		if resource.budgetScope == requiredBudget {
@@ -133,6 +141,9 @@ func newReadCommand(verb verbs.VerbValue, flags func(verbs.VerbValue, *cobra.Com
 		}
 	}
 	command.RunE = func(c *cobra.Command, args []string) error {
+		if limit < 0 {
+			return fmt.Errorf("--limit must be non-negative")
+		}
 		var id string
 		if resource.budgetScope != unscoped {
 			var err error
@@ -149,12 +160,12 @@ func newReadCommand(verb verbs.VerbValue, flags func(verbs.VerbValue, *cobra.Com
 				return fmt.Errorf("%s requires a UUID", resource.name)
 			}
 		}
-		return run(c, args, resource, id)
+		return run(c, args, resource, id, limit)
 	}
 	return command
 }
 
-func run(command *cobra.Command, args []string, resource readResource, id string) error {
+func run(command *cobra.Command, args []string, resource readResource, id string, limit int) error {
 	helper := cmdpkg.BuildHelper(command, args)
 	cfg, err := helper.GetConfig()
 	if err != nil {
@@ -177,7 +188,7 @@ func run(command *cobra.Command, args []string, resource readResource, id string
 	if size == 0 {
 		size = 20
 	}
-	data, err := read(helper.GetContext(), api, resource, id, size)
+	data, err := read(helper.GetContext(), api, resource, id, size, limit)
 	if err != nil {
 		return err
 	}
@@ -202,7 +213,17 @@ func run(command *cobra.Command, args []string, resource readResource, id string
 	return nil
 }
 
-func read(ctx context.Context, api *state.AICostAPI, resource readResource, id string, size int64) (any, error) {
+func read(
+	ctx context.Context,
+	api *state.AICostAPI,
+	resource readResource,
+	id string,
+	size int64,
+	limit int,
+) (any, error) {
+	if resource.name == usageEvents {
+		return api.ListUsageEvents(ctx, size, limit)
+	}
 	if resource.kind == "" {
 		report := resource.report
 		if report == "" {

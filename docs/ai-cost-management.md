@@ -14,6 +14,21 @@ kongctl get ai cost-management notifications events
 kongctl get ai cost-management forecast
 ```
 
+### Retrieve usage events
+
+Use `--limit` to return up to the specified number of events. The command
+stops requesting pages as soon as it has enough events. Use `--page-size`
+to control the number of events requested per page.
+
+```sh
+kongctl get ai cost-management usage-events --limit 10 -o json
+```
+
+To retrieve the full history, omit `--limit` or set it to `0`. The command
+fetches all pages before printing the results.
+
+## Manage resources
+
 Manage budgets, notification channels, notification rules, and export schedules
 under `ai.cost_management` in a declarative manifest. See the
 [runnable example](examples/declarative/ai/cost-management/README.md).

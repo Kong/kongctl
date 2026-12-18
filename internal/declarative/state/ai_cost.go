@@ -59,6 +59,14 @@ func costObject[T any](value *T) (AICostObject, error) {
 }
 
 func costPages[T any](size int64, nextPage func(*int64, *string) ([]T, c.CursorMeta, error)) ([]AICostObject, error) {
+	return collectCostPages(size, 0, nextPage)
+}
+
+func collectCostPages[T any](
+	size int64,
+	limit int,
+	nextPage func(*int64, *string) ([]T, c.CursorMeta, error),
+) ([]AICostObject, error) {
 	if size < 1 || size > 100 {
 		return nil, fmt.Errorf("AI Cost Management page size must be between 1 and 100")
 	}
@@ -76,6 +84,9 @@ func costPages[T any](size int64, nextPage func(*int64, *string) ([]T, c.CursorM
 				return nil, err
 			}
 			values = append(values, decoded)
+			if limit > 0 && len(values) == limit {
+				return values, nil
+			}
 		}
 		next, err := tracker.Next(meta.Page.Next)
 		if err != nil {
@@ -360,18 +371,24 @@ func (a *AICostAPI) ReadReport(ctx context.Context, name, id string, size int64)
 				a.sdk.Exports.ListCostExports(ctx, o.ListCostExportsRequest{PageSize: size, PageAfter: after}),
 			)
 		})
-	case "usage-events":
-		return costPages(size, func(size *int64, after *string) ([]c.AICostUsageEvent, c.CursorMeta, error) {
-			return costPage(
-				a.sdk.UsageEvents.ListCostUsageEvents(
-					ctx,
-					o.ListCostUsageEventsRequest{PageSize: size, PageAfter: after},
-				),
-			)
-		})
 	case "forecast":
 		response, err := a.sdk.UsageEvents.ForecastCostUsageEvents(ctx, nil, nil)
 		return costResult(response.GetObject(), err)
 	}
 	return nil, fmt.Errorf("unsupported AI Cost Management report %q", name)
+}
+
+// ListUsageEvents returns up to limit events. A zero limit fetches every page.
+func (a *AICostAPI) ListUsageEvents(ctx context.Context, size int64, limit int) ([]AICostObject, error) {
+	if a == nil {
+		return nil, fmt.Errorf("AI Cost Management SDK unavailable")
+	}
+	return collectCostPages(size, limit, func(size *int64, after *string) ([]c.AICostUsageEvent, c.CursorMeta, error) {
+		return costPage(
+			a.sdk.UsageEvents.ListCostUsageEvents(
+				ctx,
+				o.ListCostUsageEventsRequest{PageSize: size, PageAfter: after},
+			),
+		)
+	})
 }
