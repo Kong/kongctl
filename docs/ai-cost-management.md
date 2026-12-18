@@ -39,6 +39,17 @@ Check the exit status before using an export. If a later page fails, JSON
 Lines keeps the events already written readable. JSON and YAML output can
 be incomplete.
 
+With `-o jsonl`, the built-in `--jq` filter runs on each event as it arrives.
+With `-o json` or `-o yaml`, `--jq` receives the full result array before it
+produces output. Use JSON Lines and an event-level filter for large exports
+to avoid holding the full history in memory. The event limit counts events
+before the filter runs.
+
+```sh
+kongctl get ai cost-management usage-events -o json --jq 'map(.id)'
+kongctl get ai cost-management usage-events --limit 0 -o jsonl --jq '.id'
+```
+
 ## Manage resources
 
 Manage budgets, notification channels, notification rules, and export schedules

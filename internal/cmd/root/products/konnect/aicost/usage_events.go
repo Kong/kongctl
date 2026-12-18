@@ -7,6 +7,7 @@ import (
 
 	"github.com/kong/kongctl/internal/cmd"
 	cmdcommon "github.com/kong/kongctl/internal/cmd/common"
+	jqoutput "github.com/kong/kongctl/internal/cmd/output/jq"
 	"github.com/kong/kongctl/internal/declarative/state"
 	"sigs.k8s.io/yaml"
 )
@@ -18,18 +19,29 @@ const (
 	jsonLinesOutput            = "jsonl"
 )
 
-func streamUsageEvents(helper cmd.Helper, api *state.AICostAPI, size int64, limit int, format string) error {
+func streamUsageEvents(
+	helper cmd.Helper,
+	api *state.AICostAPI,
+	size int64,
+	limit int,
+	format string,
+	settings jqoutput.Settings,
+) error {
 	pageLimit := 0
 	if !helper.GetCmd().Flags().Changed(usageEventLimitFlag) {
 		pageLimit = defaultUsageEventPageLimit
 	}
 	streams := helper.GetStreams()
 	output := usageEventOutput{out: streams.Out, format: format}
-	pageLimited, err := api.StreamUsageEvents(helper.GetContext(), size, limit, pageLimit, output.write)
+	emit, finish, err := output.renderers(settings)
 	if err != nil {
 		return err
 	}
-	if err := output.finish(); err != nil {
+	pageLimited, err := api.StreamUsageEvents(helper.GetContext(), size, limit, pageLimit, emit)
+	if err != nil {
+		return err
+	}
+	if err := finish(); err != nil {
 		return err
 	}
 	if pageLimited {
@@ -47,6 +59,55 @@ type usageEventOutput struct {
 	out    io.Writer
 	format string
 	wrote  bool
+}
+
+func (o *usageEventOutput) renderers(settings jqoutput.Settings) (func(state.AICostObject) error, func() error, error) {
+	if o.format == jsonLinesOutput {
+		if !jqoutput.HasFilter(settings) {
+			return o.write, o.finish, jqoutput.ValidateOutputFormat(cmdcommon.JSON, settings)
+		}
+		writeFiltered, err := jqoutput.NewJSONLinesFilter(settings, o.out)
+		if err != nil {
+			return nil, nil, err
+		}
+		return func(event state.AICostObject) error {
+			data, err := json.Marshal(event)
+			if err != nil {
+				return err
+			}
+			return writeFiltered(data)
+		}, o.finish, nil
+	}
+
+	format, err := cmdcommon.OutputFormatStringToIota(o.format)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := jqoutput.ValidateOutputFormat(format, settings); err != nil {
+		return nil, nil, err
+	}
+	if !jqoutput.HasFilter(settings) {
+		return o.write, o.finish, nil
+	}
+	if err := jqoutput.ValidateFilter(settings); err != nil {
+		return nil, nil, err
+	}
+
+	var events []state.AICostObject
+	emit := func(event state.AICostObject) error {
+		events = append(events, event)
+		return nil
+	}
+	finish := func() error {
+		result, handled, err := jqoutput.ApplyToRaw(events, format, settings, o.out)
+		if err != nil || handled {
+			return err
+		}
+		encoder := json.NewEncoder(o.out)
+		encoder.SetIndent("", "  ")
+		return encoder.Encode(result)
+	}
+	return emit, finish, nil
 }
 
 func (o *usageEventOutput) write(event state.AICostObject) error {

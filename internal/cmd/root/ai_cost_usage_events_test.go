@@ -209,3 +209,76 @@ func TestAICostUsageEventStreaming(t *testing.T) {
 		})
 	}
 }
+
+func TestAICostUsageEventJQ(t *testing.T) {
+	for _, tc := range []struct {
+		name, format, filter, want, wantError string
+		raw                                   bool
+		wantPages                             int
+	}{
+		{
+			name: "JSON filters the array", format: "json",
+			filter: "map(.id) | reverse", want: "[\n  \"2\",\n  \"1\"\n]\n", wantPages: 2,
+		},
+		{
+			name: "YAML filters the array", format: "yaml",
+			filter: "length", want: "2\n", wantPages: 2,
+		},
+		{
+			name: "JSON Lines skips empty results and emits each value", format: "jsonl",
+			filter: `select(.id == "1") | .id, "extra"`, want: "\"1\"\n\"extra\"\n", wantPages: 2,
+		},
+		{
+			name: "JSON Lines raw strings", format: "jsonl",
+			filter: ".id", raw: true, want: "1\n2\n", wantPages: 2,
+		},
+		{
+			name: "JSON Lines rejects invalid filter before fetching", format: "jsonl",
+			filter: ".[", wantError: "invalid jq expression",
+		},
+		{
+			name: "JSON rejects invalid filter before fetching", format: "json",
+			filter: ".[", wantError: "invalid jq expression",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			requests := 0
+			client := usageEventTestClient(func(_ *http.Request) (*http.Response, error) {
+				requests++
+				if requests == 2 && tc.format == "jsonl" && streams.Out.(*bytes.Buffer).Len() == 0 {
+					t.Error("expected filtered output before requesting the second page")
+				}
+				w := httptest.NewRecorder()
+				w.Header().Set("Content-Type", "application/json")
+				if requests > 2 {
+					w.WriteHeader(http.StatusBadRequest)
+					return w.Result(), nil
+				}
+				_, err := fmt.Fprintf(w, `{"data":[{"id":"%d"}],"meta":{"page":{"size":1,"next":"cursor-%d"}}}`,
+					requests, requests)
+				return w.Result(), err
+			})
+			installRootTokenSDK(t, &helpers.KonnectSDK{SDK: sdk.New(sdk.WithClient(client))})
+			args := []string{
+				"get", "ai", "cost-management", "usage-events", "--limit", "2", "--page-size", "1",
+				"-o", tc.format, "--jq", tc.filter,
+			}
+			if tc.raw {
+				args = append(args, "-r")
+			}
+			result := executeRootForTest(t, args...)
+			if requests != tc.wantPages {
+				t.Errorf("got %d page requests, want %d", requests, tc.wantPages)
+			}
+			if tc.wantError != "" {
+				if result.exitCode == 0 || !strings.Contains(result.stderr, tc.wantError) || result.stdout != "" {
+					t.Fatalf("unexpected result for invalid jq filter: %+v", result)
+				}
+				return
+			}
+			if result.exitCode != 0 || result.stdout != tc.want {
+				t.Fatalf("got %q, want %q, stderr %q", result.stdout, tc.want, result.stderr)
+			}
+		})
+	}
+}

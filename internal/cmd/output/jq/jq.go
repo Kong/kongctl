@@ -321,6 +321,39 @@ func ApplyRawFilter(body []byte, filter string, out io.Writer) error {
 	return writeRawResults(results, out)
 }
 
+// ValidateFilter compiles a configured filter before any input is read.
+func ValidateFilter(settings Settings) error {
+	if !HasFilter(settings) {
+		return nil
+	}
+	_, err := getCachedQuery(strings.TrimSpace(settings.Filter))
+	return err
+}
+
+// NewJSONLinesFilter writes each jq result on its own line. An expression that
+// yields no values writes no lines.
+func NewJSONLinesFilter(settings Settings, out io.Writer) (func([]byte) error, error) {
+	if err := ValidateFilter(settings); err != nil {
+		return nil, err
+	}
+	encoder := json.NewEncoder(out)
+	return func(body []byte) error {
+		results, err := evaluateFilterResults(body, settings.Filter)
+		if err != nil {
+			return err
+		}
+		if settings.RawOutput {
+			return writeRawResults(results, out)
+		}
+		for _, result := range results {
+			if err := encoder.Encode(result); err != nil {
+				return err
+			}
+		}
+		return nil
+	}, nil
+}
+
 func evaluateFilterResults(body []byte, filter string) ([]any, error) {
 	filter = strings.TrimSpace(filter)
 	if filter == "" {

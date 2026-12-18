@@ -10,6 +10,7 @@ import (
 
 	cmdpkg "github.com/kong/kongctl/internal/cmd"
 	cmdcommon "github.com/kong/kongctl/internal/cmd/common"
+	jqoutput "github.com/kong/kongctl/internal/cmd/output/jq"
 	"github.com/kong/kongctl/internal/cmd/root/products"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
 	"github.com/kong/kongctl/internal/cmd/root/verbs"
@@ -199,7 +200,11 @@ func run(command *cobra.Command, args []string, resource readResource, id string
 		if err := cmdcommon.ValidateOutputFormat(command, format); err != nil {
 			return err
 		}
-		return streamUsageEvents(helper, api, size, limit, format)
+		settings, err := jqoutput.ResolveSettings(command, cfg)
+		if err != nil {
+			return err
+		}
+		return streamUsageEvents(helper, api, size, limit, format, settings)
 	}
 	format, err := helper.GetOutputFormat()
 	if err != nil {
