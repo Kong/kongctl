@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -138,18 +140,18 @@ func (s *TokenSource) currentToken(ctx context.Context, forceRefresh bool, previ
 		if strings.TrimSpace(s.token.Token.RefreshToken) == "" {
 			return "", fmt.Errorf("konnect refresh token is empty")
 		}
-		if strings.TrimSpace(s.refreshURL) == "" {
+		if s.token.AuthMode != ConnectedAppsMode && strings.TrimSpace(s.refreshURL) == "" {
 			return "", fmt.Errorf("konnect refresh URL is empty")
 		}
 
-		s.logger.Info("Token expired or near expiry, refreshing", "refresh_url", s.refreshURL)
-		refreshed, err := s.refresh(
-			s.refreshURL,
-			s.token.Token.RefreshToken,
-			s.timeout,
-			s.transportOptions,
-			s.logger,
-		)
+		var refreshed *AccessToken
+		var err error
+		if s.token.AuthMode == ConnectedAppsMode {
+			refreshed, err = s.refreshConnected(ctx)
+		} else {
+			s.logger.Info("Token expired or near expiry, refreshing", "refresh_url", s.refreshURL)
+			refreshed, err = s.refresh(s.refreshURL, s.token.Token.RefreshToken, s.timeout, s.transportOptions, s.logger)
+		}
 		if err != nil {
 			return "", fmt.Errorf("refresh Konnect access token: %w", err)
 		}
@@ -219,3 +221,47 @@ func loggerOrDiscard(logger *slog.Logger) *slog.Logger {
 	}
 	return slog.New(slog.NewTextHandler(io.Discard, nil))
 }
+
+func (s *TokenSource) refreshConnected(ctx context.Context) (*AccessToken, error) {
+	client := newConnectedAppsHTTPClient(
+		httpclient.ClientConfig{Timeout: s.timeout, TransportOptions: s.transportOptions},
+	)
+	token, err := s.exchangeRefresh(ctx, client, s.token)
+	if !oauthErrorCode(err, "invalid_grant") {
+		return token, handleConnectedTokenError(s.cfg, err)
+	}
+	// A second process may already have rotated the refresh token. Re-read once.
+	stored, readErr := loadAccessTokenFromDisk(credentialFilePath(s.cfg))
+	if readErr == nil && stored.Token != nil && stored.Token.RefreshToken != "" &&
+		stored.Token.RefreshToken != s.token.Token.RefreshToken {
+		if stored.AuthMode != ConnectedAppsMode {
+			return nil, fmt.Errorf("stored credential changed; run the command again")
+		}
+		if stored.Token.AuthToken != "" && !stored.expiresWithin(s.expirySkew) {
+			return stored, nil
+		}
+		token, err = s.exchangeRefresh(ctx, client, stored)
+		if err == nil {
+			return token, nil
+		}
+		err = handleConnectedTokenError(s.cfg, err)
+	}
+	return nil, fmt.Errorf("refresh connected-apps token: %w; run login again", err)
+}
+
+func (s *TokenSource) exchangeRefresh(
+	ctx context.Context,
+	client *http.Client,
+	token *AccessToken,
+) (*AccessToken, error) {
+	refreshed, err := exchangeConnectedToken(ctx, client, token.TokenEndpoint, token.ClientID, url.Values{
+		"grant_type": {"refresh_token"}, "refresh_token": {token.Token.RefreshToken},
+	})
+	if err != nil {
+		return nil, err
+	}
+	refreshed.RevocationEndpoint = token.RevocationEndpoint
+	return refreshed, nil
+}
+
+var newConnectedAppsHTTPClient = httpclient.NewHTTPClientWithConfig
