@@ -286,9 +286,6 @@ steps:
           - "{{ .workdir }}/ai-cost.yaml"
           - --mode
           - delete
-        recordVars:
-          - name: ruleDeleteChangeID
-            responsePath: "changes[?resource_type=='ai_cost_notification_rule'] | [0].id"
         assertions:
           - select: metadata
             expect:
@@ -325,12 +322,21 @@ steps:
             expect:
               fields:
                 action: DELETE
-                "depends_on[0]": "{{ .vars.ruleDeleteChangeID }}"
           - select: "changes[?resource_type=='ai_cost_notification_channel'] | [0]"
             expect:
               fields:
                 action: DELETE
-                "depends_on[0]": "{{ .vars.ruleDeleteChangeID }}"
+          - select: >-
+              {
+                rule: changes[?resource_type=='ai_cost_notification_rule'] | [0].id,
+                budget: changes[?resource_type=='ai_cost_budget'] | [0].depends_on[0],
+                channel: changes[?resource_type=='ai_cost_notification_channel'] | [0].depends_on[0]
+              }
+            expect:
+              fields:
+                "type(rule)": string
+                "budget == rule": true
+                "channel == rule": true
 
       - name: 001-delete
         run:
