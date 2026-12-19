@@ -133,3 +133,30 @@ event_gateways:
           - type: anonymous
         acl_mode: enforce_on_gateway
         dns_label: vc-diff
+
+ai:
+  cost_management:
+    notification_channels:
+      - ref: diff-cost-channel
+        name: diff-cost-channel
+        type: email
+        email:
+          recipients: [diff-test@example.com]
+        labels:
+          team: commerce
+    budgets:
+      - ref: diff-cost-budget
+        name: diff-cost-budget
+        effect: limit
+        priority: 10
+        scope: {filters: []}
+        limit: {value: "5000.00", currency: USD}
+        window:
+          type: fixed
+          interval: P1M
+          anchored_at: "2026-11-01T00:00:00+00:00[UTC]"
+        notification_rule:
+          ref: diff-cost-rule
+          thresholds: [{percent: 80}]
+          channels:
+            - id: !ref diff-cost-channel#id
