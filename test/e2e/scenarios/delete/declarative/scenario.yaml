@@ -16,6 +16,8 @@ vars:
   eventGatewayName: "delete-test-event-gw"
   dcrProviderName: "delete-test-dcr-http"
   dashboardName: "Delete Test Traffic Dashboard"
+  budgetName: delete-test-budget
+  channelName: delete-test-notification-channel
 
 defaults:
   mask:
@@ -56,6 +58,8 @@ steps:
           - "{{ .workdir }}/dcr-providers.yaml"
           - -f
           - "{{ .workdir }}/analytics-dashboards.yaml"
+          - -f
+          - "{{ .workdir }}/ai-cost.yaml"
           - --auto-approve
         assertions:
           - select: plan.metadata
@@ -65,11 +69,12 @@ steps:
           - select: plan.summary
             expect:
               fields:
-                total_changes: 17
-                by_action.CREATE: 17
+                total_changes: 20
+                by_action.CREATE: 20
           - select: summary
             expect:
               fields:
+                applied: 20
                 failed: 0
                 status: success
 
@@ -216,6 +221,42 @@ steps:
               fields:
                 name: "{{ .vars.dashboardName }}"
 
+      - name: 014-get-ai-cost-budgets
+        run: ["get", "ai", "cost-management", "budgets", "-o", "json"]
+        assertions:
+          - select: "[?name=='{{ .vars.budgetName }}'] | [0]"
+            expect:
+              fields:
+                effect: limit
+        recordVars:
+          - name: budgetID
+            responsePath: "[?name=='{{ .vars.budgetName }}'] | [0].id"
+
+      - name: 015-get-ai-cost-notification-channels
+        run: ["get", "ai", "cost-management", "notifications", "channels", "-o", "json"]
+        assertions:
+          - select: "[?name=='{{ .vars.channelName }}'] | [0]"
+            expect:
+              fields:
+                type: email
+
+      - name: 016-get-ai-cost-notification-rule
+        run:
+          - get
+          - ai
+          - cost-management
+          - budget
+          - notification-rule
+          - --budget-id
+          - "{{ .vars.budgetID }}"
+          - -o
+          - json
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                "thresholds[0].percent": 80
+
   # Step 2: Delete all resources using delete -f
   - name: 002-delete-resources
     commands:
@@ -241,6 +282,8 @@ steps:
           - "{{ .workdir }}/dcr-providers.yaml"
           - -f
           - "{{ .workdir }}/analytics-dashboards.yaml"
+          - -f
+          - "{{ .workdir }}/ai-cost.yaml"
           - --mode
           - delete
         assertions:
@@ -251,9 +294,9 @@ steps:
           - select: summary
             expect:
               fields:
-                # Deleting a root resource also removes its children.
-                total_changes: 10
-                by_action.DELETE: 10
+                # The notification rule has its own delete change.
+                total_changes: 13
+                by_action.DELETE: 13
           - select: "changes[?resource_type=='application_auth_strategy'] | [0]"
             expect:
               fields:
@@ -270,6 +313,30 @@ steps:
             expect:
               fields:
                 action: DELETE
+
+          - select: "changes[?resource_type=='ai_cost_notification_rule'] | [0]"
+            expect:
+              fields:
+                action: DELETE
+          - select: "changes[?resource_type=='ai_cost_budget'] | [0]"
+            expect:
+              fields:
+                action: DELETE
+          - select: "changes[?resource_type=='ai_cost_notification_channel'] | [0]"
+            expect:
+              fields:
+                action: DELETE
+          - select: >-
+              {
+                rule: changes[?resource_type=='ai_cost_notification_rule'] | [0].id,
+                budget: changes[?resource_type=='ai_cost_budget'] | [0].depends_on[0],
+                channel: changes[?resource_type=='ai_cost_notification_channel'] | [0].depends_on[0]
+              }
+            expect:
+              fields:
+                "type(rule)": string
+                "budget == rule": true
+                "channel == rule": true
 
       - name: 001-delete
         run:
@@ -292,6 +359,8 @@ steps:
           - "{{ .workdir }}/dcr-providers.yaml"
           - -f
           - "{{ .workdir }}/analytics-dashboards.yaml"
+          - -f
+          - "{{ .workdir }}/ai-cost.yaml"
           - --auto-approve
         assertions:
           - select: summary
@@ -376,6 +445,22 @@ steps:
         run: ["get", "analytics", "dashboards", "-o", "json"]
         assertions:
           - select: "[?name=='{{ .vars.dashboardName }}']"
+            expect:
+              fields:
+                "length(@)": 0
+
+      - name: 009-get-ai-cost-budgets
+        run: ["get", "ai", "cost-management", "budgets", "-o", "json"]
+        assertions:
+          - select: "[?name=='{{ .vars.budgetName }}']"
+            expect:
+              fields:
+                "length(@)": 0
+
+      - name: 010-get-ai-cost-notification-channels
+        run: ["get", "ai", "cost-management", "notifications", "channels", "-o", "json"]
+        assertions:
+          - select: "[?name=='{{ .vars.channelName }}']"
             expect:
               fields:
                 "length(@)": 0

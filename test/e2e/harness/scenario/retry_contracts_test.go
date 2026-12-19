@@ -128,9 +128,9 @@ func TestScenarioContractsAfterPartialMutation(t *testing.T) {
     "mode": "delete"
   },
   "summary": {
-    "total_changes": 10,
+    "total_changes": 13,
     "by_action": {
-      "DELETE": 10
+      "DELETE": 13
     }
   },
   "changes": [
@@ -149,10 +149,25 @@ func TestScenarioContractsAfterPartialMutation(t *testing.T) {
     {
       "resource_type": "dashboard",
       "action": "DELETE"
+    },
+    {
+      "id": "delete-rule",
+      "resource_type": "ai_cost_notification_rule",
+      "action": "DELETE"
+    },
+    {
+      "resource_type": "ai_cost_budget",
+      "action": "DELETE",
+      "depends_on": ["delete-rule"]
+    },
+    {
+      "resource_type": "ai_cost_notification_channel",
+      "action": "DELETE",
+      "depends_on": ["delete-rule"]
     }
   ]
 }`,
-			[]string{`[]`, `[]`, `[]`, `[]`, `[]`, `[]`, `[]`, `[]`, `[]`},
+			[]string{`[]`, `[]`, `[]`, `[]`, `[]`, `[]`, `[]`, `[]`, `[]`, `[]`, `[]`},
 			false,
 		},
 		{
