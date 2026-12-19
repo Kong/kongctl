@@ -191,7 +191,9 @@ steps:
             expect:
               fields:
                 action: UPDATE
-                "length(changed_fields)": 1
+                "length(changed_fields)": 2
+                changed_fields.auth_type.old: pinned_client_certs
+                changed_fields.auth_type.new: pki_client_certs
                 "length(changed_fields.proxy_urls.old)": 1
                 "length(changed_fields.proxy_urls.new)": 1
                 changed_fields.proxy_urls.old[0].host: groups-prod.example.com
@@ -235,7 +237,9 @@ steps:
             expect:
               fields:
                 action: UPDATE
-                "length(changed_fields)": 1
+                "length(changed_fields)": 2
+                changed_fields.auth_type.old: pinned_client_certs
+                changed_fields.auth_type.new: pki_client_certs
                 "length(changed_fields.proxy_urls.old)": 1
                 "length(changed_fields.proxy_urls.new)": 1
                 changed_fields.proxy_urls.old[0].host: groups-prod.example.com
@@ -282,7 +286,7 @@ steps:
           - select: config.auth_type
             expect:
               fields:
-                "@": pinned_client_certs
+                "@": pki_client_certs
           - select: config.proxy_urls
             expect:
               fields:

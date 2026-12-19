@@ -7,7 +7,7 @@ control_planes:
     name: "groups-prod-runtime"
     description: "Primary runtime for production"
     cluster_type: "CLUSTER_TYPE_CONTROL_PLANE"
-    auth_type: "pinned_client_certs"
+    auth_type: "pki_client_certs"
     proxy_urls:
       - host: groups-prod-updated.example.com
         port: 8443
