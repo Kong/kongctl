@@ -29,17 +29,17 @@ func RestrictOutputFormats(cmd *cobra.Command, formats ...string) {
 // list in the command's Annotations under ExtraOutputFormatsAnnotation and
 // are merged with any previously-declared extras.
 func AllowExtraOutputFormats(cmd *cobra.Command, formats ...string) {
-	allowOutputFormats(cmd, ExtraOutputFormatsAnnotation, formats...)
+	mergeAnnotationValues(cmd, ExtraOutputFormatsAnnotation, formats...)
 }
 
 // AllowLocalExtraOutputFormats marks cobraCmd as accepting additional --output
 // values without making them available to descendant commands.
 func AllowLocalExtraOutputFormats(cmd *cobra.Command, formats ...string) {
-	allowOutputFormats(cmd, LocalExtraOutputFormatsAnnotation, formats...)
+	mergeAnnotationValues(cmd, LocalExtraOutputFormatsAnnotation, formats...)
 }
 
-func allowOutputFormats(cmd *cobra.Command, annotation string, formats ...string) {
-	if cmd == nil || len(formats) == 0 {
+func mergeAnnotationValues(cmd *cobra.Command, annotation string, values ...string) {
+	if cmd == nil || len(values) == 0 {
 		return
 	}
 	if cmd.Annotations == nil {
@@ -59,7 +59,7 @@ func allowOutputFormats(cmd *cobra.Command, annotation string, formats ...string
 			}
 		}
 	}
-	for _, v := range formats {
+	for _, v := range values {
 		v = strings.TrimSpace(v)
 		if v == "" {
 			continue
@@ -100,38 +100,7 @@ func IsOutputFormatValidationSkipped(cmd *cobra.Command) bool {
 // HideInheritedFlags marks inherited flag names that should not appear in
 // cmd's help text.
 func HideInheritedFlags(cmd *cobra.Command, names ...string) {
-	if cmd == nil || len(names) == 0 {
-		return
-	}
-	if cmd.Annotations == nil {
-		cmd.Annotations = map[string]string{}
-	}
-
-	seen := map[string]struct{}{}
-	merged := []string{}
-	if existing := cmd.Annotations[HiddenInheritedFlagsAnnotation]; existing != "" {
-		for name := range strings.SplitSeq(existing, ",") {
-			name = strings.TrimSpace(name)
-			if name == "" {
-				continue
-			}
-			if _, ok := seen[name]; !ok {
-				seen[name] = struct{}{}
-				merged = append(merged, name)
-			}
-		}
-	}
-	for _, name := range names {
-		name = strings.TrimSpace(name)
-		if name == "" {
-			continue
-		}
-		if _, ok := seen[name]; !ok {
-			seen[name] = struct{}{}
-			merged = append(merged, name)
-		}
-	}
-	cmd.Annotations[HiddenInheritedFlagsAnnotation] = strings.Join(merged, ",")
+	mergeAnnotationValues(cmd, HiddenInheritedFlagsAnnotation, names...)
 }
 
 // HiddenInheritedFlags returns inherited flag names hidden by cmd or any of
