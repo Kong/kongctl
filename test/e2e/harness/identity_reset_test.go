@@ -250,6 +250,86 @@ func TestIdentityResetDoesNotReplaceLostDefault(t *testing.T) {
 	require.Zero(t, fixture.posts)
 }
 
+func TestIdentityResetRecoversBlockedFixtureMembership(t *testing.T) {
+	const fixtureID = "00000000-0000-4000-8000-000000000020"
+	const fixtureName = "kongctl-e2e-identity-directory-00000000-0000-4000-8000-000000000021"
+	const groupID = "00000000-0000-4000-8000-000000000022"
+	const memberID = "00000000-0000-4000-8000-000000000023"
+	for _, tc := range []struct {
+		name, directoryName string
+		membershipStatus    int
+		forceStatus         int
+		onlyDefault         bool
+		wantForce           bool
+		wantError           string
+	}{
+		{"orphaned fixture", fixtureName, 400, 204, false, true, ""},
+		{"force rejected", fixtureName, 400, 403, false, true, "status 403"},
+		{"default directory", "default", 400, 204, false, false, "status 400"},
+		{"ordinary directory", "other", 400, 204, false, false, "status 400"},
+		{"malformed fixture name", "kongctl-e2e-identity-directory-other", 400, 204, false, false, "status 400"},
+		{"membership forbidden", fixtureName, 403, 204, false, false, "status 403"},
+		{"default-only reset", fixtureName, 400, 204, true, false, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fixture := newIdentityResetFixture()
+			id := fixtureID
+			if tc.directoryName == "default" {
+				id = resetDefaultID
+			}
+			root := "/v2/directories/" + id
+			membership := root + "/groups/" + groupID + "/membership"
+			fixture.collections[root+"/groups"] = []map[string]any{{"id": groupID}}
+			fixture.collections[membership] = []map[string]any{{"id": memberID}}
+			var forceRequests []string
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch {
+				case r.URL.Path == "/v2/directories" && id != resetDefaultID:
+					_ = json.NewEncoder(w).Encode(map[string]any{"data": []map[string]any{
+						fixture.directory, {"id": id, "name": tc.directoryName},
+					}})
+				case r.URL.Path == root && r.Method == http.MethodPut && id != resetDefaultID:
+					_ = json.NewEncoder(w).Encode(map[string]any{"id": id, "name": tc.directoryName})
+				case r.URL.Path == membership+"/"+memberID && r.Method == http.MethodDelete:
+					w.WriteHeader(tc.membershipStatus)
+				case r.URL.Path == root && r.Method == http.MethodDelete:
+					fixture.mu.Lock()
+					forceRequests = append(forceRequests, r.URL.RawQuery)
+					fixture.mu.Unlock()
+					w.WriteHeader(tc.forceStatus)
+				default:
+					fixture.serve(w, r)
+				}
+			}))
+			defer server.Close()
+			session := newResetHTTPSession(time.Second, HTTPTransportOptions{})
+			defer session.Close()
+			counts := &identityResetCounts{}
+			client := identityResetClient{session: session, baseURL: server.URL, token: "test-token", counts: counts}
+			directory, err := resetIdentityDirectories(t.Context(), client, tc.onlyDefault)
+			if tc.wantError == "" {
+				require.NoError(t, err)
+				require.Equal(t, resetDefaultID, directory["id"])
+			} else {
+				require.ErrorContains(t, err, tc.wantError)
+				require.ErrorContains(t, err, membership+"/"+memberID)
+			}
+			fixture.mu.Lock()
+			defer fixture.mu.Unlock()
+			if tc.wantForce {
+				require.Equal(t, []string{"force=true"}, forceRequests)
+			} else {
+				require.Empty(t, forceRequests)
+			}
+			if tc.wantForce && tc.wantError == "" {
+				require.Equal(t, 1, counts.deleted)
+			} else {
+				require.Zero(t, counts.deleted)
+			}
+		})
+	}
+}
+
 func TestDefaultFixtureReusesDirectoryAfterQuotaFailure(t *testing.T) {
 	fixture := newIdentityResetFixture()
 	server := httptest.NewServer(http.HandlerFunc(fixture.serve))
