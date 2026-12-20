@@ -38,6 +38,18 @@ type identityResetCounts struct {
 	listed, deleted int
 }
 
+type identityResetHTTPError struct {
+	method string
+	path   string
+	cause  *httpError
+}
+
+func (e *identityResetHTTPError) Error() string {
+	return fmt.Sprintf("identity reset %s %s: %v", e.method, e.path, e.cause)
+}
+
+func (e *identityResetHTTPError) Unwrap() error { return e.cause }
+
 func (c identityResetClient) request(ctx context.Context, method, path string, body any) (map[string]any, error) {
 	started := time.Now()
 	defer func() {
@@ -68,7 +80,7 @@ func (c identityResetClient) request(ctx context.Context, method, path string, b
 	}
 	defer response.Body.Close()
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
-		return nil, fmt.Errorf("identity reset %s %s: %w", method, path, &httpError{status: response.StatusCode})
+		return nil, &identityResetHTTPError{method: method, path: path, cause: &httpError{status: response.StatusCode}}
 	}
 	if response.StatusCode == http.StatusNoContent {
 		return nil, nil
@@ -287,13 +299,24 @@ func resetIdentityDirectories(
 		if onlyDefault && directory["name"] != "default" {
 			continue
 		}
-		if err := client.clearDirectory(ctx, directory); err != nil {
-			return nil, err
+		cleanupErr := client.clearDirectory(ctx, directory)
+		force := false
+		if cleanupErr != nil {
+			if onlyDefault || !canForceDeleteIdentityFixture(directory, cleanupErr) {
+				return nil, cleanupErr
+			}
+			// Import-managed memberships can reject individual deletion. Let
+			// Konnect remove those dependencies with their disposable directory.
+			force = true
 		}
 		if directory["name"] != "default" {
 			id, _ := identityResetID(directory)
-			if _, err := client.request(ctx, http.MethodDelete, "/v2/directories/"+id+"?force=false", nil); err != nil {
-				return nil, err
+			path := fmt.Sprintf("/v2/directories/%s?force=%t", id, force)
+			if force {
+				Warnf("reset: force deleting E2E identity directory %s after membership deletion was rejected", id)
+			}
+			if _, err := client.request(ctx, http.MethodDelete, path, nil); err != nil {
+				return nil, errors.Join(cleanupErr, err)
 			}
 			if client.counts != nil {
 				client.counts.deleted++
@@ -319,6 +342,17 @@ func resetIdentityDirectories(
 		return nil, fmt.Errorf("identity reset: default directory baseline was not restored")
 	}
 	return restored, nil
+}
+
+func canForceDeleteIdentityFixture(directory map[string]any, err error) bool {
+	name, _ := directory["name"].(string)
+	suffix, generated := strings.CutPrefix(name, "kongctl-e2e-identity-directory-")
+	if !generated || !util.IsValidUUID(suffix) {
+		return false
+	}
+	var requestErr *identityResetHTTPError
+	return errors.As(err, &requestErr) && requestErr.method == http.MethodDelete &&
+		requestErr.cause.status == http.StatusBadRequest && strings.Contains(requestErr.path, "/membership/")
 }
 
 // ResetDefaultIdentityDirectory empties the shared E2E directory while preserving

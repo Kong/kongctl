@@ -143,6 +143,12 @@ membership and labels before DELETE (API question Q21), removes identities
 first, and requires an empty fresh collection before deleting a principal.
 Unmarked or incompletely observed descendants stop cleanup.
 
+The full org reset has a separate recovery path for abandoned directories.
+If Konnect rejects a membership DELETE with HTTP 400, reset can force-delete
+a directory with a harness-generated `kongctl-e2e-identity-directory-<UUID>`
+name. Konnect removes the directory and its dependencies together. This
+recovery preserves the shared `default` directory.
+
 Trusted IdP fixtures use `requireEmptyTrustedIdPs: true` on their directory
 cleanup entry. This requires an observable empty IdP collection before any
 cleanup writes and again before directory deletion. It never authorizes IdP
