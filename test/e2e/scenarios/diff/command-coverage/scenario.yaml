@@ -65,12 +65,12 @@ steps:
           - select: "plan.summary"
             expect:
               fields:
-                total_changes: 16
-                by_action.CREATE: 16
+                total_changes: 19
+                by_action.CREATE: 19
           - select: "summary"
             expect:
               fields:
-                applied: 16
+                applied: 19
                 failed: 0
           - select: >-
               plan.changes[?resource_type=='portal' &&
@@ -136,6 +136,27 @@ steps:
                 fields.entity_id: "*"
                 fields.entity_type_name: Portals
                 fields.entity_region: us
+                namespace: "{{ .vars.namespace }}"
+          - select: >-
+              plan.changes[?resource_type=='ai_cost_budget' &&
+                       resource_ref=='diff-cost-budget'] | [0]
+            expect:
+              fields:
+                action: CREATE
+                namespace: "{{ .vars.namespace }}"
+          - select: >-
+              plan.changes[?resource_type=='ai_cost_notification_channel' &&
+                       resource_ref=='diff-cost-channel'] | [0]
+            expect:
+              fields:
+                action: CREATE
+                namespace: "{{ .vars.namespace }}"
+          - select: >-
+              plan.changes[?resource_type=='ai_cost_notification_rule' &&
+                       resource_ref=='diff-cost-rule'] | [0]
+            expect:
+              fields:
+                action: CREATE
                 namespace: "{{ .vars.namespace }}"
 
       - name: 001-get-portals
@@ -206,9 +227,9 @@ steps:
           - select: "summary"
             expect:
               fields:
-                total_changes: 12
+                total_changes: 14
                 by_action.CREATE: 2
-                by_action.UPDATE: 10
+                by_action.UPDATE: 12
           - expect:
               fields:
                 "length(changes[?action=='DELETE'])": 0
@@ -300,6 +321,24 @@ steps:
                 action: UPDATE
                 changed_fields.description.old: Diff coverage virtual cluster
                 changed_fields.description.new: Diff coverage virtual cluster updated
+          - select: >-
+              changes[?resource_type=='ai_cost_budget' &&
+                       resource_ref=='diff-cost-budget'] | [0]
+            expect:
+              fields:
+                action: UPDATE
+                changed_fields.priority.old: 10
+                changed_fields.priority.new: 20
+                "keys(changed_fields)": [priority]
+          - select: >-
+              changes[?resource_type=='ai_cost_notification_channel' &&
+                       resource_ref=='diff-cost-channel'] | [0]
+            expect:
+              fields:
+                action: UPDATE
+                changed_fields.labels.old.team: commerce
+                changed_fields.labels.new.team: finance
+                "keys(changed_fields)": [labels]
 
       - name: 001-diff-delete-mode
         run:
@@ -318,8 +357,8 @@ steps:
           - select: "summary"
             expect:
               fields:
-                total_changes: 9
-                by_action.DELETE: 9
+                total_changes: 12
+                by_action.DELETE: 12
           - expect:
               fields:
                 "length(changes[?action=='CREATE'])": 0
@@ -381,6 +420,24 @@ steps:
                 fields.entity_type_name: APIs
                 fields.entity_region: us
                 namespace: "{{ .vars.namespace }}"
+          - select: >-
+              changes[?resource_type=='ai_cost_budget' &&
+                       resource_ref=='diff-cost-budget'] | [0]
+            expect:
+              fields:
+                action: DELETE
+          - select: >-
+              changes[?resource_type=='ai_cost_notification_channel' &&
+                       resource_ref=='diff-cost-channel'] | [0]
+            expect:
+              fields:
+                action: DELETE
+          - select: >-
+              changes[?resource_type=='ai_cost_notification_rule' &&
+                       resource_ref=='diff-cost-rule'] | [0]
+            expect:
+              fields:
+                action: DELETE
 
       - name: 002-diff-plan-sync-mode
         run:
@@ -400,9 +457,9 @@ steps:
           - select: "summary"
             expect:
               fields:
-                total_changes: 15
+                total_changes: 17
                 by_action.CREATE: 2
-                by_action.UPDATE: 10
+                by_action.UPDATE: 12
                 by_action.DELETE: 3
           - select: >-
               changes[?resource_type=='ai_gateway' &&
@@ -519,6 +576,21 @@ steps:
                 action: UPDATE
                 changed_fields.description.old: Diff coverage virtual cluster
                 changed_fields.description.new: Diff coverage virtual cluster updated
+          - select: >-
+              changes[?resource_type=='ai_cost_budget' &&
+                       resource_ref=='diff-cost-budget'] | [0]
+            expect:
+              fields:
+                action: UPDATE
+          - select: >-
+              changes[?resource_type=='ai_cost_notification_channel' &&
+                       resource_ref=='diff-cost-channel'] | [0]
+            expect:
+              fields:
+                action: UPDATE
+          - expect:
+              fields:
+                "length(changes[?starts_with(resource_type, 'ai_cost_')])": 2
 
       - name: 003-diff-plan-file
         run:
@@ -531,7 +603,7 @@ steps:
           - select: "summary"
             expect:
               fields:
-                total_changes: 15
+                total_changes: 17
           - select: >-
               changes[?resource_ref=='{{ .vars.newAPIRef }}'] | [0]
             expect:
@@ -580,6 +652,21 @@ steps:
                 action: UPDATE
                 changed_fields.description.old: Diff coverage virtual cluster
                 changed_fields.description.new: Diff coverage virtual cluster updated
+          - select: >-
+              changes[?resource_type=='ai_cost_budget' &&
+                       resource_ref=='diff-cost-budget'] | [0]
+            expect:
+              fields:
+                action: UPDATE
+          - select: >-
+              changes[?resource_type=='ai_cost_notification_channel' &&
+                       resource_ref=='diff-cost-channel'] | [0]
+            expect:
+              fields:
+                action: UPDATE
+          - expect:
+              fields:
+                "length(changes[?starts_with(resource_type, 'ai_cost_')])": 2
 
       - name: 004-diff-sync-default-text
         # Disable harness output injection to exercise the CLI's default format.
@@ -595,7 +682,7 @@ steps:
           - select: stdout
             expect:
               fields:
-                "contains(@, 'Plan: 2 to add, 10 to change, 3 to destroy')": true
+                "contains(@, 'Plan: 2 to add, 12 to change, 3 to destroy')": true
                 'contains(@, ''portal "{{ .vars.portalRef }}" will be updated'')': true
                 'contains(@, ''display_name: "{{ .vars.portalName }}" → "{{ .vars.portalUpdatedName }}"'')': true
                 'contains(@, ''api "{{ .vars.newAPIRef }}" will be created'')': true
@@ -611,6 +698,8 @@ steps:
                 'contains(@, ''event_gateway_virtual_cluster "diff-event-virtual" will be updated'')': true
                 'contains(@, ''description: "Diff coverage gateway" → "Diff coverage gateway updated"'')': true
                 'contains(@, ''description: "Diff coverage virtual cluster" → "Diff coverage virtual cluster updated"'')': true
+                'contains(@, ''ai_cost_budget "diff-cost-budget" will be updated'')': true
+                'contains(@, ''ai_cost_notification_channel "diff-cost-channel" will be updated'')': true
 
       - name: 005-diff-sync-full-content
         outputFormat: text
@@ -626,13 +715,15 @@ steps:
           - select: stdout
             expect:
               fields:
-                "contains(@, 'Plan: 2 to add, 10 to change, 3 to destroy')": true
+                "contains(@, 'Plan: 2 to add, 12 to change, 3 to destroy')": true
                 'contains(@, ''api_document "{{ .vars.apiDocumentRef }}" will be updated'')': true
                 "contains(@, 'Use the Orders API to manage purchase flows with change history.')": true
                 "contains(@, '## Tracking order changes')": true
                 "contains(@, '## Handling updates safely')": true
                 "contains(@, 'End of the complete Orders API change history guide.')": true
                 "contains(@, 'bytes, ')": false
+                'contains(@, ''ai_cost_budget "diff-cost-budget" will be updated'')': true
+                'contains(@, ''ai_cost_notification_channel "diff-cost-channel" will be updated'')': true
 
       - name: 006-diff-plan-color-never
         outputFormat: text
@@ -647,7 +738,7 @@ steps:
           - select: stdout
             expect:
               fields:
-                "contains(@, 'Plan: 2 to add, 10 to change, 3 to destroy')": true
+                "contains(@, 'Plan: 2 to add, 12 to change, 3 to destroy')": true
                 'contains(@, ''display_name: "{{ .vars.portalName }}" → "{{ .vars.portalUpdatedName }}"'')': true
                 'contains(@, ''ai_gateway "{{ .vars.aiGatewayRef }}" will be updated'')': true
                 "contains(@, 'labels:')": true
@@ -655,6 +746,8 @@ steps:
                 "contains(@, 'proxy_urls:')": true
                 "contains(@, '[0]:')": true
                 'contains(@, ''~ host: "{{ .vars.aiGatewayHost }}" → "{{ .vars.aiGatewayUpdatedHost }}"'')': true
+                'contains(@, ''ai_cost_budget "diff-cost-budget" will be updated'')': true
+                'contains(@, ''ai_cost_notification_channel "diff-cost-channel" will be updated'')': true
 
       - name: 007-get-portals
         run: ["get", "portals"]
@@ -697,7 +790,7 @@ steps:
           - select: stdout
             expect:
               fields:
-                "contains(@, 'Plan: 2 to add, 10 to change')": true
+                "contains(@, 'Plan: 2 to add, 12 to change')": true
                 "contains(@, 'to destroy')": false
                 'contains(@, ''ai_gateway "{{ .vars.aiGatewayRef }}" will be updated'')': true
                 "contains(@, 'labels:')": true
@@ -705,6 +798,8 @@ steps:
                 "contains(@, 'proxy_urls:')": true
                 "contains(@, '[0]:')": true
                 'contains(@, ''~ host: "{{ .vars.aiGatewayHost }}" → "{{ .vars.aiGatewayUpdatedHost }}"'')': true
+                'contains(@, ''ai_cost_budget "diff-cost-budget" will be updated'')': true
+                'contains(@, ''ai_cost_notification_channel "diff-cost-channel" will be updated'')': true
 
       - name: 011-diff-delete-mode-text
         outputFormat: text
@@ -719,10 +814,13 @@ steps:
           - select: stdout
             expect:
               fields:
-                "contains(@, 'Plan: 0 to add, 0 to change, 9 to destroy')": true
+                "contains(@, 'Plan: 0 to add, 0 to change, 12 to destroy')": true
                 'contains(@, ''ai_gateway "{{ .vars.aiGatewayName }}" will be deleted'')': true
                 "contains(@, 'will be created')": false
                 "contains(@, 'will be updated')": false
+                'contains(@, ''ai_cost_budget "diff-cost-budget" will be deleted'')': true
+                'contains(@, ''ai_cost_notification_channel "diff-cost-channel" will be deleted'')': true
+                'contains(@, ''ai_cost_notification_rule "diff-cost-rule" will be deleted'')': true
 
   - name: 004-delete-cleanup
     commands:
@@ -741,8 +839,8 @@ steps:
           - select: plan.summary
             expect:
               fields:
-                total_changes: 11
-                by_action.DELETE: 11
+                total_changes: 14
+                by_action.DELETE: 14
           - select: summary
             expect:
               fields:
