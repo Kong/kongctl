@@ -1441,10 +1441,10 @@ func displayTextDiff(command *cobra.Command, plan *planner.Plan, fullContent boo
 
 	// Handle empty plan
 	if plan.IsEmpty() {
-		if len(plan.Warnings) == 0 {
-			fmt.Fprintln(out, "No changes detected. Konnect is up to date.")
-		} else {
+		if plan.HasWarningCode(planner.WarningUnverifiedProviderVaultReference) {
 			fmt.Fprintln(out, "No changes detected.")
+		} else {
+			fmt.Fprintln(out, "No changes detected. Konnect is up to date.")
 		}
 		return nil
 	}

@@ -104,10 +104,10 @@ func ConfirmExecution(plan *planner.Plan, _, stderr io.Writer, stdin io.Reader) 
 // field-level changes, protected resource warnings, and comprehensive statistics.
 func DisplayPlanSummary(plan *planner.Plan, out io.Writer) {
 	if plan.Summary.ByAction == nil || len(plan.Changes) == 0 {
-		if len(plan.Warnings) == 0 {
-			fmt.Fprintln(out, "No changes detected. Configuration matches current state.")
-		} else {
+		if plan.HasWarningCode(planner.WarningUnverifiedProviderVaultReference) {
 			fmt.Fprintln(out, "No changes detected.")
+		} else {
+			fmt.Fprintln(out, "No changes detected. Configuration matches current state.")
 		}
 		displayPlanWarnings(plan, out)
 		return

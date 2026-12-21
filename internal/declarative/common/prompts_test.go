@@ -237,9 +237,24 @@ func TestDisplayPlanSummary(t *testing.T) {
 				Warnings: []planner.PlanWarning{{ChangeID: "secret-resource", Message: "safe warning"}},
 			},
 			expected: []string{
-				"No changes detected.\n",
+				"No changes detected. Configuration matches current state.",
 				"WARNINGS",
 				"safe warning",
+			},
+		},
+		{
+			name: "empty plan with unverified provider vault reference",
+			plan: &planner.Plan{
+				Warnings: []planner.PlanWarning{{
+					ChangeID: "model-provider",
+					Message:  "Konnect omits the configured vault reference from reads",
+					Code:     planner.WarningUnverifiedProviderVaultReference,
+				}},
+			},
+			expected: []string{
+				"No changes detected.\n",
+				"WARNINGS",
+				"Konnect omits the configured vault reference from reads",
 			},
 		},
 		{

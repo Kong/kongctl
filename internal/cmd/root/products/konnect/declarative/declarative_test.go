@@ -3,6 +3,7 @@ package declarative
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
@@ -1160,18 +1161,46 @@ func TestDisplayTextDiff_RedactsDeferredEnvValues(t *testing.T) {
 }
 
 func TestDisplayTextDiff_WritesWarningsToStderr(t *testing.T) {
-	plan := planner.NewPlan("1.0", "test", planner.PlanModeApply)
-	plan.AddWarning("consumer-key", "--write-secrets skipped create-only field /api_key")
+	for _, tc := range []struct {
+		name, stdout string
+		warning      planner.PlanWarning
+	}{
+		{
+			name:   "consumer credential metadata drift",
+			stdout: "No changes detected. Konnect is up to date.\n",
+			warning: planner.PlanWarning{
+				ChangeID: "consumer-key",
+				Message:  "AI Gateway consumer credential has managed_by drift; no replacement was planned",
+			},
+		},
+		{
+			name:   "unverified provider vault reference",
+			stdout: "No changes detected.\n",
+			warning: planner.PlanWarning{
+				ChangeID: "model-provider",
+				Message:  "Konnect omits the configured vault reference from reads",
+				Code:     planner.WarningUnverifiedProviderVaultReference,
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			plan := planner.NewPlan("1.0", "test", planner.PlanModeApply)
+			plan.Warnings = append(plan.Warnings, tc.warning)
+			saved, err := json.Marshal(plan)
+			require.NoError(t, err)
+			var loaded planner.Plan
+			require.NoError(t, json.Unmarshal(saved, &loaded))
 
-	var stdout, stderr bytes.Buffer
-	command := &cobra.Command{}
-	command.SetOut(&stdout)
-	command.SetErr(&stderr)
+			var stdout, stderr bytes.Buffer
+			command := &cobra.Command{}
+			command.SetOut(&stdout)
+			command.SetErr(&stderr)
 
-	err := displayTextDiff(command, plan, false)
-	require.NoError(t, err)
-	assert.Equal(t, "No changes detected.\n", stdout.String())
-	assert.Contains(t, stderr.String(), "Warning: --write-secrets skipped create-only field /api_key")
+			require.NoError(t, displayTextDiff(command, &loaded, false))
+			assert.Equal(t, tc.stdout, stdout.String())
+			assert.Contains(t, stderr.String(), "Warning: "+tc.warning.Message)
+		})
+	}
 }
 
 func TestDisplayTextDiff_ShowsUnknownReferencesAsPending(t *testing.T) {

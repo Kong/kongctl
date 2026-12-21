@@ -87,6 +87,7 @@ func TestProviderVaultReferenceWriteSelection(t *testing.T) {
 					require.Len(t, plan.Warnings, 1)
 				}
 				require.Contains(t, plan.Warnings[0].Message, "No write is planned for this field")
+				require.Equal(t, WarningUnverifiedProviderVaultReference, plan.Warnings[0].Code)
 				if tc.protected {
 					require.Contains(t, plan.Warnings[0].Message, "Unprotect the provider in a separate update")
 					require.NotContains(t, plan.Warnings[0].Message, "--write-secret")

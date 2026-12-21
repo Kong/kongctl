@@ -137,10 +137,14 @@ func addProviderVaultWriteWarnings(plan *Plan) {
 		if ref.protected {
 			remedy = "Unprotect the provider in a separate update before writing it."
 		}
-		plan.AddWarning(ref.ref, fmt.Sprintf(
-			"AI Gateway model provider %q field %s has a vault reference that Konnect omits from reads. "+
-				"No write is planned for this field. %s",
-			ref.ref, field, remedy,
-		))
+		plan.Warnings = append(plan.Warnings, PlanWarning{
+			ChangeID: ref.ref,
+			Code:     WarningUnverifiedProviderVaultReference,
+			Message: fmt.Sprintf(
+				"AI Gateway model provider %q field %s has a vault reference that Konnect omits from reads. "+
+					"No write is planned for this field. %s",
+				ref.ref, field, remedy,
+			),
+		})
 	}
 }
