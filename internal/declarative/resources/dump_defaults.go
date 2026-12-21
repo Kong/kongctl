@@ -429,20 +429,21 @@ func dumpDefaultFromOverride(typ reflect.Type, value any) (*dumpDefault, error) 
 }
 
 func lookupDumpFields(schema *dumpSchema, path []string, visiting map[*dumpSchema]bool) []*dumpField {
-	if schema == nil || len(path) == 0 || visiting[schema] {
+	if schema == nil || len(path) < 1 || visiting[schema] {
 		return nil
 	}
+	head, tail := path[0], path[1:]
 	visiting[schema] = true
 	defer delete(visiting, schema)
 
 	if schema.kind == reflect.Slice || schema.kind == reflect.Array {
 		return lookupDumpFields(schema.elem, path, visiting)
 	}
-	if field, ok := schema.fields[path[0]]; ok {
-		if len(path) == 1 {
+	if field, ok := schema.fields[head]; ok {
+		if len(tail) == 0 {
 			return []*dumpField{field}
 		}
-		return lookupDumpFields(field.schema, path[1:], visiting)
+		return lookupDumpFields(field.schema, tail, visiting)
 	}
 
 	var result []*dumpField

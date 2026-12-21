@@ -408,20 +408,21 @@ func OmitAIGatewayPolicyDatastoreConnections(payload map[string]any) {
 }
 
 func omitAIGatewayPolicyConnection(config map[string]any, path ...string) {
-	if len(path) == 0 {
+	if len(path) < 1 {
 		return
 	}
-	if len(path) == 1 {
-		delete(config, path[0])
+	head, tail := path[0], path[1:]
+	if len(tail) == 0 {
+		delete(config, head)
 		return
 	}
-	child, ok := config[path[0]].(map[string]any)
+	child, ok := config[head].(map[string]any)
 	if !ok {
 		return
 	}
-	omitAIGatewayPolicyConnection(child, path[1:]...)
+	omitAIGatewayPolicyConnection(child, tail...)
 	if len(child) == 0 {
-		delete(config, path[0])
+		delete(config, head)
 	}
 }
 

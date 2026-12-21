@@ -351,49 +351,45 @@ func explainRemoveField(node *ExplainNode, name string) {
 }
 
 func explainReplacePath(node *ExplainNode, path []string, replacement *ExplainNode) bool {
-	if len(path) == 0 {
+	if len(path) < 1 {
 		return false
 	}
-	if len(path) == 1 {
-		if field, ok := node.property(path[0]); ok {
-			field.Node = replacement
-			return true
-		}
-		return false
-	}
-	field, ok := node.property(path[0])
+	head, tail := path[0], path[1:]
+	field, ok := node.property(head)
 	if !ok {
 		return false
+	}
+	if len(tail) == 0 {
+		field.Node = replacement
+		return true
 	}
 	child := field.Node
 	if child.Kind == explainKindArray && child.Items != nil {
 		child = child.Items
 	}
-	return explainReplacePath(child, path[1:], replacement)
+	return explainReplacePath(child, tail, replacement)
 }
 
 func explainSetPathRequired(node *ExplainNode, path []string) bool {
-	if len(path) == 0 {
+	if len(path) < 1 {
 		return false
 	}
+	head, tail := path[0], path[1:]
 	node = scaffoldActiveNode(node)
-	if len(path) == 1 {
-		if field, ok := node.property(path[0]); ok {
-			field.Required = true
-			field.Recommended = true
-			return true
-		}
-		return false
-	}
-	field, ok := node.property(path[0])
+	field, ok := node.property(head)
 	if !ok {
 		return false
+	}
+	if len(tail) == 0 {
+		field.Required = true
+		field.Recommended = true
+		return true
 	}
 	child := field.Node
 	if child.Kind == explainKindArray && child.Items != nil {
 		child = child.Items
 	}
-	return explainSetPathRequired(child, path[1:])
+	return explainSetPathRequired(child, tail)
 }
 
 func apiExplainNode(_ ExplainBuildContext) (*ExplainNode, error) {
@@ -1005,9 +1001,10 @@ func explainVariantNode[T any](discriminator, value string) (*ExplainNode, error
 }
 
 func explainReplaceUnionPath(node *ExplainNode, path []string, replacement *ExplainNode) bool {
-	if node == nil || len(path) == 0 {
+	if node == nil || len(path) < 1 {
 		return false
 	}
+	head, tail := path[0], path[1:]
 	if len(node.OneOf) > 0 {
 		changed := false
 		for _, branch := range node.OneOf {
@@ -1018,11 +1015,11 @@ func explainReplaceUnionPath(node *ExplainNode, path []string, replacement *Expl
 		}
 		return changed
 	}
-	field, ok := node.property(path[0])
+	field, ok := node.property(head)
 	if !ok {
 		return false
 	}
-	if len(path) == 1 {
+	if len(tail) == 0 {
 		field.Node = replacement
 		return true
 	}
@@ -1030,5 +1027,5 @@ func explainReplaceUnionPath(node *ExplainNode, path []string, replacement *Expl
 	if child.Kind == explainKindArray {
 		child = child.Items
 	}
-	return explainReplaceUnionPath(child, path[1:], replacement)
+	return explainReplaceUnionPath(child, tail, replacement)
 }
