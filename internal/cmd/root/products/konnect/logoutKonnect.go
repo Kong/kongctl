@@ -46,6 +46,14 @@ func (c *logoutKonnectCmd) run(helper cmd.Helper) error {
 	streams := helper.GetStreams()
 	profileName := cfg.GetProfile()
 
+	// Revocation is best effort. Local logout must succeed even if identity is unavailable.
+	if auth.HasConnectedAppsCredential(cfg) {
+		if revokeErr := auth.RevokeConnectedApps(helper.GetContext(), cfg, newIdentityHTTPClient()); revokeErr != nil {
+			if logger, err := helper.GetLogger(); err == nil {
+				logger.Debug("Connected-apps revocation failed", "error", revokeErr)
+			}
+		}
+	}
 	removed, err := auth.DeleteAccessToken(cfg)
 	if err != nil {
 		return cmd.PrepareExecutionErrorWithHelper(helper,

@@ -31,6 +31,11 @@ const (
 	BaseURLDefault  = "https://us.api.konghq.com"
 	BaseURLFlagName = "base-url"
 
+	IdentityBaseURLDefault     = "https://konnect-global.us.identity.konghq.com"
+	TechIdentityBaseURLDefault = "https://konnect-global.us.identity.konghq.tech"
+	IdentityBaseURLConfigPath  = "konnect.identity-base-url"
+	ClientNameConfigPath       = "konnect.client-name"
+
 	AuthBaseURLDefault  = GlobalBaseURL
 	AuthBaseURLFlagName = "base-auth-url"
 
@@ -97,6 +102,7 @@ type EnvironmentDefaults struct {
 	Name            string
 	BaseURL         string
 	AuthBaseURL     string
+	IdentityBaseURL string
 	MachineClientID string
 }
 
@@ -105,6 +111,7 @@ func ProductionEnvironmentDefaults() EnvironmentDefaults {
 		Name:            EnvironmentProduction,
 		BaseURL:         BaseURLDefault,
 		AuthBaseURL:     AuthBaseURLDefault,
+		IdentityBaseURL: IdentityBaseURLDefault,
 		MachineClientID: MachineClientIDDefault,
 	}
 }
@@ -114,6 +121,7 @@ func TechEnvironmentDefaults() EnvironmentDefaults {
 		Name:            EnvironmentTech,
 		BaseURL:         TechBaseURLDefault,
 		AuthBaseURL:     TechGlobalBaseURL,
+		IdentityBaseURL: TechIdentityBaseURLDefault,
 		MachineClientID: TechMachineClientID,
 	}
 }
@@ -246,6 +254,21 @@ func isKnownEnvironmentDefault(configPath, value string) bool {
 	default:
 		return false
 	}
+}
+
+// ResolveIdentityBaseURL uses the same environment selection as API endpoints.
+func ResolveIdentityBaseURL(command *cobra.Command, cfg config.Hook) (string, error) {
+	if value := cfg.GetString(IdentityBaseURLConfigPath); value != "" {
+		return value, nil
+	}
+	defaults, _, err := SelectedEnvironmentDefaults(command, cfg)
+	if err != nil {
+		return "", err
+	}
+	if defaults.IdentityBaseURL == "" {
+		defaults = ProductionEnvironmentDefaults()
+	}
+	return defaults.IdentityBaseURL, nil
 }
 
 func InferEnvironmentDefaultsFromURL(rawURL string) (EnvironmentDefaults, bool) {
