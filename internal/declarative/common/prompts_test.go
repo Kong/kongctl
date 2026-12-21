@@ -237,7 +237,7 @@ func TestDisplayPlanSummary(t *testing.T) {
 				Warnings: []planner.PlanWarning{{ChangeID: "secret-resource", Message: "safe warning"}},
 			},
 			expected: []string{
-				"No changes detected.",
+				"No changes detected.\n",
 				"WARNINGS",
 				"safe warning",
 			},

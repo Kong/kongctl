@@ -88,7 +88,10 @@ func selectProviderVaultWrites(
 			if explicit {
 				return nil, fmt.Errorf("%s", message)
 			}
-			plan.AddWarning(ref.ref, "--write-secrets skipped "+message)
+			// The unreadable-reference warning already explains how to proceed.
+			if !ref.unobservable {
+				plan.AddWarning(ref.ref, "--write-secrets skipped "+message)
+			}
 			continue
 		}
 		// Konnect resolves the reference. The plan stores only the public expression.
@@ -130,10 +133,14 @@ func addProviderVaultWriteWarnings(plan *Plan) {
 			continue
 		}
 		field := indexedSecretField.ReplaceAllString(pointerToSecretField(ref.field), "[]")
+		remedy := fmt.Sprintf("Use --write-secret '%s#%s' to write it.", ref.ref, field)
+		if ref.protected {
+			remedy = "Unprotect the provider in a separate update before writing it."
+		}
 		plan.AddWarning(ref.ref, fmt.Sprintf(
 			"AI Gateway model provider %q field %s has a vault reference that Konnect omits from reads. "+
-				"No write is planned for this field. Use --write-secret '%s#%s' to write it.",
-			ref.ref, field, ref.ref, field,
+				"No write is planned for this field. %s",
+			ref.ref, field, remedy,
 		))
 	}
 }

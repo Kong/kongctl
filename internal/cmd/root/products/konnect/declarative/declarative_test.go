@@ -1170,7 +1170,7 @@ func TestDisplayTextDiff_WritesWarningsToStderr(t *testing.T) {
 
 	err := displayTextDiff(command, plan, false)
 	require.NoError(t, err)
-	assert.NotContains(t, stdout.String(), "--write-secrets skipped")
+	assert.Equal(t, "No changes detected.\n", stdout.String())
 	assert.Contains(t, stderr.String(), "Warning: --write-secrets skipped create-only field /api_key")
 }
 

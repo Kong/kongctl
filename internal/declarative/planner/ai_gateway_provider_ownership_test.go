@@ -37,6 +37,8 @@ func TestProviderVaultReferenceWriteSelection(t *testing.T) {
 		{name: "ordinary update", rename: true, action: ActionUpdate},
 		{name: "merge", rename: true, options: Options{WriteSecrets: true}, action: ActionUpdate, write: true},
 		{name: "create", absent: true, action: ActionCreate},
+		{name: "protected warns", protected: true},
+		{name: "protected bulk warns", protected: true, options: Options{WriteSecrets: true}},
 		{
 			name: "protected", protected: true, options: Options{WriteSecretSelectors: []string{selector}},
 			wantError: "unprotect the provider",
@@ -77,9 +79,20 @@ func TestProviderVaultReferenceWriteSelection(t *testing.T) {
 			require.Equal(t, ref, header["value"], "planning must preserve the manifest")
 			if tc.action == "" {
 				require.Empty(t, plan.Changes)
-				require.Len(t, plan.Warnings, 1)
+				if tc.protected && opts.WriteSecrets {
+					require.Len(t, plan.Warnings, 2)
+					require.Empty(t, plan.Warnings[1].ChangeID)
+					require.Contains(t, plan.Warnings[1].Message, "did not select any writable secret fields")
+				} else {
+					require.Len(t, plan.Warnings, 1)
+				}
 				require.Contains(t, plan.Warnings[0].Message, "No write is planned for this field")
-				require.Contains(t, plan.Warnings[0].Message, selector)
+				if tc.protected {
+					require.Contains(t, plan.Warnings[0].Message, "Unprotect the provider in a separate update")
+					require.NotContains(t, plan.Warnings[0].Message, "--write-secret")
+				} else {
+					require.Contains(t, plan.Warnings[0].Message, selector)
+				}
 				require.NotContains(t, plan.Warnings[0].Message, ref)
 				return
 			}
