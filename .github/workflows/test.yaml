@@ -110,7 +110,7 @@ jobs:
           # Keep lint's fresh build cache separate from the restored race-test cache.
           GOCACHE: ${{ runner.temp }}/golangci-lint-build-cache
         with:
-          version: v2.15.0
+          version: v2.16.0
 
   suites:
     runs-on: ubuntu-latest
