@@ -2,6 +2,7 @@ package executor
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"reflect"
@@ -66,8 +67,21 @@ func (a *aiCostExecutor) ValidatePayload(_ context.Context, change planner.Plann
 		(a.kind != resources.ResourceTypeAICostRule && metadata[resources.ManagedByRefKey] != change.ResourceRef) {
 		return fmt.Errorf("%s requires generated kongctl ownership metadata", a.kind)
 	}
-	if a.kind == resources.ResourceTypeAICostRule && change.Fields[planner.FieldAICostBudgetID] == nil {
-		return fmt.Errorf("missing notification rule budget ID")
+	if a.kind == resources.ResourceTypeAICostRule {
+		if change.Fields[planner.FieldAICostBudgetID] == nil {
+			return fmt.Errorf("missing notification rule budget ID")
+		}
+		data, err := json.Marshal(change.Fields)
+		if err != nil {
+			return fmt.Errorf("invalid notification rule payload: %w", err)
+		}
+		var config resources.AICostRuleConfig
+		if err := json.Unmarshal(data, &config); err != nil {
+			return fmt.Errorf("invalid notification rule payload: %w", err)
+		}
+		if err := config.Validate(); err != nil {
+			return err
+		}
 	}
 	return validateChildPayloadOwnership(string(a.kind), metadata, change.Namespace)
 }
@@ -115,6 +129,11 @@ func (a *aiCostExecutor) write(ctx context.Context, change *planner.PlannedChang
 		}
 		before := resources.AICostWriteFields(a.kind, current)
 		after := maps.Clone(before)
+		if a.kind == resources.ResourceTypeAICostRule {
+			// Both current plans and legacy saved plans replace the full alert
+			// configuration. The API accepts exactly one form.
+			after = make(map[string]any, len(fields))
+		}
 		maps.Copy(after, fields)
 		if focus, planned := fields[planner.FieldAICostFocus]; planned && focus == nil {
 			delete(after, planner.FieldAICostFocus)

@@ -104,3 +104,27 @@ func TestLoaderLoadsAIGatewayTemplatesDocumentationExample(t *testing.T) {
 	assert.Equal(t, "cost", limit["tokens_count_strategy"])
 	assert.InDelta(t, 25, limit["limit"], 0.0001)
 }
+
+func TestLoaderLoadsAICostNotificationActionExamples(t *testing.T) {
+	t.Setenv("AI_COST_BUDGET_ID", "4078f559-063b-4f10-9098-9e6553b21d9b")
+	t.Setenv("AI_COST_CHANNEL_ID", "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d")
+	baseDir := filepath.Join("..", "..", "..", "docs", "examples", "declarative", "ai", "cost-management")
+
+	for file, channelRef := range map[string]string{
+		"budget-with-notification-actions.yaml": "finance-email",
+		"standalone-notification-actions.yaml":  "existing-channel",
+	} {
+		t.Run(file, func(t *testing.T) {
+			rs, err := New().LoadFile(filepath.Join(baseDir, file))
+			require.NoError(t, err)
+			rules := rs.CostManagement().NotificationRules
+			require.Len(t, rules, 1)
+			require.Len(t, rules[0].Actions, 2)
+			subject, manager := rules[0].Actions[0], rules[0].Actions[1]
+			require.True(t, subject.Recipients.Subject)
+			require.Equal(t, int64(0), *manager.Recipients.TeamManager.Levels)
+			require.Len(t, manager.Channels, 1)
+			require.Equal(t, tags.RefPlaceholderPrefix+channelRef+"#id", manager.Channels[0].ID)
+		})
+	}
+}

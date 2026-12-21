@@ -3,7 +3,6 @@ package adopt
 import (
 	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -22,16 +21,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// API payload keys that kongctl reads during AI Cost Management adoption.
-const (
-	aiCostActionsKey     = "actions"
-	aiCostRecipientsKey  = "recipients"
-	aiCostThresholdsKey  = "thresholds"
-	aiCostChannelsKey    = "channels"
-	aiCostSubjectKey     = "subject"
-	aiCostTeamManagerKey = "team_manager"
-	aiCostAdoptPageSize  = 100
-)
+const aiCostAdoptPageSize = 100
 
 // Read-only response fields. Anything else that kongctl cannot write blocks
 // adoption, because the ownership update is a full replacement.
@@ -228,8 +218,7 @@ func prepareAICostExport(ctx context.Context, adoptions []aiCostAdoption, namesp
 			ref = resources.AICostRuleRef(budget.ref)
 			parent = adoptCommon.AdoptionParent{Kind: budget.kind, ID: budget.id, Ref: budget.ref}
 		}
-		// Export the declarative shape: the rule's single action is declared
-		// through thresholds and channels, and the Slack webhook is omitted.
+		// Use the same writable projection as the adoption payload.
 		fields := resources.AICostWriteFields(adoption.kind, adoption.observed)
 		if err := adoptCommon.PrepareDeclarativeChild(ctx, adoption.kind, adoption.exportKey, ref, namespace,
 			resources.IsChildProtected(adoption.after), fields, parent); err != nil {
@@ -347,7 +336,7 @@ func aiCostAdoptionPayload(kind resources.ResourceType, observed state.AICostObj
 		if kind == resources.ResourceTypeAICostBudget && key == "live_override_count" {
 			continue
 		}
-		if kind == resources.ResourceTypeAICostRule && (key == aiCostActionsKey || key == aiCostRecipientsKey) {
+		if kind == resources.ResourceTypeAICostRule && key == "recipients" {
 			continue
 		}
 		return nil, fmt.Errorf("kongctl cannot manage field %q declaratively", key)
@@ -365,9 +354,6 @@ func aiCostAdoptionPayload(kind resources.ResourceType, observed state.AICostObj
 		channel := &resources.AICostChannel{Ref: ref}
 		declaration, config = channel, &channel.AICostChannelConfig
 	case resources.ResourceTypeAICostRule:
-		if err := validateAICostRuleRoundTrip(observed); err != nil {
-			return nil, err
-		}
 		rule := &resources.AICostRule{Budget: ref}
 		declaration, config = rule, &rule.AICostRuleConfig
 	default:
@@ -379,96 +365,12 @@ func aiCostAdoptionPayload(kind resources.ResourceType, observed state.AICostObj
 	if err := declaration.Validate(); err != nil {
 		return nil, fmt.Errorf("existing configuration is not valid declarative configuration: %w", err)
 	}
-	if kind == resources.ResourceTypeAICostRule {
-		// Preserve the rule's actions, including recipients, exactly as stored.
-		if actions, ok := observed[aiCostActionsKey]; ok && actions != nil {
-			delete(fields, aiCostThresholdsKey)
-			delete(fields, aiCostChannelsKey)
-			fields[aiCostActionsKey] = actions
-		} else if recipients, ok := observed[aiCostRecipientsKey]; ok && recipients != nil {
-			fields[aiCostRecipientsKey] = recipients
-		}
-	}
 	return fields, nil
-}
-
-// Declarative rules describe one action without recipients. Refuse rules that
-// a later plan would rewrite or that a manifest could not reproduce.
-func validateAICostRuleRoundTrip(rule state.AICostObject) error {
-	if !aiCostRecipientsOff(rule[aiCostRecipientsKey]) {
-		return fmt.Errorf("kongctl cannot manage notification rule recipients declaratively yet")
-	}
-	actions, _ := rule[aiCostActionsKey].([]any)
-	if len(actions) > 1 {
-		return fmt.Errorf("kongctl cannot manage notification rules with %d actions declaratively yet", len(actions))
-	}
-	if len(actions) == 0 {
-		return nil
-	}
-	action, _ := actions[0].(map[string]any)
-	if !aiCostRecipientsOff(action[aiCostRecipientsKey]) {
-		return fmt.Errorf("kongctl cannot manage notification rule recipients declaratively yet")
-	}
-	for _, key := range []string{aiCostThresholdsKey, aiCostChannelsKey} {
-		if !aiCostEquivalentList(action[key], rule[key]) {
-			return fmt.Errorf("notification rule action %s differ from the rule's %s", key, key)
-		}
-	}
-	for key := range action {
-		if key != aiCostThresholdsKey && key != aiCostChannelsKey && key != aiCostRecipientsKey {
-			return fmt.Errorf("kongctl cannot manage notification rule action field %q declaratively", key)
-		}
-	}
-	return nil
-}
-
-func aiCostRecipientsOff(value any) bool {
-	if value == nil {
-		return true
-	}
-	recipients, ok := value.(map[string]any)
-	if !ok {
-		return false
-	}
-	for key, setting := range recipients {
-		switch key {
-		case aiCostSubjectKey:
-			if setting != nil && setting != false {
-				return false
-			}
-		case aiCostTeamManagerKey:
-			if setting != nil {
-				return false
-			}
-		default:
-			return false
-		}
-	}
-	return true
-}
-
-func aiCostEquivalentList(left, right any) bool {
-	normalize := func(value any) []string {
-		list, _ := value.([]any)
-		result := make([]string, 0, len(list))
-		for _, item := range list {
-			data, _ := json.Marshal(item)
-			result = append(result, string(data))
-		}
-		slices.Sort(result)
-		return result
-	}
-	return slices.Equal(normalize(left), normalize(right))
 }
 
 // aiCostSnapshot is the state that adoption must not change.
 func aiCostSnapshot(kind resources.ResourceType, value state.AICostObject) map[string]any {
-	snapshot := resources.AICostWriteFields(kind, value)
-	if kind == resources.ResourceTypeAICostRule {
-		snapshot[aiCostActionsKey] = value[aiCostActionsKey]
-		snapshot[aiCostRecipientsKey] = value[aiCostRecipientsKey]
-	}
-	return snapshot
+	return resources.AICostWriteFields(kind, value)
 }
 
 func writeAICostAdoptions(ctx context.Context, api aiCostAdoptionAPI, adoptions []aiCostAdoption,

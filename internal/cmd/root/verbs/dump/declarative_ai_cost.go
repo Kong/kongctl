@@ -10,7 +10,10 @@ import (
 
 	declexport "github.com/kong/kongctl/internal/declarative/export"
 	"github.com/kong/kongctl/internal/declarative/resources"
+	"github.com/kong/kongctl/internal/declarative/tags"
 	"golang.org/x/sync/errgroup"
+	//nolint:gomodguard_v2 // YAML nodes preserve explicit !ref tags.
+	yamlv3 "gopkg.in/yaml.v3"
 )
 
 func aiCostBudgetCollector() declarativeCollector {
@@ -131,4 +134,60 @@ func decodeAICostConfig(kind resources.ResourceType, item state.AICostObject, ds
 		return err
 	}
 	return json.Unmarshal(data, dst)
+}
+
+// Use refs for channels included in the dump so a reapply can create them with
+// new IDs. Keep UUIDs for channels outside the selected collections.
+func linkDumpedAICostRuleChannels(data []byte, cost *resources.AICostManagement) ([]byte, error) {
+	if cost == nil || len(cost.Budgets) == 0 || len(cost.NotificationChannels) == 0 {
+		return data, nil
+	}
+	refs := make(map[string]string, len(cost.NotificationChannels))
+	for _, channel := range cost.NotificationChannels {
+		refs[channel.GetKonnectID()] = channel.Ref
+	}
+	var document yamlv3.Node
+	if err := yamlv3.Unmarshal(data, &document); err != nil {
+		return nil, err
+	}
+	if len(document.Content) == 0 {
+		return data, nil
+	}
+	budgets := aiCostDumpYAMLField(document.Content[0], "ai", "cost_management", "budgets")
+	changed := false
+	for _, budget := range budgets.Content {
+		actions := aiCostDumpYAMLField(budget, "notification_rule", "actions")
+		for _, action := range actions.Content {
+			channels := aiCostDumpYAMLField(action, "channels")
+			for _, channel := range channels.Content {
+				id := aiCostDumpYAMLField(channel, "id")
+				if ref := refs[id.Value]; ref != "" {
+					id.Tag = tags.TagRef
+					id.Value = ref + "#id"
+					changed = true
+				}
+			}
+		}
+	}
+	if changed {
+		return yamlv3.Marshal(&document)
+	}
+	return data, nil
+}
+
+func aiCostDumpYAMLField(node *yamlv3.Node, path ...string) *yamlv3.Node {
+	for _, key := range path {
+		var child *yamlv3.Node
+		for i := 0; i+1 < len(node.Content); i += 2 {
+			if node.Content[i].Value == key {
+				child = node.Content[i+1]
+				break
+			}
+		}
+		if child == nil {
+			return &yamlv3.Node{}
+		}
+		node = child
+	}
+	return node
 }

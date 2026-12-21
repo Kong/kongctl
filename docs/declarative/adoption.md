@@ -228,8 +228,7 @@ webhook channels, which kongctl cannot declare yet.
 
 Adopting a limit budget also adopts its notification rule. Kongctl validates
 the ownership of both resources before it writes either one. It preserves the
-rule's actions and message. A rule that alerts recipients or has several
-actions cannot be declared yet, so it blocks adoption of the budget too.
+rule's action assignments, recipients, and message.
 
 A replacement can re-evaluate alert thresholds, so adoption skips the write
 when a resource already has the requested ownership. For this reason,

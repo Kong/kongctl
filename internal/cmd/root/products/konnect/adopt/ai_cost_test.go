@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"maps"
 	"os"
 	"testing"
 
@@ -189,12 +188,8 @@ func TestAICostBudgetAdoptionRejectsUnknownFields(t *testing.T) {
 
 func TestAICostBudgetAdoptionValidatesRuleBeforeWriting(t *testing.T) {
 	for name, mutate := range map[string]func(state.AICostObject){
-		"recipients": func(rule state.AICostObject) {
-			rule["recipients"] = map[string]any{"subject": true, "team_manager": nil}
-		},
-		"several actions": func(rule state.AICostObject) {
-			actions := rule["actions"].([]any)
-			rule["actions"] = append(actions, maps.Clone(actions[0].(map[string]any)))
+		"unknown action field": func(rule state.AICostObject) {
+			rule["actions"].([]any)[0].(map[string]any)["unrecognized_setting"] = true
 		},
 		"foreign owner": func(rule state.AICostObject) {
 			rule["managed_by"] = map[string]any{"tool": "terraform-provider-konnect"}
@@ -319,7 +314,8 @@ func TestAICostAdoptionDeclarativeExportLoads(t *testing.T) {
 	rule := cost.NotificationRules[0]
 	require.Equal(t, resources.AICostRuleRef("monthly"), rule.Ref)
 	require.Equal(t, "monthly", resources.NormalizeResourceRef(rule.Budget))
-	require.Equal(t, []resources.AICostThreshold{{Percent: 50}, {Percent: 90}}, rule.Thresholds)
+	require.Len(t, rule.Actions, 1)
+	require.Equal(t, []resources.AICostThreshold{{Percent: 50}, {Percent: 90}}, rule.Actions[0].Thresholds)
 	require.Equal(t, "team-a", resources.GetNamespace(rule.Kongctl))
 }
 
@@ -360,4 +356,41 @@ func TestAICostAdoptionErrorsDistinguishAttemptedWrites(t *testing.T) {
 	_, err = adoptAICost(t.Context(), api, resources.ResourceTypeAICostChannel, aiCostChannelID, "", "finance", false)
 	require.ErrorContains(t, err, "was not changed")
 	require.Empty(t, api.writes)
+}
+
+func TestAICostBudgetAdoptionPreservesMultipleActions(t *testing.T) {
+	setup, export := childExportTestSetup(t, false, "")
+	ctx := setup.Helper.GetContext()
+	api := aiCostFixture()
+	budget := api.items[resources.ResourceTypeAICostBudget][aiCostBudgetID]
+	budget["scope"].(map[string]any)["each"] = "subject"
+	rule := api.items[resources.ResourceTypeAICostRule][aiCostBudgetID]
+	actions := []any{
+		map[string]any{
+			"thresholds": []any{map[string]any{"percent": float64(50)}},
+			"recipients": map[string]any{"subject": true},
+		},
+		map[string]any{
+			"thresholds": []any{map[string]any{"percent": float64(90)}},
+			"channels":   rule["channels"],
+			"recipients": map[string]any{"team_manager": map[string]any{"levels": float64(0)}},
+		},
+	}
+	rule["actions"] = actions
+	_, err := adoptAICost(ctx, api, resources.ResourceTypeAICostBudget, aiCostBudgetID, "monthly", "finance", false)
+	require.NoError(t, err)
+	require.Len(t, api.writes, 2)
+	require.Equal(t, actions, api.writes[1].fields["actions"])
+	require.NotContains(t, api.writes[1].fields, "thresholds")
+	require.NotContains(t, api.writes[1].fields, "channels")
+
+	loaded, err := loader.New().LoadFile(export.Path)
+	require.NoError(t, err)
+	exported := loaded.CostManagement().NotificationRules
+	require.Len(t, exported, 1)
+	require.Equal(t, "monthly", resources.NormalizeResourceRef(exported[0].Budget))
+	require.Len(t, exported[0].Actions, 2)
+	require.True(t, exported[0].Actions[0].Recipients.Subject)
+	require.Equal(t, aiCostChannelID, exported[0].Actions[1].Channels[0].ID)
+	require.Equal(t, int64(0), *exported[0].Actions[1].Recipients.TeamManager.Levels)
 }
