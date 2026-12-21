@@ -112,16 +112,29 @@ authentication header. The selector still uses `config.auth.headers[].value`
 because it follows the array-shaped OpenAPI field without coupling configuration
 to index `0`.
 
+Konnect omits write-only AI Gateway Model Provider credentials from reads,
+including public vault references. If kongctl cannot compare a configured
+reference and no write is planned for it, the plan reports a warning. To send
+the reference without changing another provider field, select it explicitly:
+
+```sh
+kongctl plan --mode apply -f config.yaml \
+  --write-secret 'my-provider#config.auth.headers[].value' \
+  --output-file rotation.json
+```
+
+`--write-secrets` also selects these references. A saved plan stores the
+public reference expression so execution can send it to Konnect for resolution.
+
 Selectors use `[resource-type:]resource-ref[#field]`. `plan`, `diff`, and direct
 configuration-based `apply` and `sync` accept them. A saved plan already
 contains its secret-write intents, so write-selection flags cannot be combined
 with `--plan`. Delete mode does not accept secret selection.
 
-The planner cannot compare a write-only field with its remote value. Without a
-selector, it continues to omit the field and remains idempotent. With a
-selector, it records a write intent, merges it into an ordinary update, or
-creates a secret-only update. Human output reports `write requested` without
-showing a value.
+The planner omits deferred secret values from updates unless you select them.
+For selected fields, it records a write intent and merges it into an ordinary
+update or creates a secret-only update. Human output reports `write requested`
+without showing a value.
 
 AI Gateway Consumer Credential `api_key` is create-only. Omit it to let Konnect
 generate a key, or supply it with `!secret` on a new credential. Selecting it on

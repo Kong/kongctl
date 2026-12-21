@@ -25,6 +25,8 @@ type Plan struct {
 
 	// Namespace plans contribute only changes and warnings to the merged plan.
 	skipSummary bool
+
+	providerVaultReferences []providerVaultReference
 }
 
 // PlanMode represents the mode of plan generation

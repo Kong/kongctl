@@ -8,8 +8,103 @@ import (
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/state"
+	"github.com/kong/kongctl/internal/declarative/tags"
 	"github.com/stretchr/testify/require"
 )
+
+func TestProviderVaultReferenceWriteSelection(t *testing.T) {
+	t.Parallel()
+
+	const (
+		ref      = "{vault://provider-vault/new-key}"
+		field    = "/config/auth/headers/0/value"
+		selector = "provider-a#config.auth.headers[].value"
+	)
+	for _, tc := range []struct {
+		name      string
+		options   Options
+		absent    bool
+		rename    bool
+		protected bool
+		action    ActionType
+		write     bool
+		wantError string
+	}{
+		{name: "apply warns"},
+		{name: "sync warns", options: Options{Mode: PlanModeSync}},
+		{name: "exact", options: Options{WriteSecretSelectors: []string{selector}}, action: ActionUpdate, write: true},
+		{name: "bulk", options: Options{WriteSecrets: true}, action: ActionUpdate, write: true},
+		{name: "ordinary update", rename: true, action: ActionUpdate},
+		{name: "merge", rename: true, options: Options{WriteSecrets: true}, action: ActionUpdate, write: true},
+		{name: "create", absent: true, action: ActionCreate},
+		{
+			name: "protected", protected: true, options: Options{WriteSecretSelectors: []string{selector}},
+			wantError: "unprotect the provider",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			desired, observed := ownedProvider(t, "provider-a", "team-a")
+			header := desired.Config["auth"].(map[string]any)["headers"].([]any)[0].(map[string]any)
+			header["value"] = ref
+			if tc.rename {
+				desired.DisplayName = "Renamed provider"
+			}
+			if tc.protected {
+				observed.AIGatewayModelProviderAIGatewayModelProviderOpenai.ManagedBy[resources.ChildProtectedKey] = "true"
+				desired.Kongctl.Protected = new(true)
+			}
+			api := &nameIdentityProviderAPI{}
+			if !tc.absent {
+				api.children = []kkComps.AIGatewayModelProvider{observed}
+			}
+			opts := tc.options
+			if opts.Mode == "" {
+				opts.Mode = PlanModeApply
+			}
+			client := state.NewClient(state.ClientConfig{
+				AIGatewayProvidersAPI: api,
+				AIGatewayModelAPI:     &providerOrderModelAPI{},
+			})
+			plan, err := NewPlanner(
+				client,
+				slog.Default(),
+			).GeneratePlan(t.Context(), providerResourceSet(desired), opts)
+			if tc.wantError != "" {
+				require.ErrorContains(t, err, tc.wantError)
+				return
+			}
+			require.NoError(t, err)
+			require.Equal(t, ref, header["value"], "planning must preserve the manifest")
+			if tc.action == "" {
+				require.Empty(t, plan.Changes)
+				require.Len(t, plan.Warnings, 1)
+				require.Contains(t, plan.Warnings[0].Message, "No write is planned for this field")
+				require.Contains(t, plan.Warnings[0].Message, selector)
+				require.NotContains(t, plan.Warnings[0].Message, ref)
+				return
+			}
+			require.Empty(t, plan.Warnings)
+			require.Len(t, plan.Changes, 1)
+			change := plan.Changes[0]
+			require.Equal(t, tc.action, change.Action)
+			if tc.action == ActionUpdate {
+				require.Equal(t, "provider-a-id", change.ResourceID)
+				require.Equal(t, "team-a", change.Namespace)
+			}
+			if !tc.write {
+				require.Empty(t, change.SecretWrites)
+				require.Equal(t, ref, providerVaultStringAt(change.Fields, decodeJSONPointer(field)))
+				return
+			}
+			require.Len(t, change.SecretWrites, 1)
+			require.Equal(t, field, change.SecretWrites[0].Field)
+			require.Empty(t, providerVaultStringAt(change.Fields, decodeJSONPointer(field)))
+			value, err := tags.ResolveSecretExpression(change.SecretWrites[0].Expression)
+			require.NoError(t, err)
+			require.Equal(t, ref, value)
+		})
+	}
+}
 
 func ownedProvider(
 	t *testing.T,

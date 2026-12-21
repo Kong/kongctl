@@ -123,6 +123,7 @@ func (p *Planner) planAIGatewayProviderCreate(
 	}
 
 	plan.AddChange(change)
+	plan.recordProviderVaultReferences(provider, nil)
 }
 
 func (p *Planner) planAIGatewayProviderUpdate(

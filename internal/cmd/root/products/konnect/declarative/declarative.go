@@ -1441,7 +1441,11 @@ func displayTextDiff(command *cobra.Command, plan *planner.Plan, fullContent boo
 
 	// Handle empty plan
 	if plan.IsEmpty() {
-		fmt.Fprintln(out, "No changes detected. Konnect is up to date.")
+		if len(plan.Warnings) == 0 {
+			fmt.Fprintln(out, "No changes detected. Konnect is up to date.")
+		} else {
+			fmt.Fprintln(out, "No changes detected.")
+		}
 		return nil
 	}
 
