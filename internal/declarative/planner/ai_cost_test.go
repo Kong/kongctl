@@ -1,6 +1,7 @@
 package planner
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -59,4 +60,37 @@ func TestAICostChannelDeletePlanningReusesRuleObservation(t *testing.T) {
 	require.EqualValues(t, 1, calls.Load())
 	require.Equal(t, []string{"rule"}, plan.Changes[1].DependsOn)
 	require.Empty(t, plan.Changes[2].DependsOn)
+}
+
+func TestAICostRuleDiffPreservesActionAssignments(t *testing.T) {
+	var current state.AICostObject
+	require.NoError(t, json.Unmarshal([]byte(`{
+		"thresholds":[{"percent":50},{"percent":80},{"percent":100}],
+		"channels":[{"id":"alerts"}],
+		"recipients":{"subject":true,"team_manager":{"levels":0}},
+		"actions":[
+			{"thresholds":[{"percent":50},{"percent":80}],"channels":[],"recipients":{"subject":true,"team_manager":null}},
+			{"thresholds":[{"percent":80},{"percent":100}],"channels":[{"id":"alerts"}],
+			 "recipients":{"subject":false,"team_manager":{"levels":0}}}
+		]
+	}`), &current))
+	var desired map[string]any
+	require.NoError(t, json.Unmarshal([]byte(`{
+		"actions":[
+			{"thresholds":[{"percent":80},{"percent":50}],"recipients":{"subject":true}},
+			{"thresholds":[{"percent":80},{"percent":100}],"channels":[{"id":"alerts"}],
+			 "recipients":{"team_manager":{"levels":0}}}
+		]
+	}`), &desired))
+	changes, err := diffAICost(resources.ResourceTypeAICostRule, current, desired)
+	require.NoError(t, err)
+	require.Empty(t, changes)
+
+	first := desired["actions"].([]any)[0].(map[string]any)
+	second := desired["actions"].([]any)[1].(map[string]any)
+	first["recipients"], second["recipients"] = second["recipients"], first["recipients"]
+	changes, err = diffAICost(resources.ResourceTypeAICostRule, current, desired)
+	require.NoError(t, err)
+	require.Len(t, changes, 1)
+	require.NotEqual(t, changes["actions"].Old, changes["actions"].New)
 }

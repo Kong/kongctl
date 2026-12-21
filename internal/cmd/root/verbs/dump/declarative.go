@@ -371,6 +371,11 @@ func runDeclarativeDump(helper cmdpkg.Helper, opts declarativeOptions) error {
 		}
 	}
 
+	yamlBytes, err = linkDumpedAICostRuleChannels(yamlBytes, resourceSet.CostManagement())
+	if err != nil {
+		return fmt.Errorf("failed to link notification rule channels: %w", err)
+	}
+
 	if len(yamlBytes) == 0 {
 		return nil
 	}

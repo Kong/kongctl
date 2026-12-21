@@ -310,7 +310,20 @@ func (a *AICostAPI) Delete(ctx context.Context, kind resources.ResourceType, id 
 }
 
 func AICostRuleUsesChannel(rule AICostObject, channelID string) bool {
-	channels, _ := rule["channels"].([]any)
+	if actions, _ := rule["actions"].([]any); len(actions) > 0 {
+		for _, item := range actions {
+			action, _ := item.(map[string]any)
+			if aiCostChannelsContain(action["channels"], channelID) {
+				return true
+			}
+		}
+		return false
+	}
+	return aiCostChannelsContain(rule["channels"], channelID)
+}
+
+func aiCostChannelsContain(value any, channelID string) bool {
+	channels, _ := value.([]any)
 	for _, channel := range channels {
 		ref, _ := channel.(map[string]any)
 		if ref["id"] == channelID {

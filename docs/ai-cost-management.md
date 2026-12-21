@@ -140,6 +140,30 @@ ai:
         thresholds: [{percent: 90}]
 ```
 
+Use `actions` when different thresholds must alert different channels or
+people. You can use it in a nested or standalone rule. Each action has its own
+thresholds, optional channels, and optional dynamic recipients.
+
+```yaml
+notification_rule:
+  actions:
+    - thresholds: [{percent: 50}, {percent: 80}, {percent: 100}]
+      recipients: {subject: true}
+    - thresholds: [{percent: 80}, {percent: 100}]
+      channels: [{id: !ref cost-alerts#id}]
+      recipients: {team_manager: {levels: 0}}
+```
+
+This example uses a budget with `scope: {each: subject, filters: []}`.
+Konnect must enable alert recipients for the organization before you use
+multiple actions or dynamic recipients. `subject` emails the person the
+budget applies to. `team_manager.levels: 0` emails the direct team manager.
+Use levels 1 through 10 to include managers farther up the hierarchy.
+
+For one action with channels only, you can still use top-level `thresholds`
+and `channels`. Choose one form for each rule. The optional rule-level
+`message` applies to all actions.
+
 Omitting a rule preserves it. To remove it, use `kongctl delete -f` with a
 manifest selecting the rule. A budget with a rule requires explicit deletion
 of the rule. Detach a channel from its rules before deleting the channel.

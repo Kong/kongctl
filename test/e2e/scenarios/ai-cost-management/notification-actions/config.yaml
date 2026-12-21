@@ -1,0 +1,26 @@
+_defaults:
+  kongctl: {namespace: ai-cost-actions-e2e}
+ai:
+  cost_management:
+    budgets:
+      - ref: people
+        name: kongctl E2E action budget
+        effect: limit
+        scope: {each: subject, filters: []}
+        limit: {value: "400", currency: USD}
+        window:
+          type: fixed
+          interval: P1M
+          anchored_at: "2026-11-01T00:00:00+00:00[UTC]"
+        notification_rule:
+          actions:
+            - thresholds: [{percent: 80}, {percent: 50}]
+              recipients: {subject: true}
+            - thresholds: [{percent: 80}, {percent: 100}]
+              channels: [{id: !ref alerts#id}]
+              recipients: {team_manager: {levels: 0}}
+    notification_channels:
+      - ref: alerts
+        name: kongctl E2E action email
+        type: email
+        email: {recipients: [alerts@example.com]}

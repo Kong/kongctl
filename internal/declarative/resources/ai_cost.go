@@ -125,9 +125,25 @@ type AICostMessage struct {
 }
 
 type AICostRuleConfig struct {
-	Thresholds []AICostThreshold  `yaml:"thresholds"         json:"thresholds"`
-	Channels   []AICostChannelRef `yaml:"channels,omitempty" json:"channels"`
-	Message    *AICostMessage     `yaml:"message,omitempty"  json:"message"`
+	Thresholds []AICostThreshold  `yaml:"thresholds,omitempty" json:"thresholds,omitempty"`
+	Channels   []AICostChannelRef `yaml:"channels,omitempty"   json:"channels,omitempty"`
+	Actions    []AICostRuleAction `yaml:"actions,omitempty"    json:"actions,omitempty"`
+	Message    *AICostMessage     `yaml:"message,omitempty"    json:"message"`
+}
+
+type AICostRuleAction struct {
+	Thresholds []AICostThreshold     `yaml:"thresholds"           json:"thresholds"`
+	Channels   []AICostChannelRef    `yaml:"channels,omitempty"   json:"channels,omitempty"`
+	Recipients *AICostRuleRecipients `yaml:"recipients,omitempty" json:"recipients,omitempty"`
+}
+
+type AICostRuleRecipients struct {
+	Subject     bool               `yaml:"subject,omitempty"     json:"subject"`
+	TeamManager *AICostTeamManager `yaml:"team_manager,omitempty" json:"team_manager,omitempty"`
+}
+
+type AICostTeamManager struct {
+	Levels *int64 `yaml:"levels" json:"levels"`
 }
 
 func (rs *ResourceSet) CostManagement() *AICostManagement {
@@ -363,15 +379,59 @@ func (r *AICostRule) Validate() error {
 	if r.Budget == "" {
 		return fmt.Errorf("notification rule requires a budget")
 	}
-	if len(r.Thresholds) < 1 || len(r.Thresholds) > 10 || len(r.Channels) > 10 {
-		return fmt.Errorf("notification rule requires 1–10 thresholds and supports up to 10 channels")
+	return r.AICostRuleConfig.Validate()
+}
+
+func (r AICostRuleConfig) Validate() error {
+	actions := r.Actions
+	if actions == nil {
+		actions = []AICostRuleAction{{Thresholds: r.Thresholds, Channels: r.Channels}}
+	} else if r.Thresholds != nil || r.Channels != nil {
+		return fmt.Errorf("notification rule actions cannot be combined with thresholds or channels")
 	}
-	seen := map[int64]bool{}
-	for _, threshold := range r.Thresholds {
+	if len(actions) < 1 || len(actions) > 10 {
+		return fmt.Errorf("notification rule requires 1–10 actions")
+	}
+	thresholds := make(map[int64]bool)
+	channels := make(map[string]bool)
+	for i, action := range actions {
+		if err := action.validate(thresholds, channels); err != nil {
+			return fmt.Errorf("notification rule action %d: %w", i+1, err)
+		}
+	}
+	if len(thresholds) > 10 || len(channels) > 10 {
+		return fmt.Errorf(
+			"notification rule supports up to 10 distinct thresholds and 10 distinct channels across actions",
+		)
+	}
+	return nil
+}
+
+func (a AICostRuleAction) validate(thresholds map[int64]bool, channels map[string]bool) error {
+	if len(a.Thresholds) < 1 || len(a.Thresholds) > 10 || len(a.Channels) > 10 {
+		return fmt.Errorf("requires 1–10 thresholds and supports up to 10 channels")
+	}
+	seen := make(map[int64]bool)
+	for _, threshold := range a.Thresholds {
 		if threshold.Percent < 1 || threshold.Percent > 1000 || seen[threshold.Percent] {
-			return fmt.Errorf("notification rule thresholds must be distinct percentages from 1 to 1000")
+			return fmt.Errorf("thresholds must be distinct percentages from 1 to 1000")
 		}
 		seen[threshold.Percent] = true
+		thresholds[threshold.Percent] = true
+	}
+	seenChannels := make(map[string]bool)
+	for _, channel := range a.Channels {
+		if channel.ID == "" || seenChannels[channel.ID] {
+			return fmt.Errorf("channels must have distinct, nonempty IDs")
+		}
+		seenChannels[channel.ID] = true
+		channels[channel.ID] = true
+	}
+	if a.Recipients != nil && a.Recipients.TeamManager != nil {
+		levels := a.Recipients.TeamManager.Levels
+		if levels == nil || *levels < 0 || *levels > 10 {
+			return fmt.Errorf("recipients.team_manager.levels must be an integer from 0 to 10")
+		}
 	}
 	return nil
 }
@@ -538,18 +598,63 @@ func AICostComparable(kind ResourceType, fields map[string]any) {
 	if kind != ResourceTypeAICostRule {
 		return
 	}
-	for key, field := range map[string]string{"channels": "id", "thresholds": "percent"} {
-		list, _ := fields[key].([]any)
-		if len(list) == 0 {
-			fields[key] = []any{}
-			continue
+	actions := aiCostRuleActions(fields)
+	canonical := make([]any, len(actions))
+	for i, item := range actions {
+		action, _ := item.(map[string]any)
+		action = maps.Clone(action)
+		for key, field := range map[string]string{"channels": "id", "thresholds": "percent"} {
+			list, _ := action[key].([]any)
+			if len(list) == 0 {
+				delete(action, key)
+				continue
+			}
+			list = slices.Clone(list)
+			slices.SortFunc(list, func(a, b any) int {
+				left, _ := a.(map[string]any)
+				right, _ := b.(map[string]any)
+				return strings.Compare(fmt.Sprint(left[field]), fmt.Sprint(right[field]))
+			})
+			action[key] = list
 		}
-		slices.SortFunc(list, func(a, b any) int {
-			left, _ := a.(map[string]any)
-			right, _ := b.(map[string]any)
-			return strings.Compare(fmt.Sprint(left[field]), fmt.Sprint(right[field]))
-		})
+		recipients, _ := action["recipients"].(map[string]any)
+		recipients = maps.Clone(recipients)
+		if recipients["subject"] == nil || recipients["subject"] == false {
+			delete(recipients, "subject")
+		}
+		if recipients["team_manager"] == nil {
+			delete(recipients, "team_manager")
+		}
+		if len(recipients) == 0 {
+			delete(action, "recipients")
+		} else {
+			action["recipients"] = recipients
+		}
+		canonical[i] = action
 	}
+	delete(fields, "thresholds")
+	delete(fields, "channels")
+	delete(fields, "recipients")
+	fields["actions"] = canonical
+	// Keep the built-in message comparable to a saved plan's explicit null.
+	if _, ok := fields["message"]; !ok {
+		fields["message"] = nil
+	}
+}
+
+// aiCostRuleActions returns observed action assignments, with a fallback for
+// API responses that only contain the single-action representation.
+func aiCostRuleActions(fields map[string]any) []any {
+	if actions, _ := fields["actions"].([]any); len(actions) > 0 {
+		return actions
+	}
+	action := make(map[string]any)
+	for _, key := range []string{"thresholds", "channels", "recipients"} {
+		if value := fields[key]; value != nil {
+			action[key] = value
+		}
+	}
+	return []any{action}
 }
 
 // AICostWriteFields projects an API response onto the fields accepted on PUT.
@@ -559,6 +664,11 @@ func AICostWriteFields(kind ResourceType, data map[string]any) map[string]any {
 		if value != nil && AICostWriteField(kind, key) {
 			fields[key] = value
 		}
+	}
+	if kind == ResourceTypeAICostRule {
+		fields["actions"] = aiCostRuleActions(data)
+		delete(fields, "thresholds")
+		delete(fields, "channels")
 	}
 	if kind == ResourceTypeAICostChannel && fields["type"] == "slack" {
 		slack, _ := fields["slack"].(map[string]any)
@@ -601,7 +711,7 @@ func AICostWriteField(kind ResourceType, key string) bool {
 			key,
 		)
 	case ResourceTypeAICostRule:
-		return slices.Contains([]string{"thresholds", "channels", "message"}, key)
+		return slices.Contains([]string{"thresholds", "channels", "actions", "message"}, key)
 	}
 	return false
 }
