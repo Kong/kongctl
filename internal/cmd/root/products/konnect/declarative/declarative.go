@@ -2847,6 +2847,7 @@ func createStateClient(kkClient helpers.SDKAPI, cfg config.Hook) *state.Client {
 		APIDocumentAPI:       kkClient.GetAPIDocumentAPI(),
 
 		// Event Gateway APIs
+		MeshControlPlanes:                   state.NewMeshControlPlaneAPI(kkClient),
 		EGWControlPlaneAPI:                  kkClient.GetEventGatewayControlPlaneAPI(),
 		EventGatewayBackendClusterAPI:       kkClient.GetEventGatewayBackendClusterAPI(),
 		EventGatewayVirtualClusterAPI:       kkClient.GetEventGatewayVirtualClusterAPI(),

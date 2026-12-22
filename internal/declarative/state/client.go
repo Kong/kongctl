@@ -105,6 +105,7 @@ type ClientConfig struct {
 	APIDocumentAPI       helpers.APIDocumentAPI
 
 	// Event Gateway APIs
+	MeshControlPlanes                   *MeshControlPlaneAPI
 	EGWControlPlaneAPI                  helpers.EGWControlPlaneAPI
 	EventGatewayBackendClusterAPI       helpers.EventGatewayBackendClusterAPI
 	EventGatewayVirtualClusterAPI       helpers.EventGatewayVirtualClusterAPI
@@ -208,6 +209,7 @@ type Client struct {
 	apiDocumentAPI       helpers.APIDocumentAPI
 
 	// Event Gateway APIs
+	meshControlPlanes                   *MeshControlPlaneAPI
 	egwControlPlaneAPI                  helpers.EGWControlPlaneAPI
 	eventGatewayBackendClusterAPI       helpers.EventGatewayBackendClusterAPI
 	eventGatewayVirtualClusterAPI       helpers.EventGatewayVirtualClusterAPI
@@ -319,6 +321,7 @@ func NewClient(config ClientConfig) *Client {
 		apiDocumentAPI:       config.APIDocumentAPI,
 
 		// Event Gateway APIs
+		meshControlPlanes:                   config.MeshControlPlanes,
 		egwControlPlaneAPI:                  config.EGWControlPlaneAPI,
 		eventGatewayBackendClusterAPI:       config.EventGatewayBackendClusterAPI,
 		eventGatewayVirtualClusterAPI:       config.EventGatewayVirtualClusterAPI,

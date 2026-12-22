@@ -977,6 +977,10 @@ func (p *Planner) resolveResourceIdentities(ctx context.Context, rs *resources.R
 		return fmt.Errorf("failed to resolve control plane identities: %w", err)
 	}
 
+	if err := p.resolveMeshControlPlaneIdentities(ctx, rs.MeshControlPlanes); err != nil {
+		return fmt.Errorf("failed to resolve Mesh control plane identities: %w", err)
+	}
+
 	if err := p.resolveEventGatewayControlPlaneIdentities(ctx, rs.EventGatewayControlPlanes); err != nil {
 		return fmt.Errorf("failed to resolve Event Gateway identities: %w", err)
 	}

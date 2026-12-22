@@ -90,6 +90,23 @@ func IsManagedResourceProtected(
 			}
 			return r.NormalizedLabels, err
 		})
+	case resources.ResourceTypeMeshControlPlane:
+		return fetchProtection(resourceName, "mesh control plane", func() (map[string]string, error) {
+			api := client.MeshControlPlaneAPI()
+			planes, err := api.List(ctx)
+			if err != nil {
+				return nil, err
+			}
+			match, err := state.ResolveMeshControlPlane(planes, resourceName)
+			if err != nil || match == nil {
+				return nil, err
+			}
+			plane, err := api.Get(ctx, match.ID)
+			if err != nil || plane == nil {
+				return nil, err
+			}
+			return plane.Labels, nil
+		})
 	case resources.ResourceTypeControlPlane:
 		return fetchProtection(resourceName, "control plane", func() (map[string]string, error) {
 			r, err := client.GetControlPlaneByName(ctx, resourceName)

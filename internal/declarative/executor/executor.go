@@ -122,6 +122,7 @@ func NewWithOptions(client *state.Client, reporter ProgressReporter, dryRun bool
 	// Initialize resource executors
 	e.registerPortalExecutor()
 	e.registerControlPlaneExecutor()
+	e.registerMeshControlPlaneExecutor()
 	e.registerAPIExecutor()
 	e.registerAuthStrategyExecutor()
 	e.registerDCRProviderExecutor()
@@ -1353,6 +1354,12 @@ func (e *Executor) resolveRoleEntityRef(ctx context.Context, change *planner.Pla
 		entityID, err = e.resolvePortalRef(ctx, entityRef)
 	case resources.ResourceTypeControlPlane:
 		entityID, err = e.resolveControlPlaneRef(ctx, entityRef)
+	case resources.ResourceTypeMeshControlPlane:
+		if id, found := e.getRef(planner.ResourceTypeMeshControlPlane, entityRef.Ref); found {
+			entityID = id
+		} else {
+			err = fmt.Errorf("mesh control plane ref %q does not have a resolved ID; regenerate the plan", entityRef.Ref)
+		}
 	default:
 		return fmt.Errorf(
 			"failed to resolve entity reference: unsupported entity resource type %s",

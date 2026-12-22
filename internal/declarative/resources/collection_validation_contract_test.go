@@ -15,6 +15,7 @@ func TestCollectionValidationStepOrder(t *testing.T) {
 		ResourceTypeApplicationAuthStrategy,
 		ResourceTypeDCRProvider,
 		ResourceTypeControlPlane,
+		ResourceTypeMeshControlPlane,
 		ResourceTypeCatalogService,
 		ResourceTypeAIGateway,
 		ResourceTypeAIGatewayProvider,

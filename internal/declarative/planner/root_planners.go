@@ -55,6 +55,11 @@ func (p *Planner) rootPlanners() []rootPlanner {
 			planner:      NewControlPlanePlanner(base),
 		},
 		{
+			resourceType: resources.ResourceTypeMeshControlPlane,
+			displayName:  "Mesh control plane",
+			planner:      &meshControlPlanePlanner{BasePlanner: base},
+		},
+		{
 			resourceType: resources.ResourceTypePortal,
 			displayName:  ResourceTypePortal,
 			planner:      NewPortalPlanner(base),

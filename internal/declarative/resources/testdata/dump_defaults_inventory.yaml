@@ -2347,6 +2347,10 @@ resources:
     defaults: []
     overrides: []
     exclusions: []
+  - resource_type: mesh_control_plane
+    defaults: []
+    overrides: []
+    exclusions: []
   - resource_type: organization_system_account_role
     defaults: []
     overrides: []

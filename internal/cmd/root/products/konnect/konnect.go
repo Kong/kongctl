@@ -368,6 +368,7 @@ func NewKonnectCmd(verb verbs.VerbValue) (*cobra.Command, error) {
 			return nil, err
 		}
 		cmd.AddCommand(controlPlaneCmd)
+		cmd.AddCommand(adopt.NewMeshControlPlaneCmd(verb, addFlags, preRunE))
 
 		apiCmd, err := adopt.NewAPICmd(verb, &cobra.Command{}, addFlags, preRunE)
 		if err != nil {

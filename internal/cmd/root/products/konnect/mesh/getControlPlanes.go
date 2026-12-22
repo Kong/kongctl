@@ -8,8 +8,11 @@ import (
 	"charm.land/bubbles/v2/table"
 	"github.com/kong/kongctl/internal/cmd"
 	"github.com/kong/kongctl/internal/cmd/output/tableview"
+	konnectcommon "github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
 	"github.com/kong/kongctl/internal/cmd/root/verbs"
+	"github.com/kong/kongctl/internal/declarative/state"
 	"github.com/kong/kongctl/internal/meta"
+	"github.com/kong/kongctl/internal/util"
 	"github.com/kong/kongctl/internal/util/i18n"
 	"github.com/kong/kongctl/internal/util/normalizers"
 	"github.com/segmentio/cli"
@@ -66,12 +69,12 @@ func newGetControlPlanesCmd(
 ) *cobra.Command {
 	c := &getControlPlanesCmd{}
 	cmdObj := &cobra.Command{
-		Use:     "control-planes",
+		Use:     "control-planes [id-or-name]",
 		Aliases: []string{"control-plane", "cps", "cp"},
 		Short:   getControlPlanesShort,
 		Long:    getControlPlanesLong,
 		Example: getControlPlanesExample,
-		Args:    cobra.NoArgs,
+		Args:    cobra.MaximumNArgs(1),
 		RunE:    c.runE,
 	}
 
@@ -96,6 +99,10 @@ func (c *getControlPlanesCmd) runE(cobraCmd *cobra.Command, args []string) error
 		return err
 	}
 	defer printer.Flush()
+
+	if len(args) == 1 {
+		return getHostedControlPlaneDetail(helper, strings.TrimSpace(args[0]))
+	}
 
 	controlPlanes, err := ListControlPlanes(helper)
 	if err != nil {
@@ -129,6 +136,70 @@ func (c *getControlPlanesCmd) runE(cobraCmd *cobra.Command, args []string) error
 		controlPlanes,
 		"Mesh Control Planes",
 		tableview.WithExactCustomTable([]string{colName, "ID", "API LINE"}, tableRows),
+		tableview.WithRootLabel(helper.GetCmd().Name()),
+	)
+}
+
+func getHostedControlPlaneDetail(helper cmd.Helper, identifier string) error {
+	if identifier == "" {
+		return fmt.Errorf("mesh control plane identifier must not be empty")
+	}
+	cfg, err := helper.GetConfig()
+	if err != nil {
+		return err
+	}
+	logger, err := helper.GetLogger()
+	if err != nil {
+		return err
+	}
+	sdk, err := konnectcommon.GetSDKFactory()(cfg, logger)
+	if err != nil {
+		return err
+	}
+	api := state.NewMeshControlPlaneAPI(sdk)
+	ctx := helper.GetContext()
+	id := identifier
+	if !util.IsValidUUID(id) {
+		planes, err := api.List(ctx)
+		if err != nil {
+			return err
+		}
+		match, err := state.ResolveMeshControlPlane(planes, identifier)
+		if err != nil {
+			return err
+		}
+		if match == nil {
+			return fmt.Errorf("mesh control plane %q not found", identifier)
+		}
+		id = match.ID
+	}
+	plane, err := api.Get(ctx, id)
+	if err != nil {
+		return err
+	}
+	if plane == nil {
+		return fmt.Errorf("mesh control plane %q not found", identifier)
+	}
+	if id != identifier && plane.Name != identifier {
+		return fmt.Errorf("mesh control plane %q changed while resolving its name", identifier)
+	}
+	outType, err := helper.GetOutputFormat()
+	if err != nil {
+		return err
+	}
+	printer, err := cli.Format(outType.String(), helper.GetStreams().Out)
+	if err != nil {
+		return err
+	}
+	defer printer.Flush()
+	description := ""
+	if plane.Description != nil {
+		description = *plane.Description
+	}
+	return tableview.RenderForFormat(helper, false, outType, printer, helper.GetStreams(),
+		[]state.MeshControlPlane{*plane}, plane, "Mesh Control Plane",
+		tableview.WithExactCustomTable([]string{colName, "ID", "VERSION", "DESCRIPTION"},
+			[]table.Row{{plane.Name, plane.ID, plane.Version, description}}),
 		tableview.WithRootLabel(helper.GetCmd().Name()),
 	)
 }

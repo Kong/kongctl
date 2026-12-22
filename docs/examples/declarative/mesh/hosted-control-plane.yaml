@@ -1,0 +1,10 @@
+mesh_control_planes:
+  - ref: kongctl-quickstart
+    name: kongctl-quickstart
+    version: v3
+    description: Global control plane for the Mesh quickstart
+    labels:
+      team: platform
+    kongctl:
+      namespace: mesh-demo
+      protected: true

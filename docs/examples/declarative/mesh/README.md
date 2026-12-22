@@ -1,12 +1,13 @@
 # Kong Mesh examples
 
-These examples use native Kong Mesh documents with `kongctl apply mesh`.
-They are separate from kongctl's Konnect declarative manifests and do not use
-`plan`, `diff`, or `sync`. See the [Mesh guide](../../mesh.md) for the
-complete command and configuration reference.
+Use the hosted control plane manifest with the standard kongctl declarative
+commands. Use `kongctl apply mesh` to load the native Mesh and timeout policy
+into a selected control plane. See the [Mesh guide](../../../mesh.md) for
+the full command and configuration reference.
 
 | File | Purpose |
 | --- | --- |
+| [hosted-control-plane.yaml](hosted-control-plane.yaml) | Provision a Konnect-hosted global control plane |
 | [mesh.yaml](mesh.yaml) | Create `kongctl-example-mesh` with a user label |
 | [timeout-policy.yaml](timeout-policy.yaml) | Apply mesh-wide timeouts |
 
@@ -14,13 +15,22 @@ complete command and configuration reference.
 
 Use a Kong Mesh 3-compatible control plane. For a Konnect-hosted target, your
 active kongctl profile needs a login or PAT with access to that control plane.
-Control-plane provisioning happens outside kongctl; these examples create
-resources within an existing control plane.
-
-From the repository root, enter the example directory and list hosted targets:
+From the repository root, enter the example directory.
 
 ```shell
-cd docs/examples/mesh
+cd docs/examples/declarative/mesh
+```
+
+To provision a new hosted plane, review and apply the hosted manifest.
+
+```shell
+kongctl diff --mode apply -f hosted-control-plane.yaml
+kongctl apply -f hosted-control-plane.yaml
+```
+
+List the hosted planes and select the one you want to configure:
+
+```shell
 kongctl get mesh control-planes
 export MESH_CP_ID="<source-control-plane-id>"
 kongctl get mesh resource-types --control-plane-id "$MESH_CP_ID"
@@ -140,7 +150,7 @@ Request tokens with a one-hour lifetime:
 
 Each file contains the bare token, without JSON wrapping or a trailing
 newline. Issuing a token does not create or connect a zone or dataplane.
-Generated token and export files are ignored by Git in this directory.
+The local `.gitignore` covers the token and export filenames used here.
 
 ## Clean up
 
@@ -155,7 +165,6 @@ kongctl delete mesh meshes kongctl-example-mesh \
 
 If you migrated the examples, repeat those commands using
 `--control-plane-id "$MESH_DESTINATION_CP_ID"`. They remove the named example
-resources, not everything in the exported stream. For isolated control
-planes provisioned for this walkthrough, delete them through Konnect when
-finished. Remove the generated local export and token files when no longer
-needed.
+resources. If you provisioned a plane for the walkthrough, follow the
+[hosted control plane cleanup steps](../../../mesh.md#manage-hosted-control-planes).
+Remove the generated local export and token files when you finish.
