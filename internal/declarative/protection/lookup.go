@@ -150,7 +150,7 @@ func IsManagedResourceProtected(
 		return false, nil
 	// These resources check ownership and protection on their own writes.
 	case resources.ResourceTypePolicyACL, resources.ResourceTypeAICostBudget, resources.ResourceTypeAICostChannel,
-		resources.ResourceTypeAICostSchedule, resources.ResourceTypeAICostRule,
+		resources.ResourceTypeAICostSchedule, resources.ResourceTypeAICostRule, resources.ResourceTypeAICostOverride,
 		resources.ResourceTypeIdentityPrincipal, resources.ResourceTypeIdentityPrincipalIdentity,
 		resources.ResourceTypeIdentityPrincipalAPIKey, resources.ResourceTypeIdentityGroupAPIKey,
 		resources.ResourceTypeIdentityGroup, resources.ResourceTypeIdentityGroupMembership,

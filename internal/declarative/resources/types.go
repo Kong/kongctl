@@ -12,6 +12,7 @@ type ResourceType string
 // Resource type constants
 const (
 	ResourceTypeAICostBudget                            ResourceType = "ai_cost_budget"
+	ResourceTypeAICostOverride                          ResourceType = "ai_cost_budget_override"
 	ResourceTypeAICostChannel                           ResourceType = "ai_cost_notification_channel"
 	ResourceTypeAICostSchedule                          ResourceType = "ai_cost_export_schedule"
 	ResourceTypeAICostRule                              ResourceType = "ai_cost_notification_rule"

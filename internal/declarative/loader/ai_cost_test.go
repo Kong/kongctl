@@ -1,11 +1,69 @@
 package loader
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/stretchr/testify/require"
 )
+
+func TestAICostOverrideForms(t *testing.T) {
+	const manifest = `
+_defaults:
+  kongctl: {namespace: finance}
+ai:
+  cost_management:
+    budgets:
+      - ref: external-budget
+        _external: {id: 4078f559-063b-4f10-9098-9e6553b21d9b}
+        overrides:
+          - ref: nested
+            effect: unlimited
+            scope: {filters: []}
+            validity: {ends_at: null}
+            reason: example
+      - ref: empty-budget
+        _external: {id: 4078f559-063b-4f10-9098-9e6553b21d9c}
+        overrides: []
+      - ref: omitted-budget
+        _external: {id: 4078f559-063b-4f10-9098-9e6553b21d9d}
+    overrides:
+      - ref: standalone
+        budget: !ref external-budget#id
+        kongctl: {namespace: separate}
+        effect: set
+        scope: {filters: [{field: subject, op: eq, value: "principal/4078f559-063b-4f10-9098-9e6553b21d9b"}]}
+        limit: {value: "1000", currency: USD}
+        validity: {ends_at: "2030-01-01T00:00:00Z"}
+        reason: example
+`
+	rs, err := New().LoadFile(writeLoaderTestFile(t, manifest))
+	require.NoError(t, err)
+	require.Len(t, rs.CostManagement().Overrides, 2)
+	for _, override := range rs.CostManagement().Overrides {
+		require.Equal(t, "external-budget", override.GetParentRef().Ref)
+		require.Contains(t, override.Validity, "ends_at")
+	}
+	const kind = resources.ResourceTypeAICostOverride
+	require.Contains(t, rs.SyncScope.OwnedChildNamespaces(kind, "external-budget"), "finance")
+	require.Contains(t, rs.SyncScope.OwnedChildNamespaces(kind, "external-budget"), "separate")
+	require.Contains(t, rs.SyncScope.OwnedChildNamespaces(kind, "empty-budget"), "finance")
+	require.Empty(t, rs.SyncScope.OwnedChildNamespaces(kind, "omitted-budget"))
+	nullManifest := strings.Replace(manifest, "overrides: []", "overrides: null", 1)
+	_, err = New().LoadFile(writeLoaderTestFile(t, nullManifest))
+	require.ErrorContains(t, err, "expected array")
+
+	for _, tc := range []struct{ from, to, want string }{
+		{"validity: {ends_at: null}", "validity: {}", "validity.ends_at is required"},
+		{"ref: standalone", "ref: nested", "duplicate"},
+	} {
+		_, err := New().LoadFile(writeLoaderTestFile(t, strings.Replace(manifest, tc.from, tc.to, 1)))
+		require.ErrorContains(t, err, tc.want)
+	}
+	_, err = New().LoadFile(writeLoaderTestFile(t, "ai:\n  cost_management:\n    overrides: []\n"))
+	require.ErrorContains(t, err, "each override must select a budget")
+}
 
 func TestAICostRulesAndCollectionScopes(t *testing.T) {
 	const manifest = `

@@ -1,0 +1,17 @@
+---
+_defaults:
+  kongctl:
+    namespace: ai-cost-override-example
+
+ai:
+  cost_management:
+    budgets:
+      - ref: monthly-per-person
+        name: Example monthly AI budget with separate approvals
+        effect: limit
+        scope: {each: subject, filters: []}
+        limit: {value: "400", currency: USD}
+        window:
+          type: fixed
+          interval: P1M
+          anchored_at: "2026-11-01T00:00:00+00:00[UTC]"

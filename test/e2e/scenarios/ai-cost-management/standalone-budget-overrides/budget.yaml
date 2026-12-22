@@ -1,0 +1,15 @@
+---
+_defaults:
+  kongctl: {namespace: ai-cost-standalone-overrides-e2e}
+ai:
+  cost_management:
+    budgets:
+      - ref: budget
+        name: kongctl E2E standalone override budget
+        effect: limit
+        scope: {filters: []}
+        limit: {value: "400", currency: USD}
+        window:
+          type: fixed
+          interval: P1M
+          anchored_at: "2026-11-01T00:00:00+00:00[UTC]"

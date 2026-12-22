@@ -43,6 +43,10 @@ var relationshipDescriptors = map[ResourceType][]RelationshipDescriptor{
 		FieldPath: SchemaFieldAICostBudget, TargetType: ResourceTypeAICostBudget,
 		Kind: RelationshipKindKongctlParentSelector, RootOnly: true,
 	}},
+	ResourceTypeAICostOverride: {{
+		FieldPath: SchemaFieldAICostBudget, TargetType: ResourceTypeAICostBudget,
+		Kind: RelationshipKindKongctlParentSelector, RootOnly: true,
+	}},
 	ResourceTypeIdentityVaultProviderCredential: {
 		{
 			FieldPath:  "provider",

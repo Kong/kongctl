@@ -1,0 +1,37 @@
+---
+_defaults:
+  kongctl:
+    namespace: ai-cost-override-example
+
+ai:
+  cost_management:
+    overrides:
+      - ref: rollout-fin-123
+        budget: !ref monthly-per-person#id
+        effect: set
+        scope:
+          filters:
+            - {field: subject, op: eq, value: !env AI_COST_ROLLOUT_SUBJECT}
+        limit: {value: "1000", currency: USD}
+        validity: {ends_at: !env AI_COST_OVERRIDE_ENDS_AT}
+        reason: "FIN-123 approved for the rollout"
+
+      - ref: migration-fin-124
+        budget: !ref monthly-per-person#id
+        effect: set
+        scope:
+          filters:
+            - {field: subject, op: eq, value: !env AI_COST_MIGRATION_SUBJECT}
+        limit: {value: "750", currency: USD}
+        validity: {ends_at: !env AI_COST_OVERRIDE_ENDS_AT}
+        reason: "FIN-124 approved for the migration"
+
+      - ref: evaluation-fin-125
+        budget: !ref monthly-per-person#id
+        effect: add
+        scope:
+          filters:
+            - {field: subject, op: eq, value: !env AI_COST_EVALUATION_SUBJECT}
+        amount: {value: "200", currency: USD}
+        validity: {ends_at: !env AI_COST_OVERRIDE_ENDS_AT}
+        reason: "FIN-125 approved extra evaluation spend"

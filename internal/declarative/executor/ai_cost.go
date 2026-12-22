@@ -35,6 +35,10 @@ func (e *Executor) registerAICostExecutors() {
 			resourceExecutor{contract: handler, create: handler.write, update: handler.write, remove: handler.remove},
 		)
 	}
+	override := &budgetOverrideExecutor{api: api}
+	e.registerResourceExecutor(resourceExecutor{
+		contract: override, create: override.write, update: override.write, remove: override.end,
+	})
 }
 
 func (a *aiCostExecutor) ResourceType() string { return string(a.kind) }

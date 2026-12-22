@@ -80,6 +80,13 @@ func NewCmd(verb verbs.VerbValue, flags func(verbs.VerbValue, *cobra.Command),
 			name: "notification-rule", description: "Get a limit budget's notification rule",
 			kind: resources.ResourceTypeAICostRule, budgetScope: requiredBudget,
 		})
+		overrides := newCommand(readResource{
+			name: "overrides", description: "List a limit budget's overrides",
+			budgetScope: requiredBudget,
+		})
+		overrides.Long = "List all overrides visible to the caller, including ended and cancelled overrides. " +
+			"Konnect may hide overrides based on the caller's permissions."
+		budget.AddCommand(overrides)
 	} else {
 		cmdpkg.ConfigureRequiresSubcommand(rule)
 	}

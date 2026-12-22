@@ -270,6 +270,9 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 	if err := p.planAICostRules(ctx, basePlan); err != nil {
 		return nil, err
 	}
+	if err := p.planAICostOverrides(ctx, basePlan); err != nil {
+		return nil, err
+	}
 	p.resolveMatchedPayloadIdentities(basePlan, rs)
 	if err := p.resolveIdentityAPIKeyDependencies(basePlan); err != nil {
 		return nil, err

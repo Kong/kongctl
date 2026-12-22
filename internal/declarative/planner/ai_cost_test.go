@@ -94,3 +94,36 @@ func TestAICostRuleDiffPreservesActionAssignments(t *testing.T) {
 	require.Len(t, changes, 1)
 	require.NotEqual(t, changes["actions"].Old, changes["actions"].New)
 }
+
+func TestBudgetEditMayStopOverrides(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		key  string
+		old  string
+		new  string
+		want bool
+	}{
+		{"interval", FieldAICostWindow, `{"interval":"P1M"}`, `{"interval":"P30D"}`, true},
+		{
+			"anchor", FieldAICostWindow,
+			`{"interval":"P1M","anchored_at":"old"}`, `{"interval":"P1M","anchored_at":"new"}`, false,
+		},
+		{"each", FieldAICostScope, `{"filters":[]}`, `{"filters":[],"each":"subject"}`, true},
+		{"changed filter", FieldAICostScope, `{"filters":[{"field":"team"}]}`, `{"filters":[]}`, true},
+		{
+			"reordered filters", FieldAICostScope,
+			`{"filters":[{"field":"team"},{"field":"subject"}]}`,
+			`{"filters":[{"field":"subject"},{"field":"team"}]}`, false,
+		},
+		{"limit", "limit", `{"value":"100"}`, `{"value":"200"}`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var oldValue, newValue any
+			require.NoError(t, json.Unmarshal([]byte(tc.old), &oldValue))
+			require.NoError(t, json.Unmarshal([]byte(tc.new), &newValue))
+			require.Equal(t, tc.want, budgetEditMayStopOverrides(map[string]FieldChange{
+				tc.key: {Old: oldValue, New: newValue},
+			}))
+		})
+	}
+}

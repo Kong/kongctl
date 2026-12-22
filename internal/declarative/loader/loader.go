@@ -432,6 +432,9 @@ func (l *Loader) parsePreparedYAML(prepared *preparedYAML) (*resources.ResourceS
 		if err := set.NormalizeAICostRules(); err != nil {
 			return nil, err
 		}
+		if err := set.NormalizeAICostOverrides(); err != nil {
+			return nil, err
+		}
 	}
 
 	// Apply file-level namespace and protected defaults
@@ -447,6 +450,7 @@ func (l *Loader) parsePreparedYAML(prepared *preparedYAML) (*resources.ResourceS
 	}
 	rs.CaptureAIGatewayNamespaceScopes(modelDefaultNamespace)
 	rs.CaptureAICostNamespaces(modelDefaultNamespace)
+	rs.CaptureAICostOverrideNamespaces(modelDefaultNamespace)
 	rs.CapturePolicyACLNamespaces(modelDefaultNamespace)
 	rs.CaptureCloudGatewayNamespaces(modelDefaultNamespace)
 

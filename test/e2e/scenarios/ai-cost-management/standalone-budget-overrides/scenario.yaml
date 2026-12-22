@@ -1,0 +1,118 @@
+---
+defaults:
+  retry:
+    attempts: 1
+test:
+  info: Reconcile standalone AI Cost Management overrides from a separate file.
+steps:
+- name: standalone-overrides
+  skipInputs: true
+  commands:
+  - name: save-plan
+    run:
+    - plan
+    - --mode
+    - apply
+    - -f
+    - '{{ .scenario_dir }}/budget.yaml'
+    - -f
+    - '{{ .scenario_dir }}/overrides.yaml'
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/override-plan.json'
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          "length(changes[?resource_type=='ai_cost_budget_override' && action=='CREATE'])": 2
+          "changes[?resource_ref=='extra-allowance'] | [0].payload_references[0].ref": budget
+  - name: apply-saved-plan
+    run: [apply, --plan, '{{ .workdir }}/override-plan.json', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields: {applied: 3, failed: 0}
+  - name: find-budget
+    run: [get, ai, cost-management, budgets]
+    recordVars:
+    - name: budget_id
+      responsePath: "[?name=='kongctl E2E standalone override budget'] | [0].id"
+  - name: list-both-pages
+    run: &list-overrides
+    - get
+    - ai
+    - cost-management
+    - budget
+    - overrides
+    - --budget-id
+    - '{{ .vars.budget_id }}'
+    - --page-size
+    - '1'
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          'length(@)': 2
+          "[?effect=='set'] | [0].limit.value": "800"
+          "[?effect=='add'] | [0].amount.value": "100"
+          "length([?state=='active'])": 2
+    recordVars:
+    - name: retained_id
+      responsePath: "[?effect=='set'] | [0].id"
+  - name: no-op-sync
+    run:
+    - sync
+    - -f
+    - '{{ .scenario_dir }}/budget.yaml'
+    - -f
+    - '{{ .scenario_dir }}/overrides.yaml'
+    - --auto-approve
+    assertions:
+    - select: summary
+      expect:
+        fields: {total_changes: 0}
+  - name: update-and-end-omitted
+    run: [sync, -f, '{{ .scenario_dir }}/budget.yaml', -f, '-', --auto-approve]
+    stdin: &retained |
+      _defaults:
+        kongctl: {namespace: ai-cost-standalone-overrides-e2e}
+      ai:
+        cost_management:
+          overrides:
+            - ref: set-raise
+              budget: !ref budget#id
+              effect: set
+              scope: {filters: []}
+              limit: {value: "900", currency: USD}
+              validity: {ends_at: null}
+              reason: E2E fixed limit extended
+    assertions:
+    - select: summary
+      expect:
+        fields: {applied: 2, failed: 0}
+  - name: verify-update-and-audit
+    run: *list-overrides
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          'length(@)': 2
+          "[?effect=='set'] | [0].id": '{{ .vars.retained_id }}'
+          "[?effect=='set'] | [0].state": active
+          "[?effect=='set'] | [0].limit.value": "900"
+          "[?effect=='set'] | [0].validity.ends_at": null
+          "contains(keys([?effect=='set'] | [0].validity), 'ends_at')": true
+          "[?effect=='add'] | [0].state": ended
+          "contains([?effect=='add'] | [0].reason, 'kongctl')": true
+  - name: omit-collection
+    run: [sync, -f, '{{ .scenario_dir }}/budget.yaml', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields: {total_changes: 0}
+  - name: cleanup
+    run: [delete, -f, '{{ .scenario_dir }}/budget.yaml', -f, '-', --auto-approve]
+    stdin: *retained
+    assertions:
+    - select: summary
+      expect:
+        fields: {applied: 2, failed: 0}

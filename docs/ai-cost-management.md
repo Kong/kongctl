@@ -6,6 +6,7 @@ export schedules, usage events, and spend. The explicit Konnect form also works.
 ```sh
 kongctl get ai cost-management budget
 kongctl get ai cost-management budget <budget-id>
+kongctl get ai cost-management budget overrides --budget-id <budget-id>
 kongctl get ai cost-management budget balance --budget-id <budget-id>
 kongctl get ai cost-management budget notification-rule --budget-id <budget-id>
 kongctl get ai cost-management budget notification-rule firing \
@@ -14,6 +15,11 @@ kongctl get ai cost-management notifications channels
 kongctl get ai cost-management notifications events
 kongctl get ai cost-management forecast
 ```
+
+The overrides command follows all pages and returns every override visible
+to the caller, including manual, ended, and cancelled overrides. Konnect
+can restrict visibility based on the caller's permissions. An empty list
+can also mean the caller cannot see the overrides on that budget.
 
 ## Retrieve usage events
 
@@ -81,6 +87,59 @@ event reported late can fall outside the pages the command scans.
 Manage budgets, notification channels, notification rules, and export schedules
 under `ai.cost_management` in a declarative manifest. See the
 [runnable examples](examples/declarative/ai/cost-management/README.md).
+
+Changing a budget's scope filters, `scope.each`, or window interval can end
+active overrides and cancel scheduled ones. The plan warns when it can see
+affected overrides or cannot check for them. Reordering scope filters alone
+does not trigger the warning.
+
+### Declare budget overrides
+
+Put overrides under a budget's `overrides` list, or declare them in their
+own file under `ai.cost_management.overrides`. In the standalone form,
+reference a budget declared in the same configuration with
+`budget: !ref <budget-ref>#id`. A nested override gets its parent from the
+enclosing budget.
+
+```yaml
+ai:
+  cost_management:
+    overrides:
+      - ref: raise-jane-fin-123
+        budget: !ref monthly-ai#id
+        effect: set
+        scope:
+          filters:
+            - field: subject
+              op: eq
+              value: principal/10000000-0000-4000-8000-000000000001
+        limit: {value: "1000", currency: USD}
+        validity: {ends_at: "2027-02-01T00:00:00Z"}
+        reason: "FIN-123 approved temporary limit increase"
+```
+
+Use `limit` with `effect: set` and `amount` with `effect: add`.
+`effect: unlimited` takes neither field. A standing override requires
+`validity: {ends_at: null}`. An expired declaration can stay in the
+configuration. Use a new ref for a new approval after an override ends.
+
+To stop an override early, remove its declaration and sync with that
+budget's override collection still in scope. Use a nested `overrides: []`
+to stop the last managed override for that budget in the file's default
+namespace. If you omit the collection and have no standalone declarations
+for the budget, sync leaves its overrides alone. Pruning ends or cancels
+only kongctl-managed overrides in the selected budget and namespaces.
+Konnect retains their records. Manual overrides remain outside pruning.
+Declarative dump omits overrides.
+
+Konnect can save an override even if its create request times out. A later
+sync can create a duplicate if the first request has yet to finish or its
+result is hidden from the caller. Duplicate `add` effects stack. Check the
+budget's override list before running sync again after an uncertain create.
+If Konnect no longer returns a terminal record, a declaration with a
+future or null end date can also appear as a new override in the plan.
+
+### Declare budgets and alerts
 
 ```yaml
 _defaults:

@@ -24,7 +24,8 @@ func aiCostBudgetCollector() declarativeCollector {
 					return resources.AICostBudget{BaseResource: base, AICostBudgetConfig: config}
 				})
 		}, func(rs *resources.ResourceSet) *[]resources.AICostBudget { return &rs.EnsureCostManagement().Budgets },
-		collectAICostRules, resources.ResourceTypeAICostRule)
+		// Override export needs a policy for manual exceptions and terminal approvals.
+		collectAICostRules, resources.ResourceTypeAICostRule, resources.ResourceTypeAICostOverride)
 }
 
 func collectAICostRules(ctx context.Context, d *declarativeDumpContext, budgets []resources.AICostBudget) error {
