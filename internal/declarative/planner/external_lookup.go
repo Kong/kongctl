@@ -1053,7 +1053,7 @@ func (r *externalLookupResolver) lookupMeshControlPlane(
 	ctx context.Context,
 	req externalLookupRequest,
 ) (string, error) {
-	items, err := r.planner.client.MeshControlPlaneAPI().List(ctx)
+	items, err := r.planner.listMeshControlPlanes(ctx)
 	if err != nil {
 		return "", err
 	}

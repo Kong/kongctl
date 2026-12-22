@@ -48,6 +48,7 @@ type planningResourceCache struct {
 	aiGatewayCustomPoliciesPlanned map[string]bool
 	aiGatewayMCPServers            map[string][]state.AIGatewayMCPServer
 
+	meshControlPlanes                observationCache[state.MeshControlPlane]
 	managedControlPlanes             observationCache[state.ControlPlane]
 	managedEventGatewayControlPlanes observationCache[state.EventGatewayControlPlane]
 	managedPortals                   observationCache[state.Portal]
@@ -99,6 +100,7 @@ func newPlanningResourceCache() *planningResourceCache {
 		aiGatewayCustomPoliciesPlanned: make(map[string]bool),
 		aiGatewayMCPServers:            make(map[string][]state.AIGatewayMCPServer),
 
+		meshControlPlanes:                 newObservationCache[state.MeshControlPlane](),
 		managedControlPlanes:              newObservationCache[state.ControlPlane](),
 		managedEventGatewayControlPlanes:  newObservationCache[state.EventGatewayControlPlane](),
 		managedPortals:                    newObservationCache[state.Portal](),
@@ -125,6 +127,18 @@ func (p *Planner) listIdentityDirectories(ctx context.Context) ([]state.Identity
 			return p.client.ListIdentityDirectories(ctx)
 		},
 		func(d state.IdentityDirectory) string { return d.NormalizedLabels[labels.NamespaceKey] })
+}
+
+func (p *Planner) listMeshControlPlanes(ctx context.Context) ([]state.MeshControlPlane, error) {
+	var cache *observationCache[state.MeshControlPlane]
+	if p.resourceCache != nil {
+		cache = &p.resourceCache.meshControlPlanes
+	}
+	return cache.list(ctx, []string{"*"}, false,
+		func(ctx context.Context, _ []string) ([]state.MeshControlPlane, error) {
+			return p.client.MeshControlPlaneAPI().List(ctx)
+		},
+		func(plane state.MeshControlPlane) string { return plane.Labels[labels.NamespaceKey] })
 }
 
 func (p *Planner) listManagedControlPlanes(ctx context.Context, namespaces []string) ([]state.ControlPlane, error) {

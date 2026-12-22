@@ -100,7 +100,8 @@ func (a *MeshControlPlaneAPI) request(ctx context.Context, method, path string, 
 	if err != nil {
 		return false, fmt.Errorf("mesh Manager %s %s: %w", method, path, err)
 	}
-	if result.StatusCode == http.StatusNotFound && path != meshControlPlanesPath {
+	basePath, _, _ := strings.Cut(path, "?")
+	if result.StatusCode == http.StatusNotFound && basePath != meshControlPlanesPath {
 		return false, nil
 	}
 	if result.StatusCode < 200 || result.StatusCode >= 300 {
