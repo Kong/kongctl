@@ -20,7 +20,7 @@ import (
 // PortalCustomizationAPI defines the interface for operations on Portal Customizations
 type PortalCustomizationAPI interface {
 	// Portal Customization operations (singleton resource - no create/delete)
-	UpdatePortalCustomization(ctx context.Context, portalID string, request *kkComponents.PortalCustomization,
+	UpdatePortalCustomization(ctx context.Context, portalID string, request *kkComponents.PortalCustomization1,
 		opts ...kkOps.Option) (*kkOps.UpdatePortalCustomizationResponse, error)
 	GetPortalCustomization(ctx context.Context, portalID string,
 		opts ...kkOps.Option) (*kkOps.GetPortalCustomizationResponse, error)
@@ -37,7 +37,7 @@ type PortalCustomizationAPIImpl struct {
 
 // UpdatePortalCustomization implements the PortalCustomizationAPI interface
 func (p *PortalCustomizationAPIImpl) UpdatePortalCustomization(
-	ctx context.Context, portalID string, request *kkComponents.PortalCustomization,
+	ctx context.Context, portalID string, request *kkComponents.PortalCustomization1,
 	opts ...kkOps.Option,
 ) (*kkOps.UpdatePortalCustomizationResponse, error) {
 	if p.SDK == nil {
@@ -70,12 +70,12 @@ type portalCustomizationPayload struct {
 }
 
 type portalCustomizationMenu struct {
-	Main           *[]kkComponents.PortalMenuItem          `json:"main,omitempty"`
+	Main           *[]kkComponents.PortalMenuMainItem      `json:"main,omitempty"`
 	FooterSections *[]kkComponents.PortalFooterMenuSection `json:"footer_sections,omitempty"`
 	FooterBottom   *[]kkComponents.PortalMenuItem          `json:"footer_bottom,omitempty"`
 }
 
-func requiresExplicitEmptyPortalMenu(customization *kkComponents.PortalCustomization) bool {
+func requiresExplicitEmptyPortalMenu(customization *kkComponents.PortalCustomization1) bool {
 	if customization == nil || customization.Menu == nil {
 		return false
 	}
@@ -86,7 +86,7 @@ func requiresExplicitEmptyPortalMenu(customization *kkComponents.PortalCustomiza
 		menu.FooterBottom != nil && len(menu.FooterBottom) == 0
 }
 
-func marshalPortalCustomizationPayload(customization *kkComponents.PortalCustomization) ([]byte, error) {
+func marshalPortalCustomizationPayload(customization *kkComponents.PortalCustomization1) ([]byte, error) {
 	payload := portalCustomizationPayload{
 		Theme:        customization.Theme,
 		Layout:       customization.Layout, //nolint:staticcheck // Legacy layout compatibility.
@@ -114,7 +114,7 @@ func marshalPortalCustomizationPayload(customization *kkComponents.PortalCustomi
 func (p *PortalCustomizationAPIImpl) updatePortalCustomizationWithExplicitEmptyMenu(
 	ctx context.Context,
 	portalID string,
-	customization *kkComponents.PortalCustomization,
+	customization *kkComponents.PortalCustomization1,
 ) (*kkOps.UpdatePortalCustomizationResponse, error) {
 	if strings.TrimSpace(p.BaseURL) == "" {
 		return nil, fmt.Errorf("base URL is required for portal customization requests")
