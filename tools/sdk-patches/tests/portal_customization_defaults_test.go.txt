@@ -7,7 +7,7 @@ import (
 
 func TestPortalCustomizationThemeNamePreservesOmission(t *testing.T) {
 	for _, name := range []*string{nil, new("ocean"), new("glacier")} {
-		request := PortalCustomization{Theme: &Theme{Name: name}}
+		request := PortalCustomization1{Theme: &Theme{Name: name}}
 		data, err := json.Marshal(request)
 		if err != nil {
 			t.Fatal(err)
@@ -27,7 +27,7 @@ func TestPortalCustomizationThemeNamePreservesOmission(t *testing.T) {
 			t.Fatalf("theme name = %v, want %s", actual, *name)
 		}
 	}
-	var request PortalCustomization
+	var request PortalCustomization1
 	if err := json.Unmarshal([]byte(`{"theme":{"mode":"light"}}`), &request); err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func TestPortalCustomizationTryItUIAudiencePreservesOmission(t *testing.T) {
 		{"registered", PortalCustomizationTryItUIAudienceRegistered.ToPointer()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			request := PortalCustomization{SpecRenderer: &PortalCustomizationSpecRenderer{
+			request := PortalCustomization1{SpecRenderer: &PortalCustomizationSpecRenderer{
 				TryItUI: new(false), TryItUIAudience: tc.audience,
 			}}
 			data, err := json.Marshal(request)
@@ -71,7 +71,7 @@ func TestPortalCustomizationTryItUIAudiencePreservesOmission(t *testing.T) {
 			if payload.SpecRenderer["try_it_ui"] != false {
 				t.Fatalf("explicit try_it_ui=false lost: %s", data)
 			}
-			var decoded PortalCustomization
+			var decoded PortalCustomization1
 			if err := json.Unmarshal(data, &decoded); err != nil {
 				t.Fatal(err)
 			}
