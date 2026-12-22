@@ -256,6 +256,9 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 		// Merge namespace plan into base plan
 		basePlan.Changes = append(basePlan.Changes, namespacePlan.Changes...)
 		basePlan.Warnings = append(basePlan.Warnings, namespacePlan.Warnings...)
+		basePlan.providerVaultReferences = append(
+			basePlan.providerVaultReferences,
+			namespacePlan.providerVaultReferences...)
 
 		// Update change count
 		p.changeCount = namespacePlanner.changeCount

@@ -13,6 +13,7 @@ import (
 	"github.com/kong/kongctl/internal/build"
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/secrets"
+	"github.com/kong/kongctl/internal/declarative/state"
 )
 
 const deprecatedBareEnvSecretWarning = "write-only field uses deprecated bare !env syntax; wrap it with !secret"
@@ -41,13 +42,24 @@ func (p *Planner) applySecretWriteIntents(
 	if err != nil {
 		return err
 	}
+	vaultWrites, err := selectProviderVaultWrites(plan, rs, opts, selectors)
+	if err != nil {
+		return err
+	}
 	skipped, err := validateSecretWriteSelection(plan, rs, opts, selectors)
 	if err != nil {
 		return err
 	}
 
-	for _, resourceRef := range slices.Sorted(maps.Keys(rs.SecretSources)) {
+	writeResources := maps.Collect(maps.All(rs.SecretSources))
+	for ref := range vaultWrites {
+		if _, ok := writeResources[ref]; !ok {
+			writeResources[ref] = nil
+		}
+	}
+	for _, resourceRef := range slices.Sorted(maps.Keys(writeResources)) {
 		declarations := rs.SecretSources[resourceRef]
+		providerWrites := vaultWrites[resourceRef]
 		resource, ok := rs.GetResourceByRef(resourceRef)
 		if !ok {
 			return fmt.Errorf("secret source resource %q was not found", resourceRef)
@@ -80,7 +92,7 @@ func (p *Planner) applySecretWriteIntents(
 			selected = append(selected, SecretWriteIntent{Field: field, Expression: declaration.Expression})
 		}
 
-		if len(selected) == 0 {
+		if len(selected) == 0 && len(providerWrites) == 0 {
 			if change != nil {
 				if err := prepareDeclaredSecretPaths(change, declarations, nil); err != nil {
 					return err
@@ -88,9 +100,8 @@ func (p *Planner) applySecretWriteIntents(
 			}
 			continue
 		}
-		slices.SortFunc(selected, func(a, b SecretWriteIntent) int { return strings.Compare(a.Field, b.Field) })
-
-		if change == nil {
+		secretOnly := change == nil
+		if secretOnly {
 			resourceID, err := p.resolveSecretResourceID(ctx, rs, resource)
 			if err != nil {
 				return err
@@ -124,9 +135,18 @@ func (p *Planner) applySecretWriteIntents(
 			change.Fields = mergeSecretContextFields(fields, change.Fields)
 		}
 
+		if len(providerWrites) > 0 {
+			// Update fields can share config maps with the manifest.
+			change.Fields = normalizeAIGatewayJSONMap(change.Fields)
+		}
 		if err := prepareDeclaredSecretPaths(change, declarations, selected); err != nil {
 			return fmt.Errorf("resource %s %q: %w", resource.GetType(), resourceRef, err)
 		}
+		if len(providerWrites) > 0 {
+			prepareProviderVaultWritePaths(change, plan.providerVaultReferences, providerWrites, secretOnly)
+			selected = append(selected, providerWrites...)
+		}
+		slices.SortFunc(selected, func(a, b SecretWriteIntent) int { return strings.Compare(a.Field, b.Field) })
 		change.SecretWrites = append(change.SecretWrites, selected...)
 		if resource.GetType() == resources.ResourceTypeIdentityVaultProvider {
 			parent := change.Parent
@@ -147,6 +167,8 @@ func (p *Planner) applySecretWriteIntents(
 		}
 	}
 
+	addProviderVaultWriteWarnings(plan)
+	plan.providerVaultReferences = nil
 	plan.UpdateSummary()
 	if opts.WriteSecrets && plan.Summary.SecretWrites == 0 {
 		plan.AddWarning("", "--write-secrets did not select any writable secret fields")
@@ -781,6 +803,11 @@ func (p *Planner) resolveSecretResourceID(
 	rs *resources.ResourceSet,
 	resource resources.Resource,
 ) (string, error) {
+	if resource.GetType() == resources.ResourceTypeAIGatewayProvider {
+		if provider, ok := p.matchedIdentities[resource.GetRef()].observation.(*state.AIGatewayProvider); ok {
+			return provider.ID, nil
+		}
+	}
 	if id := resource.GetKonnectID(); id != "" {
 		return id, nil
 	}

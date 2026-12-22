@@ -25,6 +25,8 @@ type Plan struct {
 
 	// Namespace plans contribute only changes and warnings to the merged plan.
 	skipSummary bool
+
+	providerVaultReferences []providerVaultReference
 }
 
 // PlanMode represents the mode of plan generation
@@ -224,10 +226,18 @@ type ProtectionSummary struct {
 	Unprotecting int `json:"unprotecting"`
 }
 
-// PlanWarning represents a warning about the plan
+// PlanWarningCode identifies warnings that need special handling when displayed.
+type PlanWarningCode string
+
+// WarningUnverifiedProviderVaultReference identifies a provider vault reference
+// that Konnect omits from reads and that the plan will not write.
+const WarningUnverifiedProviderVaultReference PlanWarningCode = "unverified_provider_vault_reference"
+
+// PlanWarning represents a warning about the plan.
 type PlanWarning struct {
-	ChangeID string `json:"change_id"`
-	Message  string `json:"message"`
+	ChangeID string          `json:"change_id"`
+	Message  string          `json:"message"`
+	Code     PlanWarningCode `json:"code,omitempty"`
 }
 
 // ExternalToolDependency captures external tool execution requirements for summary output.
@@ -309,6 +319,16 @@ func (p *Plan) AddWarning(changeID, message string) {
 		ChangeID: changeID,
 		Message:  message,
 	})
+}
+
+// HasWarningCode reports whether the plan has a warning with the given code.
+func (p *Plan) HasWarningCode(code PlanWarningCode) bool {
+	for _, warning := range p.Warnings {
+		if warning.Code == code {
+			return true
+		}
+	}
+	return false
 }
 
 // UpdateSummary recalculates plan statistics

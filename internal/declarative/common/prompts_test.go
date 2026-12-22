@@ -243,6 +243,21 @@ func TestDisplayPlanSummary(t *testing.T) {
 			},
 		},
 		{
+			name: "empty plan with unverified provider vault reference",
+			plan: &planner.Plan{
+				Warnings: []planner.PlanWarning{{
+					ChangeID: "model-provider",
+					Message:  "Konnect omits the configured vault reference from reads",
+					Code:     planner.WarningUnverifiedProviderVaultReference,
+				}},
+			},
+			expected: []string{
+				"No changes detected.\n",
+				"WARNINGS",
+				"Konnect omits the configured vault reference from reads",
+			},
+		},
+		{
 			name: "plan with duplicate dependencies deduplicated",
 			plan: &planner.Plan{
 				Summary: planner.PlanSummary{

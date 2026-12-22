@@ -7,6 +7,7 @@ import (
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/planner"
 	"github.com/kong/kongctl/internal/declarative/resources"
+	"github.com/kong/kongctl/internal/declarative/tags"
 	"github.com/stretchr/testify/require"
 	"sigs.k8s.io/yaml"
 )
@@ -79,6 +80,30 @@ func TestAIGatewayProviderAdapterPreservesPublicVaultReference(t *testing.T) {
 	var update kkComps.UpdateAIGatewayModelProviderRequest
 	require.NoError(t, adapter.MapUpdateFields(t.Context(), nil, fields, &update, nil))
 	require.Equal(t, reference, *update.AIGatewayModelProviderOpenai.Config.Auth.Headers[0].Value)
+
+	header := fields[planner.FieldConfig].(map[string]any)["auth"].(map[string]any)["headers"].([]any)[0].(map[string]any)
+	delete(header, "value")
+	plan := &planner.Plan{Changes: []planner.PlannedChange{{
+		ID: "update-provider", ResourceType: planner.ResourceTypeAIGatewayProvider,
+		Action: planner.ActionUpdate, Fields: fields,
+		SecretWrites: []planner.SecretWriteIntent{{
+			Field:      "/config/auth/headers/0/value",
+			Expression: tags.SecretExpression{Parts: []tags.SecretPart{{Literal: new(reference)}}},
+		}},
+	}}}
+	encoded, err := json.Marshal(plan)
+	require.NoError(t, err)
+	var saved planner.Plan
+	require.NoError(t, json.Unmarshal(encoded, &saved))
+	executor := &Executor{planBaseDir: t.TempDir()}
+	require.NoError(t, executor.preflightSecretWrites(&saved))
+	change, err := cloneChangeForExecution(&saved.Changes[0])
+	require.NoError(t, err)
+	require.NoError(t, executor.injectResolvedSecretWrites(change))
+
+	var savedUpdate kkComps.UpdateAIGatewayModelProviderRequest
+	require.NoError(t, adapter.MapUpdateFields(t.Context(), nil, change.Fields, &savedUpdate, nil))
+	require.Equal(t, reference, *savedUpdate.AIGatewayModelProviderOpenai.Config.Auth.Headers[0].Value)
 }
 
 func TestAIGatewayProviderAdapterMapsGeminiServiceAccountAuth(t *testing.T) {
