@@ -532,6 +532,10 @@ func (t *OrganizationTeamPlannerImpl) resolveRoleEntityResourceID(
 		if portal := t.planner.resources.GetPortalByRef(ref); portal != nil {
 			return portal.GetKonnectID()
 		}
+	case resources.ResourceTypeMeshControlPlane:
+		if plane, ok := t.planner.resources.GetResourceByRef(ref); ok && plane.GetType() == resourceType {
+			return plane.GetKonnectID()
+		}
 	case resources.ResourceTypeControlPlane:
 		if controlPlane := t.planner.resources.GetControlPlaneByRef(ref); controlPlane != nil {
 			return controlPlane.GetKonnectID()

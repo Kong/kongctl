@@ -39,6 +39,7 @@ func buildDeclarativeCollectors() map[string]declarativeCollector {
 		identityDirectoryCollector(),
 		cloudGatewayCollector(),
 		policyACLCollector(),
+		meshControlPlaneCollector(),
 		aiCostBudgetCollector(),
 		aiCostChannelCollector(),
 		aiCostScheduleCollector(),

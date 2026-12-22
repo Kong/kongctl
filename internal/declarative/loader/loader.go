@@ -449,6 +449,7 @@ func (l *Loader) parsePreparedYAML(prepared *preparedYAML) (*resources.ResourceS
 	rs.CaptureAICostNamespaces(modelDefaultNamespace)
 	rs.CapturePolicyACLNamespaces(modelDefaultNamespace)
 	rs.CaptureCloudGatewayNamespaces(modelDefaultNamespace)
+	rs.CaptureMeshControlPlaneNamespaces(modelDefaultNamespace)
 
 	// Extract nested child resources to root level first
 	l.extractNestedResources(&rs)

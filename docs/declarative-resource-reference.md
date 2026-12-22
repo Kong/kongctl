@@ -24,6 +24,18 @@ differs from the installed CLI, follow the CLI output.
 See the [declarative configuration guide](declarative.md) for information on
 the feature, commands, and options.
 
+## Hosted Mesh control planes
+
+The root collection is `mesh_control_planes`. Specify `ref`, `name`, and
+`version` (`v2` or `v3`). Optional fields include `id` for an existing
+remote plane, `description`, `labels`, create-time `features`, and
+`kongctl` namespace and protection. Supported features are `MeshCreation`
+and `HostnameGeneratorCreation`, each with its corresponding configuration
+object and an explicit `enabled` flag. Use
+`kongctl explain mesh_control_plane` for the complete schema and see
+[hosted Mesh management](mesh.md#manage-hosted-control-planes) for lifecycle
+behavior.
+
 ## File-level defaults (`_defaults`)
 
 Use `_defaults.kongctl` to apply default `namespace` and `protected` metadata

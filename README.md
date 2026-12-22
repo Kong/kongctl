@@ -245,8 +245,8 @@ backend.
   and declarative input behavior
 - **[Kong Mesh Guide](docs/mesh.md)** - Control-plane selection, resources,
   export, inspection, and tokens
-- **[Kong Mesh Examples](docs/examples/mesh/README.md)** - Native
-  Mesh manifests and a command walkthrough
+- **[Kong Mesh Examples](docs/examples/declarative/mesh/README.md)** - Hosted
+  control plane provisioning and native Mesh configuration
 - **[Declarative Configuration Guide](docs/declarative.md)** - Complete guide
   covering quick start, concepts, YAML tags, CI/CD integration, and best
   practices

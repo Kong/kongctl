@@ -83,6 +83,7 @@ const (
 	ResourceTypePortalAuditLogWebhook                   ResourceType = "portal_audit_log_webhook"
 	ResourceTypeAuditLogWebhookDestination              ResourceType = "audit_log_webhook_destination"
 	ResourceTypeCatalogService                          ResourceType = "catalog_service"
+	ResourceTypeMeshControlPlane                        ResourceType = "mesh_control_plane"
 	ResourceTypeEventGatewayControlPlane                ResourceType = "event_gateway"
 	ResourceTypeEventGatewayBackendCluster              ResourceType = "event_gateway_backend_cluster"
 	ResourceTypeEventGatewayVirtualCluster              ResourceType = "event_gateway_virtual_cluster"
@@ -188,7 +189,9 @@ type ResourceSet struct {
 	// ApplicationAuthStrategies contains auth strategy configurations
 	ApplicationAuthStrategies []ApplicationAuthStrategyResource `yaml:"application_auth_strategies,omitempty"                    json:"application_auth_strategies,omitempty"` //nolint:lll
 	DCRProviders              []DCRProviderResource             `yaml:"dcr_providers,omitempty"                                  json:"dcr_providers,omitempty"`               //nolint:lll
-	// ControlPlanes contains control plane configurations
+	MeshControlPlanes         []MeshControlPlaneResource        `yaml:"mesh_control_planes,omitempty" json:"mesh_control_planes,omitempty"`                                    //nolint:lll
+
+	// ControlPlanes contains Gateway control plane configurations
 	ControlPlanes                     []ControlPlaneResource                     `yaml:"control_planes,omitempty"                                 json:"control_planes,omitempty"`                  //nolint:lll
 	CatalogServices                   []CatalogServiceResource                   `yaml:"catalog_services,omitempty"                               json:"catalog_services,omitempty"`                //nolint:lll
 	CloudGateways                     []CloudGatewayResource                     `yaml:"cloud_gateways,omitempty" json:"cloud_gateways,omitempty"`                                                  //nolint:lll

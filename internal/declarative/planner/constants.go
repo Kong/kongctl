@@ -12,6 +12,8 @@ const (
 	FieldPriority                   = "priority"
 	FieldSecret                     = "secret"
 	FieldProviderName               = "_provider_name"
+	FieldMeshExpectedUpdatedAt      = "_mesh_expected_updated_at"
+	FieldMeshFeatures               = "features"
 	FieldExpectedSelector           = "_expected_selector"
 	FieldExpectedPriority           = "_expected_priority"
 	FieldIssuerURL                  = "issuer_url"
@@ -338,6 +340,7 @@ const (
 	ResourceTypeIdentityPrincipalIdentity        = string(resources.ResourceTypeIdentityPrincipalIdentity)
 	ResourceTypeApplicationAuthStrategy          = string(resources.ResourceTypeApplicationAuthStrategy)
 	ResourceTypeDCRProvider                      = string(resources.ResourceTypeDCRProvider)
+	ResourceTypeMeshControlPlane                 = string(resources.ResourceTypeMeshControlPlane)
 	ResourceTypeControlPlane                     = string(resources.ResourceTypeControlPlane)
 	ResourceTypeAPI                              = string(resources.ResourceTypeAPI)
 	ResourceTypeAIGateway                        = string(resources.ResourceTypeAIGateway)

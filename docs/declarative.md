@@ -41,6 +41,10 @@ Use `kongctl explain portal` to inspect accepted fields and
 For field definitions and supported resource types, see the
 [Declarative Resource Reference](declarative-resource-reference.md).
 
+For Konnect-hosted Mesh global control planes, use the
+[`mesh_control_planes` workflow](mesh.md#manage-hosted-control-planes).
+Native Mesh resources use the selected control plane's separate resource API.
+
 ## Choose a Workflow
 
 | Goal | Command | Deletion behavior |

@@ -113,6 +113,7 @@ Setting this value overrides tokens obtained from the login command.
 		return nil, err
 	}
 	cmd.AddCommand(controlPlaneCmd)
+	cmd.AddCommand(konnectAdopt.NewMeshControlPlaneCmd(Verb, konnectAddFlags, konnectPreRunE))
 
 	apiCmd, err := NewDirectAPICmd()
 	if err != nil {

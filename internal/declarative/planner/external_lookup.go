@@ -80,6 +80,7 @@ func newExternalLookupResolver(planner *Planner) *externalLookupResolver {
 		resources.ResourceTypeAPI:                        r.lookupAPI,
 		resources.ResourceTypeApplicationAuthStrategy:    r.lookupApplicationAuthStrategy,
 		resources.ResourceTypePortal:                     r.lookupPortal,
+		resources.ResourceTypeMeshControlPlane:           r.lookupMeshControlPlane,
 		resources.ResourceTypeControlPlane:               r.lookupControlPlane,
 		resources.ResourceTypeGatewayService:             r.lookupGatewayService,
 		resources.ResourceTypeAIGateway:                  r.lookupAIGateway,
@@ -1046,4 +1047,15 @@ func (r *externalLookupResolver) lookupAICost(ctx context.Context, req externalL
 		return "", fmt.Errorf("%s %s not found", req.ResourceType, id)
 	}
 	return id, nil
+}
+
+func (r *externalLookupResolver) lookupMeshControlPlane(
+	ctx context.Context,
+	req externalLookupRequest,
+) (string, error) {
+	items, err := r.planner.client.MeshControlPlaneAPI().List(ctx)
+	if err != nil {
+		return "", err
+	}
+	return matchExternalCandidates(req, items, func(item state.MeshControlPlane) string { return item.ID })
 }

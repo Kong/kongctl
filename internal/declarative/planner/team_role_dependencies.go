@@ -104,7 +104,7 @@ func adjustTeamRoleDeleteDependencies(plan *Plan) {
 					change.DependsOn = appendDependsOn(change.DependsOn, roleDelete.ID)
 				}
 			}
-		case ResourceTypeAPI, ResourceTypePortal, ResourceTypeControlPlane:
+		case ResourceTypeAPI, ResourceTypePortal, ResourceTypeControlPlane, ResourceTypeMeshControlPlane:
 			for _, roleDelete := range roleDeletes {
 				if teamRoleEntityResourceType(roleDelete) == change.ResourceType &&
 					teamRoleReferencesEntity(roleDelete, change.ResourceID) {
