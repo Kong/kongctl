@@ -689,7 +689,7 @@ func AICostWriteField(kind ResourceType, key string) bool {
 	case "managed_by":
 		return true
 	case "name", "labels":
-		return kind != ResourceTypeAICostRule
+		return kind != ResourceTypeAICostRule && (key != "name" || kind != ResourceTypeAICostOverride)
 	}
 	//exhaustive:ignore
 	switch kind {
@@ -714,6 +714,8 @@ func AICostWriteField(kind ResourceType, key string) bool {
 		)
 	case ResourceTypeAICostRule:
 		return slices.Contains([]string{"thresholds", "channels", "actions", "message"}, key)
+	case ResourceTypeAICostOverride:
+		return slices.Contains([]string{"effect", "scope", "amount", "limit", "validity", "reason"}, key)
 	}
 	return false
 }

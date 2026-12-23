@@ -319,6 +319,8 @@ func (e *AdoptionExport) externalParent(parent AdoptionParent) (string, error) {
 		prefix = "adopt-directory-"
 	case resources.ResourceTypeIdentityAuthServer:
 		prefix = "adopt-auth-server-"
+	case resources.ResourceTypeAICostBudget:
+		prefix = "adopt-budget-"
 	case resources.ResourceTypeIdentityPrincipal:
 		prefix = "adopt-principal-"
 		parentField = resources.SchemaFieldDirectory

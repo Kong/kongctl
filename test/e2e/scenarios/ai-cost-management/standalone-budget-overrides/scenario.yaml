@@ -72,7 +72,7 @@ steps:
         fields: {total_changes: 0}
   - name: update-and-end-omitted
     run: [sync, -f, '{{ .scenario_dir }}/budget.yaml', -f, '-', --auto-approve]
-    stdin: &retained |
+    stdin: |
       _defaults:
         kongctl: {namespace: ai-cost-standalone-overrides-e2e}
       ai:
@@ -109,9 +109,60 @@ steps:
     - select: summary
       expect:
         fields: {total_changes: 0}
+  - name: adopt-by-id
+    run:
+    - adopt
+    - ai
+    - cost-management
+    - budget-override
+    - --budget-id
+    - '{{ .vars.budget_id }}'
+    - --filter-id
+    - '{{ .vars.retained_id }}'
+    - --namespace
+    - ai-cost-standalone-overrides-e2e
+    - --ref
+    - adopted-raise
+    - --overwrite-namespace
+    - --declarative-output
+    - '{{ .workdir }}/adopted-override.yaml'
+  - name: adopt-output-reapplies-without-writes
+    run: [plan, --mode, apply, -f, '{{ .workdir }}/adopted-override.yaml']
+    outputFormat: disable
+    assertions:
+    - select: summary
+      expect:
+        fields: {total_changes: 0}
+  - name: dump-budget-and-live-overrides
+    run:
+    - dump
+    - declarative
+    - --resources
+    - ai.cost_management.budgets
+    - --filter-id
+    - '{{ .vars.budget_id }}'
+    - --include-child-resources
+    outputFormat: none
+    parseAs: yaml
+    stdoutFile: '{{ .workdir }}/override-dump.yaml'
+    assertions:
+    - select: ai.cost_management.budgets[0]
+      expect:
+        fields:
+          'length(overrides)': 1
+          'overrides[0].ref': adopted-raise
+          'overrides[0].limit.value': "900"
+          'overrides[0].validity.ends_at': null
+          "contains(keys(overrides[0].validity), 'ends_at')": true
+  - name: dump-reapplies-without-writes
+    run: [plan, --mode, apply, -f, '{{ .workdir }}/override-dump.yaml']
+    outputFormat: disable
+    assertions:
+    - select: summary
+      expect:
+        fields: {total_changes: 0}
   - name: cleanup
-    run: [delete, -f, '{{ .scenario_dir }}/budget.yaml', -f, '-', --auto-approve]
-    stdin: *retained
+    run: [delete, -f, '{{ .workdir }}/override-dump.yaml', --auto-approve]
     assertions:
     - select: summary
       expect:

@@ -85,6 +85,7 @@ func NewAICostCmd(verb verbs.VerbValue, addFlags func(verbs.VerbValue, *cobra.Co
 	} {
 		cost.AddCommand(newAICostAdoptCmd(verb, addFlags, preRun, spec))
 	}
+	cost.AddCommand(newAICostOverrideAdoptCmd(verb, addFlags, preRun))
 	return ai
 }
 

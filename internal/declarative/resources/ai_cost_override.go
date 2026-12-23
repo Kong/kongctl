@@ -2,12 +2,28 @@ package resources
 
 import (
 	"fmt"
+	"maps"
 	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/kong/kongctl/internal/declarative/tags"
 )
+
+// AICostOverrideExportFields projects a live override into a declaration.
+// A past start remains in place on replacement and is invalid on create.
+func AICostOverrideExportFields(observed map[string]any) map[string]any {
+	fields := AICostWriteFields(ResourceTypeAICostOverride, observed)
+	delete(fields, SchemaFieldManagedBy)
+	if observed["state"] == "active" {
+		if validity, ok := fields["validity"].(map[string]any); ok {
+			validity = maps.Clone(validity)
+			delete(validity, "starts_at")
+			fields["validity"] = validity
+		}
+	}
+	return fields
+}
 
 type AICostOverride struct {
 	BaseResource         `yaml:",inline" json:",inline"`

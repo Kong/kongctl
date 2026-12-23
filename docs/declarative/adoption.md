@@ -219,10 +219,11 @@ Without it, adoption keeps the stored kongctl ref or uses the resource ID.
 Another resource of the same type with the same namespace and ref blocks
 adoption.
 
-Konnect only offers full replacement for these resources. Adoption reads the
-resource and submits its writable settings, including name and labels,
-unchanged with the new `managed_by` map. For Slack channels, the webhook URL
-is omitted so Konnect retains the stored secret. A setting kongctl cannot
+Konnect only offers full replacement for budgets and notification channels.
+Adoption reads the resource and submits its writable settings, including
+name and labels, unchanged with the new `managed_by` map. For Slack
+channels, the webhook URL is omitted so Konnect retains the stored secret.
+A setting kongctl cannot
 manage declaratively blocks adoption before any write. This includes Konnect
 webhook channels, which kongctl cannot declare yet.
 
@@ -257,6 +258,24 @@ but Konnect keeps the stored webhook when the request omits `webhook_url`, so
 adoption leaves it unchanged. Plans and updates also preserve it. Add
 `webhook_url` with `!secret` to recreate the channel or rotate the webhook;
 see [AI Cost Management](../ai-cost-management.md).
+
+### Budget overrides
+
+Select an override by UUID with `--filter-id` and supply its parent
+`--budget-id`. The command adopts one active or scheduled override. It
+patches the ownership metadata and keeps the existing approval reason,
+scope, amount or limit, and validity. Ended and cancelled overrides
+cannot be adopted.
+
+```sh
+kongctl adopt ai cost-management budget-override --budget-id <budget-uuid> \
+  --filter-id <override-uuid> --namespace finance --ref approved-raise \
+  --declarative-output override.yaml
+```
+
+The file contains the override and an external budget declaration. If the
+budget is already declared in your configuration, pass `--parent-ref` with
+that budget's ref to link to it instead.
 
 ## AI Gateway children
 

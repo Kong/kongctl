@@ -130,7 +130,6 @@ namespace. If you omit the collection and have no standalone declarations
 for the budget, sync leaves its overrides alone. Pruning ends or cancels
 only kongctl-managed overrides in the selected budget and namespaces.
 Konnect retains their records. Manual overrides remain outside pruning.
-Declarative dump omits overrides.
 
 Konnect can save an override even if its create request times out. A later
 sync can create a duplicate if the first request has yet to finish or its
@@ -246,11 +245,14 @@ Dump managed resources by specifying one or more collection paths.
 ```sh
 kongctl dump declarative --resources ai.cost_management.budgets
 ```
-Add `--include-child-resources` to include budget notification rules.
+Add `--include-child-resources` to include notification rules and active or
+scheduled kongctl-owned overrides on the selected budgets. The dump nests
+overrides under their budgets. Use `--filter-name` or `--filter-id` to
+select budgets, or omit both filters to dump all eligible budgets.
 
 Manage attribution plugin installations through Konnect or `kongctl api`.
 
-## Adopt existing budgets and channels
+## Adopt existing budgets, channels, and overrides
 
 Budgets and notification channels created in the Konnect UI or API can be
 brought under declarative management without recreating them:
@@ -263,7 +265,17 @@ kongctl adopt ai cost-management budget "Monthly AI spend" \
 ```
 
 Adopting a limit budget also adopts its notification rule, which keeps the
-rule's firing and delivery history. Add `--declarative-output FILE` to write
-the adopted resources as configuration. See
+rule's firing and delivery history. Adopt each override explicitly by its
+UUID within the parent budget. Konnect permits adoption while an override
+is active or scheduled.
+
+```sh
+kongctl adopt ai cost-management budget-override --budget-id <budget-uuid> \
+  --filter-id <override-uuid> --namespace finance --ref approved-raise \
+  --declarative-output override.yaml
+```
+
+Adoption preserves the override's approval reason and settings. The example
+exports the adopted override with an external reference to its budget.
 [AI Cost Management adoption](declarative/adoption.md#ai-cost-management)
-for the guarantees and limitations.
+describes the guarantees and limitations.
