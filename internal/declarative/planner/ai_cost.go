@@ -2,6 +2,7 @@ package planner
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"reflect"
@@ -17,7 +18,9 @@ const (
 	FieldAICostBudgetID = "budget_id"
 	FieldAICostEffect   = "effect"
 	FieldAICostFocus    = "focus"
+	FieldAICostScope    = "scope"
 	FieldAICostSlack    = "slack"
+	FieldAICostWindow   = "window"
 )
 
 type aiCostPlanner struct {
@@ -76,7 +79,7 @@ func (p *Planner) planAICostCollection(
 		if current != nil {
 			declaration.SetKonnectID(current.GetID())
 		}
-		if err := p.planAICostChange(plan, declaration, current, ""); err != nil {
+		if err := p.planAICostChange(ctx, plan, declaration, current, ""); err != nil {
 			return err
 		}
 	}
@@ -124,6 +127,7 @@ func aiCostMetadata(desired resources.AICostResource) map[string]string {
 }
 
 func (p *Planner) planAICostChange(
+	ctx context.Context,
 	plan *Plan,
 	desired resources.AICostResource,
 	current state.AICostObject,
@@ -180,8 +184,67 @@ func (p *Planner) planAICostChange(
 		}
 	}
 	change.ID = p.nextChangeID(change.Action, string(kind), ref)
+	if kind == resources.ResourceTypeAICostBudget && change.Action == ActionUpdate &&
+		resources.AICostRuleApplies(current[FieldAICostEffect]) && budgetEditMayStopOverrides(change.ChangedFields) {
+		p.warnAboutBudgetOverrides(ctx, plan, change)
+	}
 	plan.AddChange(change)
 	return nil
+}
+
+func budgetEditMayStopOverrides(fields map[string]FieldChange) bool {
+	window := fields[FieldAICostWindow]
+	oldWindow, _ := window.Old.(map[string]any)
+	newWindow, _ := window.New.(map[string]any)
+	if !equalAICostValue(oldWindow["interval"], newWindow["interval"]) {
+		return true
+	}
+	scope := fields[FieldAICostScope]
+	oldScope, _ := scope.Old.(map[string]any)
+	newScope, _ := scope.New.(map[string]any)
+	if !equalAICostValue(oldScope["each"], newScope["each"]) {
+		return true
+	}
+	oldFilters, _ := oldScope["filters"].([]any)
+	newFilters, _ := newScope["filters"].([]any)
+	return !slices.Equal(budgetFilterKeys(oldFilters), budgetFilterKeys(newFilters))
+}
+
+func budgetFilterKeys(filters []any) []string {
+	keys := make([]string, 0, len(filters))
+	for _, filter := range filters {
+		// Scope comparisons use values that have already passed through JSON.
+		encoded, _ := json.Marshal(filter)
+		keys = append(keys, string(encoded))
+	}
+	slices.Sort(keys)
+	return keys
+}
+
+func (p *Planner) warnAboutBudgetOverrides(ctx context.Context, plan *Plan, change PlannedChange) {
+	overrides, err := p.client.Cost.ListBudgetOverrides(ctx, change.ResourceID, 100)
+	if err != nil {
+		plan.AddWarning(change.ID, fmt.Sprintf(
+			"budget %q: this edit can end or cancel overrides, but kongctl could not list them: %v",
+			change.ResourceRef, err,
+		))
+		return
+	}
+	var active, scheduled int
+	for _, override := range overrides {
+		switch override["state"] {
+		case "active":
+			active++
+		case "scheduled":
+			scheduled++
+		}
+	}
+	if active+scheduled > 0 {
+		plan.AddWarning(change.ID, fmt.Sprintf(
+			"budget %q: this edit can end %d visible active overrides and cancel %d visible scheduled overrides",
+			change.ResourceRef, active, scheduled,
+		))
+	}
 }
 
 func diffAICost(
@@ -317,7 +380,7 @@ func (p *Planner) planAICostRules(ctx context.Context, plan *Plan) error {
 				return fmt.Errorf("budget %q: %w", ref, err)
 			}
 		}
-		if err := p.planAICostChange(plan, rule, current, id); err != nil {
+		if err := p.planAICostChange(ctx, plan, rule, current, id); err != nil {
 			return err
 		}
 	}

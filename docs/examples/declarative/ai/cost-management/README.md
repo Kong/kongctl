@@ -1,7 +1,7 @@
 # AI Cost Management examples
 
-Run the commands from this directory. Replace the example email address
-before applying.
+Run the commands from this directory. If an example uses an email address,
+replace it before applying.
 
 [budget-and-alerts.yaml](budget-and-alerts.yaml) declares a monthly USD limit
 budget, an alert at 80%, an email channel, and a paused monthly CSV export
@@ -51,5 +51,30 @@ kongctl apply -f standalone-notification-actions.yaml
 To remove the rule, run `kongctl delete -f standalone-notification-actions.yaml`.
 The external budget and channel stay in place.
 
+## Keep budget overrides in a separate file
+
+[budget-for-overrides.yaml](budget-for-overrides.yaml) defines a monthly
+USD limit per person.
+[standalone-budget-overrides.yaml](standalone-budget-overrides.yaml) declares
+three approvals under `ai.cost_management.overrides`. Each uses
+`budget: !ref monthly-per-person#id` to select the budget in the other file.
+
+Set `AI_COST_ROLLOUT_SUBJECT`, `AI_COST_MIGRATION_SUBJECT`, and
+`AI_COST_EVALUATION_SUBJECT` to three distinct subject references from your
+organization, each of the form `principal/<uuid>`. Set
+`AI_COST_OVERRIDE_ENDS_AT` to a future RFC 3339 timestamp. Pass both files
+to the same invocation so kongctl can resolve the budget ref.
+
+```sh
+kongctl plan --mode apply \
+  -f budget-for-overrides.yaml -f standalone-budget-overrides.yaml
+kongctl apply -f budget-for-overrides.yaml -f standalone-budget-overrides.yaml
+kongctl get ai cost-management budget overrides --budget-id <budget-uuid>
+```
+
+To stop one approval early, remove its entry and sync with both files.
+To remove every example resource while the entries are still present, run
+`kongctl delete -f budget-for-overrides.yaml -f standalone-budget-overrides.yaml`.
+
 See the [AI Cost Management guide](../../../../ai-cost-management.md) for details
-on ownership, sync, and Slack webhook secrets.
+on override expiry, ownership, sync, and Slack webhook secrets.

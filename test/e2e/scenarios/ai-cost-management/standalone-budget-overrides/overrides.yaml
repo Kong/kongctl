@@ -1,0 +1,20 @@
+---
+_defaults:
+  kongctl: {namespace: ai-cost-standalone-overrides-e2e}
+ai:
+  cost_management:
+    overrides:
+      - ref: set-raise
+        budget: !ref budget#id
+        effect: set
+        scope: {filters: []}
+        limit: {value: "800", currency: USD}
+        validity: {ends_at: "2099-01-01T00:00:00Z"}
+        reason: E2E fixed limit
+      - ref: extra-allowance
+        budget: !ref budget#id
+        effect: add
+        scope: {filters: []}
+        amount: {value: "100", currency: USD}
+        validity: {ends_at: null}
+        reason: E2E additional allowance

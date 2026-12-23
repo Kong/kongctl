@@ -5,6 +5,10 @@ resources:
     defaults: []
     overrides: []
     exclusions: []
+  - resource_type: ai_cost_budget_override
+    defaults: []
+    overrides: []
+    exclusions: []
   - resource_type: ai_cost_export_schedule
     defaults: []
     overrides: []

@@ -1,0 +1,134 @@
+---
+defaults:
+  retry:
+    attempts: 1
+test:
+  info: Scope nested override pruning by namespace and warn before changing the budget window.
+steps:
+- name: nested-overrides
+  skipInputs: true
+  commands:
+  - name: create-budget-and-nested-override
+    run: [apply, -f, '{{ .scenario_dir }}/budget.yaml', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields: {applied: 2, failed: 0}
+  - name: find-budget
+    run: [get, ai, cost-management, budgets]
+    recordVars:
+    - name: budget_id
+      responsePath: "[?name=='kongctl E2E nested override budget'] | [0].id"
+  - name: add-override-in-another-namespace
+    run: [apply, -f, '-', --auto-approve]
+    stdin: |
+      _defaults:
+        kongctl: {namespace: ai-cost-other-overrides-e2e}
+      ai:
+        cost_management:
+          budgets:
+            - ref: existing
+              _external: {id: '{{ .vars.budget_id }}'}
+          overrides:
+            - ref: other-allowance
+              budget: !ref existing#id
+              effect: add
+              scope: {filters: []}
+              amount: {value: "100", currency: USD}
+              validity: {ends_at: null}
+              reason: E2E override managed in another namespace
+            - ref: scheduled-exception
+              budget: !ref existing#id
+              effect: unlimited
+              scope: {filters: []}
+              validity:
+                starts_at: "2098-01-01T00:00:00Z"
+                ends_at: "2099-01-01T00:00:00Z"
+              reason: E2E scheduled exception managed in another namespace
+    assertions:
+    - select: summary
+      expect:
+        fields: {applied: 2, failed: 0}
+  - name: prune-nested-collection
+    run: [sync, -f, '-', --auto-approve]
+    stdin: |
+      _defaults:
+        kongctl: {namespace: ai-cost-nested-overrides-e2e}
+      ai:
+        cost_management:
+          budgets:
+            - ref: budget
+              _external: {id: '{{ .vars.budget_id }}'}
+              overrides: []
+    assertions:
+    - select: summary
+      expect:
+        fields: {applied: 1, failed: 0}
+  - name: verify-the-other-namespace-keeps-both-overrides
+    run: &list-overrides [get, ai, cost-management, budget, overrides, --budget-id, '{{ .vars.budget_id }}']
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          'length(@)': 3
+          "[?effect=='set'] | [0].state": ended
+          "[?effect=='add'] | [0].state": active
+          "[?effect=='unlimited'] | [0].state": scheduled
+  - name: warn-before-changing-the-window
+    run: [plan, --mode, apply, -f, '-']
+    outputFormat: disable
+    stdin: &daily-budget |
+      _defaults:
+        kongctl: {namespace: ai-cost-nested-overrides-e2e}
+      ai:
+        cost_management:
+          budgets:
+            - ref: budget
+              name: kongctl E2E nested override budget
+              effect: limit
+              scope: {filters: []}
+              limit: {value: "400", currency: USD}
+              window:
+                type: fixed
+                interval: P1D
+                anchored_at: "2026-11-01T00:00:00+00:00[UTC]"
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          'length(changes)': 1
+          'changes[0].changed_fields.window.new.interval': P1D
+          "contains(warnings[0].message, '1 visible active')": true
+          "contains(warnings[0].message, '1 visible scheduled')": true
+  - name: change-the-window
+    run: [apply, -f, '-', --auto-approve]
+    stdin: *daily-budget
+    assertions:
+    - select: summary
+      expect:
+        fields: {applied: 1, failed: 0}
+  - name: verify-parent-change-ended-and-cancelled-overrides
+    run: *list-overrides
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          'length(@)': 3
+          "length([?state=='ended'])": 2
+          "[?effect=='unlimited'] | [0].state": cancelled
+  - name: terminal-ref-does-not-renew
+    run: [plan, --mode, apply, -f, '{{ .scenario_dir }}/budget.yaml']
+    outputFormat: disable
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          "length(changes[?resource_type=='ai_cost_budget_override'])": 0
+          "contains(warnings[0].message, 'new approval requires a new ref')": true
+  - name: cleanup-budget
+    run: [delete, -f, '-', --auto-approve]
+    stdin: *daily-budget
+    assertions:
+    - select: summary
+      expect:
+        fields: {applied: 1, failed: 0}

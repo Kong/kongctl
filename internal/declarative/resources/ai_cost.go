@@ -22,6 +22,7 @@ type AICostManagement struct {
 	NotificationChannels []AICostChannel  `yaml:"notification_channels,omitempty" json:"notification_channels,omitempty"`
 	ExportSchedules      []AICostSchedule `yaml:"export_schedules,omitempty"      json:"export_schedules,omitempty"`
 	NotificationRules    []AICostRule     `yaml:"notification_rules,omitempty"    json:"notification_rules,omitempty"`
+	Overrides            []AICostOverride `yaml:"overrides,omitempty"             json:"overrides,omitempty"`
 }
 
 type AICostScope struct {
@@ -49,7 +50,8 @@ type AICostBudget struct {
 	BaseResource       `               yaml:",inline"                     json:",inline"`
 	External           *ExternalBlock `yaml:"_external,omitempty"         json:"_external,omitempty"`
 	AICostBudgetConfig `               yaml:",inline"                     json:",inline"`
-	NotificationRule   *AICostRule `yaml:"notification_rule,omitempty" json:"notification_rule,omitempty"`
+	NotificationRule   *AICostRule      `yaml:"notification_rule,omitempty" json:"notification_rule,omitempty"`
+	Overrides          []AICostOverride `yaml:"overrides,omitempty" json:"overrides,omitempty"`
 }
 
 type AICostBudgetConfig struct {
@@ -560,7 +562,7 @@ func AICostRuleApplies(effect any) bool { return effect == "limit" }
 // These documented replacement defaults express the desired state when the
 // manifest omits a field. Schedule status and time zone preserve observed values.
 func aiCostDefaults(kind ResourceType, fields map[string]any) {
-	if kind != ResourceTypeAICostRule && fields["labels"] == nil {
+	if kind != ResourceTypeAICostRule && kind != ResourceTypeAICostOverride && fields["labels"] == nil {
 		fields["labels"] = map[string]any{}
 	}
 	//exhaustive:ignore
@@ -687,7 +689,7 @@ func AICostWriteField(kind ResourceType, key string) bool {
 	case "managed_by":
 		return true
 	case "name", "labels":
-		return kind != ResourceTypeAICostRule
+		return kind != ResourceTypeAICostRule && (key != "name" || kind != ResourceTypeAICostOverride)
 	}
 	//exhaustive:ignore
 	switch kind {
@@ -712,6 +714,8 @@ func AICostWriteField(kind ResourceType, key string) bool {
 		)
 	case ResourceTypeAICostRule:
 		return slices.Contains([]string{"thresholds", "channels", "actions", "message"}, key)
+	case ResourceTypeAICostOverride:
+		return slices.Contains([]string{"effect", "scope", "amount", "limit", "validity", "reason"}, key)
 	}
 	return false
 }

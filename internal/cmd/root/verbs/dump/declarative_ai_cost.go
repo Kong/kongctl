@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
+	"fmt"
 	"slices"
 
 	"github.com/kong/kongctl/internal/declarative/state"
@@ -24,10 +25,12 @@ func aiCostBudgetCollector() declarativeCollector {
 					return resources.AICostBudget{BaseResource: base, AICostBudgetConfig: config}
 				})
 		}, func(rs *resources.ResourceSet) *[]resources.AICostBudget { return &rs.EnsureCostManagement().Budgets },
-		collectAICostRules, resources.ResourceTypeAICostRule)
+		collectAICostBudgetChildren, resources.ResourceTypeAICostRule, resources.ResourceTypeAICostOverride)
 }
 
-func collectAICostRules(ctx context.Context, d *declarativeDumpContext, budgets []resources.AICostBudget) error {
+func collectAICostBudgetChildren(
+	ctx context.Context, d *declarativeDumpContext, budgets []resources.AICostBudget,
+) error {
 	group, groupCtx := errgroup.WithContext(ctx)
 	group.SetLimit(4)
 	for i := range budgets {
@@ -41,6 +44,9 @@ func collectAICostRules(ctx context.Context, d *declarativeDumpContext, budgets 
 		group.Go(func() error {
 			rule, err := d.stateClient.Cost.Get(groupCtx, resources.ResourceTypeAICostRule, budget.GetKonnectID())
 			if err != nil {
+				return err
+			}
+			if err := collectAICostOverrides(groupCtx, d, budget); err != nil {
 				return err
 			}
 			metadata := rule.GetManagedBy()
@@ -63,6 +69,59 @@ func collectAICostRules(ctx context.Context, d *declarativeDumpContext, budgets 
 		return err
 	}
 	return ctx.Err()
+}
+
+func collectAICostOverrides(ctx context.Context, d *declarativeDumpContext, budget *resources.AICostBudget) error {
+	size := d.pageSize
+	if size == 0 {
+		size = 100
+	}
+	items, err := d.stateClient.Cost.ListBudgetOverrides(ctx, budget.GetKonnectID(), size)
+	if err != nil {
+		return err
+	}
+	slices.SortFunc(items, func(a, b state.AICostObject) int { return cmp.Compare(a.GetID(), b.GetID()) })
+	identityCounts := make(map[[2]string]int)
+	for _, item := range items {
+		metadata := item.GetManagedBy()
+		if metadata[resources.ManagedByToolKey] == resources.ManagedByTool {
+			identityCounts[[2]string{metadata[resources.ChildNamespaceKey], metadata[resources.ManagedByRefKey]}]++
+		}
+	}
+	seen := make(map[string]string)
+	for _, item := range items {
+		metadata := item.GetManagedBy()
+		ref := metadata[resources.ManagedByRefKey]
+		namespace := metadata[resources.ChildNamespaceKey]
+		if !item.IsLiveBudgetOverride() || ref == "" || namespace == "" ||
+			!resources.AICostMatch(metadata, namespace, ref) {
+			continue
+		}
+		if identityCounts[[2]string{namespace, ref}] != 1 {
+			return fmt.Errorf("cannot dump budget %q: multiple overrides match ref %q in namespace %q",
+				budget.Ref, ref, namespace)
+		}
+		if other := seen[ref]; other != "" {
+			return fmt.Errorf("cannot dump budget %q: overrides %s and %s share ref %q",
+				budget.Ref, other, item.GetID(), ref)
+		}
+		seen[ref] = item.GetID()
+		fields, err := json.Marshal(resources.AICostOverrideExportFields(item))
+		if err != nil {
+			return err
+		}
+		override := resources.AICostOverride{
+			Ref: ref, Kongctl: declexport.KongctlMetaFromLabels(resources.NormalizedChildOwnership(metadata)),
+		}
+		if err := json.Unmarshal(fields, &override.AICostOverrideConfig); err != nil {
+			return err
+		}
+		if err := override.AICostOverrideConfig.Validate(); err != nil {
+			return fmt.Errorf("cannot dump budget override %s: %w", item.GetID(), err)
+		}
+		budget.Overrides = append(budget.Overrides, override)
+	}
+	return nil
 }
 
 func aiCostChannelCollector() declarativeCollector {

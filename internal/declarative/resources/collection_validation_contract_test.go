@@ -86,6 +86,7 @@ func TestCollectionValidationStepOrder(t *testing.T) {
 		ResourceTypeAICostChannel,
 		ResourceTypeAICostSchedule,
 		ResourceTypeAICostRule,
+		ResourceTypeAICostOverride,
 		ResourceTypeCloudGateway,
 		ResourceTypeCloudGatewayNetwork,
 		ResourceTypePolicyACL,

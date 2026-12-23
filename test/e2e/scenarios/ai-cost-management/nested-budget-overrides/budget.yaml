@@ -1,0 +1,22 @@
+---
+_defaults:
+  kongctl: {namespace: ai-cost-nested-overrides-e2e}
+ai:
+  cost_management:
+    budgets:
+      - ref: budget
+        name: kongctl E2E nested override budget
+        effect: limit
+        scope: {filters: []}
+        limit: {value: "400", currency: USD}
+        window:
+          type: fixed
+          interval: P1M
+          anchored_at: "2026-11-01T00:00:00+00:00[UTC]"
+        overrides:
+          - ref: nested-raise
+            effect: set
+            scope: {filters: []}
+            limit: {value: "600", currency: USD}
+            validity: {ends_at: null}
+            reason: E2E nested override

@@ -338,6 +338,8 @@ func (a *AICostAPI) ReadReport(ctx context.Context, name, id string, size int64)
 		return nil, fmt.Errorf("AI Cost Management SDK unavailable")
 	}
 	switch name {
+	case "overrides":
+		return a.ListBudgetOverrides(ctx, id, size)
 	case "budget-balances":
 		if id != "" {
 			response, err := a.sdk.Budgets.GetCostBudgetBalance(ctx, o.GetCostBudgetBalanceRequest{BudgetID: id})
@@ -404,6 +406,18 @@ func (a *AICostAPI) ReadReport(ctx context.Context, name, id string, size int64)
 		return costResult(response.GetObject(), err)
 	}
 	return nil, fmt.Errorf("unsupported AI Cost Management report %q", name)
+}
+
+// ListBudgetOverrides returns every override the caller can see on the budget.
+func (a *AICostAPI) ListBudgetOverrides(ctx context.Context, budgetID string, size int64) ([]AICostObject, error) {
+	if a == nil {
+		return nil, fmt.Errorf("AI Cost Management SDK unavailable")
+	}
+	return costPages(size, func(size *int64, after *string) ([]c.AICostBudgetOverride, c.CursorMeta, error) {
+		return costPage(a.sdk.Budgets.ListCostBudgetOverrides(ctx, o.ListCostBudgetOverridesRequest{
+			BudgetID: budgetID, PageSize: size, PageAfter: after,
+		}))
+	})
 }
 
 // StreamUsageEvents emits events in API order. Zero limits are unlimited.
