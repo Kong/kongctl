@@ -1,0 +1,235 @@
+---
+name: E2E / Targeted Scenarios
+run-name: 'PR #${{ inputs.pr_number }} · targeted E2E'
+
+on: # yamllint disable-line rule:truthy
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request that changes only E2E scenarios
+        type: string
+        required: true
+      scenarios:
+        description: Comma-separated scenario directories, or leave empty to use the PR diff
+        type: string
+        default: ''
+      head_sha:
+        description: Full reviewed PR head SHA (required for forks)
+        type: string
+        default: ''
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+  statuses: read
+
+env:
+  CGO_ENABLED: '0'
+  DO_NOT_TRACK: '1'
+  KONNECT_ENVIRONMENT: ${{ vars.KONGCTL_E2E_KONNECT_ENV || '' }}
+
+jobs:
+  prepare:
+    name: Admit targeted E2E and build
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      head: ${{ steps.admit.outputs.sha }}
+      base_ref: ${{ steps.admit.outputs.baseRef }}
+      environment: ${{ steps.admit.outputs.environment }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      base_url: ${{ steps.plan.outputs.base_url }}
+      base_auth_url: ${{ steps.plan.outputs.base_auth_url }}
+      machine_client_id: ${{ steps.plan.outputs.machine_client_id }}
+    steps:
+    - name: Harden Runner
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab   # v2.24.0
+      with:
+        egress-policy: audit
+    - name: Checkout trusted workflow code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      with:
+        ref: ${{ github.workflow_sha }}
+        path: controller
+        persist-credentials: false
+    - name: Verify maintainer and exact PR revision
+      id: admit
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3   # v9.0.0
+      with:
+        script: |
+          const admitted = await require('./controller/scripts/e2e-targeted.cjs').admitTarget({github, context, core});
+          for (const [key, value] of Object.entries(admitted)) core.setOutput(key, value);
+    - name: Checkout PR for full diff
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      with:
+        ref: refs/pull/${{ inputs.pr_number }}/head
+        path: pr
+        fetch-depth: 0
+        persist-credentials: false
+    - name: Validate the complete diff and select scenarios
+      id: plan
+      env:
+        SCENARIO_SELECTORS: ${{ inputs.scenarios }}
+        BASE_SHA: ${{ steps.admit.outputs.base }}
+        HEAD_SHA: ${{ steps.admit.outputs.sha }}
+        TARGET: ${{ steps.admit.outputs.environment }}
+        COM_ORGS: ${{ vars.KONGCTL_E2E_COM_ORGS_JSON || vars.KONGCTL_E2E_PRODUCTION_ORGS_JSON }}
+        TECH_ORGS: ${{ vars.KONGCTL_E2E_TECH_ORGS_JSON }}
+        DEFAULT_ORGS: ${{ vars.KONGCTL_E2E_ORGS_JSON }}
+        COM_URL: ${{ vars.KONGCTL_E2E_COM_KONNECT_BASE_URL || vars.KONGCTL_E2E_KONNECT_BASE_URL }}
+        COM_AUTH_URL: ${{ vars.KONGCTL_E2E_COM_KONNECT_BASE_AUTH_URL || vars.KONGCTL_E2E_KONNECT_BASE_AUTH_URL }}
+        COM_CLIENT_ID: ${{ vars.KONGCTL_E2E_COM_KONNECT_MACHINE_CLIENT_ID || vars.KONGCTL_E2E_KONNECT_MACHINE_CLIENT_ID }}
+        TECH_URL: ${{ vars.KONGCTL_E2E_TECH_KONNECT_BASE_URL }}
+        TECH_AUTH_URL: ${{ vars.KONGCTL_E2E_TECH_KONNECT_BASE_AUTH_URL }}
+        TECH_CLIENT_ID: ${{ vars.KONGCTL_E2E_TECH_KONNECT_MACHINE_CLIENT_ID }}
+      run: |
+        set -euo pipefail
+        make -C controller setup-e2e-replay
+        if [[ "$TARGET" == tech ]]; then
+          orgs="$TECH_ORGS" url="$TECH_URL" auth_url="$TECH_AUTH_URL" client_id="$TECH_CLIENT_ID"
+        else
+          orgs="$COM_ORGS" url="$COM_URL" auth_url="$COM_AUTH_URL" client_id="$COM_CLIENT_ID"
+        fi
+        default_matrix='[{"org_name":"default"}]'
+        orgs="${orgs:-${DEFAULT_ORGS:-$default_matrix}}"
+        matrix=$(E2E_ORGS="$orgs" \
+          PYTHONPATH=controller/.e2e-artifacts/replay-python python3 controller/scripts/e2e_targeted.py \
+          plan --root pr --base "$BASE_SHA" --head "$HEAD_SHA")
+        {
+          printf 'matrix=%s\n' "$matrix"
+          printf 'base_url=%s\nbase_auth_url=%s\nmachine_client_id=%s\n' "$url" "$auth_url" "$client_id"
+        } >> "$GITHUB_OUTPUT"
+        {
+          printf '## Targeted live E2E\n\nSelected PR head %s for Konnect %s.\n\n' "$HEAD_SHA" "$TARGET"
+          jq -r '.include[] | "- " + .org + ": " + (.scenarios | join(", "))' <<< "$matrix"
+        } >> "$GITHUB_STEP_SUMMARY"
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5   # v7.1.0
+      with:
+        go-version-file: pr/go.mod
+        cache-dependency-path: pr/go.sum
+    - name: Build admitted scenario binaries
+      working-directory: pr
+      run: |
+        make build-ci
+        go test -c -tags=e2e -o e2e.test ./test/e2e
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+      with:
+        name: targeted-binaries
+        path: |
+          pr/kongctl
+          pr/e2e.test
+        if-no-files-found: error
+
+  run-targeted:
+    name: Targeted E2E · ${{ matrix.org }}
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: ${{ matrix.org }}
+    concurrency:
+      group: konnect-e2e-${{ matrix.org }}
+      queue: max
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    env:
+      HEAD_SHA: ${{ needs.prepare.outputs.head }}
+      SELECTED_SCENARIOS: ${{ toJSON(matrix.scenarios) }}
+    steps:
+    - name: Harden Runner
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab   # v2.24.0
+      with:
+        egress-policy: audit
+    - name: Checkout trusted workflow code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      with:
+        ref: ${{ github.workflow_sha }}
+        path: controller
+        persist-credentials: false
+    - name: Checkout admitted PR head
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      with:
+        ref: ${{ needs.prepare.outputs.head }}
+        path: pr
+        persist-credentials: false
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
+      with:
+        name: targeted-binaries
+        path: pr
+    - name: Recheck authorization and head after the organization queue
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3   # v9.0.0
+      env:
+        TARGET: ${{ needs.prepare.outputs.environment }}
+        BASE_REF: ${{ needs.prepare.outputs.base_ref }}
+      with:
+        script: |
+          await require('./controller/scripts/e2e-targeted.cjs').admitTarget({github, context, core}, {
+            sha: process.env.HEAD_SHA, environment: process.env.TARGET, baseRef: process.env.BASE_REF,
+          });
+    - name: Run selected live scenarios once
+      id: scenarios
+      working-directory: pr
+      env:
+        KONGCTL_E2E_CHECKOUT_SHA: ${{ needs.prepare.outputs.head }}
+        KONGCTL_E2E_MATRIX_ORG: ${{ matrix.org }}
+        KONGCTL_E2E_BIN: ${{ github.workspace }}/pr/kongctl
+        KONGCTL_E2E_TEST_TIMEOUT: ${{ vars.KONGCTL_E2E_TEST_TIMEOUT || '55m' }}
+        KONGCTL_E2E_BETA_MODE: fail
+        KONGCTL_E2E_KONNECT_PAT: ${{ secrets.KONGCTL_E2E_KONNECT_PAT }}
+        KONGCTL_E2E_KONNECT_ENV: ${{ needs.prepare.outputs.environment }}
+        KONGCTL_E2E_KONNECT_BASE_URL: ${{ needs.prepare.outputs.base_url }}
+        KONGCTL_E2E_KONNECT_BASE_AUTH_URL: ${{ needs.prepare.outputs.base_auth_url }}
+        KONGCTL_E2E_KONNECT_MACHINE_CLIENT_ID: ${{ needs.prepare.outputs.machine_client_id }}
+        KONGCTL_E2E_RESET: '1'
+        KONGCTL_E2E_LOG_LEVEL: debug
+        KONGCTL_E2E_RUN_HOSTED_CLOUD_GATEWAYS: ${{ vars.KONGCTL_E2E_RUN_HOSTED_CLOUD_GATEWAYS }}
+        KONGCTL_E2E_RUN_PORTAL_APPLICATIONS: ${{ contains(matrix.scenarios, 'portal/applications') && '1' || '' }}
+        KONGCTL_E2E_RUN_PORTAL_IDENTITY_PROVIDERS: ${{ vars.KONGCTL_E2E_RUN_PORTAL_IDENTITY_PROVIDERS }}
+        KONGCTL_E2E_IDENTITY_MULTI_DIRECTORY: ${{ vars.KONGCTL_E2E_IDENTITY_MULTI_DIRECTORY || '1' }}
+        KONGCTL_E2E_GMAIL_ACCESS_TOKEN: ${{ secrets.KONGCTL_E2E_GMAIL_ACCESS_TOKEN }}
+        KONGCTL_E2E_GMAIL_ADDRESS: ${{ secrets.KONGCTL_E2E_GMAIL_ADDRESS }}
+        KONGCTL_E2E_GMAIL_CLIENT_ID: ${{ secrets.KONGCTL_E2E_GMAIL_CLIENT_ID }}
+        KONGCTL_E2E_GMAIL_CLIENT_SECRET: ${{ secrets.KONGCTL_E2E_GMAIL_CLIENT_SECRET }}
+        KONGCTL_E2E_GMAIL_REFRESH_TOKEN: ${{ secrets.KONGCTL_E2E_GMAIL_REFRESH_TOKEN }}
+        KONGCTL_E2E_PORTAL_IDP_ISSUER_URL: ${{ secrets.KONGCTL_E2E_PORTAL_IDP_ISSUER_URL }}
+        KONGCTL_E2E_PORTAL_IDP_CLIENT_ID: ${{ secrets.KONGCTL_E2E_PORTAL_IDP_CLIENT_ID }}
+        KONGCTL_E2E_PORTAL_IDP_CLIENT_SECRET: ${{ secrets.KONGCTL_E2E_PORTAL_IDP_CLIENT_SECRET }}
+        KONGCTL_E2E_PORTAL_IDP_UPDATE_ISSUER_URL: ${{ secrets.KONGCTL_E2E_PORTAL_IDP_UPDATE_ISSUER_URL }}
+        KONGCTL_E2E_PORTAL_IDP_UPDATE_CLIENT_ID: ${{ secrets.KONGCTL_E2E_PORTAL_IDP_UPDATE_CLIENT_ID }}
+        KONGCTL_E2E_PORTAL_IDP_UPDATE_CLIENT_SECRET: ${{ secrets.KONGCTL_E2E_PORTAL_IDP_UPDATE_CLIENT_SECRET }}
+        KONGCTL_E2E_ORG_USER_EMAIL_1: ${{ vars.KONGCTL_E2E_ORG_USER_EMAIL_1 }}
+        KONGCTL_E2E_ORG_USER_EMAIL_2: ${{ vars.KONGCTL_E2E_ORG_USER_EMAIL_2 }}
+        KONGCTL_E2E_ORG_USER_EMAIL_3: ${{ vars.KONGCTL_E2E_ORG_USER_EMAIL_3 }}
+      run: |
+        set -euo pipefail
+        test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+        : "${KONGCTL_E2E_KONNECT_PAT:?A Konnect PAT is required for targeted live E2E}"
+        chmod +x kongctl e2e.test
+        export KONGCTL_E2E_SCENARIO_RETRY=off
+        python3 ../controller/scripts/e2e_targeted.py run --binary ./e2e.test \
+          --artifacts "$RUNNER_TEMP/targeted-diagnostics" --timeout "$KONGCTL_E2E_TEST_TIMEOUT"
+    - name: Upload targeted scenario diagnostics
+      id: artifacts
+      if: always() && steps.scenarios.outcome != 'skipped'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+      with:
+        name: targeted-diagnostics-${{ matrix.org }}
+        path: ${{ runner.temp }}/targeted-diagnostics
+    - name: Summarize targeted scenario results
+      if: always()
+      env:
+        ARTIFACT_URL: ${{ steps.artifacts.outputs.artifact-url }}
+      run: |
+        {
+          printf '## Targeted E2E results\n\nPR head %s.\n\n' "$HEAD_SHA"
+          if [[ -f "$RUNNER_TEMP/targeted-diagnostics/results.md" ]]; then
+            cat "$RUNNER_TEMP/targeted-diagnostics/results.md"
+          else
+            echo 'No scenario results. See the preceding job steps.'
+          fi
+          if [[ -n "$ARTIFACT_URL" ]]; then
+            printf '\n[Scenario logs and diagnostics](%s)\n' "$ARTIFACT_URL"
+          fi
+        } >> "$GITHUB_STEP_SUMMARY"
