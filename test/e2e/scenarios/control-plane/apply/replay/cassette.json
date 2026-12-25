@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "scenario": "control-plane/apply",
-  "inputs_sha256": "sha256:882febce663b7f5cb0e5b066b122de252049ee14d79397453c298bf04bd14452",
+  "inputs_sha256": "sha256:62d2d771a8acd1ce5acc8f2d2a46c51ca492d06a3ef0fc1ca94cf46184d8de72",
   "source": {
     "kind": "recorded",
-    "commit": "a769ae716be127521a382b2e8a2e4da82d84aa67",
-    "run_url": "https://github.com/Kong/kongctl/actions/runs/39982974653"
+    "commit": "14ff9002cfc1d7d3e3233f69ad6fbc82d6f92f13",
+    "run_url": "https://github.com/Kong/kongctl/actions/runs/51696764771"
   },
   "interactions": [
     {
@@ -47,12 +47,20 @@
         "path": "/v2/control-planes",
         "query": [],
         "body": {
+          "auth_type": "pinned_client_certs",
           "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
           "description": "Test Control Plane for E2E testing via kongctl",
           "labels": {
             "KONGCTL-namespace": "default"
           },
-          "name": "kongctl-e2e-cp"
+          "name": "kongctl-e2e-cp",
+          "proxy_urls": [
+            {
+              "host": "apply-test.example.com",
+              "port": 443,
+              "protocol": "https"
+            }
+          ]
         }
       },
       "response": {
@@ -70,10 +78,16 @@
             "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
             "auth_type": "pinned_client_certs",
             "cloud_gateway": false,
-            "proxy_urls": []
+            "proxy_urls": [
+              {
+                "host": "apply-test.example.com",
+                "port": 443,
+                "protocol": "https"
+              }
+            ]
           },
-          "created_at": "2026-10-23T16:05:53.476Z",
-          "updated_at": "2026-10-23T16:05:53.476Z"
+          "created_at": "2026-12-25T00:54:18.686Z",
+          "updated_at": "2026-12-25T00:54:18.686Z"
         },
         "content_type": "application/json"
       }
@@ -123,10 +137,16 @@
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
                 "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:53.476Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:18.686Z"
             }
           ]
         },
@@ -174,10 +194,16 @@
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
                 "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:53.476Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:18.686Z"
             }
           ]
         },
@@ -225,10 +251,16 @@
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
                 "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:53.476Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:18.686Z"
             }
           ]
         },
@@ -268,10 +300,16 @@
             "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
             "auth_type": "pinned_client_certs",
             "cloud_gateway": false,
-            "proxy_urls": []
+            "proxy_urls": [
+              {
+                "host": "apply-test.example.com",
+                "port": 443,
+                "protocol": "https"
+              }
+            ]
           },
-          "created_at": "2026-10-23T16:05:53.476Z",
-          "updated_at": "2026-10-23T16:05:55.099Z"
+          "created_at": "2026-12-25T00:54:18.686Z",
+          "updated_at": "2026-12-25T00:54:20.984Z"
         },
         "content_type": "application/json"
       }
@@ -323,10 +361,16 @@
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
                 "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:55.099Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:20.984Z"
             }
           ]
         },
@@ -376,10 +420,16 @@
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
                 "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:55.099Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:20.984Z"
             }
           ]
         },
@@ -429,10 +479,16 @@
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
                 "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:55.099Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:20.984Z"
             }
           ]
         },
@@ -482,10 +538,16 @@
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
                 "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:55.099Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:20.984Z"
             }
           ]
         },
@@ -535,10 +597,16 @@
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
                 "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:55.099Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:20.984Z"
             }
           ]
         },
@@ -577,10 +645,16 @@
             "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
             "auth_type": "pinned_client_certs",
             "cloud_gateway": false,
-            "proxy_urls": []
+            "proxy_urls": [
+              {
+                "host": "apply-test.example.com",
+                "port": 443,
+                "protocol": "https"
+              }
+            ]
           },
-          "created_at": "2026-10-23T16:05:53.476Z",
-          "updated_at": "2026-10-23T16:05:57.702Z"
+          "created_at": "2026-12-25T00:54:18.686Z",
+          "updated_at": "2026-12-25T00:54:24.913Z"
         },
         "content_type": "application/json"
       }
@@ -632,10 +706,16 @@
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
                 "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:57.702Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:24.913Z"
             }
           ]
         },
@@ -685,10 +765,369 @@
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
                 "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:57.702Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:24.913Z"
+            }
+          ]
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v2/control-planes",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          },
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "kongctl-e2e-cp",
+              "description": "Updated description for E2E apply test",
+              "labels": {
+                "env": "production",
+                "region": "us-east-1",
+                "KONGCTL-namespace": "default"
+              },
+              "config": {
+                "control_plane_endpoint": "https://replay.us.cp.konghq.com",
+                "telemetry_endpoint": "https://replay.us.tp.konghq.com",
+                "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
+                "auth_type": "pinned_client_certs",
+                "cloud_gateway": false,
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
+              },
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:24.913Z"
+            }
+          ]
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v2/control-planes",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          },
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "kongctl-e2e-cp",
+              "description": "Updated description for E2E apply test",
+              "labels": {
+                "env": "production",
+                "region": "us-east-1",
+                "KONGCTL-namespace": "default"
+              },
+              "config": {
+                "control_plane_endpoint": "https://replay.us.cp.konghq.com",
+                "telemetry_endpoint": "https://replay.us.tp.konghq.com",
+                "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
+                "auth_type": "pinned_client_certs",
+                "cloud_gateway": false,
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
+              },
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:24.913Z"
+            }
+          ]
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v2/control-planes",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          },
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "kongctl-e2e-cp",
+              "description": "Updated description for E2E apply test",
+              "labels": {
+                "env": "production",
+                "region": "us-east-1",
+                "KONGCTL-namespace": "default"
+              },
+              "config": {
+                "control_plane_endpoint": "https://replay.us.cp.konghq.com",
+                "telemetry_endpoint": "https://replay.us.tp.konghq.com",
+                "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
+                "auth_type": "pinned_client_certs",
+                "cloud_gateway": false,
+                "proxy_urls": [
+                  {
+                    "host": "apply-test.example.com",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                ]
+              },
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:24.913Z"
+            }
+          ]
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "PATCH",
+        "path": "/v2/control-planes/00000000-0000-4000-8000-000000000001",
+        "query": [],
+        "body": {
+          "auth_type": "pki_client_certs",
+          "labels": {
+            "KONGCTL-namespace": "default",
+            "env": "production",
+            "region": "us-east-1"
+          },
+          "name": "kongctl-e2e-cp",
+          "proxy_urls": [
+            {
+              "host": "apply-test-updated.example.com",
+              "port": 8443,
+              "protocol": "https"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "kongctl-e2e-cp",
+          "description": "Updated description for E2E apply test",
+          "labels": {
+            "KONGCTL-namespace": "default",
+            "env": "production",
+            "region": "us-east-1"
+          },
+          "config": {
+            "control_plane_endpoint": "https://replay.us.cp.konghq.com",
+            "telemetry_endpoint": "https://replay.us.tp.konghq.com",
+            "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
+            "auth_type": "pki_client_certs",
+            "cloud_gateway": false,
+            "proxy_urls": [
+              {
+                "host": "apply-test-updated.example.com",
+                "port": 8443,
+                "protocol": "https"
+              }
+            ]
+          },
+          "created_at": "2026-12-25T00:54:18.686Z",
+          "updated_at": "2026-12-25T00:54:28.832Z"
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v2/control-planes",
+        "query": [
+          [
+            "filter[name][eq]",
+            "kongctl-e2e-cp"
+          ],
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "10"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 10,
+              "number": 1
+            }
+          },
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "kongctl-e2e-cp",
+              "description": "Updated description for E2E apply test",
+              "labels": {
+                "env": "production",
+                "region": "us-east-1",
+                "KONGCTL-namespace": "default"
+              },
+              "config": {
+                "control_plane_endpoint": "https://replay.us.cp.konghq.com",
+                "telemetry_endpoint": "https://replay.us.tp.konghq.com",
+                "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
+                "auth_type": "pki_client_certs",
+                "cloud_gateway": false,
+                "proxy_urls": [
+                  {
+                    "host": "apply-test-updated.example.com",
+                    "port": 8443,
+                    "protocol": "https"
+                  }
+                ]
+              },
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:28.832Z"
+            }
+          ]
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v2/control-planes",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "page": {
+              "total": 1,
+              "size": 100,
+              "number": 1
+            }
+          },
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "kongctl-e2e-cp",
+              "description": "Updated description for E2E apply test",
+              "labels": {
+                "env": "production",
+                "region": "us-east-1",
+                "KONGCTL-namespace": "default"
+              },
+              "config": {
+                "control_plane_endpoint": "https://replay.us.cp.konghq.com",
+                "telemetry_endpoint": "https://replay.us.tp.konghq.com",
+                "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
+                "auth_type": "pki_client_certs",
+                "cloud_gateway": false,
+                "proxy_urls": [
+                  {
+                    "host": "apply-test-updated.example.com",
+                    "port": 8443,
+                    "protocol": "https"
+                  }
+                ]
+              },
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:28.832Z"
             }
           ]
         },
@@ -740,12 +1179,18 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test-updated.example.com",
+                    "port": 8443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:57.702Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:28.832Z"
             }
           ]
         },
@@ -793,12 +1238,18 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test-updated.example.com",
+                    "port": 8443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:57.702Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:28.832Z"
             }
           ]
         },
@@ -846,12 +1297,18 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
-                "proxy_urls": []
+                "proxy_urls": [
+                  {
+                    "host": "apply-test-updated.example.com",
+                    "port": 8443,
+                    "protocol": "https"
+                  }
+                ]
               },
-              "created_at": "2026-10-23T16:05:53.476Z",
-              "updated_at": "2026-10-23T16:05:57.702Z"
+              "created_at": "2026-12-25T00:54:18.686Z",
+              "updated_at": "2026-12-25T00:54:28.832Z"
             }
           ]
         },
@@ -881,12 +1338,18 @@
             "control_plane_endpoint": "https://replay.us.cp.konghq.com",
             "telemetry_endpoint": "https://replay.us.tp.konghq.com",
             "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-            "auth_type": "pinned_client_certs",
+            "auth_type": "pki_client_certs",
             "cloud_gateway": false,
-            "proxy_urls": []
+            "proxy_urls": [
+              {
+                "host": "apply-test-updated.example.com",
+                "port": 8443,
+                "protocol": "https"
+              }
+            ]
           },
-          "created_at": "2026-10-23T16:05:53.476Z",
-          "updated_at": "2026-10-23T16:05:57.702Z"
+          "created_at": "2026-12-25T00:54:18.686Z",
+          "updated_at": "2026-12-25T00:54:28.832Z"
         },
         "content_type": "application/json"
       }
