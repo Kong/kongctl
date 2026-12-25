@@ -1,0 +1,13 @@
+control_planes:
+  - ref: e2e-cp
+    name: "kongctl-e2e-cp"
+    description: "Updated description for E2E apply test"
+    cluster_type: "CLUSTER_TYPE_CONTROL_PLANE"
+    auth_type: pki_client_certs
+    proxy_urls:
+      - host: apply-test-updated.example.com
+        port: 8443
+        protocol: https
+    labels:
+      env: production
+      region: us-east-1

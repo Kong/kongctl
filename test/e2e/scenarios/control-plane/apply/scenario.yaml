@@ -20,7 +20,7 @@ steps:
               fields:
                 mode: apply
           - select: >-
-              plan.changes[?resource_type=='control_plane' && 
+              plan.changes[?resource_type=='control_plane' &&
                             resource_ref=='e2e-cp'] | [0]
             expect:
               fields:
@@ -47,6 +47,14 @@ steps:
             expect:
               fields:
                 "@": "CLUSTER_TYPE_CONTROL_PLANE"
+          - select: config
+            expect:
+              fields:
+                auth_type: pinned_client_certs
+                "length(proxy_urls)": 1
+                proxy_urls[0].host: apply-test.example.com
+                proxy_urls[0].port: 443
+                proxy_urls[0].protocol: https
 
   - name: 002-apply-update
     inputOverlayDirs:
@@ -163,7 +171,66 @@ steps:
               fields:
                 total_changes: 0
 
-  - name: 003b-dump-round-trip
+  - name: 003b-update-auth-proxy
+    inputOverlayDirs:
+      - overlays/004-update-auth-proxy
+    commands:
+      - name: 000-plan-auth-proxy-changes
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/control-plane.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.UPDATE: 1
+          - select: >-
+              changes[?resource_type=='control_plane' &&
+                      resource_ref=='e2e-cp'] | [0]
+            expect:
+              fields:
+                action: UPDATE
+                "length(changed_fields)": 2
+                changed_fields.auth_type.old: pinned_client_certs
+                changed_fields.auth_type.new: pki_client_certs
+                "length(changed_fields.proxy_urls.old)": 1
+                "length(changed_fields.proxy_urls.new)": 1
+                changed_fields.proxy_urls.old[0].host: apply-test.example.com
+                changed_fields.proxy_urls.old[0].port: 443
+                changed_fields.proxy_urls.old[0].protocol: https
+                changed_fields.proxy_urls.new[0].host: apply-test-updated.example.com
+                changed_fields.proxy_urls.new[0].port: 8443
+                changed_fields.proxy_urls.new[0].protocol: https
+      - name: 001-apply-auth-proxy-changes
+        run: [apply, -f, "{{ .workdir }}/control-plane.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+                status: success
+      - name: 002-get-updated-auth-proxy
+        run: [get, gateway, control-plane, kongctl-e2e-cp, -o, json]
+        assertions:
+          - select: config
+            expect:
+              fields:
+                auth_type: pki_client_certs
+                "length(proxy_urls)": 1
+                proxy_urls[0].host: apply-test-updated.example.com
+                proxy_urls[0].port: 8443
+                proxy_urls[0].protocol: https
+      - name: 003-plan-auth-proxy-noop
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/control-plane.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 003c-dump-round-trip
     skipInputs: true
     commands:
       - name: 000-dump-control-plane
@@ -191,6 +258,11 @@ steps:
                 name: kongctl-e2e-cp
                 description: Updated description for E2E apply test
                 cluster_type: CLUSTER_TYPE_CONTROL_PLANE
+                auth_type: pki_client_certs
+                "length(proxy_urls)": 1
+                proxy_urls[0].host: apply-test-updated.example.com
+                proxy_urls[0].port: 8443
+                proxy_urls[0].protocol: https
                 labels.env: production
                 "contains(keys(labels), 'owner')": false
                 labels.region: us-east-1
