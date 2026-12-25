@@ -329,6 +329,53 @@ steps:
               fields:
                 total_changes: 0
 
+  - name: 006a-dump-round-trip-after-update
+    skipInputs: true
+    commands:
+      - name: 000-dump-all-control-planes
+        run:
+          - dump
+          - declarative
+          - "--resources=control_planes"
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/dump-groups-updated.yaml"
+        assertions:
+          - select: "control_planes[?name=='groups-prod-runtime'] | [0]"
+            expect:
+              fields:
+                auth_type: pki_client_certs
+                "length(proxy_urls)": 1
+                proxy_urls[0].host: groups-prod-updated.example.com
+                proxy_urls[0].port: 8443
+                proxy_urls[0].protocol: https
+          - select: "control_planes[?name=='groups-staging-runtime'] | [0]"
+            expect:
+              fields:
+                "length(proxy_urls)": 1
+                proxy_urls[0].host: groups-staging-updated.example.com
+                proxy_urls[0].port: 443
+                proxy_urls[0].protocol: https
+          - select: "control_planes[?name=='groups-shared-group'] | [0].members"
+            expect:
+              fields:
+                "length(@)": 2
+                "length([?id=='{{ .vars.prodRuntimeID }}'])": 1
+                "length([?id=='{{ .vars.stagingRuntimeID }}'])": 1
+      - name: 001-plan-from-dump
+        outputFormat: disable
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/dump-groups-updated.yaml"
+          - --mode
+          - apply
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
   - name: 006b-apply-update-members
     inputOverlayDirs:
       - overlays/002-update-members
