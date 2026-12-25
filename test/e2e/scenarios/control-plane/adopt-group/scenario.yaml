@@ -1,0 +1,146 @@
+---
+vars:
+  namespace: adopt-group
+
+test:
+  info: Adopt an unmanaged control plane group and preserve both members in its exports.
+  cleanupResources:
+  - resource: control_plane
+    nameVar: group_name
+    nameEnv: KONGCTL_E2E_ADOPT_GROUP_NAME
+  - resource: control_plane
+    nameVar: runtime_a_name
+    nameEnv: KONGCTL_E2E_ADOPT_GROUP_RUNTIME_A_NAME
+  - resource: control_plane
+    nameVar: runtime_b_name
+    nameEnv: KONGCTL_E2E_ADOPT_GROUP_RUNTIME_B_NAME
+
+steps:
+- name: create-unmanaged-group
+  skipInputs: true
+  commands:
+  - name: create-runtime-a
+    create:
+      resource: control_plane
+      payload:
+        inline:
+          name: '{{ .vars.runtime_a_name }}'
+          cluster_type: CLUSTER_TYPE_CONTROL_PLANE
+      recordVar:
+        name: runtime_a_id
+        responsePath: id
+  - name: create-runtime-b
+    create:
+      resource: control_plane
+      payload:
+        inline:
+          name: '{{ .vars.runtime_b_name }}'
+          cluster_type: CLUSTER_TYPE_CONTROL_PLANE
+      recordVar:
+        name: runtime_b_id
+        responsePath: id
+  - name: create-group
+    create:
+      resource: control_plane
+      payload:
+        inline:
+          name: '{{ .vars.group_name }}'
+          cluster_type: CLUSTER_TYPE_CONTROL_PLANE_GROUP
+      recordVar:
+        name: group_id
+        responsePath: id
+  - name: set-group-members
+    create:
+      resource: control_plane_group_membership
+      endpointParams:
+        controlPlaneId: '{{ .vars.group_id }}'
+      expectStatus: 204
+      payload:
+        inline:
+          members:
+          - id: '{{ .vars.runtime_a_id }}'
+          - id: '{{ .vars.runtime_b_id }}'
+
+- name: adopt-and-verify-exports
+  skipInputs: true
+  commands:
+  - name: adopt-group
+    run:
+    - adopt
+    - control-plane
+    - '{{ .vars.group_id }}'
+    - --namespace
+    - '{{ .vars.namespace }}'
+    - --declarative-output
+    - '{{ .workdir }}/adopted.yaml'
+    assertions:
+    - expect:
+        fields:
+          id: '{{ .vars.group_id }}'
+          namespace: '{{ .vars.namespace }}'
+          resource_type: control_plane
+    - source:
+        artifact:
+          path: '{{ .workdir }}/adopted.yaml'
+          parseAs: yaml
+      select: control_planes[?ref=='{{ .vars.group_id }}'] | [0]
+      expect:
+        fields:
+          name: '{{ .vars.group_name }}'
+          cluster_type: CLUSTER_TYPE_CONTROL_PLANE_GROUP
+          kongctl.namespace: '{{ .vars.namespace }}'
+          length(members): 2
+          length(members[?id=='{{ .vars.runtime_a_id }}']): 1
+          length(members[?id=='{{ .vars.runtime_b_id }}']): 1
+  - name: plan-from-adopt-export
+    run: [plan, --mode, apply, -f, '{{ .workdir }}/adopted.yaml']
+    outputFormat: disable
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 0
+  - name: dump-adopted-group
+    run:
+    - dump
+    - declarative
+    - --resources=control_planes
+    - --filter-name={{ .vars.group_name }}
+    - --default-namespace={{ .vars.namespace }}
+    outputFormat: none
+    parseAs: yaml
+    stdoutFile: '{{ .workdir }}/dump.yaml'
+    assertions:
+    - select: control_planes[?ref=='{{ .vars.group_id }}'] | [0]
+      expect:
+        fields:
+          name: '{{ .vars.group_name }}'
+          cluster_type: CLUSTER_TYPE_CONTROL_PLANE_GROUP
+          length(members): 2
+          length(members[?id=='{{ .vars.runtime_a_id }}']): 1
+          length(members[?id=='{{ .vars.runtime_b_id }}']): 1
+  - name: plan-from-dump
+    run: [plan, --mode, apply, -f, '{{ .workdir }}/dump.yaml']
+    outputFormat: disable
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 0
+  - name: delete-adopted-group
+    run: [delete, -f, '{{ .workdir }}/adopted.yaml', --auto-approve]
+    assertions:
+    - select: plan.summary
+      expect:
+        fields:
+          total_changes: 1
+    - select: plan.changes[0]
+      expect:
+        fields:
+          resource_id: '{{ .vars.group_id }}'
+          action: DELETE
+    - select: summary
+      expect:
+        fields:
+          applied: 1
+          failed: 0
