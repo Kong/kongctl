@@ -1,7 +1,8 @@
 ---
 baseInputsPath: testdata
-vars:
-  gateway: ai-gateway-datastore-e2e
+defaults:
+  retry:
+    attempts: 1
 
 steps:
 - name: create
@@ -16,21 +17,21 @@ steps:
     - select: plan.changes[?resource_type=='ai_gateway_datastore'] | [0]
       expect:
         fields: {action: CREATE, resource_ref: affinity-redis}
-  - name: list-datastores
-    outputFormat: json
-    run: [get, ai-gateway, datastores, --gateway-name, '{{ .vars.gateway }}']
-    assertions:
-    - select: '@'
+    - name: list-datastores
+      source:
+        get: ai-gateway datastores --gateway-name ai-gateway-datastore-e2e
+      retry: {attempts: 6, interval: 2s, maxInterval: 2s}
+      select: '@'
       expect:
         fields:
           length(@): 1
           '[0].name': affinity-redis
           '[0].type': redis-ee
-  - name: get-created-datastore
-    outputFormat: json
-    run: [get, ai-gateway, datastores, --gateway-name, '{{ .vars.gateway }}', affinity-redis]
-    assertions:
-    - select: '@'
+    - name: get-created-datastore
+      source:
+        get: ai-gateway datastores --gateway-name ai-gateway-datastore-e2e affinity-redis
+      retry: {attempts: 6, interval: 2s, maxInterval: 2s}
+      select: '@'
       expect:
         fields:
           name: affinity-redis
@@ -64,11 +65,11 @@ steps:
     - select: summary
       expect:
         fields: {applied: 1, failed: 0, status: success}
-  - name: get-updated-datastore
-    outputFormat: json
-    run: [get, ai-gateway, datastores, --gateway-name, '{{ .vars.gateway }}', affinity-redis]
-    assertions:
-    - select: '@'
+    - name: get-updated-datastore
+      source:
+        get: ai-gateway datastores --gateway-name ai-gateway-datastore-e2e affinity-redis
+      retry: {attempts: 6, interval: 2s, maxInterval: 2s}
+      select: '@'
       expect:
         fields:
           name: affinity-redis
@@ -88,13 +89,13 @@ steps:
     - declarative
     - --resources=ai_gateways
     - --include-child-resources
-    - --filter-name={{ .vars.gateway }}
-    - --default-namespace={{ .vars.gateway }}
+    - --filter-name=ai-gateway-datastore-e2e
+    - --default-namespace=ai-gateway-datastore-e2e
     assertions:
     - select: ai_gateways[0]
       expect:
         fields:
-          name: '{{ .vars.gateway }}'
+          name: ai-gateway-datastore-e2e
           min_runtime_version: '2.4'
           length(datastores): 1
     - select: ai_gateways[0].datastores[0]
@@ -110,11 +111,11 @@ steps:
         fields:
           datastores[0].name: affinity-redis
           datastores[0].purpose: session-affinity
-  - name: plan-from-dump
-    outputFormat: disable
-    run: [plan, -f, '{{ .workdir }}/dump.yaml', --mode, apply]
-    assertions:
-    - select: summary
+    - name: plan-from-dump
+      source:
+        plan: [-f, '{{ .workdir }}/dump.yaml', --mode, apply]
+      retry: {attempts: 6, interval: 2s, maxInterval: 2s}
+      select: summary
       expect:
         fields: {total_changes: 0}
 
@@ -141,11 +142,11 @@ steps:
     - select: summary
       expect:
         fields: {applied: 3, failed: 0, status: success}
-  - name: verify-datastores-empty
-    outputFormat: json
-    run: [get, ai-gateway, datastores, --gateway-name, '{{ .vars.gateway }}']
-    assertions:
-    - select: '@'
+    - name: verify-datastores-empty
+      source:
+        get: ai-gateway datastores --gateway-name ai-gateway-datastore-e2e
+      retry: {attempts: 6, interval: 2s, maxInterval: 2s}
+      select: '@'
       expect:
         fields: {length(@): 0}
 
@@ -158,10 +159,10 @@ steps:
     - select: summary
       expect:
         fields: {applied: 1, failed: 0, status: success}
-  - name: verify-namespace-empty
-    outputFormat: disable
-    run: [plan, -f, '{{ .workdir }}/empty.yaml', --mode, sync]
-    assertions:
-    - select: summary
+    - name: verify-namespace-empty
+      source:
+        plan: [-f, '{{ .workdir }}/empty.yaml', --mode, sync]
+      retry: {attempts: 6, interval: 2s, maxInterval: 2s}
+      select: summary
       expect:
         fields: {total_changes: 0}
