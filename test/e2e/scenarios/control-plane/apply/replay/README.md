@@ -10,11 +10,12 @@ The recording verifies explicit authentication and proxy URL values on
 create, their update and readback, zero-change planning after the update,
 a filtered dump round trip, and deletion.
 
-The CREATE is exchange 2, and the authentication and proxy URL PATCH is
-exchange 18. All exchanges use strict ordering.
+The CREATE in exchange 2 sends the non-default `pki_client_certs` value.
+The PATCH in exchange 18 changes authentication to `pinned_client_certs`
+and updates the proxy URL. All exchanges use strict ordering.
 
 Only eligible PRs replay this scenario. Main and force-live runs stay live.
 Scenario input or assertion changes require a fresh recording in the same PR.
 
-[Live recording](https://github.com/Kong/kongctl/actions/runs/51696764771/job/159810358013)
-and [three isolated replays](https://github.com/Kong/kongctl/actions/runs/51696764771/job/159810706714).
+[Live recording](https://github.com/Kong/kongctl/actions/runs/51700939445/job/159824174276)
+and [three isolated replays](https://github.com/Kong/kongctl/actions/runs/51700939445/job/159824554359).

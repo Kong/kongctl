@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "scenario": "control-plane/apply",
-  "inputs_sha256": "sha256:62d2d771a8acd1ce5acc8f2d2a46c51ca492d06a3ef0fc1ca94cf46184d8de72",
+  "inputs_sha256": "sha256:d1a748ea15407de02ac5abf96a8062fb29da5e22f7dd41bcd7a509ffeec601e9",
   "source": {
     "kind": "recorded",
-    "commit": "14ff9002cfc1d7d3e3233f69ad6fbc82d6f92f13",
-    "run_url": "https://github.com/Kong/kongctl/actions/runs/51696764771"
+    "commit": "63a33f6e4a501411ddd7f148f7ba806df083274e",
+    "run_url": "https://github.com/Kong/kongctl/actions/runs/51700939445"
   },
   "interactions": [
     {
@@ -47,7 +47,7 @@
         "path": "/v2/control-planes",
         "query": [],
         "body": {
-          "auth_type": "pinned_client_certs",
+          "auth_type": "pki_client_certs",
           "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
           "description": "Test Control Plane for E2E testing via kongctl",
           "labels": {
@@ -76,7 +76,7 @@
             "control_plane_endpoint": "https://replay.us.cp.konghq.com",
             "telemetry_endpoint": "https://replay.us.tp.konghq.com",
             "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-            "auth_type": "pinned_client_certs",
+            "auth_type": "pki_client_certs",
             "cloud_gateway": false,
             "proxy_urls": [
               {
@@ -86,8 +86,8 @@
               }
             ]
           },
-          "created_at": "2026-12-25T00:54:18.686Z",
-          "updated_at": "2026-12-25T00:54:18.686Z"
+          "created_at": "2026-12-25T01:26:57.417Z",
+          "updated_at": "2026-12-25T01:26:57.417Z"
         },
         "content_type": "application/json"
       }
@@ -135,7 +135,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -145,8 +145,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:18.686Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:26:57.417Z"
             }
           ]
         },
@@ -192,7 +192,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -202,8 +202,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:18.686Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:26:57.417Z"
             }
           ]
         },
@@ -249,7 +249,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -259,8 +259,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:18.686Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:26:57.417Z"
             }
           ]
         },
@@ -298,7 +298,7 @@
             "control_plane_endpoint": "https://replay.us.cp.konghq.com",
             "telemetry_endpoint": "https://replay.us.tp.konghq.com",
             "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-            "auth_type": "pinned_client_certs",
+            "auth_type": "pki_client_certs",
             "cloud_gateway": false,
             "proxy_urls": [
               {
@@ -308,8 +308,8 @@
               }
             ]
           },
-          "created_at": "2026-12-25T00:54:18.686Z",
-          "updated_at": "2026-12-25T00:54:20.984Z"
+          "created_at": "2026-12-25T01:26:57.417Z",
+          "updated_at": "2026-12-25T01:26:59.623Z"
         },
         "content_type": "application/json"
       }
@@ -359,7 +359,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -369,8 +369,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:20.984Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:26:59.623Z"
             }
           ]
         },
@@ -418,7 +418,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -428,8 +428,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:20.984Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:26:59.623Z"
             }
           ]
         },
@@ -477,7 +477,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -487,8 +487,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:20.984Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:26:59.623Z"
             }
           ]
         },
@@ -536,7 +536,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -546,8 +546,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:20.984Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:26:59.623Z"
             }
           ]
         },
@@ -595,7 +595,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -605,8 +605,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:20.984Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:26:59.623Z"
             }
           ]
         },
@@ -643,7 +643,7 @@
             "control_plane_endpoint": "https://replay.us.cp.konghq.com",
             "telemetry_endpoint": "https://replay.us.tp.konghq.com",
             "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-            "auth_type": "pinned_client_certs",
+            "auth_type": "pki_client_certs",
             "cloud_gateway": false,
             "proxy_urls": [
               {
@@ -653,8 +653,8 @@
               }
             ]
           },
-          "created_at": "2026-12-25T00:54:18.686Z",
-          "updated_at": "2026-12-25T00:54:24.913Z"
+          "created_at": "2026-12-25T01:26:57.417Z",
+          "updated_at": "2026-12-25T01:27:03.106Z"
         },
         "content_type": "application/json"
       }
@@ -704,7 +704,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -714,8 +714,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:24.913Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:27:03.106Z"
             }
           ]
         },
@@ -763,7 +763,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -773,8 +773,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:24.913Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:27:03.106Z"
             }
           ]
         },
@@ -822,7 +822,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -832,8 +832,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:24.913Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:27:03.106Z"
             }
           ]
         },
@@ -881,7 +881,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -891,8 +891,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:24.913Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:27:03.106Z"
             }
           ]
         },
@@ -940,7 +940,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pinned_client_certs",
+                "auth_type": "pki_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -950,8 +950,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:24.913Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:27:03.106Z"
             }
           ]
         },
@@ -965,7 +965,7 @@
         "path": "/v2/control-planes/00000000-0000-4000-8000-000000000001",
         "query": [],
         "body": {
-          "auth_type": "pki_client_certs",
+          "auth_type": "pinned_client_certs",
           "labels": {
             "KONGCTL-namespace": "default",
             "env": "production",
@@ -996,7 +996,7 @@
             "control_plane_endpoint": "https://replay.us.cp.konghq.com",
             "telemetry_endpoint": "https://replay.us.tp.konghq.com",
             "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-            "auth_type": "pki_client_certs",
+            "auth_type": "pinned_client_certs",
             "cloud_gateway": false,
             "proxy_urls": [
               {
@@ -1006,8 +1006,8 @@
               }
             ]
           },
-          "created_at": "2026-12-25T00:54:18.686Z",
-          "updated_at": "2026-12-25T00:54:28.832Z"
+          "created_at": "2026-12-25T01:26:57.417Z",
+          "updated_at": "2026-12-25T01:27:06.692Z"
         },
         "content_type": "application/json"
       }
@@ -1057,7 +1057,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pki_client_certs",
+                "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -1067,8 +1067,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:28.832Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:27:06.692Z"
             }
           ]
         },
@@ -1116,7 +1116,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pki_client_certs",
+                "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -1126,8 +1126,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:28.832Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:27:06.692Z"
             }
           ]
         },
@@ -1179,7 +1179,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pki_client_certs",
+                "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -1189,8 +1189,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:28.832Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:27:06.692Z"
             }
           ]
         },
@@ -1238,7 +1238,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pki_client_certs",
+                "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -1248,8 +1248,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:28.832Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:27:06.692Z"
             }
           ]
         },
@@ -1297,7 +1297,7 @@
                 "control_plane_endpoint": "https://replay.us.cp.konghq.com",
                 "telemetry_endpoint": "https://replay.us.tp.konghq.com",
                 "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-                "auth_type": "pki_client_certs",
+                "auth_type": "pinned_client_certs",
                 "cloud_gateway": false,
                 "proxy_urls": [
                   {
@@ -1307,8 +1307,8 @@
                   }
                 ]
               },
-              "created_at": "2026-12-25T00:54:18.686Z",
-              "updated_at": "2026-12-25T00:54:28.832Z"
+              "created_at": "2026-12-25T01:26:57.417Z",
+              "updated_at": "2026-12-25T01:27:06.692Z"
             }
           ]
         },
@@ -1338,7 +1338,7 @@
             "control_plane_endpoint": "https://replay.us.cp.konghq.com",
             "telemetry_endpoint": "https://replay.us.tp.konghq.com",
             "cluster_type": "CLUSTER_TYPE_CONTROL_PLANE",
-            "auth_type": "pki_client_certs",
+            "auth_type": "pinned_client_certs",
             "cloud_gateway": false,
             "proxy_urls": [
               {
@@ -1348,8 +1348,8 @@
               }
             ]
           },
-          "created_at": "2026-12-25T00:54:18.686Z",
-          "updated_at": "2026-12-25T00:54:28.832Z"
+          "created_at": "2026-12-25T01:26:57.417Z",
+          "updated_at": "2026-12-25T01:27:06.692Z"
         },
         "content_type": "application/json"
       }
