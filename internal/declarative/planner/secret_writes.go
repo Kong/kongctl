@@ -51,11 +51,12 @@ func (p *Planner) applySecretWriteIntents(
 		return err
 	}
 
-	writeResources := maps.Collect(maps.All(rs.SecretSources))
+	writeResources := make(map[string]struct{}, len(rs.SecretSources)+len(vaultWrites))
+	for ref := range rs.SecretSources {
+		writeResources[ref] = struct{}{}
+	}
 	for ref := range vaultWrites {
-		if _, ok := writeResources[ref]; !ok {
-			writeResources[ref] = nil
-		}
+		writeResources[ref] = struct{}{}
 	}
 	for _, resourceRef := range slices.Sorted(maps.Keys(writeResources)) {
 		declarations := rs.SecretSources[resourceRef]
