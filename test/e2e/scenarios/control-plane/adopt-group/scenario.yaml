@@ -54,7 +54,6 @@ steps:
       resource: control_plane_group_membership
       endpointParams:
         controlPlaneId: '{{ .vars.group_id }}'
-      expectStatus: 204
       payload:
         inline:
           members:

@@ -28,8 +28,7 @@ func TestCreateControlPlaneGroupMembership(t *testing.T) {
 	t.Setenv("KONGCTL_E2E_KONNECT_PAT", "test-token")
 	step := &Step{cli: &CLI{TestDir: t.TempDir()}}
 	opts := CreateResourceOptions{
-		ExpectStatus: http.StatusNoContent,
-		PathParams:   map[string]string{"controlPlaneId": groupID},
+		PathParams: map[string]string{"controlPlaneId": groupID},
 	}
 	res, err := step.CreateResource("control_plane_group_membership", []byte(payload), opts)
 	if err != nil || res.Status != http.StatusNoContent || len(res.Body) != 0 {
