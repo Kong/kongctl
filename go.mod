@@ -32,7 +32,7 @@ require (
 	github.com/oapi-codegen/oapi-codegen/v2 v2.9.0
 	github.com/oapi-codegen/runtime v1.10.0
 	github.com/pb33f/go-yaml v0.2.0
-	github.com/pb33f/jsonschema/v6 v6.0.3
+	github.com/pb33f/jsonschema/v6 v6.1.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/segmentio/cli v0.8.1
 	github.com/spf13/cobra v1.10.2
