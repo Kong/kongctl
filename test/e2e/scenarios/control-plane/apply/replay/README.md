@@ -1,19 +1,21 @@
 # Control-plane apply replay
 
-The complete expanded scenario passed live recording and three strict,
-network-isolated replays of all 19 exchanges. The recording ran under the
-acceptance-3 organization lock with successful before/after resets.
+The scenario passed live recording and three strict, network-isolated replays
+of all 25 exchanges. The recording ran under the acceptance-3 organization
+lock with successful before and after resets.
 
 Coverage includes create, description/label addition, label value changes,
-label removal/addition, preservation of the management namespace label,
-readback, no-op planning, a filtered dump round trip, and deletion.
-All requests remain strictly ordered; no parallel annotations are needed.
+label removal/addition, and preservation of the management namespace label.
+The recording verifies explicit authentication and proxy URL values on
+create, their update and readback, zero-change planning after the update,
+a filtered dump round trip, and deletion.
 
-The isolated wrappers took 3.308, 3.238, and 3.453 seconds. These are scenario
-execution measurements, not workflow speedup estimates. Recording includes
-proxy and reset overhead and is not a normal live baseline.
+The CREATE in exchange 2 sends the non-default `pki_client_certs` value.
+The PATCH in exchange 18 changes authentication to `pinned_client_certs`
+and updates the proxy URL. All exchanges use strict ordering.
 
 Only eligible PRs replay this scenario. Main and force-live runs stay live.
 Scenario input or assertion changes require a fresh recording in the same PR.
 
-[Recording and three isolated validations](https://github.com/Kong/kongctl/actions/runs/39982974653)
+[Live recording](https://github.com/Kong/kongctl/actions/runs/51700939445/job/159824174276)
+and [three isolated replays](https://github.com/Kong/kongctl/actions/runs/51700939445/job/159824554359).
