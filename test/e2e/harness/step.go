@@ -4,6 +4,7 @@ package harness
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -262,10 +263,12 @@ func (s *Step) GetAndObserve(resource string, out any, selector any) error {
 }
 
 type resourceEndpoint struct {
-	Method    string
-	Path      string
-	ParamKeys []string
-	UseGlobal bool // Use global URL instead of regional URL; necessary for Identity API resources
+	Method        string
+	Path          string
+	ParamKeys     []string
+	UUIDParam     string
+	SuccessStatus int
+	UseGlobal     bool // Use global URL instead of regional URL; necessary for Identity API resources
 }
 
 func (re resourceEndpoint) expandPath(params map[string]string) (string, error) {
@@ -285,6 +288,9 @@ func (re resourceEndpoint) expandPath(params map[string]string) (string, error) 
 		trimmed := strings.TrimSpace(value)
 		if trimmed == "" {
 			return "", fmt.Errorf("endpoint parameter %q resolved to empty string", key)
+		}
+		if key == re.UUIDParam && !util.IsValidUUID(trimmed) {
+			return "", fmt.Errorf("endpoint parameter %q must be a UUID", key)
 		}
 		path = strings.ReplaceAll(path, "{"+key+"}", url.PathEscape(trimmed))
 	}
@@ -347,6 +353,13 @@ var createResourceEndpoints = map[string]resourceEndpoint{
 	"control-plane": {Method: http.MethodPost, Path: "/v2/control-planes"},
 	"control_plane": {Method: http.MethodPost, Path: "/v2/control-planes"},
 	"controlplane":  {Method: http.MethodPost, Path: "/v2/control-planes"},
+	"control_plane_group_membership": {
+		Method:        http.MethodPut,
+		Path:          "/v2/control-planes/{controlPlaneId}/group-memberships",
+		ParamKeys:     []string{"controlPlaneId"},
+		UUIDParam:     "controlPlaneId",
+		SuccessStatus: http.StatusNoContent,
+	},
 	"gateway-service": {
 		Method:    http.MethodPost,
 		Path:      "/v2/control-planes/{controlPlaneId}/core-entities/services",
@@ -761,10 +774,7 @@ func (s *Step) requestResource(
 			result.Parsed = parsed
 		}
 	}
-	expect := opts.ExpectStatus
-	if expect == 0 {
-		expect = defaultStatusForMethod(endpoint.Method)
-	}
+	expect := cmp.Or(opts.ExpectStatus, endpoint.SuccessStatus, defaultStatusForMethod(endpoint.Method))
 	if resp.StatusCode != expect {
 		snippet := strings.TrimSpace(string(bodyBytes))
 		if len(snippet) > 2048 {
