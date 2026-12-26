@@ -1,5 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
+const {admitTarget} = require('../e2e-targeted.cjs');
 const {requirement, ciReady, reconcile, admit, REQUIRED, scheduledBatch, authorize,
   AUTHORIZATION_JOB, AUTHORIZATION_STEP, scenarioDispatch, waitForCompletion, recheckRerun} = require('../e2e-readiness.cjs');
 
@@ -910,6 +911,42 @@ for (const source of ['', 'readiness', 'main-overnight']) {
     });
   }
 }
+
+function targetedDispatch() {
+  const f = fake();
+  manualAuthorization(f);
+  f.context.eventName = 'workflow_dispatch';
+  f.context.payload.inputs = {pr_number: '12'};
+  Object.assign(f.state.pr.base, {ref: 'main', sha: 'b'.repeat(40)});
+  Object.assign(process.env, {GITHUB_RUN_ID: '300', GITHUB_RUN_ATTEMPT: '1'});
+  return f;
+}
+
+test('targeted admission uses current SHA-bound authorization and rejects a push after planning', async () => {
+  const f = targetedDispatch();
+  const admitted = await admitTarget(f);
+  assert.deepEqual(admitted, {sha: f.state.pr.head.sha, base: f.state.pr.base.sha, baseRef: 'main', environment: 'com'});
+  f.state.pr.head.sha = 'c'.repeat(40);
+  await assert.rejects(admitTarget(f, admitted), /Stale PR head/);
+  f.state.ci.forEach(run => {run.head_sha = f.state.pr.head.sha;});
+  await assert.rejects(admitTarget(f), /Awaiting maintainer/);
+});
+
+test('targeted fork admission requires a maintainer to supply the exact head', async () => {
+  const f = targetedDispatch();
+  f.state.pr.head.repo.full_name = 'fork/kongctl';
+  await assert.rejects(admitTarget(f), /requires a PR and exact SHA/);
+  f.context.payload.inputs.head_sha = f.state.pr.head.sha;
+  assert.equal((await admitTarget(f)).sha, f.state.pr.head.sha);
+  f.state.pr.head.sha = 'c'.repeat(40);
+  await assert.rejects(admitTarget(f), /Stale PR head/);
+});
+
+test('native reruns cannot retarget a targeted dispatch', async () => {
+  const f = targetedDispatch();
+  process.env.GITHUB_RUN_ATTEMPT = '2';
+  await assert.rejects(admitTarget(f), /Dispatch a new targeted run/);
+});
 
 for (const [name, mutate] of Object.entries({
   'new head': f => {f.state.pr.head.sha = 'b'.repeat(40);},

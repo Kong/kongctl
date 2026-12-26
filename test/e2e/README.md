@@ -1058,6 +1058,33 @@ migration if you still have a `default` environment or a temporary
 repository-level `KONGCTL_E2E_KONNECT_PAT` secret in place.
 Untrusted fork-triggered PR runs do not use this fallback.
 
+### Targeted PR scenario runs
+
+A maintainer with repository Maintain or Admin access can run only the E2E
+scenarios a PR changes. Dispatch **E2E / Targeted Scenarios** from the default
+branch. For a same-repository PR, the existing E2E readiness checks and
+authorization must pass for the current head. For a fork, review the exact
+commit and add `-f head_sha=FULL_REVIEWED_SHA` to the dispatch.
+
+```shell
+gh workflow run e2e-targeted.yaml --repo Kong/kongctl --ref main \
+  -f pr_number=1234 -f scenarios='portal/edit,portal/applications'
+```
+
+Omit `scenarios` to select all affected scenarios that still exist at the PR
+head. To retry, dispatch a new run with only the affected scenarios you want
+to repeat. Use the normal E2E workflow if the PR changes any CLI, harness,
+workflow, or shared files, or if it leaves no runnable scenarios.
+
+This manual run uses live Konnect. It uses the PR's configured Konnect
+environment and the same organization locks as the full suite. A scenario
+with `test.assignedEnvironment` uses that organization. The remaining
+scenarios use the first configured organization in the pool. The run summary
+lists the PR head SHA, selected scenarios, results, and artifact links.
+Targeted results do not satisfy `E2E Required`. Automatic PR replay and
+[cassette refresh rules](replay-policy.md#refresh-existing-replay-coverage)
+still apply.
+
 ### SDK Prerelease Preview Automation
 
 - Workflow `SDK Prerelease Preview` runs daily, and on manual dispatch, to
