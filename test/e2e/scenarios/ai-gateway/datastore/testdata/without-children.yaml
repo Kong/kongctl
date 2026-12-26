@@ -1,0 +1,12 @@
+---
+_defaults:
+  kongctl: {namespace: ai-gateway-datastore-e2e}
+ai_gateways:
+- ref: datastore-gateway
+  name: ai-gateway-datastore-e2e
+  display_name: AI Gateway Datastore E2E
+  min_runtime_version: '2.4'
+  runtime_auto_upgrade: false
+  datastores: []
+  models: []
+  model_providers: []

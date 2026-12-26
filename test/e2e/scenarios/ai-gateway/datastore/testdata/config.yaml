@@ -1,0 +1,53 @@
+---
+_defaults:
+  kongctl: {namespace: ai-gateway-datastore-e2e}
+ai_gateways:
+- ref: datastore-gateway
+  name: ai-gateway-datastore-e2e
+  display_name: AI Gateway Datastore E2E
+  min_runtime_version: '2.4'
+  runtime_auto_upgrade: false
+  datastores:
+  - ref: affinity-redis
+    name: affinity-redis
+    display_name: Affinity Redis
+    description: Initial session affinity datastore
+    type: redis-ee
+    config:
+      host: affinity-redis.example.com
+      port: 6379
+  model_providers:
+  - ref: affinity-openai
+    name: affinity-openai
+    display_name: Affinity OpenAI
+    type: openai
+    config: {auth: {type: basic}}
+  models:
+  - ref: affinity-model
+    name: affinity-model
+    display_name: Affinity Model
+    type: model
+    enabled: true
+    datastores:
+    - name: affinity-redis
+      purpose: session-affinity
+    config:
+      route:
+        model:
+          body_param: model
+          values: [affinity-model]
+      balancer:
+        algorithm: round-robin
+        session_affinity:
+          enabled: true
+          ttl: 3600
+          storage: {type: redis}
+    formats: [type: openai]
+    targets:
+    - name: gpt-4o
+      provider: affinity-openai
+      config: {type: openai}
+    - name: gpt-4o-mini
+      provider: affinity-openai
+      config: {type: openai}
+    capabilities: [generate]
