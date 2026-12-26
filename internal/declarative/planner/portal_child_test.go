@@ -531,8 +531,8 @@ func TestBuildAllCustomizationFieldsPreservesEmptyMenuArrays(t *testing.T) {
 	planner := NewPlanner(nil, slog.Default())
 
 	fields := planner.buildAllCustomizationFields(resources.PortalCustomizationResource{
-		Menu: &kkComps.Menu{
-			Main:           []kkComps.PortalMenuItem{},
+		Menu: &kkComps.PortalCustomizationMenuResponse{
+			Main:           []kkComps.PortalMenuMainItemResponse{},
 			FooterSections: []kkComps.PortalFooterMenuSection{},
 			FooterBottom:   []kkComps.PortalMenuItem{},
 		},
@@ -552,7 +552,7 @@ func TestBuildAllCustomizationFieldsPreservesEmptyMenuArrays(t *testing.T) {
 func TestShouldUpdatePortalCustomizationDetectsFooterBottomDrift(t *testing.T) {
 	planner := NewPlanner(nil, slog.Default())
 	current := &kkComps.PortalCustomization{
-		Menu: &kkComps.Menu{
+		Menu: &kkComps.PortalCustomizationMenuResponse{
 			FooterBottom: []kkComps.PortalMenuItem{{
 				Path:       "/terms",
 				Title:      "Terms",
@@ -561,7 +561,7 @@ func TestShouldUpdatePortalCustomizationDetectsFooterBottomDrift(t *testing.T) {
 		},
 	}
 	desired := resources.PortalCustomizationResource{
-		Menu: &kkComps.Menu{FooterBottom: []kkComps.PortalMenuItem{}},
+		Menu: &kkComps.PortalCustomizationMenuResponse{FooterBottom: []kkComps.PortalMenuItem{}},
 	}
 
 	needsUpdate, updates, changedFields := planner.shouldUpdatePortalCustomization(current, desired)

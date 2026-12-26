@@ -7,7 +7,7 @@ require (
 	charm.land/bubbletea/v2 v2.3.0
 	charm.land/glamour/v2 v2.1.0
 	charm.land/lipgloss/v2 v2.1.1
-	github.com/Kong/sdk-konnect-go v0.96.1-0.20261218135010-0b299127bbf2
+	github.com/Kong/sdk-konnect-go v0.98.1-0.20261222141443-473e7a267bba
 	github.com/Masterminds/semver/v3 v3.5.0
 	github.com/Masterminds/sprig/v3 v3.3.0
 	github.com/ajg/form v1.9.0

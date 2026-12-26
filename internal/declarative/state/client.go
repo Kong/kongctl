@@ -4390,7 +4390,7 @@ func (c *Client) GetPortalCustomization(
 func (c *Client) UpdatePortalCustomization(
 	ctx context.Context,
 	portalID string,
-	customization kkComps.PortalCustomization,
+	customization kkComps.PortalCustomization1,
 ) error {
 	if err := ValidateAPIClient(c.portalCustomizationAPI, "portal customization API"); err != nil {
 		return err

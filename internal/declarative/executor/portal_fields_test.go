@@ -21,7 +21,7 @@ func TestPortalMissingFieldsSavedPlanMapping(t *testing.T) {
     "try_it_ui_audience": "registered"
   }
 }`), &fields))
-	var customization kkComps.PortalCustomization
+	var customization kkComps.PortalCustomization1
 	require.NoError(t, NewPortalCustomizationAdapter(nil).MapUpdateFields(t.Context(), fields, &customization))
 	require.Equal(t, "grove", *customization.Theme.Name)
 	require.Equal(t, kkComps.BorderRadiusSharp, *customization.Theme.BorderRadius)

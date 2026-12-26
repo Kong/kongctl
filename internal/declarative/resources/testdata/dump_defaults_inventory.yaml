@@ -1,4 +1,4 @@
-sdk_version: v0.96.1-0.20261218135010-0b299127bbf2
+sdk_version: v0.98.1-0.20261222141443-473e7a267bba
 schema_version: 1
 resources:
   - resource_type: ai_cost_budget
