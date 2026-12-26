@@ -7,7 +7,7 @@ require github.com/kong/kongctl v1.33.0
 require (
 	github.com/Kong/sdk-konnect-go v0.96.1-0.20261218135010-0b299127bbf2 // indirect
 	github.com/ajg/form v1.9.0 // indirect
-	github.com/alecthomas/chroma/v3 v3.1.0 // indirect
+	github.com/alecthomas/chroma/v3 v3.1.1 // indirect
 	github.com/dlclark/regexp2/v2 v2.13.0 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
