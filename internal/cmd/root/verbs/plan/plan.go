@@ -25,7 +25,9 @@ var (
 		"Generate a declarative configuration execution plan")
 
 	planLong = normalizers.LongDesc(i18n.T("root.verbs.plan.planLong",
-		`Generate an execution plan showing what changes will be made to a set of declarative configurations.`))
+		`Generate an execution plan showing what changes will be made to a set of declarative configurations.
+
+In delete mode, only resources present in the input configuration can be planned for deletion.`))
 )
 
 func NewPlanCmd() (*cobra.Command, error) {

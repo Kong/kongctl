@@ -19,7 +19,10 @@ var (
 		"Synchronize declarative configuration changes (create/update/delete)")
 
 	syncLong = normalizers.LongDesc(i18n.T("root.verbs.sync.syncLong",
-		`Synchronize configuration with Kong Konnect. Creates, updates, and DELETES resources.`))
+		`Synchronize configuration with Kong Konnect. Creates, updates, and DELETES resources.
+
+Sync scope is based on YAML key presence. Omitted resource collections are ignored.
+Explicitly empty collections can cause deletion. See https://developer.konghq.com/kongctl/sync/`))
 )
 
 func NewSyncCmd() (*cobra.Command, error) {

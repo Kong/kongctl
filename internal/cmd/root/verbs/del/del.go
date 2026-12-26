@@ -32,6 +32,9 @@ var (
 		`Use delete to delete objects.
 
 Deletes all resources defined in the declarative configuration files from Konnect.
+A resource must be present in the input files to be included in a delete-mode plan.
+See:
+https://developer.konghq.com/kongctl/delete/
 This is equivalent to running:
   kongctl plan --mode delete -f <files> | kongctl delete --plan -`))
 )
