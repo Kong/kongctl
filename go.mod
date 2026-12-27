@@ -20,7 +20,7 @@ require (
 	github.com/go-openapi/jsonpointer v1.0.4
 	github.com/google/go-cmp v0.7.0
 	github.com/google/uuid v1.6.0
-	github.com/itchyny/gojq v0.12.20
+	github.com/itchyny/gojq v0.12.21
 	github.com/jmespath/go-jmespath v0.4.0
 	github.com/kong/go-apiops v0.4.8
 	github.com/lrstanley/bubbletint/v2 v2.1.0
