@@ -15,7 +15,7 @@ func TestPortalCustomizationAdapterMapUpdateFieldsOmitsUnsetAudience(t *testing.
 	fields := map[string]any{
 		planner.FieldSpecRenderer: map[string]any{planner.FieldTryItUI: false},
 	}
-	var update kkComps.PortalCustomization
+	var update kkComps.PortalCustomization1
 	require.NoError(t, NewPortalCustomizationAdapter(nil).MapUpdateFields(t.Context(), fields, &update))
 	body, err := json.Marshal(update)
 	require.NoError(t, err)
@@ -40,17 +40,17 @@ func TestPortalCustomizationAdapterMapUpdateFieldsMenuMain_MapSlice(t *testing.T
 			},
 		},
 	}
-	var update kkComps.PortalCustomization
+	var update kkComps.PortalCustomization1
 
 	err := adapter.MapUpdateFields(context.Background(), fields, &update)
 
 	require.NoError(t, err)
 	require.NotNil(t, update.Menu)
 	require.Len(t, update.Menu.Main, 1)
-	assert.Equal(t, "/docs", update.Menu.Main[0].Path)
+	assert.Equal(t, new("/docs"), update.Menu.Main[0].Path)
 	assert.Equal(t, "Docs", update.Menu.Main[0].Title)
-	assert.Equal(t, kkComps.PortalMenuItemVisibility("public"), update.Menu.Main[0].Visibility)
-	assert.False(t, update.Menu.Main[0].External)
+	assert.Equal(t, kkComps.PortalMenuMainItemVisibilityPublic, update.Menu.Main[0].Visibility)
+	assert.Equal(t, new(false), update.Menu.Main[0].External)
 }
 
 func TestPortalCustomizationAdapterMapUpdateFieldsMenuMain_AnySlice(t *testing.T) {
@@ -67,17 +67,17 @@ func TestPortalCustomizationAdapterMapUpdateFieldsMenuMain_AnySlice(t *testing.T
 			},
 		},
 	}
-	var update kkComps.PortalCustomization
+	var update kkComps.PortalCustomization1
 
 	err := adapter.MapUpdateFields(context.Background(), fields, &update)
 
 	require.NoError(t, err)
 	require.NotNil(t, update.Menu)
 	require.Len(t, update.Menu.Main, 1)
-	assert.Equal(t, "/blog", update.Menu.Main[0].Path)
+	assert.Equal(t, new("/blog"), update.Menu.Main[0].Path)
 	assert.Equal(t, "Blog", update.Menu.Main[0].Title)
-	assert.Equal(t, kkComps.PortalMenuItemVisibility("private"), update.Menu.Main[0].Visibility)
-	assert.True(t, update.Menu.Main[0].External)
+	assert.Equal(t, kkComps.PortalMenuMainItemVisibilityPrivate, update.Menu.Main[0].Visibility)
+	assert.Equal(t, new(true), update.Menu.Main[0].External)
 }
 
 func TestPortalCustomizationAdapterMapUpdateFieldsMenuFooterSections_MapSlice(t *testing.T) {
@@ -99,7 +99,7 @@ func TestPortalCustomizationAdapterMapUpdateFieldsMenuFooterSections_MapSlice(t 
 			},
 		},
 	}
-	var update kkComps.PortalCustomization
+	var update kkComps.PortalCustomization1
 
 	err := adapter.MapUpdateFields(context.Background(), fields, &update)
 
@@ -131,7 +131,7 @@ func TestPortalCustomizationAdapterMapUpdateFieldsMenuFooterSections_AnySlice(t 
 			},
 		},
 	}
-	var update kkComps.PortalCustomization
+	var update kkComps.PortalCustomization1
 
 	err := adapter.MapUpdateFields(context.Background(), fields, &update)
 
@@ -153,7 +153,7 @@ func TestPortalCustomizationAdapterMapUpdateFieldsPreservesEmptyMenuListsFromPla
 			planner.FieldMenuFooterBottom:   []any{},
 		},
 	}
-	var update kkComps.PortalCustomization
+	var update kkComps.PortalCustomization1
 
 	err := adapter.MapUpdateFields(context.Background(), fields, &update)
 
@@ -181,7 +181,7 @@ func TestPortalCustomizationAdapterMapUpdateFieldsMenuFooterBottom(t *testing.T)
 			},
 		},
 	}
-	var update kkComps.PortalCustomization
+	var update kkComps.PortalCustomization1
 
 	err := adapter.MapUpdateFields(context.Background(), fields, &update)
 
@@ -206,7 +206,7 @@ func TestPortalCustomizationAdapterMapUpdateFieldsSpecRendererAndRobots(t *testi
 		},
 		planner.FieldRobots: "User-agent: *",
 	}
-	var update kkComps.PortalCustomization
+	var update kkComps.PortalCustomization1
 
 	err := adapter.MapUpdateFields(context.Background(), fields, &update)
 

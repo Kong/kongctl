@@ -51,10 +51,10 @@ func TestPortalCustomizationAPIImplUpdatePreservesExplicitEmptyMenuLists(t *test
 		HTTPClient: client,
 	}
 
-	_, err := api.UpdatePortalCustomization(t.Context(), "portal-123", &kkComponents.PortalCustomization{
+	_, err := api.UpdatePortalCustomization(t.Context(), "portal-123", &kkComponents.PortalCustomization1{
 		Layout: &layout, //nolint:staticcheck // Legacy layout compatibility.
-		Menu: &kkComponents.Menu{
-			Main:           []kkComponents.PortalMenuItem{},
+		Menu: &kkComponents.PortalCustomizationMenu{
+			Main:           []kkComponents.PortalMenuMainItem{},
 			FooterSections: []kkComponents.PortalFooterMenuSection{},
 			FooterBottom:   []kkComponents.PortalMenuItem{},
 		},
@@ -83,12 +83,13 @@ func TestPortalCustomizationAPIImplUpdateUsesSDKForNonEmptyMenuLists(t *testing.
 	)
 	api := &PortalCustomizationAPIImpl{SDK: sdk}
 
-	_, err := api.UpdatePortalCustomization(t.Context(), "portal-123", &kkComponents.PortalCustomization{
-		Menu: &kkComponents.Menu{
-			Main: []kkComponents.PortalMenuItem{{
-				Path:       "/docs",
+	_, err := api.UpdatePortalCustomization(t.Context(), "portal-123", &kkComponents.PortalCustomization1{
+		Menu: &kkComponents.PortalCustomizationMenu{
+			Main: []kkComponents.PortalMenuMainItem{{
+				Path:       new("/docs"),
+				External:   new(false),
 				Title:      "Docs",
-				Visibility: kkComponents.PortalMenuItemVisibilityPublic,
+				Visibility: kkComponents.PortalMenuMainItemVisibilityPublic,
 			}},
 		},
 	})

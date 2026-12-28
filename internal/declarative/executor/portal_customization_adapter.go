@@ -19,9 +19,9 @@ func NewPortalCustomizationAdapter(client *state.Client) *PortalCustomizationAda
 	return &PortalCustomizationAdapter{client: client}
 }
 
-// MapUpdateFields maps fields to PortalCustomization
+// MapUpdateFields maps fields to the portal customization request
 func (p *PortalCustomizationAdapter) MapUpdateFields(_ context.Context, fields map[string]any,
-	update *kkComps.PortalCustomization,
+	update *kkComps.PortalCustomization1,
 ) error {
 	// Handle theme
 	if themeData, ok := fields[planner.FieldTheme].(map[string]any); ok {
@@ -62,10 +62,19 @@ func (p *PortalCustomizationAdapter) MapUpdateFields(_ context.Context, fields m
 
 	// Handle menu
 	if menuData, ok := fields[planner.FieldMenu].(map[string]any); ok {
-		menu := &kkComps.Menu{}
+		menu := &kkComps.PortalCustomizationMenu{}
 
 		if mainItems := toAnySlice(menuData[planner.FieldMenuMain]); mainItems != nil {
-			menu.Main = mapPortalMenuItems(mainItems)
+			items := mapPortalMenuItems(mainItems)
+			menu.Main = make([]kkComps.PortalMenuMainItem, 0, len(items))
+			for _, item := range items {
+				menu.Main = append(menu.Main, kkComps.PortalMenuMainItem{
+					Path:       new(item.Path),
+					Title:      item.Title,
+					Visibility: kkComps.PortalMenuMainItemVisibility(item.Visibility),
+					External:   new(item.External),
+				})
+			}
 		}
 		if footerItems := toAnySlice(menuData[planner.FieldMenuFooterSections]); footerItems != nil {
 			menu.FooterSections = mapFooterSections(footerItems)
@@ -117,7 +126,7 @@ func (p *PortalCustomizationAdapter) MapUpdateFields(_ context.Context, fields m
 
 // Update updates the portal customization
 func (p *PortalCustomizationAdapter) Update(ctx context.Context, portalID string,
-	req kkComps.PortalCustomization,
+	req kkComps.PortalCustomization1,
 ) error {
 	return p.client.UpdatePortalCustomization(ctx, portalID, req)
 }

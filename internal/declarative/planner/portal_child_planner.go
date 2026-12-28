@@ -1367,14 +1367,19 @@ func (p *Planner) buildThemeFields(theme *kkComps.Theme) map[string]any {
 }
 
 // buildMenuFields constructs menu fields map from menu object
-func (p *Planner) buildMenuFields(menu *kkComps.Menu) map[string]any {
+func (p *Planner) buildMenuFields(menu *kkComps.PortalCustomizationMenuResponse) map[string]any {
 	menuFields := make(map[string]any)
 
 	// Add main menu items
 	if menu.Main != nil {
 		mainMenuItems := make([]map[string]any, 0, len(menu.Main))
 		for _, item := range menu.Main {
-			mainMenuItems = append(mainMenuItems, buildPortalMenuItemFields(item))
+			mainMenuItems = append(mainMenuItems, map[string]any{
+				"path":          item.Path,
+				FieldTitle:      item.Title,
+				"external":      item.External,
+				FieldVisibility: string(item.Visibility),
+			})
 		}
 		menuFields[FieldMenuMain] = mainMenuItems
 	}
@@ -1483,7 +1488,7 @@ func (p *Planner) compareTheme(current, desired *kkComps.Theme) bool {
 }
 
 // compareMenu does deep comparison of menu objects
-func (p *Planner) compareMenu(current, desired *kkComps.Menu) bool {
+func (p *Planner) compareMenu(current, desired *kkComps.PortalCustomizationMenuResponse) bool {
 	if current == nil && desired == nil {
 		return true
 	}
@@ -1491,7 +1496,7 @@ func (p *Planner) compareMenu(current, desired *kkComps.Menu) bool {
 		return false
 	}
 
-	if !comparePortalMenuItems(current.Main, desired.Main) {
+	if !slices.Equal(current.Main, desired.Main) {
 		return false
 	}
 
