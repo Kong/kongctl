@@ -14,7 +14,7 @@ require (
 	github.com/alecthomas/chroma/v3 v3.1.1
 	github.com/atotto/clipboard v0.1.4
 	github.com/charmbracelet/colorprofile v0.4.3
-	github.com/charmbracelet/x/ansi v0.12.0
+	github.com/charmbracelet/x/ansi v0.12.1
 	github.com/daveshanley/vacuum v0.43.2
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/go-openapi/jsonpointer v1.0.4
