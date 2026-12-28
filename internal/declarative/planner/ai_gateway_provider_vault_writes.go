@@ -125,12 +125,17 @@ func addProviderVaultWriteWarnings(plan *Plan) {
 			continue
 		}
 		change := findPlannedResourceChange(plan, ResourceTypeAIGatewayProvider, ref.ref)
-		if change != nil &&
-			(providerVaultStringAt(normalizeAIGatewayJSONMap(change.Fields), decodeJSONPointer(ref.field)) ==
-				ref.value || slices.ContainsFunc(change.SecretWrites, func(write SecretWriteIntent) bool {
+		if change != nil {
+			fieldValue := providerVaultStringAt(normalizeAIGatewayJSONMap(change.Fields), decodeJSONPointer(ref.field))
+			if fieldValue == ref.value {
+				continue
+			}
+			hasWriteIntent := slices.ContainsFunc(change.SecretWrites, func(write SecretWriteIntent) bool {
 				return write.Field == ref.field
-			})) {
-			continue
+			})
+			if hasWriteIntent {
+				continue
+			}
 		}
 		field := indexedSecretField.ReplaceAllString(pointerToSecretField(ref.field), "[]")
 		remedy := fmt.Sprintf("Use --write-secret '%s#%s' to write it.", ref.ref, field)
