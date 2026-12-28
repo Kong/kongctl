@@ -54,11 +54,33 @@ class SelectionTests(unittest.TestCase):
 
     def test_mixed_shared_changes_are_ineligible_even_with_explicit_selection(self):
         self.fixture('portal/edit/input.yaml', 'changed')
-        self.fixture('portal/shared/input.yaml')
         (self.repo / 'main.go').touch()
         head = self.commit()
         with self.assertRaisesRegex(ValueError, 'main.go.*normal E2E'):
             select(self.repo, self.base, head, 'portal/edit')
+
+    def test_unowned_fixture_under_scenario_root_is_ineligible(self):
+        self.fixture('portal/edit/input.yaml', 'changed')
+        self.fixture('portal/shared/input.yaml')
+        with self.assertRaisesRegex(ValueError, 'portal/shared/input.yaml.*normal E2E'):
+            select(self.repo, self.base, self.commit(), 'portal/edit')
+
+    def test_cross_scenario_fixture_is_shared_even_if_its_reference_was_removed(self):
+        self.fixture('portal/edit/generator.py', 'initial')
+        self.fixture('portal/applications/scenario.yaml',
+                     f'steps: ["{{{{ .repo_dir }}}}/{ROOT}/portal/edit/generator.py"]\n')
+        base = self.commit()
+        self.fixture('portal/edit/generator.py', 'updated')
+        self.fixture('portal/applications/scenario.yaml')
+        with self.assertRaisesRegex(ValueError, 'shared scenario input.*portal/edit/generator.py'):
+            select(self.repo, base, self.commit(), 'portal/edit')
+
+    def test_new_cross_scenario_reference_makes_changed_fixture_shared(self):
+        self.fixture('portal/edit/input.yaml', 'changed')
+        self.fixture('portal/applications/scenario.yaml',
+                     f'steps: ["{{{{ .repo_dir }}}}/{ROOT}/portal/edit/input.yaml"]\n')
+        with self.assertRaisesRegex(ValueError, 'shared scenario input.*portal/edit/input.yaml'):
+            select(self.repo, self.base, self.commit())
 
     def test_rename_across_shared_boundary_is_ineligible(self):
         self.git('mv', str(ROOT / 'portal/edit/input.yaml'), 'shared.yaml')
@@ -111,11 +133,25 @@ class SelectionTests(unittest.TestCase):
         self.fixture('portal/edit/scenario.yaml', 'test:\n  assignedEnvironment: pinned\n')
         scenarios = ['portal/edit', 'portal/applications']
         orgs = [{'org_name': 'first'}, {'org_name': 'pinned'}]
-        self.assertEqual(assign(self.repo, scenarios, orgs),
-                         [{'org': 'pinned', 'scenarios': ['portal/edit']},
-                          {'org': 'first', 'scenarios': ['portal/applications']}])
+        head = self.commit()
+        self.git('fetch', '-q', '.', head)
+        self.git('checkout', '--detach', self.base)
+        self.assertEqual(select(self.repo, self.base, head, head_ref='FETCH_HEAD'), ['portal/edit'])
+        self.assertEqual(assign(self.repo, head, scenarios, orgs),
+                         [{'org': 'pinned', 'batch': 1, 'timeout_minutes': 65, 'scenarios': ['portal/edit']},
+                          {'org': 'first', 'batch': 1, 'timeout_minutes': 65, 'scenarios': ['portal/applications']}])
         with self.assertRaisesRegex(ValueError, 'needs E2E organization'):
-            assign(self.repo, scenarios, orgs[:1])
+            assign(self.repo, head, scenarios, orgs[:1])
+
+    def test_each_batch_has_time_for_every_scenario(self):
+        scenarios = [f'suite/scenario-{index}' for index in range(6)]
+        for scenario in scenarios:
+            self.fixture(f'{scenario}/scenario.yaml')
+        batches = assign(self.repo, self.commit(), scenarios, [{'org_name': 'first'}])
+        self.assertEqual(batches, [
+            {'org': 'first', 'batch': 1, 'timeout_minutes': 305, 'scenarios': scenarios[:5]},
+            {'org': 'first', 'batch': 2, 'timeout_minutes': 65, 'scenarios': scenarios[5:]},
+        ])
 
 
 class ExecutionTests(unittest.TestCase):

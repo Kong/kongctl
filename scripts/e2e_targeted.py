@@ -12,6 +12,9 @@ from e2e_terminal_results import terminal_events
 
 ROOT = PurePosixPath('test/e2e/scenarios')
 SELECTOR = re.compile(r'[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*')
+REPO_SCENARIO_PATH = re.compile(r'test/e2e/scenarios/[\w./-]+')
+SCENARIOS_PER_JOB = 5
+SCENARIO_TIMEOUT_MINUTES = 55
 
 
 def git(root, *args):
@@ -37,8 +40,30 @@ def owner(path, scenarios):
                  if str(parent) in scenarios), None)
 
 
-def select(root, base, head, selectors=''):
-    if git(root, 'rev-parse', 'HEAD').strip() != head:
+def shared_references(root, revision, scenarios):
+    try:
+        matches = git(root, 'grep', '-I', '-z', '-F', str(ROOT) + '/', revision, '--',
+                      f':(glob){ROOT}/**/scenario.yaml', f':(glob){ROOT}/scenario.yaml')
+    except subprocess.CalledProcessError as error:
+        if error.returncode == 1:  # No references.
+            return set()
+        raise
+    shared = set()
+    for record in matches.splitlines():
+        source, line = record.split('\0', 1)
+        scenario = owner(PurePosixPath(source.split(':', 1)[1]), scenarios)
+        if scenario is None or line.lstrip().startswith('#'):
+            continue
+        for reference in REPO_SCENARIO_PATH.findall(line):
+            path = PurePosixPath(reference.rstrip('.'))
+            target = path / 'scenario.yaml' if str(path.relative_to(ROOT)) in scenarios else path
+            if owner(target, scenarios) != scenario:
+                shared.add(path)
+    return shared
+
+
+def select(root, base, head, selectors='', *, head_ref='HEAD'):
+    if git(root, 'rev-parse', head_ref).strip() != head:
         raise ValueError(f'Stale PR checkout: expected {head}. Dispatch again for the current head.')
     try:
         merge_base = git(root, 'merge-base', '--all', base, head).splitlines()
@@ -47,6 +72,7 @@ def select(root, base, head, selectors=''):
     if len(merge_base) != 1:
         raise ValueError('The PR has no single merge base. Use the normal E2E workflow.')
     before, after = inventory(root, merge_base[0]), inventory(root, head)
+    shared = shared_references(root, merge_base[0], before) | shared_references(root, head, after)
     # Disabling rename detection gives us both paths, including moves across
     # scenario boundaries. Raw, NUL-separated entries also expose file types.
     changes = git(root, 'diff', '--raw', '-z', '--no-renames', '--ignore-submodules=none',
@@ -55,6 +81,8 @@ def select(root, base, head, selectors=''):
     for metadata, filename in zip(changes[:-1:2], changes[1:-1:2], strict=True):
         old_mode, new_mode, *_ = metadata.removeprefix(':').split()
         path = PurePosixPath(filename)
+        if any(path.is_relative_to(reference) for reference in shared):
+            raise ValueError(f'Targeted E2E found a shared scenario input at {filename!r}. Use the normal E2E workflow.')
         for mode, scenarios in ((old_mode, before), (new_mode, after)):
             if mode == '000000':
                 continue
@@ -74,7 +102,7 @@ def select(root, base, head, selectors=''):
     return sorted(requested)
 
 
-def assign(root, scenarios, orgs):
+def assign(root, revision, scenarios, orgs):
     import yaml
 
     if not isinstance(orgs, list) or not orgs:
@@ -84,7 +112,7 @@ def assign(root, scenarios, orgs):
         raise ValueError('E2E organization names must be unique and contain only letters, digits, hyphens or underscores.')
     groups = {}
     for scenario in scenarios:
-        definition = yaml.safe_load((root / ROOT / scenario / 'scenario.yaml').read_text())
+        definition = yaml.safe_load(git(root, 'show', f'{revision}:{ROOT / scenario / "scenario.yaml"}'))
         settings = definition.get('test') or {}
         if settings.get('enabled') is False:
             raise ValueError(f'Scenario {scenario!r} is disabled in its definition.')
@@ -92,7 +120,16 @@ def assign(root, scenarios, orgs):
         if org not in names:
             raise ValueError(f'Scenario {scenario!r} needs E2E organization {org!r}, which is unavailable.')
         groups.setdefault(org, []).append(scenario)
-    return [{'org': org, 'scenarios': selected} for org, selected in groups.items()]
+    # Allow a full 55-minute test per scenario plus runner and artifact time.
+    # Five scenarios keep each job below the six-hour hosted runner limit.
+    batches = []
+    for org, selected in groups.items():
+        for start in range(0, len(selected), SCENARIOS_PER_JOB):
+            batch = selected[start:start + SCENARIOS_PER_JOB]
+            batches.append({'org': org, 'batch': start // SCENARIOS_PER_JOB + 1,
+                            'timeout_minutes': 5 + (SCENARIO_TIMEOUT_MINUTES + 5) * len(batch),
+                            'scenarios': batch})
+    return batches
 
 
 def run(scenarios, binary, artifacts, timeout):
@@ -141,11 +178,11 @@ def main():
     execute = commands.add_parser('run')
     execute.add_argument('--artifacts', type=Path, required=True)
     execute.add_argument('--binary', required=True)
-    execute.add_argument('--timeout', required=True)
+    execute.add_argument('--timeout', default=f'{SCENARIO_TIMEOUT_MINUTES}m')
     args = parser.parse_args()
     if args.command == 'plan':
-        selected = select(args.root, args.base, args.head, os.environ['SCENARIO_SELECTORS'])
-        groups = assign(args.root, selected, json.loads(os.environ['E2E_ORGS']))
+        selected = select(args.root, args.base, args.head, os.environ['SCENARIO_SELECTORS'], head_ref='FETCH_HEAD')
+        groups = assign(args.root, args.head, selected, json.loads(os.environ['E2E_ORGS']))
         print(json.dumps({'include': groups}, separators=(',', ':')))
         return 0
     args.artifacts.mkdir(parents=True, exist_ok=True)

@@ -1074,12 +1074,16 @@ gh workflow run e2e-targeted.yaml --repo Kong/kongctl --ref main \
 Omit `scenarios` to select all affected scenarios that still exist at the PR
 head. To retry, dispatch a new run with only the affected scenarios you want
 to repeat. Use the normal E2E workflow if the PR changes any CLI, harness,
-workflow, or shared files, or if it leaves no runnable scenarios.
+workflow, or shared files, or if it leaves no runnable scenarios. This
+includes fixtures inside one scenario that another scenario references by
+repository path. The binary build uses the PR merge base, which must be in
+the default branch's history.
 
 This manual run uses live Konnect. It uses the PR's configured Konnect
 environment and the same organization locks as the full suite. A scenario
 with `test.assignedEnvironment` uses that organization. The remaining
-scenarios use the first configured organization in the pool. The run summary
+scenarios use the first configured organization in the pool. Each job runs
+up to five scenarios, with a 55-minute timeout per scenario. The run summary
 lists the PR head SHA, selected scenarios, results, and artifact links.
 Targeted results do not satisfy `E2E Required`. Automatic PR replay and
 [cassette refresh rules](replay-policy.md#refresh-existing-replay-coverage)
