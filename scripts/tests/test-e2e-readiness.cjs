@@ -986,7 +986,8 @@ for (const [prepare, targeted, secondBatch, expected] of [
     assert.ok(body.startsWith(`### Targeted E2E · ${expected}\n`));
     assert.ok(body.includes(sha));
     assert.ok(body.includes('Dispatched by `maintainer`'));
-    assert.ok(body.includes('https://github.com/Kong/kongctl/actions/runs/99/job/100'));
+    const jobURL = body.match(/\[first \/ 1\]\(([^)]+)\)/)?.[1];
+    assert.equal(jobURL, 'https://github.com/Kong/kongctl/actions/runs/99/job/100');
     assert.ok(body.includes('portal/edit'));
     assert.ok(body.includes('portal/applications'));
     assert.ok(body.includes(secondBatch || 'unreported'));
