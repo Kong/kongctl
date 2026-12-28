@@ -1,0 +1,168 @@
+---
+baseInputsPath: testdata
+defaults:
+  retry:
+    attempts: 1
+
+steps:
+- name: create
+  commands:
+  - name: apply-gateway-and-children
+    outputFormat: json
+    run: [apply, -f, '{{ .workdir }}/config.yaml', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields: {applied: 4, failed: 0, status: success}
+    - select: plan.changes[?resource_type=='ai_gateway_datastore'] | [0]
+      expect:
+        fields: {action: CREATE, resource_ref: affinity-redis}
+    - name: list-datastores
+      source:
+        get: ai-gateway datastores --gateway-name ai-gateway-datastore-e2e
+      retry: {attempts: 6, interval: 2s, maxInterval: 2s}
+      select: '@'
+      expect:
+        fields:
+          length(@): 1
+          '[0].name': affinity-redis
+          '[0].type': redis-ee
+    - name: get-created-datastore
+      source:
+        get: ai-gateway datastores --gateway-name ai-gateway-datastore-e2e affinity-redis
+      retry: {attempts: 6, interval: 2s, maxInterval: 2s}
+      select: '@'
+      expect:
+        fields:
+          name: affinity-redis
+          description: Initial session affinity datastore
+          type: redis-ee
+          config.host: affinity-redis.example.com
+          config.port: 6379
+
+- name: update
+  commands:
+  - name: plan-datastore-update
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/update-plan.json'
+    run: [plan, -f, '{{ .workdir }}/updated.yaml', --mode, apply]
+    assertions:
+    - select: summary
+      expect:
+        fields: {total_changes: 1, by_action.UPDATE: 1}
+    - select: changes[0]
+      expect:
+        fields:
+          action: UPDATE
+          resource_type: ai_gateway_datastore
+          resource_ref: affinity-redis
+          changed_fields.description.old: Initial session affinity datastore
+          changed_fields.description.new: Updated session affinity datastore
+  - name: apply-datastore-update
+    outputFormat: json
+    run: [apply, --plan, '{{ .workdir }}/update-plan.json', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields: {applied: 1, failed: 0, status: success}
+    - name: get-updated-datastore
+      source:
+        get: ai-gateway datastores --gateway-name ai-gateway-datastore-e2e affinity-redis
+      retry: {attempts: 6, interval: 2s, maxInterval: 2s}
+      select: '@'
+      expect:
+        fields:
+          name: affinity-redis
+          description: Updated session affinity datastore
+          type: redis-ee
+          config.host: affinity-redis.example.com
+          config.port: 6379
+
+- name: dump-round-trip
+  commands:
+  - name: dump-gateway-and-children
+    outputFormat: none
+    parseAs: yaml
+    stdoutFile: '{{ .workdir }}/dump.yaml'
+    run:
+    - dump
+    - declarative
+    - --resources=ai_gateways
+    - --include-child-resources
+    - --filter-name=ai-gateway-datastore-e2e
+    - --default-namespace=ai-gateway-datastore-e2e
+    assertions:
+    - select: ai_gateways[0]
+      expect:
+        fields:
+          name: ai-gateway-datastore-e2e
+          min_runtime_version: '2.4'
+          length(datastores): 1
+    - select: ai_gateways[0].datastores[0]
+      expect:
+        fields:
+          name: affinity-redis
+          description: Updated session affinity datastore
+          type: redis-ee
+          config.host: affinity-redis.example.com
+          config.port: 6379
+    - select: ai_gateways[0].models[?name=='affinity-model'] | [0]
+      expect:
+        fields:
+          datastores[0].name: affinity-redis
+          datastores[0].purpose: session-affinity
+    - name: plan-from-dump
+      source:
+        plan: [-f, '{{ .workdir }}/dump.yaml', --mode, apply]
+      retry: {attempts: 6, interval: 2s, maxInterval: 2s}
+      select: summary
+      expect:
+        fields: {total_changes: 0}
+
+- name: delete-children
+  commands:
+  - name: plan-child-deletes
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/delete-plan.json'
+    run: [plan, -f, '{{ .workdir }}/without-children.yaml', --mode, sync]
+    assertions:
+    - select: summary
+      expect:
+        fields: {total_changes: 3, by_action.DELETE: 3}
+    - select: '@'
+      expect:
+        fields:
+          execution_order[0] == (changes[?resource_type=='ai_gateway_model'].id | [0]): true
+          ? contains((changes[?resource_type=='ai_gateway_datastore'] | [0].depends_on), (changes[?resource_type=='ai_gateway_model'] | [0].id))
+          : true
+  - name: apply-child-deletes
+    outputFormat: json
+    run: [sync, --plan, '{{ .workdir }}/delete-plan.json', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields: {applied: 3, failed: 0, status: success}
+    - name: verify-datastores-empty
+      source:
+        get: ai-gateway datastores --gateway-name ai-gateway-datastore-e2e
+      retry: {attempts: 6, interval: 2s, maxInterval: 2s}
+      select: '@'
+      expect:
+        fields: {length(@): 0}
+
+- name: cleanup
+  commands:
+  - name: delete-gateway
+    outputFormat: json
+    run: [delete, -f, '{{ .workdir }}/without-children.yaml', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields: {applied: 1, failed: 0, status: success}
+    - name: verify-namespace-empty
+      source:
+        plan: [-f, '{{ .workdir }}/empty.yaml', --mode, sync]
+      retry: {attempts: 6, interval: 2s, maxInterval: 2s}
+      select: summary
+      expect:
+        fields: {total_changes: 0}
