@@ -172,3 +172,46 @@ steps:
                 applied: 15
                 failed: 0
                 status: success
+
+  - name: 004-verify-catalog-state
+    inputOverlayDirs:
+      - overlays/002-catalog
+    env:
+      KONGCTL_E2E_KONNECT_PAT: "{{ .vars.systemAccountToken }}"
+      KONGCTL_E2E_KONNECT_API_NAME: "{{ .vars.apiNamePrefix }} Claims"
+    retry:
+      attempts: 6
+      interval: 2s
+      maxInterval: 2s
+    commands:
+      - name: 000-check-catalog
+        run: ["version"]
+        assertions:
+          - name: catalog-apis
+            source:
+              get: apis
+            select: "[?starts_with(name, '{{ .vars.apiNamePrefix }} ')]"
+            expect:
+              fields:
+                "length(@)": 3
+                "contains([].name, '{{ .vars.apiNamePrefix }} Claims')": true
+                "contains([].name, '{{ .vars.apiNamePrefix }} Operations')": true
+                "contains([].name, '{{ .vars.apiNamePrefix }} Payments')": true
+
+          - name: claims-api-versions
+            source:
+              get: api versions
+            select: "@"
+            expect:
+              fields:
+                "sort([].version)":
+                  - "1.0.0"
+                  - "1.1.0"
+
+          - name: no-change-catalog-plan
+            source:
+              plan: ["-f", "{{ .workdir }}/catalog.yaml", "--mode", "apply"]
+            select: summary
+            expect:
+              fields:
+                total_changes: 0
