@@ -157,7 +157,7 @@ refresh-e2e-weights:
 
 .PHONY: test-e2e-metrics
 test-e2e-metrics: setup-e2e-replay test-e2e-readiness
-	python3 -m unittest discover -s scripts -p 'e2e_*_test.py'
+	PYTHONPATH=.e2e-artifacts/replay-python python3 -m unittest discover -s scripts -p 'e2e_*_test.py'
 
 # Local recording/replay tools; CI PR eligibility lives in replay-scenarios.json.
 .PHONY: build-e2e-replay test-e2e-replay check-e2e-replay

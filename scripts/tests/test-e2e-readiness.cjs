@@ -1,5 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
+const {admitTarget, publishTargetAudit} = require('../e2e-targeted.cjs');
 const {requirement, ciReady, reconcile, admit, REQUIRED, scheduledBatch, authorize,
   AUTHORIZATION_JOB, AUTHORIZATION_STEP, scenarioDispatch, waitForCompletion, recheckRerun} = require('../e2e-readiness.cjs');
 
@@ -909,6 +910,88 @@ for (const source of ['', 'readiness', 'main-overnight']) {
       } else await assert.rejects(scenarioDispatch(f), /Maintain or Admin/);
     });
   }
+}
+
+function targetedDispatch() {
+  const f = fake();
+  manualAuthorization(f);
+  f.context.eventName = 'workflow_dispatch';
+  f.context.payload.inputs = {pr_number: '12'};
+  Object.assign(f.state.pr.base, {ref: 'main', sha: 'b'.repeat(40)});
+  Object.assign(process.env, {GITHUB_RUN_ID: '300', GITHUB_RUN_ATTEMPT: '1'});
+  return f;
+}
+
+test('targeted admission uses current SHA-bound authorization and rejects a push after planning', async () => {
+  const f = targetedDispatch();
+  const admitted = await admitTarget(f);
+  assert.deepEqual(admitted, {sha: f.state.pr.head.sha, base: f.state.pr.base.sha, baseRef: 'main', environment: 'com'});
+  f.state.pr.head.sha = 'c'.repeat(40);
+  await assert.rejects(admitTarget(f, admitted), /Stale PR head/);
+  f.state.ci.forEach(run => {run.head_sha = f.state.pr.head.sha;});
+  await assert.rejects(admitTarget(f), /Awaiting maintainer/);
+});
+
+test('targeted fork admission requires a maintainer to supply the exact head', async () => {
+  const f = targetedDispatch();
+  f.state.pr.head.repo.full_name = 'fork/kongctl';
+  await assert.rejects(admitTarget(f), /requires a PR and exact SHA/);
+  f.context.payload.inputs.head_sha = f.state.pr.head.sha;
+  assert.equal((await admitTarget(f)).sha, f.state.pr.head.sha);
+  f.state.pr.head.sha = 'c'.repeat(40);
+  await assert.rejects(admitTarget(f), /Stale PR head/);
+});
+
+test('native reruns cannot retarget a targeted dispatch', async () => {
+  const f = targetedDispatch();
+  process.env.GITHUB_RUN_ATTEMPT = '2';
+  await assert.rejects(admitTarget(f), /Dispatch a new targeted run/);
+});
+
+for (const [prepare, targeted, secondBatch, expected] of [
+  ['success', 'success', 'success', 'Passed'],
+  ['success', 'success', 'failure', 'Failed'],
+  ['success', 'success', 'timed_out', 'Failed'],
+  ['success', 'success', null, 'Incomplete'],
+  ['failure', 'skipped', null, 'Failed'],
+  ['success', 'cancelled', 'cancelled', 'Cancelled'],
+]) {
+  test(`targeted audit records the pinned SHA and ${expected} with batch result ${secondBatch}`, async () => {
+    const sha = 'a'.repeat(40);
+    const context = {repo: {owner: 'Kong', repo: 'kongctl'}, serverUrl: 'https://github.com',
+      actor: 'maintainer', runId: 99, payload: {inputs: {pr_number: '12'}}};
+    const batches = [{org: 'first', batch: 1, scenarios: ['portal/edit']},
+      {org: 'first', batch: 2, scenarios: ['portal/applications']}];
+    Object.assign(process.env, {AUDIT_SHA: sha, AUDIT_ENVIRONMENT: 'com',
+      AUDIT_MATRIX: JSON.stringify({include: batches}), AUDIT_PREPARE_RESULT: prepare,
+      AUDIT_TARGETED_RESULT: targeted});
+    const listJobsForWorkflowRunAttempt = () => {};
+    const comments = [];
+    const github = {
+      rest: {actions: {listJobsForWorkflowRunAttempt}, issues: {createComment: async comment => comments.push(comment)}},
+      paginate: async (method, args) => {
+        assert.equal(method, listJobsForWorkflowRunAttempt);
+        assert.deepEqual(args, {...context.repo, run_id: 99, attempt_number: 1, per_page: 100});
+        return [
+          {name: 'Targeted E2E · first · batch 1', id: 100, conclusion: 'success'},
+          ...(secondBatch ? [{name: 'Targeted E2E · first · batch 2', id: 101, conclusion: secondBatch}] : []),
+          {name: 'Unrelated job', id: 102, conclusion: 'success'},
+        ];
+      },
+    };
+    await publishTargetAudit({github, context});
+    assert.equal(comments.length, 1);
+    const {body, ...target} = comments[0];
+    assert.deepEqual(target, {...context.repo, issue_number: 12});
+    assert.ok(body.startsWith(`### Targeted E2E · ${expected}\n`));
+    assert.ok(body.includes(sha));
+    assert.ok(body.includes('Dispatched by `maintainer`'));
+    const jobURL = body.match(/\[first \/ 1\]\(([^)]+)\)/)?.[1];
+    assert.equal(jobURL, 'https://github.com/Kong/kongctl/actions/runs/99/job/100');
+    assert.ok(body.includes('portal/edit'));
+    assert.ok(body.includes('portal/applications'));
+    assert.ok(body.includes(secondBatch || 'unreported'));
+  });
 }
 
 for (const [name, mutate] of Object.entries({

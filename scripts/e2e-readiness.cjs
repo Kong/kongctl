@@ -74,13 +74,19 @@ async function scenarioDispatch({github, context, core}) {
   }
   const inputs = context.payload.inputs || {};
   if (inputs.trusted_pr_number || inputs.trusted_head_sha) {
-    if (!/^[1-9][0-9]*$/.test(inputs.trusted_pr_number || '') ||
-        !/^[a-f0-9]{40}$/.test(inputs.trusted_head_sha || '')) throw new Error('Trusted fork execution requires a PR and exact SHA.');
-    const {data: pr} = await github.rest.pulls.get({...context.repo, pull_number: Number(inputs.trusted_pr_number)});
-    if (pr.state !== 'open' || pr.draft || !pr.head.repo || pr.head.sha !== inputs.trusted_head_sha ||
-        pr.head.repo.full_name === pr.base.repo.full_name) throw new Error('Trusted fork request is stale or ineligible.');
+    await trustedForkPR(github, context, inputs.trusted_pr_number, inputs.trusted_head_sha);
   }
   core.setOutput('attempt', process.env.GITHUB_RUN_ATTEMPT);
+}
+
+async function trustedForkPR(github, context, number, sha) {
+  if (!/^[1-9][0-9]*$/.test(number || '') || !/^[a-f0-9]{40}$/.test(sha || '')) {
+    throw new Error('Trusted fork execution requires a PR and exact SHA.');
+  }
+  const {data: pr} = await github.rest.pulls.get({...context.repo, pull_number: Number(number)});
+  if (pr.state !== 'open' || pr.draft || !pr.head.repo || pr.head.sha !== sha ||
+      pr.head.repo.full_name === pr.base.repo.full_name) throw new Error('Trusted fork request is stale or ineligible.');
+  return pr;
 }
 
 async function authorize({github, context, core}) {
@@ -579,7 +585,7 @@ async function reconcile({github, context, core, pause}) {
 }
 module.exports = {PREREQUISITES, REQUIRED, requirement, ciReady, admit, reconcile,
   readinessAPI: api, maintainerAccess,
-  scheduledBatch, authorize, scenarioDispatch, waitForCompletion, recheckRerun,
+  scheduledBatch, authorize, scenarioDispatch, trustedForkPR, waitForCompletion, recheckRerun,
   AUTHORIZATION_JOB, AUTHORIZATION_STEP};
 
 
