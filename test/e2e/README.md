@@ -1085,6 +1085,11 @@ with `test.assignedEnvironment` uses that organization. The remaining
 scenarios use the first configured organization in the pool. Each job runs
 up to five scenarios, with a 55-minute timeout per scenario. The run summary
 lists the PR head SHA, selected scenarios, results, and artifact links.
+Once a run has a validated scenario plan and reaches the reporting job, it
+also leaves a **Targeted E2E** comment on the PR. The comment records the
+exact commit, selected scenarios, job results, and a link to the run. Each
+dispatch gets its own comment, so a retry or a new push leaves the earlier
+record available.
 Targeted results do not satisfy `E2E Required`. Automatic PR replay and
 [cassette refresh rules](replay-policy.md#refresh-existing-replay-coverage)
 still apply.
