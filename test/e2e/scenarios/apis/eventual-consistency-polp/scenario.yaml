@@ -178,7 +178,6 @@ steps:
       - overlays/002-catalog
     env:
       KONGCTL_E2E_KONNECT_PAT: "{{ .vars.systemAccountToken }}"
-      # source.get splits arguments on whitespace. Pass the full name through config.
       KONGCTL_E2E_KONNECT_API_NAME: "{{ .vars.apiNamePrefix }} Claims"
     retry:
       attempts: 6
@@ -186,7 +185,6 @@ steps:
       maxInterval: 2s
     commands:
       - name: 000-check-catalog
-        # The assertions issue the remote reads. Use a local command to start them.
         run: ["version"]
         assertions:
           - name: catalog-apis
