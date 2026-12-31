@@ -55,12 +55,14 @@ func konnectExamples(verb verbs.VerbValue) string {
 }
 
 func addFlags(verb verbs.VerbValue, cmd *cobra.Command) {
-	if verb != verbs.Login && verb != verbs.Logout {
+	if verb != verbs.Logout {
 		cmd.Flags().String(common.BaseURLFlagName, "",
 			fmt.Sprintf(`Base URL for Konnect API requests.
 - Config path: [ %s ]
 - Default   : [ %s ]`,
 				common.BaseURLConfigPath, common.BaseURLDefault))
+	}
+	if verb != verbs.Login && verb != verbs.Logout {
 		cmd.Flags().String(
 			common.RegionFlagName, "",
 			fmt.Sprintf(`Konnect region identifier (for example "eu"). Used to construct the base URL when --%s is not provided.

@@ -143,11 +143,13 @@ func ApplyEnvironmentDefaults(command *cobra.Command, cfg config.Hook) error {
 	}
 
 	defaults, selected, err := SelectedEnvironmentDefaults(command, cfg)
-	if err != nil || !selected {
+	if err != nil {
 		return err
 	}
 
-	if shouldApplyEnvironmentEndpointDefault(command, cfg, BaseURLFlagName, BaseURLConfigPath) {
+	// Only an explicit environment selector may change the API base URL.
+	// Inference from that URL is for authentication defaults only.
+	if selected && shouldApplyEnvironmentEndpointDefault(command, cfg, BaseURLFlagName, BaseURLConfigPath) {
 		baseURL := defaults.BaseURL
 		if region, ok := cmdcommon.CommandTreeChangedFlagString(command, RegionFlagName); ok {
 			resolved, err := BuildBaseURLFromRegionForEnvironment(region, defaults.Name)
@@ -166,6 +168,10 @@ func ApplyEnvironmentDefaults(command *cobra.Command, cfg config.Hook) error {
 		if err := cmdcommon.SetCommandTreeFlagValue(command, BaseURLFlagName, baseURL); err != nil {
 			return err
 		}
+	}
+	defaults, selected, err = resolveAuthEnvironmentDefaults(command, cfg)
+	if err != nil || !selected {
+		return err
 	}
 	if shouldApplyEnvironmentEndpointDefault(command, cfg, AuthBaseURLFlagName, AuthBaseURLConfigPath) {
 		cfg.SetString(AuthBaseURLConfigPath, defaults.AuthBaseURL)
@@ -198,6 +204,22 @@ func SelectedEnvironmentDefaults(command *cobra.Command, cfg config.Hook) (Envir
 	}
 	defaults, err := environmentDefaultsForSelector(value)
 	return defaults, true, err
+}
+
+// resolveAuthEnvironmentDefaults selects authentication defaults without
+// replacing the effective API base URL.
+func resolveAuthEnvironmentDefaults(command *cobra.Command, cfg config.Hook) (EnvironmentDefaults, bool, error) {
+	defaults, selected, err := SelectedEnvironmentDefaults(command, cfg)
+	if err != nil || selected {
+		return defaults, selected, err
+	}
+
+	baseURL, changed := cmdcommon.CommandTreeChangedFlagString(command, BaseURLFlagName)
+	if !changed && cfg != nil {
+		baseURL = cfg.GetString(BaseURLConfigPath)
+	}
+	defaults, selected = InferEnvironmentDefaultsFromURL(baseURL)
+	return defaults, selected, nil
 }
 
 func environmentDefaultsForSelector(value string) (EnvironmentDefaults, error) {
@@ -261,7 +283,7 @@ func ResolveIdentityBaseURL(command *cobra.Command, cfg config.Hook) (string, er
 	if value := cfg.GetString(IdentityBaseURLConfigPath); value != "" {
 		return value, nil
 	}
-	defaults, _, err := SelectedEnvironmentDefaults(command, cfg)
+	defaults, _, err := resolveAuthEnvironmentDefaults(command, cfg)
 	if err != nil {
 		return "", err
 	}
