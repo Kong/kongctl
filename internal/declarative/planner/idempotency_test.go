@@ -70,11 +70,9 @@ func TestGeneratePlan_Idempotency(t *testing.T) {
 						Name:        "test-portal",
 						Description: &description, // Only configured field
 					},
-					BaseResource: resources.BaseResource{
-						Ref: "test-portal",
-						Kongctl: &resources.KongctlMeta{
-							Namespace: &namespace,
-						},
+					Ref: "test-portal",
+					Kongctl: &resources.KongctlMeta{
+						Namespace: &namespace,
 					},
 				},
 			},
@@ -101,11 +99,9 @@ func TestGeneratePlan_Idempotency(t *testing.T) {
 						Name:        "test-portal",
 						Description: &newDesc, // Changed value
 					},
-					BaseResource: resources.BaseResource{
-						Ref: "test-portal",
-						Kongctl: &resources.KongctlMeta{
-							Namespace: &namespace,
-						},
+					Ref: "test-portal",
+					Kongctl: &resources.KongctlMeta{
+						Namespace: &namespace,
 					},
 				},
 			},
@@ -137,11 +133,9 @@ func TestGeneratePlan_Idempotency(t *testing.T) {
 						Description: &description,    // Existing field
 						DisplayName: &newDisplayName, // New field
 					},
-					BaseResource: resources.BaseResource{
-						Ref: "test-portal",
-						Kongctl: &resources.KongctlMeta{
-							Namespace: &namespace,
-						},
+					Ref: "test-portal",
+					Kongctl: &resources.KongctlMeta{
+						Namespace: &namespace,
 					},
 				},
 			},
@@ -174,9 +168,7 @@ func TestGeneratePlan_Idempotency(t *testing.T) {
 						Description: &description,
 						// Not specifying: DisplayName, AuthenticationEnabled, RbacEnabled, etc.
 					},
-					BaseResource: resources.BaseResource{
-						Ref: "test-portal",
-					},
+					Ref: "test-portal",
 				},
 			},
 		}
@@ -205,9 +197,7 @@ func TestGeneratePlan_Idempotency(t *testing.T) {
 						AuthenticationEnabled: &newAuthEnabled, // Changed
 						RbacEnabled:           &rbacEnabled,    // Same
 					},
-					BaseResource: resources.BaseResource{
-						Ref: "test-portal",
-					},
+					Ref: "test-portal",
 				},
 			},
 		}

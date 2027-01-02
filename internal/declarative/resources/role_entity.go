@@ -18,6 +18,8 @@ func RoleEntityResourceType(entityTypeName string) (ResourceType, bool) {
 		return ResourceTypePortal, true
 	case "controlplane", "controlplanes":
 		return ResourceTypeControlPlane, true
+	case "meshcontrolplane", "meshcontrolplanes":
+		return ResourceTypeMeshControlPlane, true
 	default:
 		return "", false
 	}

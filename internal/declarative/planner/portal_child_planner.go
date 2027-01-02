@@ -58,7 +58,7 @@ func (p *Planner) planPortalCustomizationsChanges(
 			current, err := p.client.GetPortalCustomization(ctx, portalID)
 			if err != nil {
 				// If portal customization API is not configured, skip processing
-				if strings.Contains(err.Error(), "portal customization API not configured") {
+				if state.IsAPIClientError(err) {
 					continue
 				}
 				// If we can't fetch current state, plan the update anyway
@@ -225,7 +225,7 @@ func (p *Planner) shouldUpdatePortalAuthSettings(
 		}
 	}
 
-	if desired.IdpMappingEnabled != nil && !p.comparePtrBools(current.IdpMappingEnabled, desired.IdpMappingEnabled) {
+	if desired.IdpMappingEnabled != nil && !comparePtr(current.IdpMappingEnabled, desired.IdpMappingEnabled) {
 		updates[FieldIDPMappingEnabled] = *desired.IdpMappingEnabled
 		changedFields[FieldIDPMappingEnabled] = FieldChange{
 			Old: current.IdpMappingEnabled,
@@ -856,6 +856,13 @@ func (p *Planner) planPortalIdentityProvidersChanges(
 			continue
 		}
 
+		if provider.Config != nil && provider.Config.UpdateOIDCIdentityProviderConfig != nil &&
+			provider.Config.UpdateOIDCIdentityProviderConfig.BackchannelLogout != nil {
+			return fmt.Errorf(
+				"portal_identity_provider %q: backchannel_logout is update-only; create without it, then apply with it",
+				provider.GetRef(),
+			)
+		}
 		p.planPortalIdentityProviderCreate(parentNamespace, provider, portalID, plan)
 	}
 
@@ -907,19 +914,31 @@ func (p *Planner) shouldUpdatePortalIdentityProvider(
 	updates := make(map[string]any)
 	changedFields := make(map[string]FieldChange)
 
-	if desired.Enabled != nil && !p.comparePtrBools(current.Enabled, desired.Enabled) {
+	if desired.Enabled != nil && !comparePtr(current.Enabled, desired.Enabled) {
 		updates[FieldEnabled] = *desired.Enabled
 		changedFields[FieldEnabled] = FieldChange{Old: current.Enabled, New: *desired.Enabled}
 	}
 
-	if desired.Config != nil {
-		if portalIdentityProviderConfigNeedsUpdate(current.Config, desired.Config) {
-			updates[FieldConfig] = portalIdentityProviderConfigDiffValueFromCreate(desired.Config)
-			changedFields[FieldConfig] = FieldChange{
-				Old: portalIdentityProviderConfigDiffValue(current.Config),
-				New: portalIdentityProviderConfigDiffValueFromCreate(desired.Config),
+	if desired.Config != nil && portalIdentityProviderConfigNeedsUpdate(current.Config, desired.Config) {
+		payload := portalIdentityProviderConfigDiffValueFromCreate(desired.Config)
+		old := portalIdentityProviderConfigDiffValue(current.Config)
+		// Omitted PATCH fields remain unchanged; keep that intent out of the preview.
+		if newConfig, ok := payload.(map[string]any); ok {
+			if _, selected := newConfig[FieldBackchannelLogout]; !selected {
+				if oldConfig, ok := old.(map[string]any); ok {
+					delete(oldConfig, FieldBackchannelLogout)
+				}
 			}
 		}
+		if desiredOIDC := desired.Config.UpdateOIDCIdentityProviderConfig; desiredOIDC != nil &&
+			current.Config != nil && current.Config.PortalOIDCIdentityProviderConfig != nil {
+			oldConfig := old.(map[string]any)
+			oldConfig[FieldClaimMappings] = portalIdentityProviderSelectedClaimMappings(
+				current.Config.PortalOIDCIdentityProviderConfig.ClaimMappings, desiredOIDC.ClaimMappings,
+			)
+		}
+		updates[FieldConfig] = payload
+		changedFields[FieldConfig] = FieldChange{Old: old, New: payload}
 	}
 
 	return len(updates) > 0, updates, changedFields
@@ -998,9 +1017,29 @@ func (p *Planner) buildAllPortalIdentityProviderFields(
 	return fields
 }
 
+// Project observed claims onto selected PATCH fields so omitted mappings do not appear removed.
+func portalIdentityProviderSelectedClaimMappings(
+	current *kkComps.OIDCIdentityProviderClaimMappings, desired *kkComps.UpdateOIDCIdentityProviderClaimMappings,
+) *kkComps.UpdateOIDCIdentityProviderClaimMappings {
+	if desired == nil {
+		return nil
+	}
+	selected := *desired
+	if selected.Name != nil {
+		selected.Name = current.GetName()
+	}
+	if selected.Email != nil {
+		selected.Email = current.GetEmail()
+	}
+	if selected.Groups != nil {
+		selected.Groups = current.GetGroups()
+	}
+	return &selected
+}
+
 func portalIdentityProviderConfigNeedsUpdate(
-	current *kkComps.IdentityProviderConfig,
-	desired *kkComps.CreateIdentityProviderConfig,
+	current *kkComps.PortalIdentityProviderConfig,
+	desired *kkComps.PortalUpdateIdentityProviderConfig,
 ) bool {
 	if desired == nil {
 		return false
@@ -1010,16 +1049,17 @@ func portalIdentityProviderConfigNeedsUpdate(
 	}
 
 	switch desired.Type {
-	case kkComps.CreateIdentityProviderConfigTypeOIDCIdentityProviderConfig:
-		if current.Type != kkComps.IdentityProviderConfigTypeOIDCIdentityProviderConfigOutput {
+	case kkComps.PortalUpdateIdentityProviderConfigTypeUpdateOIDCIdentityProviderConfig:
+		if current.Type != kkComps.PortalIdentityProviderConfigTypePortalOIDCIdentityProviderConfig {
 			return true
 		}
-		desiredOIDC := desired.OIDCIdentityProviderConfig
-		currentOIDC := current.OIDCIdentityProviderConfigOutput
+		desiredOIDC := desired.UpdateOIDCIdentityProviderConfig
+		currentOIDC := current.PortalOIDCIdentityProviderConfig
 		if desiredOIDC == nil || currentOIDC == nil {
 			return true
 		}
-		if currentOIDC.IssuerURL != desiredOIDC.IssuerURL || currentOIDC.ClientID != desiredOIDC.ClientID {
+		if currentOIDC.IssuerURL != getString(desiredOIDC.IssuerURL) ||
+			currentOIDC.ClientID != getString(desiredOIDC.ClientID) {
 			return true
 		}
 		currentScopes := slices.Clone(currentOIDC.Scopes)
@@ -1029,17 +1069,27 @@ func portalIdentityProviderConfigNeedsUpdate(
 		if !slices.Equal(currentScopes, desiredScopes) {
 			return true
 		}
-		if !reflect.DeepEqual(currentOIDC.ClaimMappings, desiredOIDC.ClaimMappings) {
+		if desiredOIDC.BackchannelLogout != nil && desiredOIDC.BackchannelLogout.Enabled != nil &&
+			!reflect.DeepEqual(currentOIDC.GetBackchannelLogout().GetEnabled(), desiredOIDC.BackchannelLogout.Enabled) {
 			return true
+		}
+		for _, values := range [][2]*string{
+			{currentOIDC.ClaimMappings.GetName(), desiredOIDC.ClaimMappings.GetName()},
+			{currentOIDC.ClaimMappings.GetEmail(), desiredOIDC.ClaimMappings.GetEmail()},
+			{currentOIDC.ClaimMappings.GetGroups(), desiredOIDC.ClaimMappings.GetGroups()},
+		} {
+			if values[1] != nil && !reflect.DeepEqual(values[0], values[1]) {
+				return true
+			}
 		}
 		// client_secret is write-only and is never returned by the API, so it is skipped.
 		return false
-	case kkComps.CreateIdentityProviderConfigTypeSAMLIdentityProviderConfigInput:
-		if current.Type != kkComps.IdentityProviderConfigTypeSAMLIdentityProviderConfig {
+	case kkComps.PortalUpdateIdentityProviderConfigTypeUpdateSAMLIdentityProviderConfig:
+		if current.Type != kkComps.PortalIdentityProviderConfigTypePortalSAMLIdentityProviderConfig {
 			return true
 		}
-		desiredSAML := desired.SAMLIdentityProviderConfigInput
-		currentSAML := current.SAMLIdentityProviderConfig
+		desiredSAML := desired.UpdateSAMLIdentityProviderConfig
+		currentSAML := current.PortalSAMLIdentityProviderConfig
 		if desiredSAML == nil || currentSAML == nil {
 			return true
 		}
@@ -1050,51 +1100,58 @@ func portalIdentityProviderConfigNeedsUpdate(
 	}
 }
 
-func portalIdentityProviderConfigDiffValue(config *kkComps.IdentityProviderConfig) any {
+func portalIdentityProviderConfigDiffValue(config *kkComps.PortalIdentityProviderConfig) any {
 	if config == nil {
 		return nil
 	}
-	if config.OIDCIdentityProviderConfigOutput != nil {
-		return map[string]any{
-			FieldType:        "oidc",
-			"issuer_url":     config.OIDCIdentityProviderConfigOutput.IssuerURL,
-			FieldClientID:    config.OIDCIdentityProviderConfigOutput.ClientID,
-			"scopes":         config.OIDCIdentityProviderConfigOutput.Scopes,
-			"claim_mappings": config.OIDCIdentityProviderConfigOutput.ClaimMappings,
+	if config.PortalOIDCIdentityProviderConfig != nil {
+		diffValue := map[string]any{
+			FieldType:          "oidc",
+			FieldIssuerURL:     config.PortalOIDCIdentityProviderConfig.IssuerURL,
+			FieldClientID:      config.PortalOIDCIdentityProviderConfig.ClientID,
+			FieldScopes:        config.PortalOIDCIdentityProviderConfig.Scopes,
+			FieldClaimMappings: config.PortalOIDCIdentityProviderConfig.ClaimMappings,
 		}
+		if logout := config.PortalOIDCIdentityProviderConfig.BackchannelLogout; logout != nil && logout.Enabled != nil {
+			diffValue[FieldBackchannelLogout] = map[string]any{FieldEnabled: *logout.Enabled}
+		}
+		return diffValue
 	}
-	if config.SAMLIdentityProviderConfig != nil {
+	if config.PortalSAMLIdentityProviderConfig != nil {
 		return map[string]any{
 			FieldType:          "saml",
-			"idp_metadata_url": config.SAMLIdentityProviderConfig.IdpMetadataURL,
-			"idp_metadata_xml": config.SAMLIdentityProviderConfig.IdpMetadataXML,
+			"idp_metadata_url": config.PortalSAMLIdentityProviderConfig.IdpMetadataURL,
+			"idp_metadata_xml": config.PortalSAMLIdentityProviderConfig.IdpMetadataXML,
 		}
 	}
 	return nil
 }
 
-func portalIdentityProviderConfigDiffValueFromCreate(config *kkComps.CreateIdentityProviderConfig) any {
+func portalIdentityProviderConfigDiffValueFromCreate(config *kkComps.PortalUpdateIdentityProviderConfig) any {
 	if config == nil {
 		return nil
 	}
-	if config.OIDCIdentityProviderConfig != nil {
+	if config.UpdateOIDCIdentityProviderConfig != nil {
 		diffValue := map[string]any{
-			FieldType:        "oidc",
-			"issuer_url":     config.OIDCIdentityProviderConfig.IssuerURL,
-			FieldClientID:    config.OIDCIdentityProviderConfig.ClientID,
-			"scopes":         config.OIDCIdentityProviderConfig.Scopes,
-			"claim_mappings": config.OIDCIdentityProviderConfig.ClaimMappings,
+			FieldType:          "oidc",
+			FieldIssuerURL:     getString(config.UpdateOIDCIdentityProviderConfig.IssuerURL),
+			FieldClientID:      getString(config.UpdateOIDCIdentityProviderConfig.ClientID),
+			FieldScopes:        config.UpdateOIDCIdentityProviderConfig.Scopes,
+			FieldClaimMappings: config.UpdateOIDCIdentityProviderConfig.ClaimMappings,
 		}
-		if config.OIDCIdentityProviderConfig.ClientSecret != nil {
-			diffValue["client_secret"] = *config.OIDCIdentityProviderConfig.ClientSecret
+		if logout := config.UpdateOIDCIdentityProviderConfig.BackchannelLogout; logout != nil && logout.Enabled != nil {
+			diffValue[FieldBackchannelLogout] = map[string]any{FieldEnabled: *logout.Enabled}
+		}
+		if config.UpdateOIDCIdentityProviderConfig.ClientSecret != nil {
+			diffValue[FieldClientSecret] = *config.UpdateOIDCIdentityProviderConfig.ClientSecret
 		}
 		return diffValue
 	}
-	if config.SAMLIdentityProviderConfigInput != nil {
+	if config.UpdateSAMLIdentityProviderConfig != nil {
 		return map[string]any{
 			FieldType:          "saml",
-			"idp_metadata_url": config.SAMLIdentityProviderConfigInput.IdpMetadataURL,
-			"idp_metadata_xml": config.SAMLIdentityProviderConfigInput.IdpMetadataXML,
+			"idp_metadata_url": config.UpdateSAMLIdentityProviderConfig.IdpMetadataURL,
+			"idp_metadata_xml": config.UpdateSAMLIdentityProviderConfig.IdpMetadataXML,
 		}
 	}
 	return nil
@@ -1185,7 +1242,7 @@ func (p *Planner) shouldUpdatePortalCustomization(
 	}
 
 	// Compare layout
-	if !p.compareStringPtr(current.Layout, desired.Layout) { //nolint:staticcheck // Legacy layout compatibility.
+	if !comparePtr(current.Layout, desired.Layout) { //nolint:staticcheck // Legacy layout compatibility.
 		if desired.Layout != nil { //nolint:staticcheck // Legacy layout compatibility.
 			updates[FieldLayout] = *desired.Layout //nolint:staticcheck // Legacy layout compatibility.
 			changedFields[FieldLayout] = FieldChange{
@@ -1196,7 +1253,7 @@ func (p *Planner) shouldUpdatePortalCustomization(
 	}
 
 	// Compare CSS
-	if !p.compareStringPtr(current.CSS, desired.CSS) {
+	if !comparePtr(current.CSS, desired.CSS) {
 		if desired.CSS != nil {
 			updates[FieldCSS] = *desired.CSS
 			changedFields[FieldCSS] = FieldChange{
@@ -1229,7 +1286,7 @@ func (p *Planner) shouldUpdatePortalCustomization(
 		}
 	}
 
-	if !p.compareStringPtr(current.Robots, desired.Robots) {
+	if !comparePtr(current.Robots, desired.Robots) {
 		if desired.Robots != nil {
 			updates[FieldRobots] = *desired.Robots
 			changedFields[FieldRobots] = FieldChange{
@@ -1291,6 +1348,10 @@ func (p *Planner) buildThemeFields(theme *kkComps.Theme) map[string]any {
 	// Add name if present
 	if theme.Name != nil {
 		themeFields[FieldName] = *theme.Name
+	}
+
+	if theme.BorderRadius != nil {
+		themeFields[FieldBorderRadius] = string(*theme.BorderRadius)
 	}
 
 	// Add colors if present
@@ -1358,6 +1419,9 @@ func buildPortalMenuItemFields(item kkComps.PortalMenuItem) map[string]any {
 
 func (p *Planner) buildSpecRendererFields(specRenderer *kkComps.PortalCustomizationSpecRenderer) map[string]any {
 	specRendererFields := make(map[string]any)
+	if specRenderer.TryItUIAudience != nil {
+		specRendererFields[FieldTryItUIAudience] = string(*specRenderer.TryItUIAudience)
+	}
 
 	if specRenderer.TryItUI != nil {
 		specRendererFields[FieldTryItUI] = *specRenderer.TryItUI
@@ -1394,12 +1458,16 @@ func (p *Planner) compareTheme(current, desired *kkComps.Theme) bool {
 	}
 
 	// Compare mode
-	if !p.compareModePtr(current.Mode, desired.Mode) {
+	if !comparePtr(current.Mode, desired.Mode) {
 		return false
 	}
 
 	// Compare name
-	if !p.compareStringPtr(current.Name, desired.Name) {
+	if !comparePtr(current.Name, desired.Name) {
+		return false
+	}
+
+	if !reflect.DeepEqual(current.BorderRadius, desired.BorderRadius) {
 		return false
 	}
 
@@ -1411,7 +1479,7 @@ func (p *Planner) compareTheme(current, desired *kkComps.Theme) bool {
 		return false
 	}
 
-	return p.compareStringPtr(current.Colors.Primary, desired.Colors.Primary)
+	return comparePtr(current.Colors.Primary, desired.Colors.Primary)
 }
 
 // compareMenu does deep comparison of menu objects
@@ -1473,53 +1541,19 @@ func (p *Planner) compareSpecRenderer(current, desired *kkComps.PortalCustomizat
 		return false
 	}
 
-	return p.compareBoolPtr(current.TryItUI, desired.TryItUI) &&
-		p.compareBoolPtr(current.TryItInsomnia, desired.TryItInsomnia) &&
-		p.compareBoolPtr(current.InfiniteScroll, desired.InfiniteScroll) &&
-		p.compareBoolPtr(current.ShowSchemas, desired.ShowSchemas) &&
-		p.compareBoolPtr(current.HideInternal, desired.HideInternal) &&
-		p.compareBoolPtr(current.HideDeprecated, desired.HideDeprecated) &&
-		p.compareBoolPtr(current.AllowCustomServerUrls, desired.AllowCustomServerUrls)
+	return reflect.DeepEqual(current.TryItUIAudience, desired.TryItUIAudience) &&
+		comparePtr(current.TryItUI, desired.TryItUI) &&
+		comparePtr(current.TryItInsomnia, desired.TryItInsomnia) &&
+		comparePtr(current.InfiniteScroll, desired.InfiniteScroll) &&
+		comparePtr(current.ShowSchemas, desired.ShowSchemas) &&
+		comparePtr(current.HideInternal, desired.HideInternal) &&
+		comparePtr(current.HideDeprecated, desired.HideDeprecated) &&
+		comparePtr(current.AllowCustomServerUrls, desired.AllowCustomServerUrls)
 }
 
-// compareStringPtr compares two string pointers
-func (p *Planner) compareStringPtr(current, desired *string) bool {
-	if current == nil && desired == nil {
-		return true
-	}
+func comparePtr[T comparable](current, desired *T) bool {
 	if current == nil || desired == nil {
-		return false
-	}
-	return *current == *desired
-}
-
-func (p *Planner) compareBoolPtr(current, desired *bool) bool {
-	if current == nil && desired == nil {
-		return true
-	}
-	if current == nil || desired == nil {
-		return false
-	}
-	return *current == *desired
-}
-
-// compareModePtr compares two PortalCustomizationMode pointers
-func (p *Planner) compareModePtr(current, desired *kkComps.PortalCustomizationMode) bool {
-	if current == nil && desired == nil {
-		return true
-	}
-	if current == nil || desired == nil {
-		return false
-	}
-	return *current == *desired
-}
-
-func (p *Planner) comparePtrBools(current, desired *bool) bool {
-	if current == nil && desired == nil {
-		return true
-	}
-	if current == nil || desired == nil {
-		return false
+		return current == desired
 	}
 	return *current == *desired
 }
@@ -1832,13 +1866,10 @@ func decodeDataURL(dataURL string) ([]byte, error) {
 		return nil, fmt.Errorf("invalid data URL: missing data prefix")
 	}
 
-	parts := strings.SplitN(dataURL, ",", 2)
-	if len(parts) != 2 {
+	meta, payload, ok := strings.Cut(dataURL, ",")
+	if !ok {
 		return nil, fmt.Errorf("invalid data URL: missing comma separator")
 	}
-
-	meta := parts[0]
-	payload := parts[1]
 
 	if strings.Contains(meta, ";base64") {
 		decoded, err := base64.StdEncoding.DecodeString(payload)
@@ -2717,7 +2748,7 @@ func (p *Planner) planPortalEmailTemplatesChanges(
 	if portalID != "" {
 		templates, err := p.client.ListPortalCustomEmailTemplates(ctx, portalID)
 		if err != nil {
-			if strings.Contains(err.Error(), "portal emails API") && strings.Contains(err.Error(), "not configured") {
+			if state.IsAPIClientError(err) && len(desired) == 0 {
 				return nil
 			}
 			if !strings.Contains(err.Error(), "not found") {
@@ -2754,7 +2785,11 @@ func (p *Planner) planPortalEmailTemplatesChanges(
 						kkComps.EmailTemplateName(current.Name),
 					)
 					if err != nil {
-						return fmt.Errorf("failed to fetch portal email template %s for comparison: %w", current.Name, err)
+						return fmt.Errorf(
+							"failed to fetch portal email template %s for comparison: %w",
+							current.Name,
+							err,
+						)
 					}
 					currentDetails = full
 				}
@@ -3157,7 +3192,7 @@ func (p *Planner) planPortalPagesChanges(
 		if err != nil {
 			// If portal page API is not configured, skip processing
 			// This happens in tests or when portal pages feature is not available
-			if strings.Contains(err.Error(), "portal page API not configured") {
+			if state.IsAPIClientError(err) {
 				// In sync mode with no desired pages, this is OK - nothing to delete
 				if plan.Metadata.Mode == PlanModeSync && len(desired) == 0 {
 					return nil
@@ -3688,7 +3723,7 @@ func (p *Planner) planPortalSnippetsChanges(
 		snippets, err := p.client.ListPortalSnippets(ctx, portalID)
 		if err != nil {
 			// If portal snippet API is not configured, skip processing
-			if strings.Contains(err.Error(), "portal snippet API not configured") {
+			if state.IsAPIClientError(err) {
 				// In sync mode with no desired snippets, this is OK - nothing to delete
 				if plan.Metadata.Mode == PlanModeSync && len(desired) == 0 {
 					return nil
@@ -3725,7 +3760,11 @@ func (p *Planner) planPortalSnippetsChanges(
 				if portalID != "" && existingSnippet.ID != "" {
 					fullSnippet, err := p.client.GetPortalSnippet(ctx, portalID, existingSnippet.ID)
 					if err != nil {
-						return fmt.Errorf("failed to fetch portal snippet %s for comparison: %w", existingSnippet.ID, err)
+						return fmt.Errorf(
+							"failed to fetch portal snippet %s for comparison: %w",
+							existingSnippet.ID,
+							err,
+						)
 					}
 
 					needsUpdate, updateFields, changedFields := p.shouldUpdatePortalSnippet(fullSnippet, desiredSnippet)
@@ -4018,8 +4057,8 @@ func (p *Planner) planPortalTeamsChanges(
 	if portalID != "" {
 		teams, err := p.listPortalTeams(ctx, portalID)
 		if err != nil {
-			// If portal team API is not configured, skip processing
-			if strings.Contains(err.Error(), "portal team API not configured") {
+			// Skip an unconfigured client only when no teams are declared.
+			if state.IsAPIClientError(err) && len(desired) == 0 {
 				return nil
 			}
 			return fmt.Errorf("failed to list existing portal teams for portal %s: %w", portalID, err)
@@ -4673,10 +4712,6 @@ func (p *Planner) planPortalTeamRolesChanges(
 	if portalID != "" {
 		teams, err := p.listPortalTeams(ctx, portalID)
 		if err != nil {
-			// If portal team API is not configured, skip processing
-			if strings.Contains(err.Error(), "portal team API not configured") {
-				return nil
-			}
 			return fmt.Errorf("failed to list existing portal teams for portal %s: %w", portalID, err)
 		}
 		for _, team := range teams {

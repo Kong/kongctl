@@ -27,7 +27,8 @@ func (p *Planner) validateIdentityDirectoryDeletes(ctx context.Context, plan *Pl
 		providers := make(map[string]string)
 		idps := make(map[string]string)
 		for _, child := range plan.Changes {
-			if child.ResourceType == ResourceTypeIdentityTrustedIDP && child.Action == ActionDelete && child.Parent != nil &&
+			if child.ResourceType == ResourceTypeIdentityTrustedIDP && child.Action == ActionDelete &&
+				child.Parent != nil &&
 				child.Parent.ID == current.ID &&
 				child.Namespace == change.Namespace {
 				issuer, ok := child.Fields[FieldIssuerURL].(string)

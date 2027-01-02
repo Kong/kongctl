@@ -34,7 +34,9 @@ func TestSavedMCPReplacementCreateFailureKeepsOldServer(t *testing.T) {
 			Body:       io.NopCloser(strings.NewReader(`{"message":"replacement rejected"}`)), Request: r,
 		}, nil
 	})
-	sdk := &helpers.KonnectSDK{SDK: kkSDK.New(kkSDK.WithServerURL("https://example.test"), kkSDK.WithClient(httpClient))}
+	sdk := &helpers.KonnectSDK{
+		SDK: kkSDK.New(kkSDK.WithServerURL("https://example.test"), kkSDK.WithClient(httpClient)),
+	}
 	client := state.NewClient(state.ClientConfig{AIGatewayMCPServersAPI: sdk.GetAIGatewayMCPServersAPI()})
 	plan := planner.NewPlan(planner.CurrentPlanVersion, "test", planner.PlanModeSync)
 	plan.AddChange(planner.PlannedChange{

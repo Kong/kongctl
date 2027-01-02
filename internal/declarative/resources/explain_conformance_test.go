@@ -126,6 +126,55 @@ func TestAIGatewayCustomExplainSchemasTrackSDKShapes(t *testing.T) {
 	}
 }
 
+func TestAIGatewayMCPServerSDKUpstreamTypes(t *testing.T) {
+	want := map[string]reflect.Type{
+		"passthrough-listener": reflect.TypeFor[*kkComps.AIGatewayUpstreamConfig](),
+		"conversion-listener":  reflect.TypeFor[*kkComps.AIGatewayMCPServerUpstreamConfig](),
+		"conversion-only":      reflect.TypeFor[*kkComps.AIGatewayMCPServerUpstreamConfig](),
+		"upstream-server":      reflect.TypeFor[*kkComps.AIGatewayMCPServerUpstreamConfig](),
+	}
+	for _, typ := range []reflect.Type{
+		reflect.TypeFor[kkComps.CreateAIGatewayMCPServerRequest](),
+		reflect.TypeFor[kkComps.UpdateAIGatewayMCPServerRequest](),
+	} {
+		t.Run(typ.Name(), func(t *testing.T) {
+			seen := make(map[string]bool)
+			for field := range typ.Fields() {
+				if field.Tag.Get("union") != "member" {
+					continue
+				}
+				memberType := field.Type
+				for memberType.Kind() == reflect.Pointer {
+					memberType = memberType.Elem()
+				}
+				_, serverType, ok := explainConstDiscriminator(memberType)
+				require.Truef(t, ok, "SDK union member %q has no const-tagged type discriminator field", field.Name)
+				expected, upstreamBearing := want[serverType]
+				if !upstreamBearing {
+					continue
+				}
+				seen[serverType] = true
+				t.Run(serverType, func(t *testing.T) {
+					config, ok := memberType.FieldByName("Config")
+					require.True(t, ok, "SDK MCP Server member has no Config field")
+					configType := config.Type
+					for configType.Kind() == reflect.Pointer {
+						configType = configType.Elem()
+					}
+					require.Equal(t, reflect.Struct, configType.Kind())
+					upstream, ok := configType.FieldByName("Upstream")
+					require.True(t, ok, "SDK MCP Server config has no Upstream field")
+					require.Equalf(t, expected, upstream.Type,
+						"%s.config.upstream has SDK type %v; want %v", serverType, upstream.Type, expected)
+				})
+			}
+			for serverType := range want {
+				require.Truef(t, seen[serverType], "SDK union is missing MCP Server type %q", serverType)
+			}
+		})
+	}
+}
+
 func TestAIGatewayAuthStrategyExplainBranchesTrackSDKRequestShapes(t *testing.T) {
 	node, err := aiGatewayAuthStrategyExplainNode(ExplainBuildContext{})
 	require.NoError(t, err)

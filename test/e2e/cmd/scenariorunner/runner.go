@@ -165,8 +165,7 @@ func runScenarios(cfg runConfig, out io.Writer) (int, error) {
 	if waitErr == nil {
 		return 0, nil
 	}
-	var exitErr *exec.ExitError
-	if errors.As(waitErr, &exitErr) {
+	if exitErr, ok := errors.AsType[*exec.ExitError](waitErr); ok {
 		return exitErr.ExitCode(), nil
 	}
 	return 0, fmt.Errorf("wait go test: %w", waitErr)

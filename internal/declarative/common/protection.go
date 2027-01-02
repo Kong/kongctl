@@ -36,6 +36,21 @@ func IsProtectionChange(protection any) bool {
 	return false
 }
 
+// TargetProtectedValue returns the desired protection status, defaulting to false.
+func TargetProtectedValue(protection any) bool {
+	switch p := protection.(type) {
+	case bool:
+		return p
+	case planner.ProtectionChange:
+		return p.New
+	case map[string]any:
+		protected, _ := p["new"].(bool)
+		return protected
+	default:
+		return false
+	}
+}
+
 // ActionToVerb converts an ActionType to a past-tense verb for error messages
 func ActionToVerb(action planner.ActionType) string {
 	switch action {

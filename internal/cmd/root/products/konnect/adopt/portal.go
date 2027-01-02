@@ -103,12 +103,10 @@ func adoptPortal(
 	ctx := adoptCommon.EnsureContext(helper.GetContext())
 
 	if result, dryRun, err := adoptCommon.PrepareRootAdoption(ctx, adoptCommon.AdoptionChange{
-		AdoptResult: adoptCommon.AdoptResult{
-			ResourceType: string(resources.ResourceTypePortal),
-			ID:           portal.ID,
-			Name:         portal.Name,
-			Namespace:    namespace,
-		},
+		ResourceType:     string(resources.ResourceTypePortal),
+		ID:               portal.ID,
+		Name:             portal.Name,
+		Namespace:        namespace,
 		MetadataLocation: resources.SchemaFieldLabels,
 		Before:           portal.Labels,
 		After:            adoptCommon.StringLabelMap(portal.Labels, namespace),

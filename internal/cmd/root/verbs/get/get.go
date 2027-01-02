@@ -3,17 +3,17 @@ package get
 import (
 	"context"
 	"fmt"
-	"slices"
 
 	cmdpkg "github.com/kong/kongctl/internal/cmd"
-	cmdcommon "github.com/kong/kongctl/internal/cmd/common"
 	"github.com/kong/kongctl/internal/cmd/output/columns"
 	"github.com/kong/kongctl/internal/cmd/output/jq"
 	"github.com/kong/kongctl/internal/cmd/root/products"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/aicost"
+	"github.com/kong/kongctl/internal/cmd/root/products/konnect/cloudgateway"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/identity"
+	"github.com/kong/kongctl/internal/cmd/root/products/konnect/policies"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/token"
 	profileCmd "github.com/kong/kongctl/internal/cmd/root/profile"
 	"github.com/kong/kongctl/internal/cmd/root/verbs"
@@ -39,7 +39,7 @@ var (
 	getLong = normalizers.LongDesc(i18n.T("root.verbs.get.getLong",
 		`Use get to retrieve an object or list of objects.
 
-Further sub-commands are required to determine which remote system is contacted (if necessary). 
+Further sub-commands are required to determine which remote system is contacted (if necessary).
 The command will return an object or a list depending on further arguments.
 Output can be formatted in multiple ways to aid in further processing.`))
 
@@ -134,7 +134,13 @@ Setting this value overrides tokens obtained from the login command.
 	if err != nil {
 		return nil, err
 	}
-	cmd.AddCommand(identityCmd, aicost.NewDirectCmd(Verb))
+	cmd.AddCommand(
+		identityCmd,
+		aicost.NewDirectCmd(Verb),
+		policies.NewDirectCmd(Verb),
+		cloudgateway.NewDirectCmd(Verb),
+		cloudgateway.NewDirectNetworksCmd(),
+	)
 
 	patCmd, err := token.NewPATCmd(Verb, nil, nil)
 	if err != nil {
@@ -267,10 +273,6 @@ func bindKonnectFlags(c *cobra.Command, args []string) error {
 
 	if err := jq.BindFlags(cfg, c.Flags()); err != nil {
 		return err
-	}
-	if outputFlag := c.Flag(cmdcommon.OutputFlagName); outputFlag != nil && outputFlag.Value.String() == "jsonl" &&
-		slices.Contains(cmdcommon.AllowedOutputFormats(c), "jsonl") {
-		return nil
 	}
 	return columns.ValidateColumnFlags(helper, cfg)
 }

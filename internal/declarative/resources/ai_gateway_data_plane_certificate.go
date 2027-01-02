@@ -288,12 +288,10 @@ func AIGatewayDataPlaneCertificateResourceFromResponse(
 		ref = AIGatewayDataPlaneCertificateTitle(cert)
 	}
 	return AIGatewayDataPlaneCertificateResource{
-		BaseResource: BaseResource{Ref: ref},
-		AIGateway:    gatewayRef,
-		CreateAIGatewayDataPlaneCertificateRequest: kkComps.CreateAIGatewayDataPlaneCertificateRequest{
-			Cert:        cert.Cert,
-			Title:       cert.Title,
-			Description: cert.Description,
-		},
+		Ref:         ref,
+		AIGateway:   gatewayRef,
+		Cert:        cert.Cert,
+		Title:       cert.Title,
+		Description: cert.Description,
 	}
 }

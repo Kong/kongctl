@@ -1,4 +1,5 @@
 ---
+runs-on-slim: ubuntu-latest
 description: |
   This workflow creates a weekly repo status report. It gathers recent repository
   activity (issues, PRs, discussions, releases, code changes) and generates
@@ -42,6 +43,7 @@ tools:
 
 safe-outputs:
   github-token: ${{ secrets.GITHUB_TOKEN }}
+  timeout-minutes: 15
   noop:
     report-as-issue: true
   create-discussion:
@@ -53,7 +55,7 @@ safe-outputs:
 source: githubnext/agentics/workflows/daily-repo-status.md@69b5e3ae5fa7f35fa555b0a22aee14c36ab57ebb
 ---
 
-# Weekly Repo Status
+# Maintenance / Weekly Repo Status
 
 Create an upbeat weekly status report for the repo as a GitHub Discussion.
 

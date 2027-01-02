@@ -88,6 +88,70 @@ func TestFetchAllAuditLogPagesExhaustsCursorChain(t *testing.T) {
 	require.Equal(t, []string{"", "one", "two"}, requested)
 }
 
+func TestFetchAllAuditLogPagesPreservesCursorCharacters(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name string
+		next string
+		want string
+	}{
+		{
+			name: "literal plus in relative link",
+			next: "/audit-logs?page%5Bafter%5D=cursor+value%2Fwith%3D",
+			want: "cursor+value/with=",
+		},
+		{
+			name: "literal plus in absolute link",
+			next: "https://us.api.konghq.com/v3/audit-logs?page%5Bafter%5D=cursor+value%2Fwith%3D",
+			want: "cursor+value/with=",
+		},
+		{
+			name: "encoded plus in link",
+			next: "/audit-logs?page%5Bafter%5D=cursor%2Bvalue%2Fwith%3D",
+			want: "cursor+value/with=",
+		},
+		{
+			name: "encoded space in link",
+			next: "/audit-logs?page%5Bafter%5D=cursor%20value%2Fwith%3D",
+			want: "cursor value/with=",
+		},
+		{
+			name: "opaque cursor",
+			next: "cursor+value/with=",
+			want: "cursor+value/with=",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			var requested []string
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				cursor := r.URL.Query().Get("page[after]")
+				requested = append(requested, cursor)
+				if len(requested) == 1 {
+					_, _ = fmt.Fprintf(w, `{"data":[{"id":1}],"meta":{"page":{"next":%q}}}`, tc.next)
+					return
+				}
+				if cursor != tc.want {
+					http.Error(w, "cursor changed", http.StatusBadRequest)
+					return
+				}
+				_, _ = w.Write([]byte(`{"data":[{"id":2}],"meta":{"page":{}}}`))
+			}))
+			defer server.Close()
+
+			client := testAuditLogClient(server)
+			count, truncated, err := fetchAllAuditLogPages(t.Context(), &client,
+				auditLogRequest{PageSize: 1}, 0, func([]json.RawMessage) error { return nil })
+			require.Equal(t, []string{"", tc.want}, requested)
+			require.NoError(t, err)
+			require.Equal(t, 2, count)
+			require.False(t, truncated)
+		})
+	}
+}
+
 func TestFetchAllAuditLogPagesHonorsTotalLimit(t *testing.T) {
 	t.Parallel()
 
@@ -165,7 +229,11 @@ func TestResolveAuditLogLimit(t *testing.T) {
 		want       int
 	}{
 		{name: "bare command", want: defaultAuditLogLimit},
-		{name: "type filter only", options: pullAuditLogsOptions{EventType: "authorization"}, want: defaultAuditLogLimit},
+		{
+			name:    "type filter only",
+			options: pullAuditLogsOptions{EventType: "authorization"},
+			want:    defaultAuditLogLimit,
+		},
 		{name: "explicit limit", limitValue: "100", want: 100},
 		{name: "explicit unlimited", limitValue: "0", want: 0},
 		{name: "relative time window", options: pullAuditLogsOptions{Since: 24 * time.Hour}, want: 0},
@@ -354,11 +422,14 @@ func TestDefaultAuditLogRowsCoverEveryEventType(t *testing.T) {
 			`{"type":"authorization","principal_id":"user-2","action":"gateway.read","granted":false,`+
 				`"ts":"2026-08-24T10:00:01Z","trace_id":"trace-2"}`,
 		)))
-	require.Equal(t, []string{"2026-08-24T10:00:02Z", "gateway_access", "user-3", "POST /v2/services", "201", "trace-3"},
+	require.Equal(
+		t,
+		[]string{"2026-08-24T10:00:02Z", "gateway_access", "user-3", "POST /v2/services", "201", "trace-3"},
 		defaultAuditLogRow(json.RawMessage(
 			`{"type":"gateway_access","principal_id":"user-3","method":"POST","uri":"/v2/services",`+
 				`"status_code":201,"ts":"2026-08-24T10:00:02Z","trace_id":"trace-3"}`,
-		)))
+		)),
+	)
 }
 
 func TestDeduplicateAuditLogRecordsUsesSignature(t *testing.T) {

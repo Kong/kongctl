@@ -4,7 +4,7 @@ env:
   KONGCTL_LOG_LEVEL: info
 
 steps:
-  - name: 001-create-preserves-config-presence
+  - name: 001-create-default-null-and-explicit-header
     commands:
       - name: apply-create
         run: [apply, -f, "{{ .workdir }}/config.yaml", --auto-approve]
@@ -27,7 +27,8 @@ steps:
             expect:
               fields:
                 name: "omitted"
-                "contains(keys(config), 'upstream_access_token_header')": false
+                "contains(keys(config), 'upstream_access_token_header')": true
+                config.upstream_access_token_header: authorization:bearer
                 config.cache_ttl: 120
                 config.consumer_groups_claim[0]: groups
                 config.consumer_groups_optional: false
@@ -78,7 +79,7 @@ steps:
                 config.upstream_headers_names[0]: x-consumer-subject
                 config.principals.principal_claim[0]: sub
                 config.principals.error_on_miss: false
-                config.upstream_access_token_header: authorization:bearer
+                config.upstream_access_token_header: x-custom-token
       - name: plan-after-create
         run: [plan, -f, "{{ .workdir }}/config.yaml"]
         assertions:
@@ -128,7 +129,7 @@ steps:
             expect:
               fields:
                 display_name: explicit preserved
-                config.upstream_access_token_header: authorization:bearer
+                config.upstream_access_token_header: x-custom-token
                 config.cache_ttl: 120
                 config.consumer_groups_claim[0]: groups
                 config.principals.error_on_miss: false
@@ -184,7 +185,8 @@ steps:
             expect:
               fields:
                 display_name: omitted updated
-                "contains(keys(config), 'upstream_access_token_header')": false
+                "contains(keys(config), 'upstream_access_token_header')": true
+                config.upstream_access_token_header: authorization:bearer
                 config.cache_ttl: 120
                 config.consumer_groups_claim[0]: groups
                 config.consumer_groups_optional: false
@@ -265,7 +267,83 @@ steps:
                 total_changes: 0
                 status: success
 
-  - name: 004-delete-fixtures
+  - name: 004-omitted-update-preserves-cleared-header
+    inputOverlayOps:
+      - file: config.yaml
+        match: >-
+          ai_gateways[?ref=='oidc-config-presence'].auth_strategies[?ref=='omitted'] | [0]
+        set:
+          display_name: omitted updated
+      - file: config.yaml
+        match: >-
+          ai_gateways[?ref=='oidc-config-presence'].auth_strategies[?ref=='null'] | [0]
+        set:
+          display_name: null updated
+      - file: config.yaml
+        match: >-
+          ai_gateways[?ref=='oidc-config-presence'].auth_strategies[?ref=='explicit'] | [0]
+        set:
+          display_name: explicit null preserved
+          # A raw PUT would default this omitted field; kongctl must merge null.
+          config:
+            issuer: https://issuer.example.com
+            auth_methods: [bearer]
+            cache_tokens_salt: config-presence-cache-salt-000001
+            hide_credentials: true
+            cache_ttl: 120
+            consumer_groups_claim: [groups]
+            consumer_groups_optional: false
+            upstream_headers_claims: [sub]
+            upstream_headers_names: [x-consumer-subject]
+            principals:
+              enabled: true
+              directory: default
+              principal_claim: [sub]
+              match_consumer: true
+              match_consumer_groups: true
+              error_on_miss: false
+    commands:
+      - name: apply-display-name-update
+        run: [apply, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 1
+                failed: 0
+                status: success
+      - name: get-preserved-null
+        run: [get, ai-gateway, auth-strategies, --gateway-name, OIDC Config Presence E2E, explicit]
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                display_name: explicit null preserved
+                "contains(keys(config), 'upstream_access_token_header')": true
+                config.upstream_access_token_header: null
+                config.hide_credentials: true
+                config.cache_ttl: 120
+                config.consumer_groups_claim[0]: groups
+                config.principals.error_on_miss: false
+      - name: plan-preserved-null-converges
+        run: [plan, -f, "{{ .workdir }}/config.yaml"]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+      - name: sync-preserved-null-converges
+        run: [sync, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 0
+                failed: 0
+                total_changes: 0
+                status: success
+
+  - name: 005-delete-fixtures
     commands:
       - name: delete-fixtures
         run: [delete, -f, "{{ .workdir }}/config.yaml", --auto-approve]

@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/loader"
 	"github.com/kong/kongctl/internal/declarative/state"
 	"github.com/stretchr/testify/require"
@@ -25,9 +24,9 @@ func TestStoredEnvDiffPreservesTypesAndApprovedValues(t *testing.T) {
 	rs, err := loader.New().LoadFromSources([]loader.Source{{Path: path, Type: loader.SourceTypeFile}}, false)
 	require.NoError(t, err)
 	p := &portalPlannerImpl{BasePlanner: &BasePlanner{}}
-	current := state.Portal{ListPortalsResponsePortal: kkComps.ListPortalsResponsePortal{
+	current := state.Portal{
 		Name: "stored", Description: new("old"), AutoApproveDevelopers: new(false),
-	}}
+	}
 	changed, fields, changes := p.shouldUpdatePortal(current, rs.Portals[0])
 	require.True(t, changed)
 	require.Equal(t, "approved plaintext", fields[FieldDescription])

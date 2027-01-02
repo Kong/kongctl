@@ -301,7 +301,12 @@ func renderListText(out io.Writer, items []processListItem) error {
 
 	rows := make([][]string, len(items))
 	for i, item := range items {
-		rows[i] = []string{strconv.Itoa(item.PID), string(item.Status), displayOrDash(item.Kind), displayOrDash(item.Profile)}
+		rows[i] = []string{
+			strconv.Itoa(item.PID),
+			string(item.Status),
+			displayOrDash(item.Kind),
+			displayOrDash(item.Profile),
+		}
 	}
 	return columns.RenderAutoWidth(out, []string{"PID", "STATUS", "KIND", "PROFILE"}, rows)
 }

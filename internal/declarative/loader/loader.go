@@ -322,6 +322,7 @@ func (l *Loader) prepareYAMLWithMode(
 	refResolver := tags.NewRefTagResolver(baseDir)
 	placeholderRegistry := tags.NewResolverRegistry()
 	placeholderRegistry.Register(fileResolver)
+	placeholderRegistry.Register(tags.NewOASTagResolver(fileResolver))
 	placeholderRegistry.Register(&principalCSVResolver{files: fileResolver, parents: csvParents})
 	placeholderRegistry.Register(refResolver)
 	placeholderRegistry.Register(tags.NewExternalTagResolver(tags.TagExternal))
@@ -446,6 +447,9 @@ func (l *Loader) parsePreparedYAML(prepared *preparedYAML) (*resources.ResourceS
 	}
 	rs.CaptureAIGatewayNamespaceScopes(modelDefaultNamespace)
 	rs.CaptureAICostNamespaces(modelDefaultNamespace)
+	rs.CapturePolicyACLNamespaces(modelDefaultNamespace)
+	rs.CaptureCloudGatewayNamespaces(modelDefaultNamespace)
+	rs.CaptureMeshControlPlaneNamespaces(modelDefaultNamespace)
 
 	// Extract nested child resources to root level first
 	l.extractNestedResources(&rs)

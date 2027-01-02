@@ -17,8 +17,8 @@ func ownedCustomPolicy(
 ) (resources.AIGatewayCustomPolicyResource, kkComps.AIGatewayCustomPolicy) {
 	t.Helper()
 	desired := resources.AIGatewayCustomPolicyResource{
-		BaseResource: resources.BaseResource{Ref: name, Kongctl: &resources.KongctlMeta{Namespace: new(namespace)}},
-		AIGateway:    "shared", Name: name, DisplayName: name, Type: "installed", Schema: "return {}",
+		Ref: name, Kongctl: &resources.KongctlMeta{Namespace: new(namespace)},
+		AIGateway: "shared", Name: name, DisplayName: name, Type: "installed", Schema: "return {}",
 	}
 
 	payload, err := desired.MutablePayloadMap()
@@ -214,8 +214,16 @@ func TestCustomPolicyReplacementOrdersForeignInstancesAcrossAliases(t *testing.T
 				require.NoError(t, json.Unmarshal(encoded, &saved))
 				result, err := NewDependencyResolver().ResolveDependenciesWithGroups(saved.Changes)
 				require.NoError(t, err)
-				require.Less(t, indexOf(result.ExecutionOrder, "new-definition"), indexOf(result.ExecutionOrder, "detach-instance"))
-				require.Less(t, indexOf(result.ExecutionOrder, "detach-instance"), indexOf(result.ExecutionOrder, "delete-old"))
+				require.Less(
+					t,
+					indexOf(result.ExecutionOrder, "new-definition"),
+					indexOf(result.ExecutionOrder, "detach-instance"),
+				)
+				require.Less(
+					t,
+					indexOf(result.ExecutionOrder, "detach-instance"),
+					indexOf(result.ExecutionOrder, "delete-old"),
+				)
 			})
 		}
 	}

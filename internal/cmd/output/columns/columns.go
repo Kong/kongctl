@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -67,6 +68,14 @@ Supports nested fields, quoted keys, array indexes, and string slices.`,
 }
 
 func ValidateColumnFlags(helper cmdpkg.Helper, cfg config.Hook) error {
+	command := helper.GetCmd()
+	if cfg != nil && strings.TrimSpace(cfg.GetString(cmdcommon.OutputConfigPath)) == "jsonl" &&
+		slices.Contains(cmdcommon.AllowedOutputFormats(command), "jsonl") {
+		if command.Flags().Changed(FlagName) {
+			return &cmdpkg.ConfigurationError{Err: fmt.Errorf("--%s is only supported with --output text", FlagName)}
+		}
+		return nil
+	}
 	outType, err := helper.GetOutputFormat()
 	if err != nil {
 		return err

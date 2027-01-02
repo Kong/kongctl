@@ -39,7 +39,7 @@ class HandoffTests(unittest.TestCase):
         shutil.copy(REPO / ".goreleaser.yml", self.root)
         shutil.copytree(REPO / "scripts", self.root / "scripts")
         (self.root / "main.go").write_text("package main\nfunc main() {}\n")
-        (self.root / "go.mod").write_text("module example.invalid/release-test\n\ngo 1.26\n")
+        (self.root / "go.mod").write_text("module example.invalid/release-test\n\ngo 1.27\n")
         (self.root / "README.md").write_text("Release fixture\n")
         self.run_command("git", "add", ".")
         self.run_command("git", "commit", "-m", "fixture")

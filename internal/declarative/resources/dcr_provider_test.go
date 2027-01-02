@@ -9,7 +9,7 @@ import (
 
 func TestDCRProviderResourceDefaultsValidationAndPayloads(t *testing.T) {
 	provider := DCRProviderResource{
-		BaseResource: BaseResource{Ref: "okta-dcr"},
+		Ref:          "okta-dcr",
 		DisplayName:  "Okta DCR",
 		ProviderType: "okta",
 		Issuer:       " https://issuer.example.com/ ",
@@ -115,7 +115,7 @@ func TestDCRProviderResourceValidateRequiresCoreFields(t *testing.T) {
 
 func TestDCRProviderResourceValidateAllowsOmittedConfig(t *testing.T) {
 	provider := DCRProviderResource{
-		BaseResource: BaseResource{Ref: "dcr"},
+		Ref:          "dcr",
 		ProviderType: "okta",
 		Issuer:       "https://issuer.example.com",
 	}
@@ -154,7 +154,7 @@ func TestDCRProviderResourceValidateRejectsStringBooleanConfigFields(t *testing.
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			provider := DCRProviderResource{
-				BaseResource: BaseResource{Ref: "dcr"},
+				Ref:          "dcr",
 				ProviderType: tt.providerType,
 				Issuer:       "https://issuer.example.com",
 				DCRConfig: map[string]any{

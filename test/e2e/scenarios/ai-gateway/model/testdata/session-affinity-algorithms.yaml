@@ -1,0 +1,78 @@
+_defaults:
+  kongctl:
+    namespace: ai-gateway-model-e2e
+
+ai_gateways:
+  - ref: ai-gateway-model-e2e
+    _external:
+      selector:
+        matchFields: {name: ai-gateway-model-e2e}
+    models:
+      - ref: affinity-lowest-latency
+        name: affinity-lowest-latency
+        display_name: Lowest Latency Affinity
+        type: model
+        config:
+          route:
+            model: {body_param: model, values: [affinity-lowest-latency]}
+          balancer:
+            algorithm: lowest-latency
+            session_affinity: &local-affinity
+              enabled: true
+              ttl: 3600
+              storage: {type: local}
+        formats: &openai-format [{type: openai}]
+        capabilities: &generate [generate]
+        targets: &openai-targets
+          - name: gpt-4o
+            provider: support-openai
+            config: {type: openai}
+            semantic_description: General support requests
+          - name: gpt-4o-mini
+            provider: support-openai
+            config: {type: openai}
+            semantic_description: Billing requests
+      - ref: affinity-lowest-usage
+        name: affinity-lowest-usage
+        display_name: Lowest Usage Affinity
+        type: model
+        config:
+          route:
+            model: {body_param: model, values: [affinity-lowest-usage]}
+          balancer:
+            algorithm: lowest-usage
+            session_affinity: *local-affinity
+        formats: *openai-format
+        capabilities: *generate
+        targets: *openai-targets
+      - ref: affinity-priority
+        name: affinity-priority
+        display_name: Priority Affinity
+        type: model
+        config:
+          route:
+            model: {body_param: model, values: [affinity-priority]}
+          balancer:
+            algorithm: priority
+            session_affinity: *local-affinity
+        formats: *openai-format
+        capabilities: *generate
+        targets: *openai-targets
+      - ref: affinity-semantic
+        name: affinity-semantic
+        display_name: Semantic Affinity
+        type: model
+        config:
+          route:
+            model: {body_param: model, values: [affinity-semantic]}
+          balancer:
+            algorithm: semantic
+            session_affinity: *local-affinity
+            embeddings:
+              provider: support-openai
+              name: text-embedding-3-small
+              config: {type: openai}
+            vectordb: {type: pgvector, dimensions: 1536, distance_metric: cosine}
+        formats: *openai-format
+        capabilities: *generate
+        targets: *openai-targets

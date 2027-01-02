@@ -31,6 +31,7 @@ The CLI ships with:
   - [Authentication Options](#authentication-options)
   - [Color Themes](#color-themes)
 - [Command Structure](#command-structure)
+- [Development formatting](#development-formatting)
 - [Support](#support)
 - [Security](#security)
 
@@ -244,8 +245,8 @@ backend.
   and declarative input behavior
 - **[Kong Mesh Guide](docs/mesh.md)** - Control-plane selection, resources,
   export, inspection, and tokens
-- **[Kong Mesh Examples](docs/examples/mesh/README.md)** - Native
-  Mesh manifests and a command walkthrough
+- **[Kong Mesh Examples](docs/examples/declarative/mesh/README.md)** - Hosted
+  control plane provisioning and native Mesh configuration
 - **[Declarative Configuration Guide](docs/declarative.md)** - Complete guide
   covering quick start, concepts, YAML tags, CI/CD integration, and best
   practices
@@ -492,6 +493,31 @@ Examples:
 - `kongctl get konnect apis` - List all APIs in Konnect (using full product name)
 - `kongctl get api users-api` - Get specific API details
 - `kongctl delete -f api.yaml` - Delete resources declared in a file
+
+## Development toolchain
+
+The `go` directive in `go.mod` pins the Go toolchain for local builds and CI.
+Keep `GOTOOLCHAIN=auto` (the Go default) so an older local Go downloads the
+pinned release automatically. Do not export a `GOROOT` that points at a
+different Go installation; mixing a newer `go` binary with an older `GOROOT`
+produces compiler and tool version mismatch errors. Run `go version` and
+`go env GOROOT` in the repository to confirm they report the same release.
+
+## Development formatting
+
+Run `make format` (or `make fmt`) before submitting changes. Formatter versions
+are pinned in `.tool-versions`: gofumpt v0.12.0 and golines v0.13.0, with a
+120-character line limit. When updating the pins, update this documentation
+and commit any resulting formatting cleanup separately.
+
+The Makefile installs the pinned tools into `.cache/formatters/` on first use;
+it requires Go and access to download their modules. It uses these binaries
+for both formatting passes, including golines' gofumpt subprocess, regardless
+of the versions on `PATH`. CI runs `make format` and `git diff --exit-code`
+before linting to reject formatting drift. Golines receives tracked Go files
+explicitly so linked Git worktrees and regular checkouts format the same
+files. Run `make test-format` to check this behavior with both checkout types.
+Tag realignment is disabled because it can exceed the 120-character lint limit.
 
 ## Support
 

@@ -12,6 +12,8 @@ const (
 	FieldPriority                   = "priority"
 	FieldSecret                     = "secret"
 	FieldProviderName               = "_provider_name"
+	FieldMeshExpectedUpdatedAt      = "_mesh_expected_updated_at"
+	FieldMeshFeatures               = "features"
 	FieldExpectedSelector           = "_expected_selector"
 	FieldExpectedPriority           = "_expected_priority"
 	FieldIssuerURL                  = "issuer_url"
@@ -25,6 +27,7 @@ const (
 	FieldIssuer                     = "issuer"
 	FieldClaim                      = "claim"
 	FieldConsumerID                 = "consumer_id"
+	FieldWorkspace                  = "workspace"
 	FieldWorkspaceID                = "workspace_id"
 	FieldAudience                   = "audience"
 	FieldAuthServerID               = "auth_server_id"
@@ -118,6 +121,7 @@ const (
 	FieldConfigStoreID         = "config_store_id"
 	FieldConfigs               = "configs"
 	FieldModel                 = "model"
+	FieldListed                = "listed"
 	FieldRoute                 = "route"
 	FieldTools                 = "tools"
 	FieldConsumers             = "consumers"
@@ -130,6 +134,8 @@ const (
 	FieldKey                   = "key"
 	FieldValue                 = "value"
 	FieldAPIKey                = "api_key"
+	FieldClaimMappings         = "claim_mappings"
+	FieldBackchannelLogout     = "backchannel_logout"
 	FieldClientID              = "client_id"
 	FieldTemplateName          = "template_name"
 	FieldCredentialType        = "credential_type" //nolint:gosec // API field name, not credential material.
@@ -141,6 +147,7 @@ const (
 	FieldRegistrationEndpoint  = "registration_endpoint"
 	FieldScopes                = "scopes"
 	FieldClientSecret          = "client_secret"
+	FieldPepper                = "pepper"
 	FieldToken                 = "token"
 	FieldMetadata              = "metadata"
 	FieldDataURL               = "data_url"
@@ -163,15 +170,21 @@ const (
 	FieldAuthStrategyIDs              = "auth_strategy_ids"
 	FieldAuthStrategyType             = "strategy_type"
 	FieldAuditLogDestinationID        = "audit_log_destination_id"
-	FieldControlPlaneID               = "control_plane_id"
+	FieldControlPlaneID               = resources.SchemaFieldControlPlaneID
 	FieldControlPlaneName             = "control_plane_name"
 	FieldControlPlaneRef              = "control_plane_ref"
 	FieldDefaultApplicationStrategyID = "default_application_auth_strategy_id"
+	FieldAccessPolicyEngine           = resources.SchemaFieldAccessPolicyEngine
+	FieldBudgetStatus                 = resources.SchemaFieldBudgetStatus
+	FieldObservability                = resources.SchemaFieldObservability
 	FieldAIGatewayID                  = "ai_gateway_id"
 	FieldAIGatewayConsumerID          = "ai_gateway_consumer_id"
 	FieldAccess                       = "access"
 	FieldAuthStrategies               = "auth_strategies"
+	FieldPrincipals                   = "principals"
+	FieldActors                       = "actors"
 	FieldSources                      = "sources"
+	FieldMaxDepth                     = "max_depth"
 	FieldIdentityProviders            = "identity_providers"
 	FieldACLAttributeType             = "acl_attribute_type"
 	FieldDCRProvider                  = "dcr_provider"
@@ -192,6 +205,8 @@ const (
 	FieldRoleName                     = "role_name"
 	FieldControlPlane                 = "control_plane"
 	FieldService                      = "service"
+	FieldUpstream                     = "upstream"
+	FieldAuth                         = "auth"
 	FieldSlugPath                     = "slug_path"
 	FieldTeamID                       = "team_id"
 	FieldUserID                       = "user_id"
@@ -236,6 +251,10 @@ const (
 	FieldSIPREnabled                  = fieldcontracts.FieldSIPREnabled
 	FieldSSL                          = "ssl"
 	FieldRobots                       = "robots"
+	FieldBorderRadius                 = "border_radius"
+	FieldTryItUIAudience              = "try_it_ui_audience"
+	FieldAI                           = fieldcontracts.FieldAI
+	FieldShowOnPathPrefixes           = "show_on_path_prefixes"
 	FieldSpecRenderer                 = "spec_renderer"
 	FieldTheme                        = "theme"
 	FieldVisibility                   = "visibility"
@@ -264,6 +283,7 @@ const (
 // Common gateway and event-gateway plan field identifiers.
 const (
 	FieldACLMode                                    = "acl_mode"
+	FieldAddress                                    = "address"
 	FieldAddresses                                  = "addresses"
 	FieldAuthentication                             = "authentication"
 	FieldAuthType                                   = fieldcontracts.FieldAuthType
@@ -282,6 +302,7 @@ const (
 	FieldRuntimeAutoUpgrade                         = "runtime_auto_upgrade"
 	FieldPorts                                      = "ports"
 	FieldBalancer                                   = "balancer"
+	FieldSessionAffinity                            = "session_affinity"
 	FieldEmbeddings                                 = "embeddings"
 	FieldProvider                                   = "provider"
 	FieldProxyURLs                                  = fieldcontracts.FieldProxyURLs
@@ -319,6 +340,7 @@ const (
 	ResourceTypeIdentityPrincipalIdentity        = string(resources.ResourceTypeIdentityPrincipalIdentity)
 	ResourceTypeApplicationAuthStrategy          = string(resources.ResourceTypeApplicationAuthStrategy)
 	ResourceTypeDCRProvider                      = string(resources.ResourceTypeDCRProvider)
+	ResourceTypeMeshControlPlane                 = string(resources.ResourceTypeMeshControlPlane)
 	ResourceTypeControlPlane                     = string(resources.ResourceTypeControlPlane)
 	ResourceTypeAPI                              = string(resources.ResourceTypeAPI)
 	ResourceTypeAIGateway                        = string(resources.ResourceTypeAIGateway)
@@ -335,6 +357,7 @@ const (
 	ResourceTypeAIGatewayConfigStore             = string(resources.ResourceTypeAIGatewayConfigStore)
 	ResourceTypeAIGatewayConfigStoreSecret       = string(resources.ResourceTypeAIGatewayConfigStoreSecret)
 	ResourceTypeAIGatewayVault                   = string(resources.ResourceTypeAIGatewayVault)
+	ResourceTypeAIGatewaySettings                = string(resources.ResourceTypeAIGatewaySettings)
 	ResourceTypeAIGatewayDatastore               = string(resources.ResourceTypeAIGatewayDatastore)
 	ResourceTypeAIGatewayDataPlaneCertificate    = string(resources.ResourceTypeAIGatewayDataPlaneCertificate)
 	ResourceTypeAIGatewayCertificate             = string(resources.ResourceTypeAIGatewayCertificate)
@@ -354,6 +377,7 @@ const (
 	ResourceTypePortalAuthSettings         = string(resources.ResourceTypePortalAuthSettings)
 	ResourceTypePortalIPAllowList          = string(resources.ResourceTypePortalIPAllowList)
 	ResourceTypePortalIntegration          = string(resources.ResourceTypePortalIntegration)
+	ResourceTypePortalNavigation           = string(resources.ResourceTypePortalNavigation)
 	ResourceTypePortalIdentityProvider     = string(resources.ResourceTypePortalIdentityProvider)
 	ResourceTypePortalTeamGroupMapping     = string(resources.ResourceTypePortalTeamGroupMapping)
 	ResourceTypePortalPage                 = string(resources.ResourceTypePortalPage)

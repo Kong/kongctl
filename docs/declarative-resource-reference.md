@@ -24,6 +24,18 @@ differs from the installed CLI, follow the CLI output.
 See the [declarative configuration guide](declarative.md) for information on
 the feature, commands, and options.
 
+## Hosted Mesh control planes
+
+The root collection is `mesh_control_planes`. Specify `ref`, `name`, and
+`version` (`v2` or `v3`). Optional fields include `id` for an existing
+remote plane, `description`, `labels`, create-time `features`, and
+`kongctl` namespace and protection. Supported features are `MeshCreation`
+and `HostnameGeneratorCreation`, each with its corresponding configuration
+object and an explicit `enabled` flag. Use
+`kongctl explain mesh_control_plane` for the complete schema and see
+[hosted Mesh management](mesh.md#manage-hosted-control-planes) for lifecycle
+behavior.
+
 ## File-level defaults (`_defaults`)
 
 Use `_defaults.kongctl` to apply default `namespace` and `protected` metadata
@@ -67,7 +79,8 @@ inheritance, discovery, merge, tag, and sync-scope behavior.
 Use tags in field values to load content or select related resources. Read
 only the relevant language reference when authoring a field:
 
-- [File values](declarative/files.md): `!file`, extraction, and path boundaries.
+- [File values](declarative/files.md): `!file`, `!oas`, extraction,
+  and path boundaries.
 - [Environment values](declarative/environment-values.md): deferred strings,
   stored typed values, and saved-plan behavior.
 - [Write-only secrets](declarative/secrets.md): `!secret`, deferred sources,
@@ -422,6 +435,72 @@ control_plane_data_plane_certificates:
    cert: string required # prefer: !file ./certs/data-plane.pem
 ```
 
+## Cloud Gateways
+
+Declare hosted AI Gateway runtimes in the root
+`cloud_gateways` collection. Use
+`control_plane_id: !ref <ai-gateway-ref>#id` to associate the runtime with a
+declared AI Gateway. A configuration owns the complete `dataplane_groups` list
+for its control plane and geo.
+
+Use `type: ai` and pair `kind: dedicated.v0` with a `managed` AI Gateway, or
+pair `kind: serverless.v1` with a `serverless` AI Gateway. Dedicated groups
+require `cloud_gateway_network_id`. Use a literal ID, `!env`, an inline
+`!lookup`, or a `!ref` to a root `cloud_gateway_networks` declaration.
+Set `api_access` to `public` or `private` for Dedicated. Serverless omits
+both the network field and `api_access`.
+
+The network collection accepts `_external.id` or an exact
+`_external.selector.matchFields` lookup. Lookup fields include `name`,
+`region`, and `cloud_gateway_provider_account_id`. Configure all the fields
+needed to select a single network. Existing networks retain their own
+lifecycle and ownership.
+
+Use `kongctl plan` and `kongctl apply` to review and provision a runtime.
+Apply reports the proxy hostnames when the deployment is ready. Reapply an
+unchanged manifest to check for drift. To deprovision the runtime and keep
+its AI Gateway, apply `dataplane_groups: []`.
+
+Use `kongctl get cloud-gateways` to list the current deployments visible to
+your profile and `kongctl get cloud-gateway <configuration-id> -o json` to
+inspect one configuration, including group state and proxy hostnames.
+`kongctl list cloud-gateways` also lists the deployments.
+
+See the [hosted AI Gateway examples](examples/declarative/ai-gateway/hosted/)
+for complete Dedicated and Serverless manifests.
+
+## Access policies
+
+Use the root collection `policies.acls` for organization-wide access control
+lists in the Konnect Policies API. The `policies` field under an AI Gateway
+manages a separate set of gateway policies.
+
+AI Gateway 2.4 evaluates organization ACLs when its
+`access_policy_engine.enabled` setting is `true`. The default is `false`.
+Applying `policies.acls` leaves that setting unchanged.
+
+A `definition` includes `display_name`, `effect`, and `resources`. Its optional
+`anchor` limits the subject to one Identity group or principal, or to all
+subjects of one type. A `raw` ACL includes `display_name` and `cedar_policy`.
+Use inline Cedar or load a file with `!file`.
+
+Each ACL requires a stable `ref`. Kongctl stores ownership, the namespace,
+the ref, and protection in `managed_by`. Use `labels` for your own metadata.
+To rename an ACL, keep the ref and namespace and change `display_name`.
+Remove `kongctl.protected` in a separate apply before you edit or delete a
+protected ACL.
+
+Konnect replaces the entire ACL on update. Before writing, kongctl reads
+the ACL again. If its writable fields changed since planning, generate a
+new plan and review the diff before applying it.
+
+In sync mode, omit `policies.acls` to leave ACLs alone. An explicit
+`policies: {acls: []}` removes managed ACLs in the selected namespace.
+Review `kongctl diff --mode sync` before you use an empty list.
+
+See the [access policy examples](examples/declarative/policies/) for
+directory references, resource selectors, read commands, and cleanup.
+
 ## AI Gateways
 
 This section covers the root AI Gateway resource backed by the Konnect
@@ -433,6 +512,7 @@ AI Gateway Datastores,
 AI Gateway Data Plane Certificates, runtime Certificates, CA Certificates, and
 SNIs. Use
 `kongctl explain ai_gateway --output yaml`,
+`kongctl explain ai_gateway.settings --output yaml`,
 `kongctl explain ai_gateway_model_provider --output yaml`,
 `kongctl explain ai_gateway_auth_strategy --output yaml`,
 `kongctl explain ai_gateway.agents --output yaml`,
@@ -461,8 +541,7 @@ from `ref`. Use `display_name` for the human-readable name shown in Konnect.
 AI Gateway Model Providers, Auth Strategies, Policies, Agents, Consumers,
 Consumer Credentials, Consumer Groups, Models, MCP Servers, Config Stores,
 and Vaults use their required `name` field as the stable Konnect child name.
-Every managed declaration must supply `name`, including nested children;
-omitting it or setting it to an empty string fails validation even when `ref`
+Each of these named resources requires a nonempty `name`, even when `ref`
 is present. This applies to all model, MCP server, and vault variants.
 These resources match only by `name` within their parent gateway, except
 Consumer Credentials, which match within their parent consumer. UUID refs
@@ -476,6 +555,16 @@ Models, providers, auth strategies, policies, custom policy definitions,
 agents, MCP servers, vaults, consumers, consumer groups, CA certificates, and
 SNIs accept independent `kongctl` namespace/protection metadata stored in
 `managed_by`. Other child entries retain their existing inherited scope.
+
+A gateway has one optional `settings` block. It inherits the gateway's
+namespace and protection. Omit `ref`, `name`, and `kongctl` inside this block.
+The access policy engine, budget status, and observability require a minimum
+runtime of `2.4`.
+Both `apply` and `sync` leave omitted groups alone. Each supplied group
+replaces that entire group. To reset a group to its server defaults, use
+`null`. To remove settings labels, use `labels: {}`. See the
+[settings example](examples/declarative/ai-gateway/settings/) for reads,
+resets, and exports.
 
 When upgrading configurations that relied on UUID refs or display-name
 matching, explicitly set each gateway and name-bearing child's `name` to its
@@ -567,6 +656,7 @@ ai_gateways:
    name: string required
    display_name: string required
    description: string
+   min_runtime_version: string
    proxy_urls: array[object]
      - host: string required
        port: integer required
@@ -576,6 +666,18 @@ ai_gateways:
    kongctl:
      namespace: string
      protected: boolean
+   settings:
+     access_policy_engine:
+       enabled: boolean
+     budget_status:
+       exposed: boolean
+     observability:
+       access_logs:
+         enabled: boolean
+       payload_capture:
+         enabled: boolean
+         sampling_rule: string
+     labels: object [string]string
    model_providers:
      - ref: string
        name: string required
@@ -659,6 +761,7 @@ ai_gateways:
       enabled: boolean
       config:
         route: object required
+        listed: boolean # type model only, 2.4+, defaults to true
         model: object required
       formats:
        - type: string required
@@ -750,28 +853,10 @@ updates auth strategies with PUT, kongctl merges fields returned by Konnect
 that are omitted from the declarative config into the update body. This keeps
 an unrelated update from removing existing access-control configuration.
 
-For OpenID Connect, `config.upstream_access_token_header` preserves omission,
-explicit `null`, and explicit strings without inserting the SDK's
-`authorization:bearer` default. Other config fields retain their existing SDK
-serialization and defaults. To clear a previously stored header value, declare
-`upstream_access_token_header: null`; omitting it from an update preserves the
-observed value.
-
-This is a behavior change for newly created or recreated strategies. Older
-versions injected `authorization:bearer` even when the manifest omitted this
-field. With `hide_credentials: true`, leaving it unconfigured now allows the
-KOKO-4858 credential-hiding behavior. If your upstream relies on access-token
-forwarding, explicitly declare
-`upstream_access_token_header: authorization:bearer`.
-
-Older `dump` and `get` output could also report `authorization:bearer` when
-Konnect actually had the field absent or null. Review manifests saved from
-that output before applying them after upgrading: an explicit header now
-produces a real change and can enable token forwarding. Re-dump with the
-updated client, or remove an unintentionally injected header from the manifest
-to preserve the observed setting. Use explicit `null` to clear a stored header.
-An omitted header is unmanaged during comparison, so zero planned changes do
-not mean that two environments have the same header configuration.
+For OpenID Connect, omitting `config.upstream_access_token_header` on creation
+uses the API default, `authorization:bearer`. On updates, omission preserves
+a null or string returned by Konnect. Set `upstream_access_token_header: null`
+explicitly to clear it.
 
 ```yaml
 ai_gateway_auth_strategies:
@@ -887,6 +972,9 @@ ai_gateway_consumer_groups:
      key: value
 ```
 
+For AI Gateway 2.4 or later, set `config.listed: false` on a model to hide
+it from model discovery. The gateway can still serve requests to the model.
+
 AI Gateway Models can also be declared as root resources. Include
 `ai_gateway` to point at the parent gateway `ref`.
 
@@ -920,6 +1008,7 @@ ai_gateway_models:
          # path_param: model
          # values:
          #  - string
+     listed: boolean # type model only, 2.4+, defaults to true
      model:
        name_header: boolean
    formats:
@@ -942,6 +1031,34 @@ ai_gateway_models:
 
 AI Gateway MCP Servers can also be declared as root resources. Include
 `ai_gateway` to point at the parent gateway `ref`.
+
+MCP Servers support AWS IAM (SigV4) upstream authentication through
+`config.upstream.auth` with `type: aws`. This requires gateway runtime 2.4 or
+later for `conversion-only`, `conversion-listener`, and `upstream-server`.
+`passthrough-listener` also supports it on earlier runtimes. A `listener`
+aggregates sources and does not accept `config.upstream`.
+
+kongctl checks the configuration structure and lets Konnect enforce runtime
+support. It does not infer the running gateway version from the declared
+`min_runtime_version`. If Konnect rejects the configuration, the execution
+error includes its explanation and field-level validation reasons.
+
+For example, add this to an upstream-bearing MCP Server's `config`:
+
+```yaml
+upstream:
+  auth:
+    type: aws
+    region: us-east-1
+    access_key_id: '{vault://aws/access-key-id}'
+    secret_access_key: !secret {source: !env MCP_AWS_SECRET_ACCESS_KEY}
+    session_token: !secret {source: !env MCP_AWS_SESSION_TOKEN}
+```
+
+AWS credential fields are optional. `secret_access_key` and `session_token`,
+when supplied, require deferred
+`!secret` declarations or supported public vault references. For
+`upstream-server`, also explicitly declare `config.tools_cache_ttl_seconds`.
 
 ```yaml
 ai_gateway_mcp_servers:
@@ -1453,6 +1570,11 @@ portals:
    default_api_visibility: One of (public | private)
    default_page_visibility: One of (public | private)
    default_application_auth_strategy_id: string (uuid, nullable) # prefer: !ref <app-auth-strategy-ref>
+   ai:
+     enabled: boolean
+     features:
+       ai_search:
+         enabled: boolean
    auto_approve_developers: boolean (default: false)
    auto_approve_applications: boolean (default: false)
    labels: object [string]string
@@ -1460,7 +1582,8 @@ portals:
    customization: # https://developer.konghq.com/api/konnect/portal-management/v3/#/operations/replace-portal-customization
      ref: string
      theme:
-       name: string
+       name: string # mesa, grove, pebble, or ocean
+       border_radius: One of (soft | sharp | round)
        mode: One of (light | dark | system)
        colors:
          primary: string (hex color, e.g. #0055A4)
@@ -1478,7 +1601,21 @@ portals:
        hide_internal: boolean
        hide_deprecated: boolean
        allow_custom_server_urls: boolean
+       try_it_ui_audience: One of (all | authenticated | registered)
      robots: string (nullable)
+   navigations:
+     - ref: string
+       name: string # required, unique within the portal
+       show_on_path_prefixes: array[string] # required, nonempty, unique
+       groups: # required; use [] to clear all groups
+         - header: string # optional
+           links: # required; use [] for no links
+             - text: string # required
+               href: string # required
+               visibility: One of (public | private) # required
+               external: boolean # optional, default false
+               expanded: boolean # optional, default false
+               children: array[NavigationLink] # up to three levels total
    auth_settings: # https://developer.konghq.com/api/konnect/portal-management/v3/#/operations/update-portal-authentication-settings
      ref: string
      # OIDC and SAML provider-specific fields are no longer supported here.
@@ -1521,6 +1658,8 @@ portals:
          client_id: string # OIDC
          client_secret: string # OIDC
          scopes: array[string] # OIDC
+         backchannel_logout: # OIDC; update only
+           enabled: boolean
          claim_mappings: # OIDC
            name: string
            email: string
@@ -1610,6 +1749,12 @@ Use plain refs or nested children until you use a release containing the
 fix for [issue #2633](https://github.com/Kong/kongctl/issues/2633).
 API relationship fields such as `portal_id` should continue to use `!ref`.
 
+OIDC `config.backchannel_logout.enabled` supports explicit `true` and `false` on
+updates. Omission leaves the remote setting unchanged. Konnect does not accept
+this field on create: first apply the provider without it, then add it and
+apply again. Plans reject this field for new providers. Dumps retain the field
+for updates to existing providers; remove it before provisioning a new one.
+
 ```yaml
 portal_identity_providers:
  - ref: string
@@ -1621,6 +1766,8 @@ portal_identity_providers:
      client_id: string # OIDC
      client_secret: string # OIDC
      scopes: array[string] # OIDC
+     backchannel_logout: # OIDC; update only
+       enabled: boolean
      claim_mappings: # OIDC
        name: string
        email: string
@@ -1697,3 +1844,28 @@ audit-logs:
 
 [identity-behavior]: declarative/resource-behavior.md#kong-identity
 [identity-examples]: examples/declarative/identity/README.md
+
+### Portal navigation lifecycle
+
+Declare sidebar navigations under `portals[].navigations` or at the root as
+`portal_navigations` with a `portal` reference. Navigations match by `name`
+within their parent portal. Required API fields (`name`,
+`show_on_path_prefixes`, and `groups`) must be supplied explicitly.
+Updates replace the full navigation using the SDK's PUT operation.
+`apply` preserves undeclared navigations; `sync` removes undeclared
+navigations only when their collection is in scope. Use `navigations: []`
+to clear a portal's navigation collection during sync. Omit the collection
+to leave it unmanaged. `dump` includes navigation groups and nested links.
+
+Portal `ai` configuration supports `enabled` and
+`features.ai_search.enabled`. Both booleans must be explicitly supplied when
+`ai` is declared. Omit `ai` to leave AI settings unmanaged. AI search cannot
+be enabled when the top-level AI toggle is false.
+
+`ai.features.mcp_server` is rejected, including empty and null blocks.
+Portal MCP depends on Connected Apps configuration and is not managed by
+this declarative interface. Plans and dumps omit the MCP block. Creation
+uses the API's disabled MCP defaults; updates preserve the Portal's current
+MCP settings after a fresh detail read. Disabling top-level AI is rejected
+when it would reset enabled MCP settings, or when current MCP settings
+cannot be verified. This guard is checked both during planning and execution.

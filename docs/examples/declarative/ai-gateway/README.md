@@ -48,6 +48,8 @@ access:
 - [openai-llm](openai-llm) creates an AI Gateway, an OpenAI provider, a model,
   and a data plane certificate, then runs a local Docker data plane and sends
   an OpenAI-compatible chat request through it.
+- [Settings](settings/) shows how to enable [access policies](../policies/)
+  in AI Gateway 2.4 and compare stored and effective settings.
 - [templates](templates) centralizes model token costs used by AI Rate Limiting
   Advanced, then applies the shared costs and policy across multiple AI model
   resources.

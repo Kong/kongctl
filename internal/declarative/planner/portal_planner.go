@@ -7,7 +7,6 @@ import (
 	"maps"
 	"strings"
 
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/fieldcontracts"
 	"github.com/kong/kongctl/internal/declarative/labels"
 	"github.com/kong/kongctl/internal/declarative/resources"
@@ -53,8 +52,8 @@ func (p *portalPlannerImpl) PlanChanges(ctx context.Context, plannerCtx *Config,
 		var err error
 		currentPortals, err = p.planner.listManagedPortals(ctx, namespaceFilter)
 		if err != nil {
-			// If portal client is not configured, skip portal planning
-			if err.Error() == "Portal client not configured" {
+			// Skip an unconfigured client only when no portals are declared.
+			if state.IsAPIClientError(err) && len(desired) == 0 {
 				return nil
 			}
 			return fmt.Errorf("failed to list current portals in namespace %s: %w", namespace, err)
@@ -80,10 +79,8 @@ func (p *portalPlannerImpl) PlanChanges(ctx context.Context, plannerCtx *Config,
 			if portalID := desiredPortal.GetKonnectID(); portalID != "" {
 				// Build a minimal current portal for child planning
 				current := state.Portal{
-					ListPortalsResponsePortal: kkComps.ListPortalsResponsePortal{
-						ID:   portalID,
-						Name: desiredPortal.Name,
-					},
+					ID:               portalID,
+					Name:             desiredPortal.Name,
 					NormalizedLabels: map[string]string{},
 				}
 				p.planner.logger.Debug(
@@ -117,6 +114,11 @@ func (p *portalPlannerImpl) PlanChanges(ctx context.Context, plannerCtx *Config,
 		}
 
 		current := findManagedRoot(currentByName, desiredPortal.Name)
+		if current != nil {
+			if err := fieldcontracts.ValidatePortalAITransition(desiredPortal.Ai, current.resource.Ai); err != nil {
+				return fmt.Errorf("portal %q: %w", desiredPortal.Ref, err)
+			}
+		}
 		portalChangeID := reconciler.reconcile(managedRoot[resources.PortalResource]{
 			resource: desiredPortal, name: desiredPortal.Name,
 			protected: desiredPortal.Kongctl.IsProtected(),
@@ -176,9 +178,6 @@ func (p *portalPlannerImpl) planPortalDeletes(
 		var err error
 		currentPortals, err = p.GetClient().ListManagedPortals(ctx, namespaceFilter)
 		if err != nil {
-			if err.Error() == "Portal client not configured" {
-				return nil
-			}
 			return fmt.Errorf("failed to list current portals in namespace %s: %w", namespace, err)
 		}
 	}

@@ -132,7 +132,11 @@ func TestSecretTagResolverRejectsInvalidForms(t *testing.T) {
 		{name: "neither", yaml: "value: !secret {}\n", message: "exactly one"},
 		{name: "both", yaml: "value: !secret {source: !env TOKEN, parts: [!env TOKEN]}\n", message: "exactly one"},
 		{name: "empty parts", yaml: "value: !secret {parts: []}\n", message: "non-empty sequence"},
-		{name: "all literal", yaml: "value: !secret {parts: [Bearer, token]}\n", message: "at least one deferred source"},
+		{
+			name:    "all literal",
+			yaml:    "value: !secret {parts: [Bearer, token]}\n",
+			message: "at least one deferred source",
+		},
 		{name: "unscoped file", yaml: "value: !secret {source: !file secret.txt}\n", message: "requires file scope"},
 	}
 

@@ -35,7 +35,15 @@ func TestIdentityAdoptionExportsOnlySelectedChildren(t *testing.T) {
 						"exact": kkComps.CreateKongIdentityMetadataInteger(9223372036854775807),
 					},
 				}}}}
-				result, err = adoptIdentityPrincipal(ctx, api, adoptionGatewayID, adoptionChildID, "worker-ref", "team-a", false)
+				result, err = adoptIdentityPrincipal(
+					ctx,
+					api,
+					adoptionGatewayID,
+					adoptionChildID,
+					"worker-ref",
+					"team-a",
+					false,
+				)
 			case resources.ResourceTypeIdentityPrincipalIdentity:
 				current := kkComps.CreateKongPrincipalIdentityCustom(kkComps.KongPrincipalIdentityCustomResponse{
 					ID: adoptionChildID, Key: "login", Value: "worker", Labels: map[string]string{"keep": "public"},
@@ -63,7 +71,16 @@ func TestIdentityAdoptionExportsOnlySelectedChildren(t *testing.T) {
 					Parents:   map[string][]helpers.IdentityBasicAuth{key: {current}},
 					Passwords: map[string][]helpers.IdentityPassword{key + "/" + current.ID: {{ID: adoptionChildID}}},
 				}
-				result, err = adoptIdentityBasicAuth(ctx, api, adoptionGatewayID, adoptionChildID, current.ID, "", "team-a", false)
+				result, err = adoptIdentityBasicAuth(
+					ctx,
+					api,
+					adoptionGatewayID,
+					adoptionChildID,
+					current.ID,
+					"",
+					"team-a",
+					false,
+				)
 				require.Len(t, api.Passwords[key+"/"+current.ID], 1)
 			case resources.ResourceTypeIdentityAuthServerClient:
 				current := kkComps.Client{
@@ -71,8 +88,18 @@ func TestIdentityAdoptionExportsOnlySelectedChildren(t *testing.T) {
 					ResponseTypes:           []kkComps.ResponseType{},
 					TokenEndpointAuthMethod: new(kkComps.TokenEndpointAuthMethod("client_secret_basic")),
 				}
-				api := &fixture.AuthServerChildrenAPI{Clients: map[string][]kkComps.Client{adoptionGatewayID: {current}}}
-				result, err = adoptIdentityAuthServerClient(ctx, api, adoptionGatewayID, current.ID, false, "team-a", false)
+				api := &fixture.AuthServerChildrenAPI{
+					Clients: map[string][]kkComps.Client{adoptionGatewayID: {current}},
+				}
+				result, err = adoptIdentityAuthServerClient(
+					ctx,
+					api,
+					adoptionGatewayID,
+					current.ID,
+					false,
+					"team-a",
+					false,
+				)
 			}
 			require.NoError(t, err)
 			require.NotNil(t, result)

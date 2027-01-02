@@ -104,7 +104,11 @@ func ConfirmExecution(plan *planner.Plan, _, stderr io.Writer, stdin io.Reader) 
 // field-level changes, protected resource warnings, and comprehensive statistics.
 func DisplayPlanSummary(plan *planner.Plan, out io.Writer) {
 	if plan.Summary.ByAction == nil || len(plan.Changes) == 0 {
-		fmt.Fprintln(out, "No changes detected. Configuration matches current state.")
+		if plan.HasWarningCode(planner.WarningUnverifiedProviderVaultReference) {
+			fmt.Fprintln(out, "No changes detected.")
+		} else {
+			fmt.Fprintln(out, "No changes detected. Configuration matches current state.")
+		}
 		displayPlanWarnings(plan, out)
 		return
 	}
@@ -711,7 +715,7 @@ func displayDependencies(out io.Writer, change planner.PlannedChange,
 		// Find the dependent change to get its type and ref
 		for _, depChange := range allChanges {
 			if depChange.ID == depID {
-				depMap[fmt.Sprintf("%s:%s", depChange.ResourceType, depChange.ResourceRef)] = true
+				depMap[fmt.Sprintf("%s:%s", depChange.ResourceType, formatResourceName(depChange))] = true
 				break
 			}
 		}

@@ -386,7 +386,7 @@ func (p *Planner) shouldUpdateBackendCluster(
 	}
 
 	// Compare insecure flag
-	if desired.InsecureAllowAnonymousVirtualClusterAuth != nil && !compareBoolPtrs(
+	if desired.InsecureAllowAnonymousVirtualClusterAuth != nil && !comparePtr(
 		current.InsecureAllowAnonymousVirtualClusterAuth,
 		desired.InsecureAllowAnonymousVirtualClusterAuth,
 	) {
@@ -399,7 +399,7 @@ func (p *Planner) shouldUpdateBackendCluster(
 
 	// Compare metadata update interval
 	if desired.MetadataUpdateIntervalSeconds != nil &&
-		!compareInt64Ptrs(current.MetadataUpdateIntervalSeconds, desired.MetadataUpdateIntervalSeconds) {
+		!comparePtr(current.MetadataUpdateIntervalSeconds, desired.MetadataUpdateIntervalSeconds) {
 		needsUpdate = true
 		changes[FieldMetadataUpdateIntervalSeconds] = FieldChange{
 			Old: current.MetadataUpdateIntervalSeconds,
@@ -488,26 +488,6 @@ func compareAuthenticationSchemes(
 	return false
 }
 
-func compareBoolPtrs(a, b *bool) bool {
-	if a == nil && b == nil {
-		return true
-	}
-	if a == nil || b == nil {
-		return false
-	}
-	return *a == *b
-}
-
-func compareInt64Ptrs(a, b *int64) bool {
-	if a == nil && b == nil {
-		return true
-	}
-	if a == nil || b == nil {
-		return false
-	}
-	return *a == *b
-}
-
 func compareTLSSettings(a, b any) bool {
 	// Type assert to the expected TLS types
 	tlsA, okA := a.(components.BackendClusterTLS)
@@ -527,7 +507,7 @@ func compareTLSSettings(a, b any) bool {
 		return false
 	}
 
-	if !compareStringPtrs(tlsA.CaBundle, tlsB.CaBundle) {
+	if !comparePtr(tlsA.CaBundle, tlsB.CaBundle) {
 		return false
 	}
 
@@ -552,16 +532,6 @@ func boolValueOrDefault(value *bool, defaultValue bool) bool {
 		return defaultValue
 	}
 	return *value
-}
-
-func compareStringPtrs(a, b *string) bool {
-	if a == nil && b == nil {
-		return true
-	}
-	if a == nil || b == nil {
-		return false
-	}
-	return *a == *b
 }
 
 func sameBackendPassword(current *string, desired string) bool {

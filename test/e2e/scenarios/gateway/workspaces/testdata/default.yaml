@@ -1,0 +1,26 @@
+_defaults:
+  kongctl:
+    namespace: workspace-tests
+control_planes:
+  - ref: workspace-cp
+    name: !env KONGCTL_E2E_WORKSPACE_CP_NAME
+    cluster_type: CLUSTER_TYPE_CONTROL_PLANE
+    _deck:
+      files: [default-deck.yaml]
+      flags: ["--analytics=false"]
+gateway_services:
+  - ref: default-payments
+    control_plane: workspace-cp
+    _external:
+      selector:
+        matchFields:
+          name: payments
+apis:
+  - ref: workspace-api
+    name: !env KONGCTL_E2E_WORKSPACE_API_NAME
+api_implementations:
+  - ref: default-implementation
+    api: workspace-api
+    service:
+      control_plane_id: !ref workspace-cp#id
+      id: !ref default-payments#id

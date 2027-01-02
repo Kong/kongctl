@@ -67,6 +67,26 @@ application_auth_strategies:
 	require.Equal(t, "private", publications[0].(map[string]any)["visibility"])
 }
 
+func TestOmitAPIDefaultsPreservesUnlistedAIGatewayModels(t *testing.T) {
+	input := []byte(`
+ai_gateways:
+  - ref: gateway
+    models:
+      - ref: listed-model
+        type: model
+        config:
+          listed: true
+      - ref: unlisted-model
+        type: model
+        config:
+          listed: false
+`)
+	actual, err := OmitAPIDefaults(input)
+	require.NoError(t, err)
+	require.NotContains(t, string(actual), "listed: true")
+	require.Contains(t, string(actual), "listed: false")
+}
+
 func TestOmitAPIDefaultsPreservesNullAndUnknownFields(t *testing.T) {
 	input := []byte(`
 portals:
@@ -295,7 +315,11 @@ func TestDumpDefaultInventory(t *testing.T) {
 		require.NoError(t, os.WriteFile(goldenPath, actual, 0o600))
 	}
 	expected, err := os.ReadFile(goldenPath)
-	require.NoError(t, err, "run UPDATE_GOLDEN=1 go test ./internal/declarative/resources -run TestDumpDefaultInventory")
+	require.NoError(
+		t,
+		err,
+		"run UPDATE_GOLDEN=1 go test ./internal/declarative/resources -run TestDumpDefaultInventory",
+	)
 	require.Equal(t, string(expected), string(actual),
 		"SDK defaults changed; review the diff, update rules if needed, then regenerate the golden inventory")
 }
@@ -361,8 +385,14 @@ func renderDumpDefaultInventory(t *testing.T) ([]byte, error) {
 				resource.Overrides = append(resource.Overrides, entry)
 			}
 		}
-		slices.SortFunc(resource.Overrides, func(a, b dumpDefaultInventoryRule) int { return cmp.Compare(a.Path, b.Path) })
-		slices.SortFunc(resource.Exclusions, func(a, b dumpDefaultInventoryRule) int { return cmp.Compare(a.Path, b.Path) })
+		slices.SortFunc(
+			resource.Overrides,
+			func(a, b dumpDefaultInventoryRule) int { return cmp.Compare(a.Path, b.Path) },
+		)
+		slices.SortFunc(
+			resource.Exclusions,
+			func(a, b dumpDefaultInventoryRule) int { return cmp.Compare(a.Path, b.Path) },
+		)
 		inventory.Resources = append(inventory.Resources, resource)
 	}
 

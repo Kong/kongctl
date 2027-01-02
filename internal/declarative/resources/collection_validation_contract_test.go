@@ -15,6 +15,7 @@ func TestCollectionValidationStepOrder(t *testing.T) {
 		ResourceTypeApplicationAuthStrategy,
 		ResourceTypeDCRProvider,
 		ResourceTypeControlPlane,
+		ResourceTypeMeshControlPlane,
 		ResourceTypeCatalogService,
 		ResourceTypeAIGateway,
 		ResourceTypeAIGatewayProvider,
@@ -35,6 +36,7 @@ func TestCollectionValidationStepOrder(t *testing.T) {
 		ResourceTypeAIGatewayCertificate,
 		ResourceTypeAIGatewayCACertificate,
 		ResourceTypeAIGatewaySNI,
+		ResourceTypeAIGatewaySettings,
 		ResourceTypeDashboard,
 		ResourceTypeGatewayService,
 		ResourceTypeAuditLogWebhookDestination,
@@ -51,6 +53,7 @@ func TestCollectionValidationStepOrder(t *testing.T) {
 		ResourceTypePortalIPAllowList,
 		ResourceTypePortalIntegration,
 		ResourceTypePortalIdentityProvider,
+		ResourceTypePortalNavigation,
 		ResourceTypePortalTeamGroupMapping,
 		ResourceTypePortalCustomDomain,
 		ResourceTypePortalEmailConfig,
@@ -84,6 +87,9 @@ func TestCollectionValidationStepOrder(t *testing.T) {
 		ResourceTypeAICostChannel,
 		ResourceTypeAICostSchedule,
 		ResourceTypeAICostRule,
+		ResourceTypeCloudGateway,
+		ResourceTypeCloudGatewayNetwork,
+		ResourceTypePolicyACL,
 	}
 	var got []ResourceType
 	for _, step := range buildCollectionValidationSteps() {

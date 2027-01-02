@@ -35,26 +35,22 @@ func TestAPIRootLifecycleChildAndProtectionOrdering(t *testing.T) {
 				}
 				p.resources = &resources.ResourceSet{APIs: []resources.APIResource{
 					{
-						BaseResource: resources.BaseResource{
-							Ref:     "kept-ref",
-							Kongctl: &resources.KongctlMeta{Protected: new(decision != "remove protection")},
-						},
-						CreateAPIRequest: kkComps.CreateAPIRequest{Name: "kept", Description: description},
+						Ref:     "kept-ref",
+						Kongctl: &resources.KongctlMeta{Protected: new(decision != "remove protection")},
+						Name:    "kept", Description: description,
 						Versions: []resources.APIVersionResource{
 							{
-								Ref:                     "kept-child",
-								CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{Version: new("v1")},
+								Ref:     "kept-child",
+								Version: new("v1"),
 							},
 						},
 					},
 					{
-						BaseResource: resources.BaseResource{
-							Ref: "later-ref",
-						}, CreateAPIRequest: kkComps.CreateAPIRequest{Name: "later"},
+						Ref: "later-ref", Name: "later",
 						Versions: []resources.APIVersionResource{
 							{
-								Ref:                     "later-child",
-								CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{Version: new("v1")},
+								Ref:     "later-child",
+								Version: new("v1"),
 							},
 						},
 					},
@@ -103,8 +99,8 @@ func TestAPIRootLifecyclePreservesEarlierPayloadIdentity(t *testing.T) {
 	}, nil)
 	p.matchedIdentities = make(map[string]matchedResourceIdentity)
 	desired := resources.APIResource{
-		BaseResource:     resources.BaseResource{Ref: "kept-ref"},
-		CreateAPIRequest: kkComps.CreateAPIRequest{Name: "kept", Description: new("__REF__:kept-ref#id")},
+		Ref:  "kept-ref",
+		Name: "kept", Description: new("__REF__:kept-ref#id"),
 	}
 	desired.SetKonnectID("earlier-id")
 	p.resources = &resources.ResourceSet{APIs: []resources.APIResource{desired}}
@@ -124,9 +120,9 @@ func TestAPIRootLifecycleSyncUsesNameIndexAndExcludesExternalNames(t *testing.T)
 		{ID: "last-id", Name: "shared", Labels: map[string]string{labels.NamespaceKey: "default"}},
 	}, nil)
 	external := resources.APIResource{
-		BaseResource:     resources.BaseResource{Ref: "external-ref"},
-		CreateAPIRequest: kkComps.CreateAPIRequest{Name: "shared"},
-		External:         &resources.ExternalBlock{ID: "external-id"},
+		Ref:      "external-ref",
+		Name:     "shared",
+		External: &resources.ExternalBlock{ID: "external-id"},
 	}
 	external.SetKonnectID("external-id")
 	p.resources = &resources.ResourceSet{APIs: []resources.APIResource{external}}
@@ -148,16 +144,16 @@ func TestAPIRootLifecycleDeleteModeUsesNameIndex(t *testing.T) {
 	}, nil)
 	p.resources = &resources.ResourceSet{APIs: []resources.APIResource{
 		{
-			BaseResource:     resources.BaseResource{Ref: "protected-ref"},
-			CreateAPIRequest: kkComps.CreateAPIRequest{Name: "protected"},
+			Ref:  "protected-ref",
+			Name: "protected",
 		},
 		{
-			BaseResource:     resources.BaseResource{Ref: "missing-ref"},
-			CreateAPIRequest: kkComps.CreateAPIRequest{Name: "missing"},
+			Ref:  "missing-ref",
+			Name: "missing",
 		},
 		{
-			BaseResource:     resources.BaseResource{Ref: "removable-ref"},
-			CreateAPIRequest: kkComps.CreateAPIRequest{Name: "removable"},
+			Ref:  "removable-ref",
+			Name: "removable",
 		},
 	}}
 	// Neither a manifest ref nor a cached ID overrides the declared API name.

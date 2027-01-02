@@ -1,0 +1,24 @@
+---
+event_gateways:
+  - ref: delete-test-event-gw
+    name: delete-test-event-gw
+    description: Event Gateway for declarative delete e2e
+    backend_clusters:
+      - ref: delete-test-event-backend
+        name: delete-test-event-backend
+        bootstrap_servers:
+          - backend.example.com:9092
+        authentication:
+          type: anonymous
+        tls:
+          enabled: true
+          insecure_skip_verify: false
+    virtual_clusters:
+      - ref: delete-test-event-virtual
+        name: delete-test-event-virtual
+        destination:
+          id: !ref delete-test-event-backend#id
+        authentication:
+          - type: anonymous
+        acl_mode: enforce_on_gateway
+        dns_label: vc-delete

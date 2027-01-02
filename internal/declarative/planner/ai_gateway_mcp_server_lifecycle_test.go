@@ -21,8 +21,8 @@ func TestMCPServerLifecycleMatchesBeforeDeletionOrdering(t *testing.T) {
 	listener := mcpLifecycleObserved(t, "listener-id", "duplicate", true, false)
 	detail := mcpLifecycleObserved(t, "detail-id", "duplicate", true, false)
 	api := &mcpLifecycleAPI{
-		testAIGatewayMCPServerAPI: testAIGatewayMCPServerAPI{servers: []kkComps.AIGatewayMCPServer{source, listener}},
-		detail:                    &detail,
+		servers: []kkComps.AIGatewayMCPServer{source, listener},
+		detail:  &detail,
 	}
 	desired := mcpLifecycleDesired(t, listener)
 	plan, err := runMCPLifecycle(t, api, []resources.AIGatewayMCPServerResource{desired})
@@ -45,12 +45,12 @@ func TestMCPServerLifecycleStopsAtProtectedDeletion(t *testing.T) {
 			name = "protected listener before source"
 		}
 		t.Run(name, func(t *testing.T) {
-			api := &mcpLifecycleAPI{testAIGatewayMCPServerAPI: testAIGatewayMCPServerAPI{
+			api := &mcpLifecycleAPI{
 				servers: []kkComps.AIGatewayMCPServer{
 					mcpLifecycleObserved(t, "source-id", "source", false, !protectListener),
 					mcpLifecycleObserved(t, "listener-id", "listener", true, protectListener),
 				},
-			}}
+			}
 			plan, err := runMCPLifecycle(t, api, nil)
 			require.ErrorContains(t, err, "protected")
 			require.Empty(t, api.reads)
@@ -76,11 +76,11 @@ func TestMCPServerLifecycleMissingDetailDependencies(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			source := mcpLifecycleObserved(t, "source-id", "source", false, false)
 			listener := mcpLifecycleObserved(t, "listener-id", "listener", true, false)
-			api := &mcpLifecycleAPI{testAIGatewayMCPServerAPI: testAIGatewayMCPServerAPI{
+			api := &mcpLifecycleAPI{
 				servers: []kkComps.AIGatewayMCPServer{
 					listener, mcpLifecycleObserved(t, "obsolete-id", "obsolete", false, false),
 				},
-			}}
+			}
 			if failRead {
 				api.err = errors.New("detail unavailable")
 			}

@@ -1,0 +1,52 @@
+_defaults:
+  kongctl:
+    namespace: policy-acl-e2e
+
+identity:
+  directories:
+    - ref: people
+      _external:
+        selector:
+          matchFields:
+            name: default
+      groups:
+        - ref: reviewers
+          name: KongctlPolicyACLReviewers
+          type: group
+
+policies:
+  acls:
+    - ref: review-models
+      display_name: Kongctl ACL review models
+      type: definition
+      effect: deny
+      anchor:
+        type: group
+        directory_id: !ref people#id
+        id: !ref reviewers#id
+      resources:
+        - type: Model
+          model_id: kongctl-acl-e2e-model
+          provider: openai
+      labels:
+        suite: policy-acl-e2e
+
+    - ref: restrict-tools
+      display_name: Kongctl ACL restricted access
+      type: definition
+      effect: deny
+      anchor:
+        type: agent
+      resources:
+        - type: McpServer
+          name: kongctl-acl-e2e-mcp
+          tools: [kongctl-acl-e2e-tool]
+      labels:
+        suite: policy-acl-e2e
+
+    - ref: raw-deny
+      display_name: Kongctl ACL raw deny
+      type: raw
+      cedar_policy: !file ./deny.cedar
+      labels:
+        suite: policy-acl-e2e

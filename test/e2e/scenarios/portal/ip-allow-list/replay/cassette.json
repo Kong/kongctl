@@ -4,8 +4,8 @@
   "inputs_sha256": "sha256:c46834b8c6563670d635d29969cb483e18e3a85b4501f2da8a8c58e0d90ff07e",
   "source": {
     "kind": "recorded",
-    "commit": "155dfd8599c2d844c707069fc1e662f2d4dc1a14",
-    "run_url": "https://github.com/Kong/kongctl/actions/runs/41902484095"
+    "commit": "4d33f96948d9ea0aa7c3adbda81c195d8abc89ce",
+    "run_url": "https://github.com/Kong/kongctl/actions/runs/46733482260"
   },
   "interactions": [
     {
@@ -132,7 +132,7 @@
           "name": "e2e-portal-ip-allow-list-root",
           "display_name": "E2E Portal IP Allow List Root",
           "description": "Portal with a top-level declarative IP allow list",
-          "default_domain": "ea5f448b1cff.us.kongportals.com",
+          "default_domain": "bd3dc3eabc26.us.kongportals.com",
           "authentication_enabled": false,
           "rbac_enabled": false,
           "auto_approve_developers": false,
@@ -143,11 +143,28 @@
           "labels": {
             "KONGCTL-namespace": "portal-ip-allow-list"
           },
-          "updated_at": "2026-11-04T20:17:20.864Z",
-          "created_at": "2026-11-04T20:17:20.864Z",
-          "canonical_domain": "ea5f448b1cff.us.kongportals.com",
+          "updated_at": "2026-12-01T20:13:25.718Z",
+          "created_at": "2026-12-01T20:13:25.718Z",
+          "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
           "sipr_enabled": false,
-          "notifications_developer_pii_visibility_enabled": false
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": false,
+            "features": {
+              "portal_agent": {
+                "enabled": false,
+                "display_name": "AI",
+                "audience": "all"
+              },
+              "ai_search": {
+                "enabled": false
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          }
         },
         "content_type": "application/json"
       }
@@ -180,7 +197,7 @@
           "name": "e2e-portal-ip-allow-list-nested",
           "display_name": "E2E Portal IP Allow List Nested",
           "description": "Portal with a nested declarative IP allow list",
-          "default_domain": "bc1fc271da20.us.kongportals.com",
+          "default_domain": "5fe858412e98.us.kongportals.com",
           "authentication_enabled": false,
           "rbac_enabled": false,
           "auto_approve_developers": false,
@@ -191,36 +208,28 @@
           "labels": {
             "KONGCTL-namespace": "portal-ip-allow-list"
           },
-          "updated_at": "2026-11-04T20:17:21.429Z",
-          "created_at": "2026-11-04T20:17:21.429Z",
-          "canonical_domain": "bc1fc271da20.us.kongportals.com",
+          "updated_at": "2026-12-01T20:13:26.459Z",
+          "created_at": "2026-12-01T20:13:26.459Z",
+          "canonical_domain": "5fe858412e98.us.kongportals.com",
           "sipr_enabled": false,
-          "notifications_developer_pii_visibility_enabled": false
-        },
-        "content_type": "application/json"
-      }
-    },
-    {
-      "request": {
-        "endpoint": "regional",
-        "method": "POST",
-        "path": "/v3/portals/00000000-0000-4000-8000-000000000002/ip-allow-list",
-        "query": [],
-        "body": {
-          "allowed_ips": [
-            "198.51.100.10",
-            "203.0.113.0/24"
-          ]
-        }
-      },
-      "response": {
-        "status": 201,
-        "body": {
-          "allowed_ips": [
-            "198.51.100.10",
-            "203.0.113.0/24"
-          ],
-          "id": "00000000-0000-4000-8000-000000000003"
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": false,
+            "features": {
+              "portal_agent": {
+                "enabled": false,
+                "display_name": "AI",
+                "audience": "all"
+              },
+              "ai_search": {
+                "enabled": false
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          }
         },
         "content_type": "application/json"
       }
@@ -244,6 +253,31 @@
           "allowed_ips": [
             "192.0.2.25",
             "198.51.100.0/24"
+          ],
+          "id": "00000000-0000-4000-8000-000000000003"
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "POST",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000002/ip-allow-list",
+        "query": [],
+        "body": {
+          "allowed_ips": [
+            "198.51.100.10",
+            "203.0.113.0/24"
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "allowed_ips": [
+            "198.51.100.10",
+            "203.0.113.0/24"
           ],
           "id": "00000000-0000-4000-8000-000000000004"
         },
@@ -286,6 +320,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -294,10 +331,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -317,6 +354,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -325,10 +365,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -370,6 +410,9 @@
           "ai": {
             "enabled": false,
             "features": {
+              "ai_search": {
+                "enabled": false
+              },
               "mcp_server": {
                 "enabled": false,
                 "write_operations_enabled": false
@@ -378,10 +421,10 @@
           },
           "auto_approve_developers": false,
           "auto_approve_applications": false,
-          "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-          "default_domain": "ea5f448b1cff.us.kongportals.com",
-          "created_at": "2026-11-04T20:17:20.864Z",
-          "updated_at": "2026-11-04T20:17:20.864Z",
+          "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+          "default_domain": "bd3dc3eabc26.us.kongportals.com",
+          "created_at": "2026-12-01T20:13:25.718Z",
+          "updated_at": "2026-12-01T20:13:25.718Z",
           "labels": {
             "KONGCTL-namespace": "portal-ip-allow-list"
           }
@@ -414,6 +457,9 @@
           "ai": {
             "enabled": false,
             "features": {
+              "ai_search": {
+                "enabled": false
+              },
               "mcp_server": {
                 "enabled": false,
                 "write_operations_enabled": false
@@ -422,10 +468,10 @@
           },
           "auto_approve_developers": false,
           "auto_approve_applications": false,
-          "canonical_domain": "bc1fc271da20.us.kongportals.com",
-          "default_domain": "bc1fc271da20.us.kongportals.com",
-          "created_at": "2026-11-04T20:17:21.429Z",
-          "updated_at": "2026-11-04T20:17:21.429Z",
+          "canonical_domain": "5fe858412e98.us.kongportals.com",
+          "default_domain": "5fe858412e98.us.kongportals.com",
+          "created_at": "2026-12-01T20:13:26.459Z",
+          "updated_at": "2026-12-01T20:13:26.459Z",
           "labels": {
             "KONGCTL-namespace": "portal-ip-allow-list"
           }
@@ -459,6 +505,42 @@
               "total": 2,
               "size": 10,
               "number": 2
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000002/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 0
             }
           }
         },
@@ -603,7 +685,7 @@
                 "198.51.100.10",
                 "203.0.113.0/24"
               ],
-              "id": "00000000-0000-4000-8000-000000000003"
+              "id": "00000000-0000-4000-8000-000000000004"
             }
           ],
           "meta": {
@@ -656,7 +738,7 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "instance": "kong:trace:11547491138949124169",
+          "instance": "kong:trace:7267101917263322687",
           "detail": "custom domain not found"
         },
         "content_type": "application/problem+json"
@@ -675,7 +757,7 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "instance": "kong:trace:13278416170325194471",
+          "instance": "kong:trace:16783396688462047576",
           "detail": "Portal email config not found"
         },
         "content_type": "application/problem+json"
@@ -743,6 +825,42 @@
         "status": 200,
         "body": {
           "data": "data:image/ico;base64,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"
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 0
+            }
+          }
         },
         "content_type": "application/json"
       }
@@ -885,7 +1003,7 @@
                 "192.0.2.25",
                 "198.51.100.0/24"
               ],
-              "id": "00000000-0000-4000-8000-000000000004"
+              "id": "00000000-0000-4000-8000-000000000003"
             }
           ],
           "meta": {
@@ -938,7 +1056,7 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "instance": "kong:trace:4071557289155886923",
+          "instance": "kong:trace:18113671080922827732",
           "detail": "custom domain not found"
         },
         "content_type": "application/problem+json"
@@ -957,7 +1075,7 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "instance": "kong:trace:7534767182773359875",
+          "instance": "kong:trace:4691834495664354586",
           "detail": "Portal email config not found"
         },
         "content_type": "application/problem+json"
@@ -1065,6 +1183,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1073,10 +1194,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -1096,6 +1217,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1104,10 +1228,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -1145,40 +1269,6 @@
               "allowed_ips": [
                 "198.51.100.10",
                 "203.0.113.0/24"
-              ],
-              "id": "00000000-0000-4000-8000-000000000003"
-            }
-          ],
-          "meta": {
-            "next": null,
-            "previous": null,
-            "size": 1
-          }
-        },
-        "content_type": "application/json"
-      }
-    },
-    {
-      "request": {
-        "endpoint": "regional",
-        "method": "GET",
-        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/ip-allow-list",
-        "query": [
-          [
-            "page[size]",
-            "100"
-          ]
-        ],
-        "body": null
-      },
-      "response": {
-        "status": 200,
-        "body": {
-          "data": [
-            {
-              "allowed_ips": [
-                "192.0.2.25",
-                "198.51.100.0/24"
               ],
               "id": "00000000-0000-4000-8000-000000000004"
             }
@@ -1196,6 +1286,40 @@
       "request": {
         "endpoint": "regional",
         "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/ip-allow-list",
+        "query": [
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "allowed_ips": [
+                "192.0.2.25",
+                "198.51.100.0/24"
+              ],
+              "id": "00000000-0000-4000-8000-000000000003"
+            }
+          ],
+          "meta": {
+            "next": null,
+            "previous": null,
+            "size": 1
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
         "path": "/v3/portals",
         "query": [
           [
@@ -1228,6 +1352,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1236,10 +1363,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -1259,6 +1386,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1267,10 +1397,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -1308,40 +1438,6 @@
               "allowed_ips": [
                 "198.51.100.10",
                 "203.0.113.0/24"
-              ],
-              "id": "00000000-0000-4000-8000-000000000003"
-            }
-          ],
-          "meta": {
-            "next": null,
-            "previous": null,
-            "size": 1
-          }
-        },
-        "content_type": "application/json"
-      }
-    },
-    {
-      "request": {
-        "endpoint": "regional",
-        "method": "GET",
-        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/ip-allow-list",
-        "query": [
-          [
-            "page[size]",
-            "100"
-          ]
-        ],
-        "body": null
-      },
-      "response": {
-        "status": 200,
-        "body": {
-          "data": [
-            {
-              "allowed_ips": [
-                "192.0.2.25",
-                "198.51.100.0/24"
               ],
               "id": "00000000-0000-4000-8000-000000000004"
             }
@@ -1359,387 +1455,7 @@
       "request": {
         "endpoint": "regional",
         "method": "GET",
-        "path": "/v3/portals",
-        "query": [
-          [
-            "page[number]",
-            "1"
-          ],
-          [
-            "page[size]",
-            "100"
-          ]
-        ],
-        "body": null
-      },
-      "response": {
-        "status": 200,
-        "body": {
-          "data": [
-            {
-              "id": "00000000-0000-4000-8000-000000000001",
-              "name": "e2e-portal-ip-allow-list-root",
-              "description": "Portal with a top-level declarative IP allow list",
-              "display_name": "E2E Portal IP Allow List Root",
-              "authentication_enabled": false,
-              "rbac_enabled": false,
-              "sipr_enabled": false,
-              "default_api_visibility": "public",
-              "default_page_visibility": "public",
-              "default_application_auth_strategy_id": null,
-              "notifications_developer_pii_visibility_enabled": false,
-              "ai": {
-                "enabled": false,
-                "features": {
-                  "mcp_server": {
-                    "enabled": false,
-                    "write_operations_enabled": false
-                  }
-                }
-              },
-              "auto_approve_developers": false,
-              "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
-              "labels": {
-                "KONGCTL-namespace": "portal-ip-allow-list"
-              }
-            },
-            {
-              "id": "00000000-0000-4000-8000-000000000002",
-              "name": "e2e-portal-ip-allow-list-nested",
-              "description": "Portal with a nested declarative IP allow list",
-              "display_name": "E2E Portal IP Allow List Nested",
-              "authentication_enabled": false,
-              "rbac_enabled": false,
-              "sipr_enabled": false,
-              "default_api_visibility": "public",
-              "default_page_visibility": "public",
-              "default_application_auth_strategy_id": null,
-              "notifications_developer_pii_visibility_enabled": false,
-              "ai": {
-                "enabled": false,
-                "features": {
-                  "mcp_server": {
-                    "enabled": false,
-                    "write_operations_enabled": false
-                  }
-                }
-              },
-              "auto_approve_developers": false,
-              "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
-              "labels": {
-                "KONGCTL-namespace": "portal-ip-allow-list"
-              }
-            }
-          ],
-          "meta": {
-            "page": {
-              "total": 2,
-              "size": 100,
-              "number": 1
-            }
-          }
-        },
-        "content_type": "application/json"
-      }
-    },
-    {
-      "request": {
-        "endpoint": "regional",
-        "method": "GET",
-        "path": "/v3/portals",
-        "query": [
-          [
-            "page[number]",
-            "1"
-          ],
-          [
-            "page[size]",
-            "100"
-          ]
-        ],
-        "body": null
-      },
-      "response": {
-        "status": 200,
-        "body": {
-          "data": [
-            {
-              "id": "00000000-0000-4000-8000-000000000001",
-              "name": "e2e-portal-ip-allow-list-root",
-              "description": "Portal with a top-level declarative IP allow list",
-              "display_name": "E2E Portal IP Allow List Root",
-              "authentication_enabled": false,
-              "rbac_enabled": false,
-              "sipr_enabled": false,
-              "default_api_visibility": "public",
-              "default_page_visibility": "public",
-              "default_application_auth_strategy_id": null,
-              "notifications_developer_pii_visibility_enabled": false,
-              "ai": {
-                "enabled": false,
-                "features": {
-                  "mcp_server": {
-                    "enabled": false,
-                    "write_operations_enabled": false
-                  }
-                }
-              },
-              "auto_approve_developers": false,
-              "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
-              "labels": {
-                "KONGCTL-namespace": "portal-ip-allow-list"
-              }
-            },
-            {
-              "id": "00000000-0000-4000-8000-000000000002",
-              "name": "e2e-portal-ip-allow-list-nested",
-              "description": "Portal with a nested declarative IP allow list",
-              "display_name": "E2E Portal IP Allow List Nested",
-              "authentication_enabled": false,
-              "rbac_enabled": false,
-              "sipr_enabled": false,
-              "default_api_visibility": "public",
-              "default_page_visibility": "public",
-              "default_application_auth_strategy_id": null,
-              "notifications_developer_pii_visibility_enabled": false,
-              "ai": {
-                "enabled": false,
-                "features": {
-                  "mcp_server": {
-                    "enabled": false,
-                    "write_operations_enabled": false
-                  }
-                }
-              },
-              "auto_approve_developers": false,
-              "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
-              "labels": {
-                "KONGCTL-namespace": "portal-ip-allow-list"
-              }
-            }
-          ],
-          "meta": {
-            "page": {
-              "total": 2,
-              "size": 100,
-              "number": 1
-            }
-          }
-        },
-        "content_type": "application/json"
-      }
-    },
-    {
-      "request": {
-        "endpoint": "regional",
-        "method": "GET",
-        "path": "/v3/portals",
-        "query": [
-          [
-            "page[number]",
-            "1"
-          ],
-          [
-            "page[size]",
-            "100"
-          ]
-        ],
-        "body": null
-      },
-      "response": {
-        "status": 200,
-        "body": {
-          "data": [
-            {
-              "id": "00000000-0000-4000-8000-000000000001",
-              "name": "e2e-portal-ip-allow-list-root",
-              "description": "Portal with a top-level declarative IP allow list",
-              "display_name": "E2E Portal IP Allow List Root",
-              "authentication_enabled": false,
-              "rbac_enabled": false,
-              "sipr_enabled": false,
-              "default_api_visibility": "public",
-              "default_page_visibility": "public",
-              "default_application_auth_strategy_id": null,
-              "notifications_developer_pii_visibility_enabled": false,
-              "ai": {
-                "enabled": false,
-                "features": {
-                  "mcp_server": {
-                    "enabled": false,
-                    "write_operations_enabled": false
-                  }
-                }
-              },
-              "auto_approve_developers": false,
-              "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
-              "labels": {
-                "KONGCTL-namespace": "portal-ip-allow-list"
-              }
-            },
-            {
-              "id": "00000000-0000-4000-8000-000000000002",
-              "name": "e2e-portal-ip-allow-list-nested",
-              "description": "Portal with a nested declarative IP allow list",
-              "display_name": "E2E Portal IP Allow List Nested",
-              "authentication_enabled": false,
-              "rbac_enabled": false,
-              "sipr_enabled": false,
-              "default_api_visibility": "public",
-              "default_page_visibility": "public",
-              "default_application_auth_strategy_id": null,
-              "notifications_developer_pii_visibility_enabled": false,
-              "ai": {
-                "enabled": false,
-                "features": {
-                  "mcp_server": {
-                    "enabled": false,
-                    "write_operations_enabled": false
-                  }
-                }
-              },
-              "auto_approve_developers": false,
-              "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
-              "labels": {
-                "KONGCTL-namespace": "portal-ip-allow-list"
-              }
-            }
-          ],
-          "meta": {
-            "page": {
-              "total": 2,
-              "size": 100,
-              "number": 1
-            }
-          }
-        },
-        "content_type": "application/json"
-      }
-    },
-    {
-      "request": {
-        "endpoint": "regional",
-        "method": "GET",
-        "path": "/v3/portals",
-        "query": [
-          [
-            "page[number]",
-            "1"
-          ],
-          [
-            "page[size]",
-            "100"
-          ]
-        ],
-        "body": null
-      },
-      "response": {
-        "status": 200,
-        "body": {
-          "data": [
-            {
-              "id": "00000000-0000-4000-8000-000000000001",
-              "name": "e2e-portal-ip-allow-list-root",
-              "description": "Portal with a top-level declarative IP allow list",
-              "display_name": "E2E Portal IP Allow List Root",
-              "authentication_enabled": false,
-              "rbac_enabled": false,
-              "sipr_enabled": false,
-              "default_api_visibility": "public",
-              "default_page_visibility": "public",
-              "default_application_auth_strategy_id": null,
-              "notifications_developer_pii_visibility_enabled": false,
-              "ai": {
-                "enabled": false,
-                "features": {
-                  "mcp_server": {
-                    "enabled": false,
-                    "write_operations_enabled": false
-                  }
-                }
-              },
-              "auto_approve_developers": false,
-              "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
-              "labels": {
-                "KONGCTL-namespace": "portal-ip-allow-list"
-              }
-            },
-            {
-              "id": "00000000-0000-4000-8000-000000000002",
-              "name": "e2e-portal-ip-allow-list-nested",
-              "description": "Portal with a nested declarative IP allow list",
-              "display_name": "E2E Portal IP Allow List Nested",
-              "authentication_enabled": false,
-              "rbac_enabled": false,
-              "sipr_enabled": false,
-              "default_api_visibility": "public",
-              "default_page_visibility": "public",
-              "default_application_auth_strategy_id": null,
-              "notifications_developer_pii_visibility_enabled": false,
-              "ai": {
-                "enabled": false,
-                "features": {
-                  "mcp_server": {
-                    "enabled": false,
-                    "write_operations_enabled": false
-                  }
-                }
-              },
-              "auto_approve_developers": false,
-              "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
-              "labels": {
-                "KONGCTL-namespace": "portal-ip-allow-list"
-              }
-            }
-          ],
-          "meta": {
-            "page": {
-              "total": 2,
-              "size": 100,
-              "number": 1
-            }
-          }
-        },
-        "content_type": "application/json"
-      }
-    },
-    {
-      "request": {
-        "endpoint": "regional",
-        "method": "GET",
-        "path": "/v3/portals/00000000-0000-4000-8000-000000000002/ip-allow-list",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/ip-allow-list",
         "query": [
           [
             "page[size]",
@@ -1754,8 +1470,8 @@
           "data": [
             {
               "allowed_ips": [
-                "198.51.100.10",
-                "203.0.113.0/24"
+                "192.0.2.25",
+                "198.51.100.0/24"
               ],
               "id": "00000000-0000-4000-8000-000000000003"
             }
@@ -1764,6 +1480,410 @@
             "next": null,
             "previous": null,
             "size": 1
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "e2e-portal-ip-allow-list-root",
+              "description": "Portal with a top-level declarative IP allow list",
+              "display_name": "E2E Portal IP Allow List Root",
+              "authentication_enabled": false,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "public",
+              "default_page_visibility": "public",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": false,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-ip-allow-list"
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "name": "e2e-portal-ip-allow-list-nested",
+              "description": "Portal with a nested declarative IP allow list",
+              "display_name": "E2E Portal IP Allow List Nested",
+              "authentication_enabled": false,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "public",
+              "default_page_visibility": "public",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": false,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-ip-allow-list"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 2,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "e2e-portal-ip-allow-list-root",
+              "description": "Portal with a top-level declarative IP allow list",
+              "display_name": "E2E Portal IP Allow List Root",
+              "authentication_enabled": false,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "public",
+              "default_page_visibility": "public",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": false,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-ip-allow-list"
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "name": "e2e-portal-ip-allow-list-nested",
+              "description": "Portal with a nested declarative IP allow list",
+              "display_name": "E2E Portal IP Allow List Nested",
+              "authentication_enabled": false,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "public",
+              "default_page_visibility": "public",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": false,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-ip-allow-list"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 2,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "e2e-portal-ip-allow-list-root",
+              "description": "Portal with a top-level declarative IP allow list",
+              "display_name": "E2E Portal IP Allow List Root",
+              "authentication_enabled": false,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "public",
+              "default_page_visibility": "public",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": false,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-ip-allow-list"
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "name": "e2e-portal-ip-allow-list-nested",
+              "description": "Portal with a nested declarative IP allow list",
+              "display_name": "E2E Portal IP Allow List Nested",
+              "authentication_enabled": false,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "public",
+              "default_page_visibility": "public",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": false,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-ip-allow-list"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 2,
+              "size": 100,
+              "number": 1
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "e2e-portal-ip-allow-list-root",
+              "description": "Portal with a top-level declarative IP allow list",
+              "display_name": "E2E Portal IP Allow List Root",
+              "authentication_enabled": false,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "public",
+              "default_page_visibility": "public",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": false,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-ip-allow-list"
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "name": "e2e-portal-ip-allow-list-nested",
+              "description": "Portal with a nested declarative IP allow list",
+              "display_name": "E2E Portal IP Allow List Nested",
+              "authentication_enabled": false,
+              "rbac_enabled": false,
+              "sipr_enabled": false,
+              "default_api_visibility": "public",
+              "default_page_visibility": "public",
+              "default_application_auth_strategy_id": null,
+              "notifications_developer_pii_visibility_enabled": false,
+              "ai": {
+                "enabled": false,
+                "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
+                  "mcp_server": {
+                    "enabled": false,
+                    "write_operations_enabled": false
+                  }
+                }
+              },
+              "auto_approve_developers": false,
+              "auto_approve_applications": false,
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
+              "labels": {
+                "KONGCTL-namespace": "portal-ip-allow-list"
+              }
+            }
+          ],
+          "meta": {
+            "page": {
+              "total": 2,
+              "size": 100,
+              "number": 1
+            }
           }
         },
         "content_type": "application/json"
@@ -1790,6 +1910,40 @@
               "allowed_ips": [
                 "192.0.2.25",
                 "198.51.100.0/24"
+              ],
+              "id": "00000000-0000-4000-8000-000000000003"
+            }
+          ],
+          "meta": {
+            "next": null,
+            "previous": null,
+            "size": 1
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000002/ip-allow-list",
+        "query": [
+          [
+            "page[size]",
+            "100"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "allowed_ips": [
+                "198.51.100.10",
+                "203.0.113.0/24"
               ],
               "id": "00000000-0000-4000-8000-000000000004"
             }
@@ -1807,12 +1961,12 @@
       "request": {
         "endpoint": "regional",
         "method": "PATCH",
-        "path": "/v3/portals/00000000-0000-4000-8000-000000000002/ip-allow-list/00000000-0000-4000-8000-000000000003",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/ip-allow-list/00000000-0000-4000-8000-000000000003",
         "query": [],
         "body": {
           "allowed_ips": [
-            "198.51.100.20",
-            "203.0.113.128/25"
+            "192.0.2.50",
+            "198.51.100.128/25"
           ]
         }
       },
@@ -1820,8 +1974,8 @@
         "status": 200,
         "body": {
           "allowed_ips": [
-            "198.51.100.20",
-            "203.0.113.128/25"
+            "192.0.2.50",
+            "198.51.100.128/25"
           ],
           "id": "00000000-0000-4000-8000-000000000003"
         },
@@ -1832,12 +1986,12 @@
       "request": {
         "endpoint": "regional",
         "method": "PATCH",
-        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/ip-allow-list/00000000-0000-4000-8000-000000000004",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000002/ip-allow-list/00000000-0000-4000-8000-000000000004",
         "query": [],
         "body": {
           "allowed_ips": [
-            "192.0.2.50",
-            "198.51.100.128/25"
+            "198.51.100.20",
+            "203.0.113.128/25"
           ]
         }
       },
@@ -1845,8 +1999,8 @@
         "status": 200,
         "body": {
           "allowed_ips": [
-            "192.0.2.50",
-            "198.51.100.128/25"
+            "198.51.100.20",
+            "203.0.113.128/25"
           ],
           "id": "00000000-0000-4000-8000-000000000004"
         },
@@ -1889,6 +2043,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1897,10 +2054,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -1920,6 +2077,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1928,10 +2088,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -1970,7 +2130,7 @@
                 "198.51.100.20",
                 "203.0.113.128/25"
               ],
-              "id": "00000000-0000-4000-8000-000000000003"
+              "id": "00000000-0000-4000-8000-000000000004"
             }
           ],
           "meta": {
@@ -2004,7 +2164,7 @@
                 "192.0.2.50",
                 "198.51.100.128/25"
               ],
-              "id": "00000000-0000-4000-8000-000000000004"
+              "id": "00000000-0000-4000-8000-000000000003"
             }
           ],
           "meta": {
@@ -2052,6 +2212,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2060,10 +2223,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -2083,6 +2246,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2091,10 +2257,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -2136,6 +2302,9 @@
           "ai": {
             "enabled": false,
             "features": {
+              "ai_search": {
+                "enabled": false
+              },
               "mcp_server": {
                 "enabled": false,
                 "write_operations_enabled": false
@@ -2144,10 +2313,10 @@
           },
           "auto_approve_developers": false,
           "auto_approve_applications": false,
-          "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-          "default_domain": "ea5f448b1cff.us.kongportals.com",
-          "created_at": "2026-11-04T20:17:20.864Z",
-          "updated_at": "2026-11-04T20:17:20.864Z",
+          "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+          "default_domain": "bd3dc3eabc26.us.kongportals.com",
+          "created_at": "2026-12-01T20:13:25.718Z",
+          "updated_at": "2026-12-01T20:13:25.718Z",
           "labels": {
             "KONGCTL-namespace": "portal-ip-allow-list"
           }
@@ -2180,6 +2349,9 @@
           "ai": {
             "enabled": false,
             "features": {
+              "ai_search": {
+                "enabled": false
+              },
               "mcp_server": {
                 "enabled": false,
                 "write_operations_enabled": false
@@ -2188,10 +2360,10 @@
           },
           "auto_approve_developers": false,
           "auto_approve_applications": false,
-          "canonical_domain": "bc1fc271da20.us.kongportals.com",
-          "default_domain": "bc1fc271da20.us.kongportals.com",
-          "created_at": "2026-11-04T20:17:21.429Z",
-          "updated_at": "2026-11-04T20:17:21.429Z",
+          "canonical_domain": "5fe858412e98.us.kongportals.com",
+          "default_domain": "5fe858412e98.us.kongportals.com",
+          "created_at": "2026-12-01T20:13:26.459Z",
+          "updated_at": "2026-12-01T20:13:26.459Z",
           "labels": {
             "KONGCTL-namespace": "portal-ip-allow-list"
           }
@@ -2225,6 +2397,42 @@
               "total": 2,
               "size": 10,
               "number": 2
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000002/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 0
             }
           }
         },
@@ -2369,7 +2577,7 @@
                 "198.51.100.20",
                 "203.0.113.128/25"
               ],
-              "id": "00000000-0000-4000-8000-000000000003"
+              "id": "00000000-0000-4000-8000-000000000004"
             }
           ],
           "meta": {
@@ -2422,7 +2630,7 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "instance": "kong:trace:17753940953984543482",
+          "instance": "kong:trace:10933855339005002428",
           "detail": "custom domain not found"
         },
         "content_type": "application/problem+json"
@@ -2441,7 +2649,7 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "instance": "kong:trace:13218869754360706201",
+          "instance": "kong:trace:4721859509011011748",
           "detail": "Portal email config not found"
         },
         "content_type": "application/problem+json"
@@ -2509,6 +2717,42 @@
         "status": 200,
         "body": {
           "data": "data:image/ico;base64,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"
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 0
+            }
+          }
         },
         "content_type": "application/json"
       }
@@ -2651,7 +2895,7 @@
                 "192.0.2.50",
                 "198.51.100.128/25"
               ],
-              "id": "00000000-0000-4000-8000-000000000004"
+              "id": "00000000-0000-4000-8000-000000000003"
             }
           ],
           "meta": {
@@ -2704,7 +2948,7 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "instance": "kong:trace:7769845371954905460",
+          "instance": "kong:trace:7835698755007846709",
           "detail": "custom domain not found"
         },
         "content_type": "application/problem+json"
@@ -2723,7 +2967,7 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "instance": "kong:trace:12223823493855112439",
+          "instance": "kong:trace:4857361681849191985",
           "detail": "Portal email config not found"
         },
         "content_type": "application/problem+json"
@@ -2831,6 +3075,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2839,10 +3086,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -2862,6 +3109,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2870,10 +3120,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -2926,6 +3176,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2934,10 +3187,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -2957,6 +3210,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2965,10 +3221,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -3021,6 +3277,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -3029,10 +3288,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -3052,6 +3311,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -3060,10 +3322,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -3116,6 +3378,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -3124,10 +3389,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "ea5f448b1cff.us.kongportals.com",
-              "default_domain": "ea5f448b1cff.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:20.864Z",
-              "updated_at": "2026-11-04T20:17:20.864Z",
+              "canonical_domain": "bd3dc3eabc26.us.kongportals.com",
+              "default_domain": "bd3dc3eabc26.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:25.718Z",
+              "updated_at": "2026-12-01T20:13:25.718Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -3147,6 +3412,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -3155,10 +3423,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "bc1fc271da20.us.kongportals.com",
-              "default_domain": "bc1fc271da20.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:21.429Z",
-              "updated_at": "2026-11-04T20:17:21.429Z",
+              "canonical_domain": "5fe858412e98.us.kongportals.com",
+              "default_domain": "5fe858412e98.us.kongportals.com",
+              "created_at": "2026-12-01T20:13:26.459Z",
+              "updated_at": "2026-12-01T20:13:26.459Z",
               "labels": {
                 "KONGCTL-namespace": "portal-ip-allow-list"
               }
@@ -3179,7 +3447,7 @@
       "request": {
         "endpoint": "regional",
         "method": "DELETE",
-        "path": "/v3/portals/00000000-0000-4000-8000-000000000002",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
         "query": [
           [
             "force",
@@ -3198,7 +3466,7 @@
       "request": {
         "endpoint": "regional",
         "method": "DELETE",
-        "path": "/v3/portals/00000000-0000-4000-8000-000000000001",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000002",
         "query": [
           [
             "force",
@@ -3222,37 +3490,37 @@
     },
     {
       "start": 8,
-      "end": 39,
+      "end": 41,
       "after": {}
     },
     {
-      "start": 40,
-      "end": 42,
+      "start": 42,
+      "end": 44,
       "after": {}
     },
     {
-      "start": 43,
-      "end": 45,
+      "start": 45,
+      "end": 47,
       "after": {}
     },
     {
-      "start": 46,
-      "end": 53,
+      "start": 48,
+      "end": 55,
       "after": {}
     },
     {
-      "start": 54,
-      "end": 56,
+      "start": 56,
+      "end": 58,
       "after": {}
     },
     {
-      "start": 57,
-      "end": 88,
+      "start": 59,
+      "end": 92,
       "after": {}
     },
     {
-      "start": 89,
-      "end": 94,
+      "start": 93,
+      "end": 98,
       "after": {}
     }
   ]

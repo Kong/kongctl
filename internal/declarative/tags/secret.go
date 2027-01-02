@@ -281,7 +281,11 @@ func resolveSecretExpression(expression SecretExpression, baseDir string) (strin
 				return "", err
 			}
 			if value == "" {
-				return "", fmt.Errorf("secret source %s %s resolved to an empty value", part.Source.Kind, part.Source.Reference)
+				return "", fmt.Errorf(
+					"secret source %s %s resolved to an empty value",
+					part.Source.Kind,
+					part.Source.Reference,
+				)
 			}
 			result.WriteString(value)
 		default:

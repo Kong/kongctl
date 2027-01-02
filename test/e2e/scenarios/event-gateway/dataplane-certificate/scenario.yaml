@@ -183,6 +183,46 @@ steps:
                 name: "{{ .vars.dataplaneCertName }}"
                 description: "Default Dataplane Certificate updated description"
                 certificate: "-----BEGIN CERTIFICATE-----\nMIIFkjCCA3oCCQDh23hmwAl7bTANBgkqhkiG9w0BAQsFADCBijELMAkGA1UEBhMC\nSU4xCzAJBgNVBAgMAktBMQwwCgYDVQQHDANCTFIxDzANBgNVBAoMBkFQSU9wczEP\nMA0GA1UECwwGQVBJT3BzMRYwFAYDVQQDDA1hcGlvcHN0b29saW5nMSYwJAYJKoZI\nhvcNAQkBFhdoYXJzaGEuZGl4aXRAa29uZ2hxLmNvbTAeFw0yNjAyMjcwNjUyMjFa\nFw0zNjAyMjUwNjUyMjFaMIGKMQswCQYDVQQGEwJJTjELMAkGA1UECAwCS0ExDDAK\nBgNVBAcMA0JMUjEPMA0GA1UECgwGQVBJT3BzMQ8wDQYDVQQLDAZBUElPcHMxFjAU\nBgNVBAMMDWFwaW9wc3Rvb2xpbmcxJjAkBgkqhkiG9w0BCQEWF2hhcnNoYS5kaXhp\ndEBrb25naHEuY29tMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAtixX\nEVPRyu/PImeM1Hc4+l1J4GR709WZANOZGG0cL+SSWWK1ZIXK4EZfCYmdw4JLKZaa\nJk66ILkXnaXZ6wWAaC5wUz+IC1ReBq40maDy1ViGqDYy3nHyHN9f08/QYkj7zenr\nW5tsupHGALIGbJH0GYOqNlZl3jrrnFOFlwsWK4Uuws9oH1fRZetxUXCaTPohbWJJ\n4wjfMpbK10YfbQKydDHRqkgdd4/HRsnVIc0tl5GC6E6Gr1Srf0XlaoJ6FllUErL/\n/Uv/ONWW7w6uQjJPijEBWW/1BUeK0mFhTj3RzeqzciX9raQ8UV4Ev/aljjyi1b6w\n63IghAqCCMgwFrdCzenvXcb7Cy2eiCba4flXLx5nukFtO+L1j126kKpEm9SiJB6f\nOX2XSbxPpcjqWuMzq+525j9vZ+H3OWs8N4IIgW70aIahRVA5qHD4b/XZBHaDNWQV\nOGFW8NctbMa67SoaZ0WuChT8rdBq5ONW2WQ1gsfh9FvJfIEZoCBrmxgSPoS0cQQs\nOiQ4Q4eHK9Dz4DCHnhEflUJe+qpcaL/evFJxJsMCPSW92RRQM1yqKztg1ZYPyfQv\nAVf19UjN0JEVlL0G3fuxZJRBnF2SuNEoA5cug31C/rIx37uyMmscMbE8r6z0yWWp\njCc9d5WoH0f8rG3AeNd+1ptsw7DiAZ2L3btzwMsCAwEAATANBgkqhkiG9w0BAQsF\nAAOCAgEAY8Xtia2PTUCSoNlbENaNNYZBQxi5+UVLR5cOz5wHTyidXiYnMN77T6em\nEh76ZLZ5crHbzu7eRxt3ktaxXbO3EZGmDkjRLIjHVh8dAk8oPcJ041plBbpBs/yo\n80FtU8qVu+G3wL6mgaWhcdUmss1QUQFPKj5XHpmemhWdt1em+WRZDOX9+GyugABL\neqkFuDoyfD2Z+qPQPUaq/lJHxYk/oT7EaRFXb//402fQD1zs4bbsKkmhy0GgHPfV\nK+zuaUT2mfJJY4GEea9t/cajC4sFL1AQaF8K/5OKs7D/lF/+GAZuoCFfGnmUQjvV\nrmQQJLGOD5AfjZXIYbgq0aYrbGs4XVfZQ+MumjWgeaBYYcv/0J49kVWFD0WHPwsa\nwOYbkPqm83Bvf2bBYCoXv+9ZVNIQLcjcHdRTCvHfTw6R/khWsVOb4CPSo+lEzlaj\nlrXj6DhgBeGSfikJjZ8pnlHFXLIEv+czX0/tUjz2wCdNiaJY300Wts3tgdqw0nrb\nKvkrvnBC7Bzq++cq5OwiH76Q60AR5nVOUuv4vnHw/tHGKUC3tpCwaZGq0JreE6kf\nP3DI0rBwbCFoa1PGM4e9um/knesL0KAR1fM+SeZkuJgm58OHDlR40ZgRmbb6mVp9\ngoGQTNrFuZx5HQUzmosH3zzl/LgCNxwVw7TdiR8h9KqVqavHz38=\n-----END CERTIFICATE-----"
+      - name: 004-plan-no-op-after-update
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 002b-dump-round-trip
+    skipInputs: true
+    commands:
+      - name: 000-dump-with-children
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/dump.yaml"
+        run:
+          - dump
+          - declarative
+          - --resources=event_gateways
+          - --include-child-resources
+          - "--filter-name={{ .vars.egwName }}"
+          - --default-namespace=event-gateways-dataplane-cert-comprehensive-test
+        assertions:
+          - select: "event_gateways[?name=='{{ .vars.egwName }}'] | [0].data_plane_certificates"
+            expect:
+              fields:
+                "length(@)": 1
+                "[0].name": "{{ .vars.dataplaneCertName }}"
+                "[0].description": "Default Dataplane Certificate updated description"
+                "starts_with([0].certificate, '-----BEGIN CERTIFICATE-----')": true
+      - name: 001-plan-from-dump
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/dump.yaml", --mode, sync]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
   - name: 003-sync-delete
     inputOverlayDirs:
       - overlays/002-sync-delete

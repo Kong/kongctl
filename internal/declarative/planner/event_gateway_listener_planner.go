@@ -374,7 +374,7 @@ func convertPortsToAny(ports any) []any {
 	}
 
 	result := make([]any, val.Len())
-	for i := 0; i < val.Len(); i++ {
+	for i := range val.Len() {
 		result[i] = val.Index(i).Interface()
 	}
 	return result
@@ -391,7 +391,7 @@ func extractPortStrings(ports any) []string {
 		return result
 	}
 
-	for i := 0; i < val.Len(); i++ {
+	for i := range val.Len() {
 		portVal := val.Index(i).Interface()
 
 		// Extract string from EventGatewayListenerPort struct

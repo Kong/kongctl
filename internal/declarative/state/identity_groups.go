@@ -187,7 +187,8 @@ func (c *Client) VerifyPrincipalGroupMembershipsEmpty(ctx context.Context, direc
 			return fmt.Errorf("cannot verify principal group memberships: %w", err)
 		}
 		for _, entry := range entries {
-			if entry.Member.Type == kkComps.KongGroupMembershipTypePrincipal && entry.Member.ID == principalID {
+			entryID, entryType, _ := helpers.GroupMemberIdentity(entry.Member)
+			if entryType == kkComps.KongGroupMembershipTypePrincipal && entryID == principalID {
 				return fmt.Errorf(
 					"principal still has a direct membership in group %q; remove it explicitly before deleting the principal",
 					group.Name,

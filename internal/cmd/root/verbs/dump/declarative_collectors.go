@@ -18,6 +18,7 @@ type declarativeDumpContext struct {
 	pageSize        int64
 	filter          filterOptions
 	includeChildren bool
+	workspace       string
 }
 
 type declarativeCollector struct {
@@ -36,6 +37,9 @@ var declarativeCollectors = buildDeclarativeCollectors()
 func buildDeclarativeCollectors() map[string]declarativeCollector {
 	registrations := []declarativeCollector{
 		identityDirectoryCollector(),
+		cloudGatewayCollector(),
+		policyACLCollector(),
+		meshControlPlaneCollector(),
 		aiCostBudgetCollector(),
 		aiCostChannelCollector(),
 		aiCostScheduleCollector(),
@@ -99,8 +103,7 @@ func buildDeclarativeCollectors() map[string]declarativeCollector {
 			},
 			func(rs *declresources.ResourceSet) *[]declresources.ControlPlaneResource { return &rs.ControlPlanes },
 			func(ctx context.Context, d *declarativeDumpContext, values []declresources.ControlPlaneResource) error {
-				populateControlPlaneChildren(ctx, d.logger, d.stateClient, values)
-				return nil
+				return populateControlPlaneChildren(ctx, d.logger, d.stateClient, values, d.workspace)
 			},
 			childExportKinds(controlPlaneChildCollectors)...,
 		),
@@ -305,15 +308,11 @@ func collectOrganizationForDump(
 			return err
 		}
 		rs.Organization.Users = append(rs.Organization.Users, users...)
-		rs.Organization.SystemAccounts = append(
-			rs.Organization.SystemAccounts,
-			collectOrganizationSystemAccountsFromTeamMemberships(
-				ctx,
-				d.logger,
-				d.stateClient,
-				teams,
-			)...,
-		)
+		accounts, err := collectOrganizationSystemAccountsFromTeamMemberships(ctx, d.stateClient, teams, d.pageSize)
+		if err != nil {
+			return err
+		}
+		rs.Organization.SystemAccounts = append(rs.Organization.SystemAccounts, accounts...)
 	}
 	return nil
 }

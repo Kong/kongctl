@@ -28,7 +28,7 @@ func TestDCRProviderPlannerShouldUpdateDCRProvider(t *testing.T) {
 		},
 	}
 	desired := resources.DCRProviderResource{
-		BaseResource: resources.BaseResource{Ref: "auth0-dcr"},
+		Ref:          "auth0-dcr",
 		Name:         "auth0-dcr",
 		DisplayName:  "New Okta DCR",
 		ProviderType: "auth0",
@@ -166,7 +166,7 @@ func TestDCRProviderPlannerNormalizesIssuerTrailingSlash(t *testing.T) {
 		},
 	}
 	desired := resources.DCRProviderResource{
-		BaseResource: resources.BaseResource{Ref: "auth0-dcr"},
+		Ref:          "auth0-dcr",
 		Name:         "auth0-dcr",
 		ProviderType: "auth0",
 		Issuer:       "https://my-issuer.auth0.com/api/v2/",
@@ -187,11 +187,9 @@ func TestDCRProviderOnlyConfigContributesNamespace(t *testing.T) {
 	rs := &resources.ResourceSet{
 		DCRProviders: []resources.DCRProviderResource{
 			{
-				BaseResource: resources.BaseResource{
-					Ref: "okta-dcr",
-					Kongctl: &resources.KongctlMeta{
-						Namespace: &namespace,
-					},
+				Ref: "okta-dcr",
+				Kongctl: &resources.KongctlMeta{
+					Namespace: &namespace,
 				},
 				Name:         "okta-dcr-provider",
 				ProviderType: "okta",

@@ -127,6 +127,12 @@ func (a *AIGatewayAdapter) Delete(ctx context.Context, id string, execCtx *Execu
 	if labels.IsProtectedResource(current.NormalizedLabels) {
 		return fmt.Errorf("AI Gateway is protected and cannot be deleted")
 	}
+	if current.DeploymentType != nil && (*current.DeploymentType == kkComps.DeploymentTypeManaged ||
+		*current.DeploymentType == kkComps.DeploymentTypeServerless) {
+		if err := a.client.ValidateCloudGatewayTeardown(ctx, id); err != nil {
+			return err
+		}
+	}
 	return a.client.DeleteAIGateway(ctx, id)
 }
 

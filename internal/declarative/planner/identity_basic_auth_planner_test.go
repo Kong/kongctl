@@ -21,12 +21,12 @@ func basicAuthPlan(t *testing.T, api *fixture.BasicAuthAPI, desired []resources.
 	directory := fixture.Directory("people", "directories", true)
 	rs := &resources.ResourceSet{DefaultNamespace: "credentials", Identity: &resources.IdentityResource{
 		Directories: []resources.IdentityDirectoryResource{{
-			BaseResource: resources.BaseResource{Ref: "people"},
-			External:     &resources.ExternalBlock{ID: directory.ID},
+			Ref:      "people",
+			External: &resources.ExternalBlock{ID: directory.ID},
 		}},
 		Principals: []resources.IdentityPrincipalResource{{
-			BaseResource: resources.BaseResource{Ref: "worker"},
-			Directory:    "people", External: &resources.ExternalBlock{ID: basicPrincipal},
+			Ref:       "worker",
+			Directory: "people", External: &resources.ExternalBlock{ID: basicPrincipal},
 		}}, BasicAuths: desired,
 	}, SyncScope: resources.NewSyncScope()}
 	rs.SyncScope.AddRoot(resources.ResourceTypeIdentityDirectory)
@@ -46,9 +46,12 @@ func TestBasicAuthNameIdentityAndScopedPruning(t *testing.T) {
 	basic := fixture.BasicAuth("worker@example.test", "credentials", false)
 	foreign := fixture.BasicAuth("foreign", "other", false)
 	api := &fixture.BasicAuthAPI{Parents: map[string][]helpers.IdentityBasicAuth{key: {basic, foreign}}}
-	desired := resources.IdentityBasicAuthResource{BaseResource: resources.BaseResource{
-		Ref: "local-login", Kongctl: &resources.KongctlMeta{Namespace: new("credentials")},
-	}, Principal: "worker", Username: basic.Username}
+	desired := resources.IdentityBasicAuthResource{
+		Ref:       "local-login",
+		Kongctl:   &resources.KongctlMeta{Namespace: new("credentials")},
+		Principal: "worker",
+		Username:  basic.Username,
+	}
 	plan, err := basicAuthPlan(t, api, []resources.IdentityBasicAuthResource{desired}, PlanModeApply, true)
 	require.NoError(t, err)
 	require.Empty(t, plan.Changes)

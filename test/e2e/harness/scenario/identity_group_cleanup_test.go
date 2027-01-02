@@ -48,13 +48,17 @@ func TestGroupFixtureCleanupRequiresManualMarkedGroupsAndMembers(t *testing.T) {
 				makeGroup(group), makeGroup(other),
 				{
 					"id": member, "kind": "membership", "directory_id": directory, "group_id": group,
-					"member": map[string]string{"type": "principal", "id": principal},
+					"member": map[string]string{
+						"type": "principal", "entity_type": "principal", "kind": "user", "id": principal,
+					},
 				},
 			}
 			if fault == "unmarked-group" {
 				values[3]["labels"] = map[string]string{}
 			} else if fault == "unmarked-member" {
-				values[4]["member"] = map[string]string{"type": "principal", "id": other}
+				values[4]["member"] = map[string]string{
+					"type": "principal", "entity_type": "principal", "kind": "user", "id": other,
+				}
 			} else if fault == "imported-group" {
 				values[2]["provisioned_by"] = "trusted_idp"
 			}

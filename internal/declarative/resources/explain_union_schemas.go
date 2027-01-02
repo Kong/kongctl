@@ -3,6 +3,7 @@ package resources
 import (
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
@@ -32,7 +33,11 @@ func autoExplainSDKUnionNode(
 			continue
 		}
 		memberType := derefExplainType(field.Type)
-		branch, err := autoExplainNode(memberType, path, hints, stack)
+		// A union member's own type may itself be a union (for example, a
+		// single-member wrapper around an existing route-matcher union).
+		// autoExplainValueNode recurses through autoExplainSDKUnionNode for
+		// struct types, where plain autoExplainNode would not.
+		branch, err := autoExplainValueNode(memberType, path, hints, stack)
 		if err != nil {
 			return nil, true, err
 		}
@@ -334,13 +339,9 @@ func explainRemoveField(node *ExplainNode, name string) {
 	if node == nil {
 		return
 	}
-	filtered := node.Properties[:0]
-	for _, field := range node.Properties {
-		if field.Name != name {
-			filtered = append(filtered, field)
-		}
-	}
-	node.Properties = filtered
+	node.Properties = slices.DeleteFunc(node.Properties, func(field *ExplainField) bool {
+		return field.Name == name
+	})
 	if node.propIndex != nil {
 		delete(node.propIndex, name)
 	}
@@ -350,49 +351,45 @@ func explainRemoveField(node *ExplainNode, name string) {
 }
 
 func explainReplacePath(node *ExplainNode, path []string, replacement *ExplainNode) bool {
-	if len(path) == 0 {
+	if len(path) < 1 {
 		return false
 	}
-	if len(path) == 1 {
-		if field, ok := node.property(path[0]); ok {
-			field.Node = replacement
-			return true
-		}
-		return false
-	}
-	field, ok := node.property(path[0])
+	head, tail := path[0], path[1:]
+	field, ok := node.property(head)
 	if !ok {
 		return false
+	}
+	if len(tail) == 0 {
+		field.Node = replacement
+		return true
 	}
 	child := field.Node
 	if child.Kind == explainKindArray && child.Items != nil {
 		child = child.Items
 	}
-	return explainReplacePath(child, path[1:], replacement)
+	return explainReplacePath(child, tail, replacement)
 }
 
 func explainSetPathRequired(node *ExplainNode, path []string) bool {
-	if len(path) == 0 {
+	if len(path) < 1 {
 		return false
 	}
+	head, tail := path[0], path[1:]
 	node = scaffoldActiveNode(node)
-	if len(path) == 1 {
-		if field, ok := node.property(path[0]); ok {
-			field.Required = true
-			field.Recommended = true
-			return true
-		}
-		return false
-	}
-	field, ok := node.property(path[0])
+	field, ok := node.property(head)
 	if !ok {
 		return false
+	}
+	if len(tail) == 0 {
+		field.Required = true
+		field.Recommended = true
+		return true
 	}
 	child := field.Node
 	if child.Kind == explainKindArray && child.Items != nil {
 		child = child.Items
 	}
-	return explainSetPathRequired(child, path[1:])
+	return explainSetPathRequired(child, tail)
 }
 
 func apiExplainNode(_ ExplainBuildContext) (*ExplainNode, error) {
@@ -921,12 +918,18 @@ func eventGatewayListenerPolicyExplainNode(_ ExplainBuildContext) (*ExplainNode,
 }
 
 func portalIdentityProviderExplainNode(_ ExplainBuildContext) (*ExplainNode, error) {
-	oidc, err := autoExplainConcreteNode[kkComps.OIDCIdentityProviderConfig](nil)
+	oidc, err := autoExplainConcreteNode[kkComps.UpdateOIDCIdentityProviderConfig](nil)
 	if err != nil {
 		return nil, err
 	}
+	explainSetPathRequired(oidc, []string{"issuer_url"})
+	explainSetPathRequired(oidc, []string{"client_id"})
+	logout := explainObject(explainField("enabled", explainBoolNode("false"), false, false))
+	logout.Description = "Update only. Create the provider without backchannel_logout, then apply with it. " +
+		"Omission leaves the setting unchanged."
+	explainReplaceField(oidc, explainField("backchannel_logout", logout, false, false))
 	explainReplacePath(oidc, []string{"client_secret"}, explainSecretEnvNode("PORTAL_OIDC_CLIENT_SECRET"))
-	saml, err := autoExplainConcreteNode[kkComps.SAMLIdentityProviderConfigInput](nil)
+	saml, err := autoExplainConcreteNode[kkComps.UpdateSAMLIdentityProviderConfig](nil)
 	if err != nil {
 		return nil, err
 	}
@@ -998,9 +1001,10 @@ func explainVariantNode[T any](discriminator, value string) (*ExplainNode, error
 }
 
 func explainReplaceUnionPath(node *ExplainNode, path []string, replacement *ExplainNode) bool {
-	if node == nil || len(path) == 0 {
+	if node == nil || len(path) < 1 {
 		return false
 	}
+	head, tail := path[0], path[1:]
 	if len(node.OneOf) > 0 {
 		changed := false
 		for _, branch := range node.OneOf {
@@ -1011,11 +1015,11 @@ func explainReplaceUnionPath(node *ExplainNode, path []string, replacement *Expl
 		}
 		return changed
 	}
-	field, ok := node.property(path[0])
+	field, ok := node.property(head)
 	if !ok {
 		return false
 	}
-	if len(path) == 1 {
+	if len(tail) == 0 {
 		field.Node = replacement
 		return true
 	}
@@ -1023,5 +1027,5 @@ func explainReplaceUnionPath(node *ExplainNode, path []string, replacement *Expl
 	if child.Kind == explainKindArray {
 		child = child.Items
 	}
-	return explainReplaceUnionPath(child, path[1:], replacement)
+	return explainReplaceUnionPath(child, tail, replacement)
 }

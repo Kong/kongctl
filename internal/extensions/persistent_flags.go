@@ -35,20 +35,32 @@ func validatePersistentDeclarations(paths []CommandPath) error {
 					return fmt.Errorf("invalid persistent flag name %q", flag.Name)
 				}
 				if flag.Type != "string" && flag.Type != "bool" {
-					return fmt.Errorf("persistent flag --%s: unsupported type %q; use string or bool", flag.Name, flag.Type)
+					return fmt.Errorf(
+						"persistent flag --%s: unsupported type %q; use string or bool",
+						flag.Name,
+						flag.Type,
+					)
 				}
 				if reservedPersistentFlagName(flag.Name) {
 					return fmt.Errorf("persistent flag --%s collides with a host flag", flag.Name)
 				}
 				if seen[flag.Name] {
-					return fmt.Errorf("path %q: duplicate or inherited persistent flag --%s", CommandPathString(path), flag.Name)
+					return fmt.Errorf(
+						"path %q: duplicate or inherited persistent flag --%s",
+						CommandPathString(path),
+						flag.Name,
+					)
 				}
 				seen[flag.Name] = true
 			}
 		}
 		for _, flag := range path.Flags {
 			if seen[flag.Name] {
-				return fmt.Errorf("path %q: help-only flag --%s duplicates a persistent flag", CommandPathString(path), flag.Name)
+				return fmt.Errorf(
+					"path %q: help-only flag --%s duplicates a persistent flag",
+					CommandPathString(path),
+					flag.Name,
+				)
 			}
 		}
 	}
@@ -69,7 +81,8 @@ func validatePersistentHostCollisions(root *cobra.Command, ext Extension) error 
 		for _, declaration := range path.PersistentFlags {
 			command := root
 			for depth := 0; command != nil; depth++ {
-				if flag := findFlag(command, declaration.Name); flag != nil && flag.Annotations[annotationPersistentFlag] == nil {
+				if flag := findFlag(command, declaration.Name); flag != nil &&
+					flag.Annotations[annotationPersistentFlag] == nil {
 					return fmt.Errorf("persistent flag --%s collides with a host flag", declaration.Name)
 				}
 				if depth >= len(path.Path) {
@@ -102,7 +115,8 @@ func registerPersistentFlags(command *cobra.Command, declarations []Flag) {
 func persistentExtensionFlag(command *cobra.Command, name string) *pflag.Flag {
 	owner := command.Annotations[annotationExtensionID]
 	for current := command; current != nil && syntheticOwnedBy(current, owner); current = current.Parent() {
-		if flag := current.PersistentFlags().Lookup(name); flag != nil && flag.Annotations[annotationPersistentFlag] != nil {
+		if flag := current.PersistentFlags().Lookup(name); flag != nil &&
+			flag.Annotations[annotationPersistentFlag] != nil {
 			return flag
 		}
 	}
@@ -115,7 +129,10 @@ func inheritedPersistentDeclarations(command *cobra.Command) []Flag {
 	for current := command; current != nil && syntheticOwnedBy(current, owner); current = current.Parent() {
 		current.PersistentFlags().VisitAll(func(flag *pflag.Flag) {
 			if flag.Annotations[annotationPersistentFlag] != nil {
-				declarations = append(declarations, Flag{Name: flag.Name, Type: flag.Value.Type(), Description: flag.Usage})
+				declarations = append(
+					declarations,
+					Flag{Name: flag.Name, Type: flag.Value.Type(), Description: flag.Usage},
+				)
 			}
 		})
 	}

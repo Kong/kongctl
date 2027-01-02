@@ -3,7 +3,6 @@ package planner
 import (
 	"testing"
 
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/state"
 	"github.com/stretchr/testify/assert"
@@ -19,21 +18,17 @@ func TestShouldUpdateDataPlaneCertificate_NoChanges(t *testing.T) {
 	certificate := "-----BEGIN CERTIFICATE-----\nMIIB...\n-----END CERTIFICATE-----"
 
 	current := state.EventGatewayDataPlaneCertificate{
-		EventGatewayDataPlaneCertificate: kkComps.EventGatewayDataPlaneCertificate{
-			ID:          "cert-123",
-			Certificate: certificate,
-			Name:        &name,
-			Description: &description,
-		},
+		ID:          "cert-123",
+		Certificate: certificate,
+		Name:        &name,
+		Description: &description,
 	}
 
 	desired := resources.EventGatewayDataPlaneCertificateResource{
-		CreateEventGatewayDataPlaneCertificateRequest: kkComps.CreateEventGatewayDataPlaneCertificateRequest{
-			Certificate: certificate,
-			Name:        &name,
-			Description: &description,
-		},
-		Ref: "test-cert-ref",
+		Certificate: certificate,
+		Name:        &name,
+		Description: &description,
+		Ref:         "test-cert-ref",
 	}
 
 	needsUpdate, updateFields := p.shouldUpdateDataPlaneCertificate(current, desired)
@@ -54,21 +49,17 @@ func TestShouldUpdateDataPlaneCertificate_MultipleChanges(t *testing.T) {
 	newCert := "-----BEGIN CERTIFICATE-----\nNEW...\n-----END CERTIFICATE-----"
 
 	current := state.EventGatewayDataPlaneCertificate{
-		EventGatewayDataPlaneCertificate: kkComps.EventGatewayDataPlaneCertificate{
-			ID:          "cert-123",
-			Certificate: currentCert,
-			Name:        &currentName,
-			Description: &currentDesc,
-		},
+		ID:          "cert-123",
+		Certificate: currentCert,
+		Name:        &currentName,
+		Description: &currentDesc,
 	}
 
 	desired := resources.EventGatewayDataPlaneCertificateResource{
-		CreateEventGatewayDataPlaneCertificateRequest: kkComps.CreateEventGatewayDataPlaneCertificateRequest{
-			Certificate: newCert,
-			Name:        &newName,
-			Description: &newDesc,
-		},
-		Ref: "test-cert-ref",
+		Certificate: newCert,
+		Name:        &newName,
+		Description: &newDesc,
+		Ref:         "test-cert-ref",
 	}
 
 	needsUpdate, updateFields := p.shouldUpdateDataPlaneCertificate(current, desired)

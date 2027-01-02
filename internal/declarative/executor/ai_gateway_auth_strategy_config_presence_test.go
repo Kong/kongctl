@@ -58,7 +58,9 @@ func TestAIGatewayOIDCConfigPresenceThroughSavedPlanAndMetadataStamp(t *testing.
 				require.NoError(t, err)
 				capture := &oidcExecutionCapture{response: response}
 				client := sdk.New(sdk.WithClient(capture), sdk.WithServerURL("https://probe.invalid"))
-				stateClient := state.NewClient(state.ClientConfig{AIGatewayAuthStrategiesAPI: client.AIGatewayAuthStrategies})
+				stateClient := state.NewClient(
+					state.ClientConfig{AIGatewayAuthStrategiesAPI: client.AIGatewayAuthStrategies},
+				)
 				adapter := NewAIGatewayAuthStrategyAdapter(stateClient)
 				if verb == "create" {
 					var request c.CreateAIGatewayAuthStrategyRequest
@@ -115,7 +117,9 @@ func TestOIDCConfigValidationRejectsMalformedKnownFields(t *testing.T) {
 			config[field] = map[string]any{"invalid": "sensitive-value-must-not-leak"}
 			fields := map[string]any{
 				planner.FieldName: "probe", planner.FieldDisplayName: "Probe",
-				planner.FieldType: string(c.CreateAIGatewayAuthStrategyRequestTypeOpenidConnect), planner.FieldConfig: config,
+				planner.FieldType: string(
+					c.CreateAIGatewayAuthStrategyRequestTypeOpenidConnect,
+				), planner.FieldConfig: config,
 			}
 			adapter := NewAIGatewayAuthStrategyAdapter(nil)
 			var create c.CreateAIGatewayAuthStrategyRequest

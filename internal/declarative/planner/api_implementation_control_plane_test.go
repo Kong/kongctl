@@ -50,7 +50,7 @@ func TestPlanAPIImplementationDeleteControlPlane(t *testing.T) {
 
 func TestResolveAPIImplementationControlPlaneReferencePreservesForwardReference(t *testing.T) {
 	planner := NewPlanner(nil, slog.New(slog.NewTextHandler(io.Discard, nil)))
-	controlPlane := resources.ControlPlaneResource{BaseResource: resources.BaseResource{Ref: "control-plane"}}
+	controlPlane := resources.ControlPlaneResource{Ref: "control-plane"}
 
 	resolved, err := planner.resolveAPIImplementationControlPlaneReference(
 		fmt.Sprintf("%scontrol-plane#id", tags.RefPlaceholderPrefix),

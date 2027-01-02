@@ -30,8 +30,7 @@ func ParseAPIErrorDetails(err error) *APIErrorDetails {
 		return nil
 	}
 
-	var apiErr *sdkerrors.SDKError
-	if errors.As(err, &apiErr) {
+	if apiErr, ok := errors.AsType[*sdkerrors.SDKError](err); ok {
 		if details := decodeAPIErrorBody(apiErr.Body); details != nil {
 			if details.Status == 0 {
 				details.Status = apiErr.StatusCode

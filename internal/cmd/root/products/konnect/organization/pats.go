@@ -106,7 +106,12 @@ func fetchOrganizationPATs(
 			return err
 		}
 		if res.StatusCode >= 400 {
-			return fmt.Errorf("GET %s failed with status %d: %s", endpoint, res.StatusCode, strings.TrimSpace(string(res.Body)))
+			return fmt.Errorf(
+				"GET %s failed with status %d: %s",
+				endpoint,
+				res.StatusCode,
+				strings.TrimSpace(string(res.Body)),
+			)
 		}
 		if err := json.Unmarshal(res.Body, payload); err != nil {
 			return fmt.Errorf("decode %s: %w", endpoint, err)

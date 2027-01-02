@@ -1,0 +1,37 @@
+_defaults:
+  kongctl:
+    namespace: workspaces-example
+
+control_planes:
+  - ref: workspace-cp
+    _external:
+      selector:
+        matchFields:
+          name: workspaces-example
+
+gateway_services:
+  - ref: default-payments
+    control_plane: workspace-cp
+    workspace: default
+    _external:
+      selector:
+        matchFields:
+          name: payments
+  - ref: finance-payments
+    control_plane: workspace-cp
+    workspace: finance
+    _external:
+      selector:
+        matchFields:
+          name: payments
+
+apis:
+  - ref: default-payments-api
+    name: workspaces-example-default-payments
+
+api_implementations:
+  - ref: default-payments-implementation
+    api: default-payments-api
+    service:
+      control_plane_id: !ref workspace-cp#id
+      id: !ref default-payments#id

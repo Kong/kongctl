@@ -17,8 +17,9 @@ import (
 const deckGatewayCommand = "gateway"
 
 type deckGatewayService struct {
-	Ref      string
-	Selector *resources.ExternalSelector
+	Workspace string
+	Ref       string
+	Selector  *resources.ExternalSelector
 }
 
 func (p *Planner) planDeckDependencies(ctx context.Context, rs *resources.ResourceSet, plan *Plan, opts Options) error {
@@ -201,7 +202,10 @@ func collectDeckGatewayServices(
 		if err := ensureDeckSelectorName(selectorName, svc.GetRef()); err != nil {
 			return nil, err
 		}
-		selected = append(selected, deckGatewayService{Ref: svc.GetRef(), Selector: svc.External.Selector})
+		selected = append(
+			selected,
+			deckGatewayService{Ref: svc.GetRef(), Selector: svc.External.Selector, Workspace: svc.Workspace},
+		)
 	}
 
 	return selected, nil
@@ -222,6 +226,7 @@ func deckPostResolutionTargets(
 		target := PostResolutionTarget{
 			ResourceType:     ResourceTypeGatewayService,
 			ResourceRef:      svc.Ref,
+			Workspace:        svc.Workspace,
 			ControlPlaneRef:  controlPlaneRef,
 			ControlPlaneID:   controlPlaneID,
 			ControlPlaneName: controlPlaneName,

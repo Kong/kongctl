@@ -83,108 +83,113 @@ func TestSavedAPIVersionTransition(t *testing.T) {
 			var mutations []string
 			var transportErrors []error
 			var mu sync.Mutex
-			clientHTTP := catalogTransitionHTTPClient(func(r *http.Request) (httpResponse *http.Response, requestErr error) {
-				mu.Lock()
-				defer mu.Unlock()
-				defer func() {
-					if requestErr != nil {
-						transportErrors = append(transportErrors, requestErr)
-					}
-				}()
-				status := http.StatusOK
-				var response any
-				path := strings.TrimPrefix(r.URL.Path, "/v3/apis")
-				force := r.URL.Query().Get("force") == "true"
-				if r.Method != http.MethodGet {
-					mutations = append(mutations, r.Method+" "+path)
-				}
-				if r.Body != nil {
-					body, err := io.ReadAll(r.Body)
-					if err != nil {
-						return nil, fmt.Errorf("read request body: %w", err)
-					}
-					if strings.Contains(string(body), "force_delete") {
-						return nil, fmt.Errorf("operation removal policy leaked into request body")
-					}
-					r.Body = io.NopCloser(strings.NewReader(string(body)))
-				}
-				switch {
-				case r.Method == http.MethodGet && path == "":
-					response = map[string]any{
-						"data": []kkComps.APIResponseSchema{current},
-						"meta": map[string]any{"page": map[string]any{"total": 1}},
-					}
-				case r.Method == http.MethodGet && path == "/"+apiID:
-					response = current
-				case r.Method == http.MethodGet && path == "/"+apiID+"/versions":
-					items := make([]kkComps.APIVersionResponse, 0, len(versions))
-					for _, v := range versions {
-						items = append(items, v)
-					}
-					response = map[string]any{"data": items, "meta": map[string]any{"page": map[string]any{"total": len(items)}}}
-				case r.Method == http.MethodGet && strings.HasPrefix(path, "/"+apiID+"/versions/"):
-					response = versions[strings.TrimPrefix(path, "/"+apiID+"/versions/")]
-				case r.Method == http.MethodPost && path == "/"+apiID+"/versions":
-					var request kkComps.CreateAPIVersionRequest
-					if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-						return nil, fmt.Errorf("decode version create request: %w", err)
-					}
-					if test.rejectCreation {
-						status, response = 400, map[string]any{"detail": "new version rejected"}
-					} else {
-						versions[newID] = kkComps.APIVersionResponse{
-							ID: newID, Version: *request.Version,
-							Spec: &kkComps.APIVersionResponseSpec{Content: request.Spec.Content},
+			clientHTTP := catalogTransitionHTTPClient(
+				func(r *http.Request) (httpResponse *http.Response, requestErr error) {
+					mu.Lock()
+					defer mu.Unlock()
+					defer func() {
+						if requestErr != nil {
+							transportErrors = append(transportErrors, requestErr)
 						}
-						status, response = 201, versions[newID]
+					}()
+					status := http.StatusOK
+					var response any
+					path := strings.TrimPrefix(r.URL.Path, "/v3/apis")
+					force := r.URL.Query().Get("force") == "true"
+					if r.Method != http.MethodGet {
+						mutations = append(mutations, r.Method+" "+path)
 					}
-				case r.Method == http.MethodPatch && path == "/"+apiID:
-					var request kkComps.UpdateAPIRequest
-					if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-						return nil, fmt.Errorf("decode API update request: %w", err)
+					if r.Body != nil {
+						body, err := io.ReadAll(r.Body)
+						if err != nil {
+							return nil, fmt.Errorf("read request body: %w", err)
+						}
+						if strings.Contains(string(body), "force_delete") {
+							return nil, fmt.Errorf("operation removal policy leaked into request body")
+						}
+						r.Body = io.NopCloser(strings.NewReader(string(body)))
 					}
-					target := versions[newID]
-					if target.Spec == nil || *target.Spec.Content != desired {
-						status, response = 409, map[string]any{"detail": "target spec is not ready"}
-					} else if !force {
-						status, response = 409, map[string]any{"detail": "operation removal requires force"}
-					} else {
-						current.Version = request.Version
+					switch {
+					case r.Method == http.MethodGet && path == "":
+						response = map[string]any{
+							"data": []kkComps.APIResponseSchema{current},
+							"meta": map[string]any{"page": map[string]any{"total": 1}},
+						}
+					case r.Method == http.MethodGet && path == "/"+apiID:
 						response = current
+					case r.Method == http.MethodGet && path == "/"+apiID+"/versions":
+						items := make([]kkComps.APIVersionResponse, 0, len(versions))
+						for _, v := range versions {
+							items = append(items, v)
+						}
+						response = map[string]any{
+							"data": items,
+							"meta": map[string]any{"page": map[string]any{"total": len(items)}},
+						}
+					case r.Method == http.MethodGet && strings.HasPrefix(path, "/"+apiID+"/versions/"):
+						response = versions[strings.TrimPrefix(path, "/"+apiID+"/versions/")]
+					case r.Method == http.MethodPost && path == "/"+apiID+"/versions":
+						var request kkComps.CreateAPIVersionRequest
+						if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+							return nil, fmt.Errorf("decode version create request: %w", err)
+						}
+						if test.rejectCreation {
+							status, response = 400, map[string]any{"detail": "new version rejected"}
+						} else {
+							versions[newID] = kkComps.APIVersionResponse{
+								ID: newID, Version: *request.Version,
+								Spec: &kkComps.APIVersionResponseSpec{Content: request.Spec.Content},
+							}
+							status, response = 201, versions[newID]
+						}
+					case r.Method == http.MethodPatch && path == "/"+apiID:
+						var request kkComps.UpdateAPIRequest
+						if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+							return nil, fmt.Errorf("decode API update request: %w", err)
+						}
+						target := versions[newID]
+						if target.Spec == nil || *target.Spec.Content != desired {
+							status, response = 409, map[string]any{"detail": "target spec is not ready"}
+						} else if !force {
+							status, response = 409, map[string]any{"detail": "operation removal requires force"}
+						} else {
+							current.Version = request.Version
+							response = current
+						}
+					case r.Method == http.MethodPatch && strings.HasPrefix(path, "/"+apiID+"/versions/"):
+						id := strings.TrimPrefix(path, "/"+apiID+"/versions/")
+						version := versions[id]
+						var request kkComps.APIVersionRequest
+						if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+							return nil, fmt.Errorf("decode version update request: %w", err)
+						}
+						if version.Version == *current.Version && !force {
+							status, response = 409, map[string]any{"detail": "operation removal requires force"}
+						} else {
+							version.Spec = &kkComps.APIVersionResponseSpec{Content: request.Spec.Content}
+							versions[id] = version
+							response = version
+						}
+					case r.Method == http.MethodDelete && path == "/"+apiID+"/versions/"+oldID:
+						if *current.Version == "beta.1" {
+							status, response = 409, map[string]any{"detail": "cannot delete current version"}
+						} else {
+							delete(versions, oldID)
+							status = 204
+						}
+					default:
+						return nil, fmt.Errorf("unexpected request: %s %s", r.Method, r.URL)
 					}
-				case r.Method == http.MethodPatch && strings.HasPrefix(path, "/"+apiID+"/versions/"):
-					id := strings.TrimPrefix(path, "/"+apiID+"/versions/")
-					version := versions[id]
-					var request kkComps.APIVersionRequest
-					if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-						return nil, fmt.Errorf("decode version update request: %w", err)
+					body, err := json.Marshal(response)
+					if err != nil {
+						return nil, fmt.Errorf("encode response: %w", err)
 					}
-					if version.Version == *current.Version && !force {
-						status, response = 409, map[string]any{"detail": "operation removal requires force"}
-					} else {
-						version.Spec = &kkComps.APIVersionResponseSpec{Content: request.Spec.Content}
-						versions[id] = version
-						response = version
-					}
-				case r.Method == http.MethodDelete && path == "/"+apiID+"/versions/"+oldID:
-					if *current.Version == "beta.1" {
-						status, response = 409, map[string]any{"detail": "cannot delete current version"}
-					} else {
-						delete(versions, oldID)
-						status = 204
-					}
-				default:
-					return nil, fmt.Errorf("unexpected request: %s %s", r.Method, r.URL)
-				}
-				body, err := json.Marshal(response)
-				if err != nil {
-					return nil, fmt.Errorf("encode response: %w", err)
-				}
-				return &http.Response{
-					StatusCode: status, Header: http.Header{"Content-Type": {"application/json"}},
-					Body: io.NopCloser(strings.NewReader(string(body))), Request: r,
-				}, nil
-			})
+					return &http.Response{
+						StatusCode: status, Header: http.Header{"Content-Type": {"application/json"}},
+						Body: io.NopCloser(strings.NewReader(string(body))), Request: r,
+					}, nil
+				},
+			)
 			sdk := kkSDK.New(kkSDK.WithServerURL("https://catalog.example.test"), kkSDK.WithClient(clientHTTP))
 			client := state.NewClient(state.ClientConfig{
 				APIAPI:        &helpers.APIAPIImpl{SDK: sdk},
@@ -244,7 +249,8 @@ func TestSavedAPIVersionTransition(t *testing.T) {
 				} else {
 					require.NotContains(t, versions, oldID)
 				}
-				repeated, err := planner.NewPlanner(client, slog.Default()).GeneratePlan(ctx, rs, planner.Options{Mode: mode})
+				repeated, err := planner.NewPlanner(client, slog.Default()).
+					GeneratePlan(ctx, rs, planner.Options{Mode: mode})
 				require.NoError(t, err)
 				require.Empty(t, repeated.Changes, "authorization metadata must not cause perpetual updates")
 			} else {

@@ -95,7 +95,9 @@ func (p *Planner) planAIGatewayConsumerCredentialChanges(
 				plan.AddWarning(desiredCredential.Ref, fmt.Sprintf(
 					"AI Gateway consumer credential %q has managed_by drift (%s -> %s); credentials cannot be updated in place; "+
 						"no replacement was planned for metadata alone; explicitly replace the credential if needed",
-					desiredCredential.Name, before, after,
+					desiredCredential.Name,
+					before,
+					after,
 				))
 			}
 			continue

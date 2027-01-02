@@ -8,7 +8,7 @@ import (
 	kkOps "github.com/Kong/sdk-konnect-go/models/operations"
 )
 
-func GetAllGatewayUpstreams(ctx context.Context, requestPageSize int64, cpID string, kkClient *kk.SDK,
+func GetAllGatewayUpstreams(ctx context.Context, requestPageSize int64, cpID string, kkClient *kk.SDK, workspace string,
 ) ([]kkComps.Upstream, error) {
 	var allData []kkComps.Upstream
 
@@ -17,6 +17,7 @@ func GetAllGatewayUpstreams(ctx context.Context, requestPageSize int64, cpID str
 		req := kkOps.ListUpstreamRequest{
 			Size:           new(requestPageSize),
 			ControlPlaneID: cpID,
+			Workspace:      workspace,
 			Offset:         new(offset),
 		}
 
@@ -46,7 +47,7 @@ func GetAllGatewayTargetsForUpstream(
 	requestPageSize int64,
 	cpID string,
 	upstreamID string,
-	kkClient *kk.SDK,
+	kkClient *kk.SDK, workspace string,
 ) ([]kkComps.Target, error) {
 	var allData []kkComps.Target
 
@@ -54,6 +55,7 @@ func GetAllGatewayTargetsForUpstream(
 	for {
 		req := kkOps.ListTargetWithUpstreamRequest{
 			ControlPlaneID:      cpID,
+			Workspace:           workspace,
 			UpstreamIDForTarget: upstreamID,
 			Size:                new(requestPageSize),
 		}

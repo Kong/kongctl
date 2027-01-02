@@ -15,29 +15,27 @@ func TestCrossReferenceValidationDiagnosticOrder(t *testing.T) {
 	}
 	implementation := func(ref string) resources.APIImplementationResource {
 		return resources.APIImplementationResource{
-			Ref: ref,
-			APIImplementation: kkComps.APIImplementation{
-				Type: kkComps.APIImplementationTypeServiceReference,
-				ServiceReference: &kkComps.ServiceReference{
-					Service: &kkComps.APIImplementationService{ControlPlaneID: "11111111-1111-4111-8111-111111111111"},
-				},
+			Ref:  ref,
+			Type: kkComps.APIImplementationTypeServiceReference,
+			ServiceReference: &kkComps.ServiceReference{
+				Service: &kkComps.APIImplementationService{ControlPlaneID: "11111111-1111-4111-8111-111111111111"},
 			},
 		}
 	}
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "portal-a"},
-				CreatePortal: kkComps.CreatePortal{DefaultApplicationAuthStrategyID: new("missing")},
+				Ref:                              "portal-a",
+				DefaultApplicationAuthStrategyID: new("missing"),
 			},
 			{
-				BaseResource: resources.BaseResource{Ref: "portal-b"},
-				CreatePortal: kkComps.CreatePortal{DefaultApplicationAuthStrategyID: new("missing")},
+				Ref:                              "portal-b",
+				DefaultApplicationAuthStrategyID: new("missing"),
 			},
 		},
 		APIs: []resources.APIResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "api-a"},
+				Ref:          "api-a",
 				Publications: []resources.APIPublicationResource{publication("a-pub-1"), publication("a-pub-2")},
 				Implementations: []resources.APIImplementationResource{
 					implementation("a-impl-1"), implementation("a-impl-2"),
@@ -46,7 +44,7 @@ func TestCrossReferenceValidationDiagnosticOrder(t *testing.T) {
 				Documents: []resources.APIDocumentResource{{Ref: "nested-doc", API: "missing"}},
 			},
 			{
-				BaseResource:    resources.BaseResource{Ref: "api-b"},
+				Ref:             "api-b",
 				Publications:    []resources.APIPublicationResource{publication("b-pub")},
 				Implementations: []resources.APIImplementationResource{implementation("b-impl")},
 			},

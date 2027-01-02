@@ -1,0 +1,17 @@
+_defaults:
+  kongctl:
+    namespace: example-agent-access
+
+policies:
+  acls:
+    - ref: restrict-agent-tools
+      display_name: Restrict example tools for all agents
+      type: definition
+      effect: deny
+      anchor:
+        type: agent
+      resources:
+        - type: McpServer
+          name: example-reports
+          # Tool names match across servers.
+          tools: [kongctl-example-export, kongctl-example-delete-*]

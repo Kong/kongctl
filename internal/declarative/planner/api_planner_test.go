@@ -18,10 +18,10 @@ func TestPlanAPIChangesExternalParentPlansChildWithoutAPIChange(t *testing.T) {
 
 	versionName := "v1"
 	externalAPI := resources.APIResource{
-		BaseResource: resources.BaseResource{Ref: "shared-api"},
-		External:     &resources.ExternalBlock{ID: "api-id"},
+		Ref:      "shared-api",
+		External: &resources.ExternalBlock{ID: "api-id"},
 		Versions: []resources.APIVersionResource{{
-			Ref: "v1", CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{Version: &versionName},
+			Ref: "v1", Version: &versionName,
 		}},
 	}
 	externalAPI.SetKonnectID("api-id")
@@ -46,10 +46,10 @@ func TestPlanAPIChangesExternalParentDeletesOnlyDeclaredChild(t *testing.T) {
 
 	versionName := "v1"
 	externalAPI := resources.APIResource{
-		BaseResource: resources.BaseResource{Ref: "shared-api"},
-		External:     &resources.ExternalBlock{ID: "api-id"},
+		Ref:      "shared-api",
+		External: &resources.ExternalBlock{ID: "api-id"},
 		Versions: []resources.APIVersionResource{{
-			Ref: "v1", CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{Version: &versionName},
+			Ref: "v1", Version: &versionName,
 		}},
 	}
 	externalAPI.SetKonnectID("api-id")
@@ -83,10 +83,10 @@ func TestPlanAPIChangesExternalParentSyncDeletesStaleVersions(t *testing.T) {
 
 	versionName := "v1"
 	externalAPI := resources.APIResource{
-		BaseResource: resources.BaseResource{Ref: "shared-api"},
-		External:     &resources.ExternalBlock{ID: "api-id"},
+		Ref:      "shared-api",
+		External: &resources.ExternalBlock{ID: "api-id"},
 		Versions: []resources.APIVersionResource{{
-			Ref: "v1", CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{Version: &versionName},
+			Ref: "v1", Version: &versionName,
 		}},
 	}
 	externalAPI.SetKonnectID("api-id")
@@ -127,8 +127,8 @@ func TestPlanAPIChangesExternalParentSyncRetainsExtractedDesiredVersion(t *testi
 
 	versionName := "v1"
 	externalAPI := resources.APIResource{
-		BaseResource: resources.BaseResource{Ref: "shared-api"},
-		External:     &resources.ExternalBlock{ID: "api-id"},
+		Ref:      "shared-api",
+		External: &resources.ExternalBlock{ID: "api-id"},
 	}
 	externalAPI.SetKonnectID("api-id")
 	planner := NewPlanner(state.NewClient(state.ClientConfig{
@@ -150,9 +150,9 @@ func TestPlanAPIChangesExternalParentSyncRetainsExtractedDesiredVersion(t *testi
 	planner.resources = &resources.ResourceSet{
 		APIs: []resources.APIResource{externalAPI},
 		APIVersions: []resources.APIVersionResource{{
-			Ref:                     "v1",
-			API:                     "shared-api",
-			CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{Version: &versionName},
+			Ref:     "v1",
+			API:     "shared-api",
+			Version: &versionName,
 		}},
 	}
 	planner.resources.EnsureSyncScope().AddChild(
@@ -183,8 +183,8 @@ func TestPlanAPIChangesExternalParentSyncDeletesStalePublications(t *testing.T) 
 	t.Parallel()
 
 	externalAPI := resources.APIResource{
-		BaseResource: resources.BaseResource{Ref: "shared-api"},
-		External:     &resources.ExternalBlock{ID: "api-id"},
+		Ref:      "shared-api",
+		External: &resources.ExternalBlock{ID: "api-id"},
 	}
 	externalAPI.SetKonnectID("api-id")
 	planner := NewPlanner(state.NewClient(state.ClientConfig{
@@ -219,8 +219,8 @@ func TestPlanAPIChangesExternalParentSyncDeletesStaleImplementations(t *testing.
 	t.Parallel()
 
 	externalAPI := resources.APIResource{
-		BaseResource: resources.BaseResource{Ref: "shared-api"},
-		External:     &resources.ExternalBlock{ID: "api-id"},
+		Ref:      "shared-api",
+		External: &resources.ExternalBlock{ID: "api-id"},
 	}
 	externalAPI.SetKonnectID("api-id")
 	planner := NewPlanner(state.NewClient(state.ClientConfig{
@@ -265,8 +265,8 @@ func TestPlanAPIChangesExternalParentSyncDeletesStaleDocuments(t *testing.T) {
 	t.Parallel()
 
 	externalAPI := resources.APIResource{
-		BaseResource: resources.BaseResource{Ref: "shared-api"},
-		External:     &resources.ExternalBlock{ID: "api-id"},
+		Ref:      "shared-api",
+		External: &resources.ExternalBlock{ID: "api-id"},
 	}
 	externalAPI.SetKonnectID("api-id")
 	planner := NewPlanner(state.NewClient(state.ClientConfig{
@@ -302,8 +302,8 @@ func TestValidateNoExternalResourceChangesRejectsAPIChange(t *testing.T) {
 	t.Parallel()
 
 	api := resources.APIResource{
-		BaseResource: resources.BaseResource{Ref: "shared-api"},
-		External:     &resources.ExternalBlock{ID: "api-id"},
+		Ref:      "shared-api",
+		External: &resources.ExternalBlock{ID: "api-id"},
 	}
 	api.SetKonnectID("api-id")
 	plan := NewPlan(CurrentPlanVersion, "test", PlanModeApply)
@@ -349,14 +349,10 @@ func TestExtractAPIFieldsIncludesSlugAndAttributes(t *testing.T) {
 	}
 
 	resource := resources.APIResource{
-		CreateAPIRequest: kkComps.CreateAPIRequest{
-			Name:       name,
-			Slug:       &slug,
-			Attributes: attrs,
-		},
-		BaseResource: resources.BaseResource{
-			Ref: "simple-api",
-		},
+		Name:       name,
+		Slug:       &slug,
+		Attributes: attrs,
+		Ref:        "simple-api",
 	}
 
 	fields := extractAPIFields(resource)
@@ -376,10 +372,8 @@ func TestShouldUpdateAPIConsidersSlugAndAttributes(t *testing.T) {
 	}
 
 	current := state.API{
-		APIResponseSchema: kkComps.APIResponseSchema{
-			Slug:       &currentSlug,
-			Attributes: currentAttrs,
-		},
+		Slug:       &currentSlug,
+		Attributes: currentAttrs,
 	}
 
 	name := "Simple API"
@@ -394,14 +388,10 @@ func TestShouldUpdateAPIConsidersSlugAndAttributes(t *testing.T) {
 	}
 
 	desired := resources.APIResource{
-		CreateAPIRequest: kkComps.CreateAPIRequest{
-			Name:       name,
-			Slug:       &updatedSlug,
-			Attributes: updatedAttrs,
-		},
-		BaseResource: resources.BaseResource{
-			Ref: "simple-api",
-		},
+		Name:       name,
+		Slug:       &updatedSlug,
+		Attributes: updatedAttrs,
+		Ref:        "simple-api",
 	}
 
 	needsUpdate, updateFields, changedFields := p.shouldUpdateAPI(current, desired)
@@ -418,25 +408,19 @@ func TestShouldUpdateAPIPreservesNullAttributeValues(t *testing.T) {
 	p := &Planner{}
 
 	current := state.API{
-		APIResponseSchema: kkComps.APIResponseSchema{
-			Attributes: map[string][]string{
-				"owner":     {"Platform Team"},
-				"lifecycle": {"deprecated"},
-			},
+		Attributes: map[string][]string{
+			"owner":     {"Platform Team"},
+			"lifecycle": {"deprecated"},
 		},
 	}
 
 	desired := resources.APIResource{
-		CreateAPIRequest: kkComps.CreateAPIRequest{
-			Name: "Simple API",
-			Attributes: map[string]any{
-				"owner":     nil,
-				"lifecycle": nil,
-			},
+		Name: "Simple API",
+		Attributes: map[string]any{
+			"owner":     nil,
+			"lifecycle": nil,
 		},
-		BaseResource: resources.BaseResource{
-			Ref: "simple-api",
-		},
+		Ref: "simple-api",
 	}
 
 	needsUpdate, updateFields, changedFields := p.shouldUpdateAPI(current, desired)
@@ -457,22 +441,16 @@ func TestShouldUpdateAPITreatsNulledAttributesAsEqualToAbsentKeys(t *testing.T) 
 	p := &Planner{}
 
 	current := state.API{
-		APIResponseSchema: kkComps.APIResponseSchema{
-			Attributes: map[string]any{},
-		},
+		Attributes: map[string]any{},
 	}
 
 	desired := resources.APIResource{
-		CreateAPIRequest: kkComps.CreateAPIRequest{
-			Name: "Simple API",
-			Attributes: map[string]any{
-				"owner":     nil,
-				"lifecycle": nil,
-			},
+		Name: "Simple API",
+		Attributes: map[string]any{
+			"owner":     nil,
+			"lifecycle": nil,
 		},
-		BaseResource: resources.BaseResource{
-			Ref: "simple-api",
-		},
+		Ref: "simple-api",
 	}
 
 	needsUpdate, updateFields, changedFields := p.shouldUpdateAPI(current, desired)
@@ -515,16 +493,12 @@ func TestShouldUpdateAPIComparesAttributeValuesAsSortedMultisets(t *testing.T) {
 			t.Parallel()
 
 			current := state.API{
-				APIResponseSchema: kkComps.APIResponseSchema{
-					Attributes: map[string][]string{"domains": tc.current},
-				},
+				Attributes: map[string][]string{"domains": tc.current},
 			}
 			desired := resources.APIResource{
-				CreateAPIRequest: kkComps.CreateAPIRequest{
-					Name:       "Simple API",
-					Attributes: map[string]any{"domains": tc.desired},
-				},
-				BaseResource: resources.BaseResource{Ref: "simple-api"},
+				Name:       "Simple API",
+				Attributes: map[string]any{"domains": tc.desired},
+				Ref:        "simple-api",
 			}
 
 			needsUpdate, updateFields, changedFields := (&Planner{}).shouldUpdateAPI(current, desired)
@@ -547,9 +521,7 @@ func TestShouldUpdateAPIPublicationResolvesAuthStrategyRefs(t *testing.T) {
 				StrategyType: kkComps.StrategyTypeKeyAuth,
 			},
 		),
-		BaseResource: resources.BaseResource{
-			Ref: "key-auth",
-		},
+		Ref: "key-auth",
 	}
 
 	authStrategy.TryMatchKonnectResource(state.ApplicationAuthStrategy{
@@ -568,11 +540,9 @@ func TestShouldUpdateAPIPublicationResolvesAuthStrategyRefs(t *testing.T) {
 	}
 
 	desired := resources.APIPublicationResource{
-		APIPublication: kkComps.APIPublication{
-			AuthStrategyIds: []string{tags.RefPlaceholderPrefix + "key-auth#id"},
-		},
-		Ref:      "pub",
-		PortalID: "portal-id",
+		AuthStrategyIds: []string{tags.RefPlaceholderPrefix + "key-auth#id"},
+		Ref:             "pub",
+		PortalID:        "portal-id",
 	}
 
 	needsUpdate, fields, changedFields := planner.shouldUpdateAPIPublication(current, desired)
@@ -586,7 +556,7 @@ func TestPlanAPIPublicationCreateCarriesExternalPortalRoutingID(t *testing.T) {
 
 	const portalID = "a86aec1e-f67f-4624-919f-b11292b11159"
 	portal := resources.PortalResource{
-		BaseResource: resources.BaseResource{Ref: "shared-portal"},
+		Ref: "shared-portal",
 		External: &resources.ExternalBlock{Selector: &resources.ExternalSelector{
 			MatchFields: map[string]string{FieldName: "Platform Shared Portal"},
 		}},
@@ -645,7 +615,7 @@ func TestPlanAPIPublicationUpdateAlignsAuthStrategyLookupNames(t *testing.T) {
 				StrategyType: kkComps.StrategyTypeKeyAuth,
 			},
 		),
-		BaseResource: resources.BaseResource{Ref: "key-auth"},
+		Ref: "key-auth",
 	}
 	planner := &Planner{
 		resources: &resources.ResourceSet{

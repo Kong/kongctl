@@ -49,12 +49,12 @@ var plainTextRedactionPatterns = []redactionPattern{
 		replacement: `${1}` + redactedValue,
 	},
 	{
-		regex: regexp.MustCompile(`(?i)("?(?:access[_-]?token|refresh[_-]?token|token|password|secret|` +
+		regex: regexp.MustCompile(`(?i)("?(?:access[_-]?token|refresh[_-]?token|token|password|secret|pepper|` +
 			`api[_-]?key|apikey|client[_-]?secret|authorization|cookie)"?\s*[:=]\s*")([^"]*)(")`),
 		replacement: `${1}` + redactedValue + `${3}`,
 	},
 	{
-		regex: regexp.MustCompile(`(?i)((?:access[_-]?token|refresh[_-]?token|token|password|secret|` +
+		regex: regexp.MustCompile(`(?i)((?:access[_-]?token|refresh[_-]?token|token|password|secret|pepper|` +
 			`api[_-]?key|apikey|client[_-]?secret|authorization|cookie)\s*[=:]\s*)([^\s&,;]+)`),
 		replacement: `${1}` + redactedValue,
 	},
@@ -71,6 +71,7 @@ var sensitiveExactFieldKeys = map[string]struct{}{
 	"apikey":                    {},
 	"x_api_key":                 {},
 	"secret":                    {},
+	"pepper":                    {},
 	"pass":                      {},
 	"password":                  {},
 	"passwords":                 {},

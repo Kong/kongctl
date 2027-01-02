@@ -39,14 +39,16 @@ func (s stubDeckTokenSource) Token(context.Context) (string, error) {
 }
 
 type stubGatewayServiceAPI struct {
+	requests []kkOps.ListServiceRequest
 	services []kkComps.Service
 }
 
 func (s *stubGatewayServiceAPI) ListService(
 	_ context.Context,
-	_ kkOps.ListServiceRequest,
+	request kkOps.ListServiceRequest,
 	_ ...kkOps.Option,
 ) (*kkOps.ListServiceResponse, error) {
+	s.requests = append(s.requests, request)
 	return &kkOps.ListServiceResponse{
 		Object: &kkOps.ListServiceResponseBody{
 			Data: s.services,
@@ -65,15 +67,9 @@ func TestExecuteDeckStepUpdatesImplementation(t *testing.T) {
 	expectedWorkDir := filepath.Join(rootDir, "configs", "prod")
 
 	runner := &stubDeckRunner{}
+	serviceAPI := &stubGatewayServiceAPI{services: []kkComps.Service{{ID: &serviceID, Name: &selectorName}}}
 	stateClient := state.NewClient(state.ClientConfig{
-		GatewayServiceAPI: &stubGatewayServiceAPI{
-			services: []kkComps.Service{
-				{
-					ID:   &serviceID,
-					Name: &selectorName,
-				},
-			},
-		},
+		GatewayServiceAPI: serviceAPI,
 	})
 
 	exec := NewWithOptions(stateClient, nil, false, Options{
@@ -103,6 +99,7 @@ func TestExecuteDeckStepUpdatesImplementation(t *testing.T) {
 				{
 					ResourceType:     "gateway_service",
 					ResourceRef:      "gw-ref",
+					Workspace:        "finance",
 					ControlPlaneRef:  cpID,
 					ControlPlaneID:   cpID,
 					ControlPlaneName: cpName,
@@ -132,6 +129,8 @@ func TestExecuteDeckStepUpdatesImplementation(t *testing.T) {
 	err := exec.executeDeckStep(ctx, &plan.Changes[0], plan)
 	require.NoError(t, err)
 
+	require.Len(t, serviceAPI.requests, 1)
+	require.Equal(t, "finance", serviceAPI.requests[0].Workspace)
 	require.Len(t, runner.calls, 1)
 	require.Equal(t, "apply", runner.calls[0].Mode)
 	require.Equal(t, "token-123", runner.calls[0].KonnectToken)
@@ -147,8 +146,7 @@ func TestExecuteDeckStepUpdatesImplementation(t *testing.T) {
 	require.Equal(t, expectedArgs, runner.calls[0].Args)
 
 	serviceMap := plan.Changes[1].Fields["service"].(map[string]any)
-	require.Equal(t, serviceID, serviceMap["id"])
-	require.Equal(t, cpID, serviceMap["control_plane_id"])
+	require.Equal(t, map[string]any{"id": serviceID, "control_plane_id": cpID}, serviceMap)
 	require.Equal(t, serviceID, exec.refToID["gateway_service"]["gw-ref"])
 }
 

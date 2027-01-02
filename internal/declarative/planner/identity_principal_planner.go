@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"slices"
 	"strings"
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
@@ -397,7 +398,7 @@ func adjustIdentityDirectoryDeleteDependencies(changes []PlannedChange) {
 				child.Action == ActionDelete &&
 				child.Parent != nil &&
 				(child.Parent.ID == parent.ResourceID || child.Parent.Ref == parent.ResourceRef) &&
-				!contains(parent.DependsOn, child.ID) {
+				!slices.Contains(parent.DependsOn, child.ID) {
 				parent.DependsOn = append(parent.DependsOn, child.ID)
 			}
 		}

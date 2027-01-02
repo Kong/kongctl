@@ -429,21 +429,17 @@ func TestValidateNamespaceRequirementAny(t *testing.T) {
 		rs := resources.ResourceSet{
 			APIs: []resources.APIResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "api-explicit",
-						Kongctl: &resources.KongctlMeta{
-							Namespace:       stringPtr("team"),
-							NamespaceOrigin: resources.NamespaceOriginExplicit,
-						},
+					Ref: "api-explicit",
+					Kongctl: &resources.KongctlMeta{
+						Namespace:       stringPtr("team"),
+						NamespaceOrigin: resources.NamespaceOriginExplicit,
 					},
 				},
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "api-default",
-						Kongctl: &resources.KongctlMeta{
-							Namespace:       stringPtr("team"),
-							NamespaceOrigin: resources.NamespaceOriginFileDefault,
-						},
+					Ref: "api-default",
+					Kongctl: &resources.KongctlMeta{
+						Namespace:       stringPtr("team"),
+						NamespaceOrigin: resources.NamespaceOriginFileDefault,
 					},
 				},
 			},
@@ -457,12 +453,10 @@ func TestValidateNamespaceRequirementAny(t *testing.T) {
 		rs := resources.ResourceSet{
 			Portals: []resources.PortalResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "portal-implicit",
-						Kongctl: &resources.KongctlMeta{
-							Namespace:       stringPtr("default"),
-							NamespaceOrigin: resources.NamespaceOriginImplicitDefault,
-						},
+					Ref: "portal-implicit",
+					Kongctl: &resources.KongctlMeta{
+						Namespace:       stringPtr("default"),
+						NamespaceOrigin: resources.NamespaceOriginImplicitDefault,
 					},
 				},
 			},
@@ -496,23 +490,19 @@ func TestValidateNamespaceRequirementSpecific(t *testing.T) {
 		rs := resources.ResourceSet{
 			APIs: []resources.APIResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "api-explicit",
-						Kongctl: &resources.KongctlMeta{
-							Namespace:       stringPtr("team"),
-							NamespaceOrigin: resources.NamespaceOriginExplicit,
-						},
+					Ref: "api-explicit",
+					Kongctl: &resources.KongctlMeta{
+						Namespace:       stringPtr("team"),
+						NamespaceOrigin: resources.NamespaceOriginExplicit,
 					},
 				},
 			},
 			ControlPlanes: []resources.ControlPlaneResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "cp-default",
-						Kongctl: &resources.KongctlMeta{
-							Namespace:       stringPtr("team"),
-							NamespaceOrigin: resources.NamespaceOriginFileDefault,
-						},
+					Ref: "cp-default",
+					Kongctl: &resources.KongctlMeta{
+						Namespace:       stringPtr("team"),
+						NamespaceOrigin: resources.NamespaceOriginFileDefault,
 					},
 				},
 			},
@@ -526,12 +516,10 @@ func TestValidateNamespaceRequirementSpecific(t *testing.T) {
 		rs := resources.ResourceSet{
 			APIs: []resources.APIResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "api-wrong",
-						Kongctl: &resources.KongctlMeta{
-							Namespace:       stringPtr("other"),
-							NamespaceOrigin: resources.NamespaceOriginExplicit,
-						},
+					Ref: "api-wrong",
+					Kongctl: &resources.KongctlMeta{
+						Namespace:       stringPtr("other"),
+						NamespaceOrigin: resources.NamespaceOriginExplicit,
 					},
 				},
 			},
@@ -545,12 +533,10 @@ func TestValidateNamespaceRequirementSpecific(t *testing.T) {
 		rs := resources.ResourceSet{
 			ApplicationAuthStrategies: []resources.ApplicationAuthStrategyResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref: "auth-implicit",
-						Kongctl: &resources.KongctlMeta{
-							Namespace:       stringPtr("default"),
-							NamespaceOrigin: resources.NamespaceOriginImplicitDefault,
-						},
+					Ref: "auth-implicit",
+					Kongctl: &resources.KongctlMeta{
+						Namespace:       stringPtr("default"),
+						NamespaceOrigin: resources.NamespaceOriginImplicitDefault,
 					},
 				},
 			},

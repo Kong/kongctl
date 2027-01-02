@@ -21,7 +21,8 @@ type IdentityGroupMembership struct {
 func (m IdentityGroupMembership) GetID() string { return m.ID }
 
 func (m IdentityGroupMembership) GetName() string {
-	return string(m.Member.Type) + "/" + m.Member.ID
+	id, typ, _ := helpers.GroupMemberIdentity(m.Member)
+	return string(typ) + "/" + id
 }
 func (m IdentityGroupMembership) GetLabels() map[string]string           { return nil }
 func (m IdentityGroupMembership) GetNormalizedLabels() map[string]string { return nil }
@@ -105,7 +106,7 @@ func (c *Client) CreateIdentityGroupMembership(ctx context.Context, directoryID,
 	if err := ValidateAPIClient(c.identityGroupsAPI, "Kong Identity groups API"); err != nil {
 		return nil, err
 	}
-	if request.Member.Type != kkComps.KongGroupMembershipTypePrincipal {
+	if request.Member.Type == nil || *request.Member.Type != kkComps.KongGroupMembershipTypePrincipal {
 		return nil, fmt.Errorf("nested group memberships are deferred (Q32)")
 	}
 	if err := c.VerifyIdentityMembershipPrincipal(ctx, directoryID, request.Member.ID); err != nil {
@@ -116,7 +117,8 @@ func (c *Client) CreateIdentityGroupMembership(ctx context.Context, directoryID,
 		return nil, err
 	}
 	for _, entry := range all {
-		if entry.Member.Type == request.Member.Type && entry.Member.ID == request.Member.ID {
+		entryID, entryType, _ := helpers.GroupMemberIdentity(entry.Member)
+		if entryType == *request.Member.Type && entryID == request.Member.ID {
 			return nil, fmt.Errorf("group already has the requested member; regenerate the plan")
 		}
 	}
@@ -135,14 +137,19 @@ func (c *Client) CreateIdentityGroupMembership(ctx context.Context, directoryID,
 		return nil, fmt.Errorf("missing membership create response; inspect the collection before retrying")
 	}
 	created := response.KongGroupMembershipEntry
-	if created.Member.Type != request.Member.Type || created.Member.ID != request.Member.ID {
+	createdID, createdType, _ := helpers.GroupMemberIdentity(created.Member)
+	if createdType != *request.Member.Type || createdID != request.Member.ID {
 		return nil, fmt.Errorf("created membership does not match the requested principal; inspect before retrying")
 	}
 	fresh, err := c.GetIdentityGroupMembership(ctx, directoryID, groupID, created.ID)
 	if err != nil {
 		return nil, err
 	}
-	if fresh == nil || fresh.Member.Type != request.Member.Type || fresh.Member.ID != request.Member.ID {
+	if fresh == nil {
+		return nil, fmt.Errorf("created membership was not retained under the selected group; inspect before retrying")
+	}
+	freshID, freshType, _ := helpers.GroupMemberIdentity(fresh.Member)
+	if freshType != *request.Member.Type || freshID != request.Member.ID {
 		return nil, fmt.Errorf("created membership was not retained under the selected group; inspect before retrying")
 	}
 	return fresh, nil

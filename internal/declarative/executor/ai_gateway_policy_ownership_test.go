@@ -67,70 +67,75 @@ func TestPolicyWritesRevalidateSavedOwnershipAndProtection(t *testing.T) {
 	for _, variant := range []string{"ai-sanitizer", "rate-limiting"} {
 		for _, owner := range []string{"team-a", "team-b", ""} {
 			for _, protected := range []bool{false, true} {
-				t.Run(variant+"/"+owner+"/protected="+map[bool]string{false: "false", true: "true"}[protected], func(t *testing.T) {
-					fields := map[string]any{
-						planner.FieldName: "shared-auth", planner.FieldType: "ai-sanitizer", planner.FieldDisplayName: "Shared auth",
-						planner.FieldConfig:    map[string]any{"anonymize": []any{"email"}},
-						planner.FieldManagedBy: resources.BuildChildManagedBy("team-a", false, "dev"),
-					}
-					fields[planner.FieldType] = variant
-					if variant == "rate-limiting" {
-						fields[planner.FieldConfig] = map[string]any{"minute": 100, "policy": "local"}
-					}
-					change := planner.PlannedChange{
-						ResourceType: planner.ResourceTypeAIGatewayPolicy,
-						Namespace:    "team-a",
-						ResourceID:   "policy-id",
-						Fields:       fields,
-						Parent:       &planner.ParentInfo{ID: "gateway-id"},
-					}
-					encoded, err := json.Marshal(change)
-					require.NoError(t, err)
-					var saved planner.PlannedChange
-					require.NoError(t, json.Unmarshal(encoded, &saved))
-					observed := map[string]any{}
-					maps.Copy(observed, fields)
-					observed[planner.FieldLabels] = map[string]string{"added-after-planning": "retained"}
-					observed[planner.FieldManagedBy] = resources.BuildChildManagedBy(
-						owner,
-						protected,
-						"dev",
-					)
-					observed[planner.FieldID] = "policy-id"
-					observed["created_at"] = "2026-01-01T00:00:00Z"
-					observed["updated_at"] = "2026-01-01T00:00:00Z"
-					data, err := json.Marshal(observed)
-					require.NoError(t, err)
-					api := &policyOwnershipAPI{}
-					require.NoError(t, json.Unmarshal(data, &api.policy))
-					adapter := NewAIGatewayPolicyAdapter(state.NewClient(state.ClientConfig{AIGatewayPoliciesAPI: api}))
-					ctx := NewExecutionContext(&saved)
-					var req kkComps.UpdateAIGatewayPolicyRequest
-					require.NoError(t, adapter.MapUpdateFields(t.Context(), ctx, saved.Fields, &req, nil))
-					_, err = adapter.Update(t.Context(), "policy-id", req, "team-a", ctx)
-					if owner == "team-a" && !protected {
+				t.Run(
+					variant+"/"+owner+"/protected="+map[bool]string{false: "false", true: "true"}[protected],
+					func(t *testing.T) {
+						fields := map[string]any{
+							planner.FieldName: "shared-auth", planner.FieldType: "ai-sanitizer", planner.FieldDisplayName: "Shared auth",
+							planner.FieldConfig:    map[string]any{"anonymize": []any{"email"}},
+							planner.FieldManagedBy: resources.BuildChildManagedBy("team-a", false, "dev"),
+						}
+						fields[planner.FieldType] = variant
+						if variant == "rate-limiting" {
+							fields[planner.FieldConfig] = map[string]any{"minute": 100, "policy": "local"}
+						}
+						change := planner.PlannedChange{
+							ResourceType: planner.ResourceTypeAIGatewayPolicy,
+							Namespace:    "team-a",
+							ResourceID:   "policy-id",
+							Fields:       fields,
+							Parent:       &planner.ParentInfo{ID: "gateway-id"},
+						}
+						encoded, err := json.Marshal(change)
 						require.NoError(t, err)
-						require.Equal(t, 1, api.updates)
-						p, err := ownedChildPayload(api.last)
+						var saved planner.PlannedChange
+						require.NoError(t, json.Unmarshal(encoded, &saved))
+						observed := map[string]any{}
+						maps.Copy(observed, fields)
+						observed[planner.FieldLabels] = map[string]string{"added-after-planning": "retained"}
+						observed[planner.FieldManagedBy] = resources.BuildChildManagedBy(
+							owner,
+							protected,
+							"dev",
+						)
+						observed[planner.FieldID] = "policy-id"
+						observed["created_at"] = "2026-01-01T00:00:00Z"
+						observed["updated_at"] = "2026-01-01T00:00:00Z"
+						data, err := json.Marshal(observed)
 						require.NoError(t, err)
-						require.NotContains(t, childPayloadManagedBy(p), "other-tool")
-						require.Equal(t, map[string]any{"added-after-planning": "retained"}, p[planner.FieldLabels])
-					} else {
-						require.Error(t, err)
-						require.Zero(t, api.updates)
-					}
-					err = adapter.Delete(t.Context(), "policy-id", ctx)
-					if owner == "team-a" && !protected {
-						require.NoError(t, err)
-					} else {
-						require.Error(t, err)
-						require.Zero(t, api.deletes)
-					}
-					var create kkComps.CreateAIGatewayPolicyRequest
-					require.NoError(t, adapter.MapCreateFields(t.Context(), ctx, saved.Fields, &create))
-					_, err = adapter.Create(t.Context(), create, "team-a", ctx)
-					require.ErrorContains(t, err, "already exists")
-				})
+						api := &policyOwnershipAPI{}
+						require.NoError(t, json.Unmarshal(data, &api.policy))
+						adapter := NewAIGatewayPolicyAdapter(
+							state.NewClient(state.ClientConfig{AIGatewayPoliciesAPI: api}),
+						)
+						ctx := NewExecutionContext(&saved)
+						var req kkComps.UpdateAIGatewayPolicyRequest
+						require.NoError(t, adapter.MapUpdateFields(t.Context(), ctx, saved.Fields, &req, nil))
+						_, err = adapter.Update(t.Context(), "policy-id", req, "team-a", ctx)
+						if owner == "team-a" && !protected {
+							require.NoError(t, err)
+							require.Equal(t, 1, api.updates)
+							p, err := ownedChildPayload(api.last)
+							require.NoError(t, err)
+							require.NotContains(t, childPayloadManagedBy(p), "other-tool")
+							require.Equal(t, map[string]any{"added-after-planning": "retained"}, p[planner.FieldLabels])
+						} else {
+							require.Error(t, err)
+							require.Zero(t, api.updates)
+						}
+						err = adapter.Delete(t.Context(), "policy-id", ctx)
+						if owner == "team-a" && !protected {
+							require.NoError(t, err)
+						} else {
+							require.Error(t, err)
+							require.Zero(t, api.deletes)
+						}
+						var create kkComps.CreateAIGatewayPolicyRequest
+						require.NoError(t, adapter.MapCreateFields(t.Context(), ctx, saved.Fields, &create))
+						_, err = adapter.Create(t.Context(), create, "team-a", ctx)
+						require.ErrorContains(t, err, "already exists")
+					},
+				)
 			}
 		}
 	}
@@ -152,9 +157,11 @@ func TestPolicyMetadataWritesPreserveFreshConfigWithoutAddingItToPlans(t *testin
 				}
 				change := planner.PlannedChange{
 					ResourceType: planner.ResourceTypeAIGatewayPolicy, Namespace: "team-a", Fields: fields,
-					Parent:        &planner.ParentInfo{ID: "gateway-id"},
-					Protection:    planner.ProtectionChange{Old: protected, New: !protected},
-					ChangedFields: map[string]planner.FieldChange{planner.FieldManagedBy: {Old: current, New: requested}},
+					Parent:     &planner.ParentInfo{ID: "gateway-id"},
+					Protection: planner.ProtectionChange{Old: protected, New: !protected},
+					ChangedFields: map[string]planner.FieldChange{
+						planner.FieldManagedBy: {Old: current, New: requested},
+					},
 				}
 				encoded, err := json.Marshal(change)
 				require.NoError(t, err)
@@ -210,7 +217,9 @@ func TestPolicyTypeUpdatesRetainBackendBehavior(t *testing.T) {
 			}
 			change := planner.PlannedChange{
 				Namespace: "team-a", Fields: fields, Parent: &planner.ParentInfo{ID: "gateway-id"},
-				ChangedFields: map[string]planner.FieldChange{planner.FieldType: {Old: "ai-sanitizer", New: "rate-limiting"}},
+				ChangedFields: map[string]planner.FieldChange{
+					planner.FieldType: {Old: "ai-sanitizer", New: "rate-limiting"},
+				},
 			}
 			adapter := NewAIGatewayPolicyAdapter(state.NewClient(state.ClientConfig{AIGatewayPoliciesAPI: api}))
 			ctx := NewExecutionContext(&change)

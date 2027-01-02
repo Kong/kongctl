@@ -63,7 +63,7 @@ func TestResourceRegistrationRejectsDuplicatesBeforeInventoryWrites(t *testing.T
 				require.Empty(t, namespaceRegistrations)
 				require.Empty(t, childExtractors)
 				require.Empty(t, childValidators)
-				rs := &ResourceSet{Portals: []PortalResource{{BaseResource: BaseResource{Ref: "retained"}}}}
+				rs := &ResourceSet{Portals: []PortalResource{{Ref: "retained"}}}
 				got := registry[ResourceTypePortal].get(rs)
 				require.Len(t, got, 1)
 				require.Equal(t, "retained", got[0].GetRef())
@@ -98,8 +98,22 @@ func TestRegisteredStorageExplainAndKindAgree(t *testing.T) {
 			ops := registry[kind]
 			require.NotNil(t, ops.explain.typ)
 			path := resourceSetDeclarationPath(ops.explain.typ)
-			require.NotEmpty(t, path)
 			rs := &ResourceSet{}
+			if kind == ResourceTypeAIGatewaySettings {
+				// This singleton exists only on its gateway. Verify the actual
+				// declaration and the normalized storage instead of a root path.
+				require.Empty(t, path)
+				parent := &AIGatewayResource{Ref: "g", Settings: &AIGatewaySettingsResource{}}
+				ops.load.extract(rs, parent)
+				require.Nil(t, parent.Settings)
+				require.Len(t, ops.get(rs), 1)
+				item := ops.get(rs)[0]
+				require.Equal(t, reflect.PointerTo(ops.explain.typ), reflect.TypeOf(item))
+				require.Equal(t, kind, item.GetType())
+				require.Equal(t, "g:settings", item.GetRef())
+				return
+			}
+			require.NotEmpty(t, path)
 			value := reflect.ValueOf(rs).Elem()
 			// Some grouped declarations normalize into an untagged root slice.
 			for _, field := range value.Fields() {

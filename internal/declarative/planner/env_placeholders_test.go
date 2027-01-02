@@ -53,7 +53,7 @@ func TestGeneratePlan_PreservesDeferredEnvPlaceholders(t *testing.T) {
 	rs := &resources.ResourceSet{
 		ApplicationAuthStrategies: []resources.ApplicationAuthStrategyResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "basic-auth"},
+				Ref: "basic-auth",
 				CreateAppAuthStrategyRequest: kkComps.CreateCreateAppAuthStrategyRequestKeyAuth(
 					kkComps.AppAuthStrategyKeyAuthRequest{
 						Name:         "basic-auth",
@@ -68,13 +68,11 @@ func TestGeneratePlan_PreservesDeferredEnvPlaceholders(t *testing.T) {
 		},
 		Portals: []resources.PortalResource{
 			{
-				BaseResource: resources.BaseResource{Ref: "env-portal"},
-				CreatePortal: kkComps.CreatePortal{
-					Name:                             "env-portal",
-					Description:                      &description,
-					DefaultApplicationAuthStrategyID: &authRef,
-					Labels:                           map[string]*string{},
-				},
+				Ref:                              "env-portal",
+				Name:                             "env-portal",
+				Description:                      &description,
+				DefaultApplicationAuthStrategyID: &authRef,
+				Labels:                           map[string]*string{},
 			},
 		},
 		EnvSources: map[string]map[string]string{
@@ -167,20 +165,20 @@ func TestPlanPortalIdentityProviderCreate_PreservesDeferredEnvPlaceholders(t *te
 
 	enabled := true
 	clientSecret := "resolved-client-secret"
-	config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(kkComps.OIDCIdentityProviderConfig{
-		IssuerURL:    "https://resolved.example.test/oauth2/default",
-		ClientID:     "resolved-client-id",
-		ClientSecret: &clientSecret,
-		Scopes:       []string{"openid", "profile"},
-	})
-	provider := resources.PortalIdentityProviderResource{
-		Ref:    "env-portal-idp",
-		Portal: "env-portal",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:    kkComps.IdentityProviderTypeOidc.ToPointer(),
-			Enabled: &enabled,
-			Config:  &config,
+	config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL:    new("https://resolved.example.test/oauth2/default"),
+			ClientID:     new("resolved-client-id"),
+			ClientSecret: &clientSecret,
+			Scopes:       []string{"openid", "profile"},
 		},
+	)
+	provider := resources.PortalIdentityProviderResource{
+		Ref:     "env-portal-idp",
+		Portal:  "env-portal",
+		Type:    kkComps.IdentityProviderTypeOidc.ToPointer(),
+		Enabled: &enabled,
+		Config:  &config,
 	}
 
 	planner.planPortalIdentityProviderCreate("test-ns", provider, "", plan)

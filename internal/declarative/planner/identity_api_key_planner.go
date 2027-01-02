@@ -248,7 +248,10 @@ func (p *identityDirectoryPlanner) planAPIKeyParent(
 			continue
 		}
 		if current.ManagedBy[resources.IdentityAPIKeyCreateTypeKey] != desired.fields.Type {
-			return fmt.Errorf("API key %q creation type is immutable; declare a new key/ref to rotate it", desired.fields.Ref)
+			return fmt.Errorf(
+				"API key %q creation type is immutable; declare a new key/ref to rotate it",
+				desired.fields.Ref,
+			)
 		}
 		fields := make(map[string]any)
 		changed := make(map[string]FieldChange)

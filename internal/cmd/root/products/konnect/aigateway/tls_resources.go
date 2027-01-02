@@ -104,7 +104,10 @@ func newGetAIGatewayTLSResourceCmd(
 ) *cobra.Command {
 	command := &cobra.Command{
 		Use: resourceConfig.use, Short: resourceConfig.short,
-		Long: fmt.Sprintf("List or retrieve %s resources using the canonical gateway-scoped API.", resourceConfig.resource),
+		Long: fmt.Sprintf(
+			"List or retrieve %s resources using the canonical gateway-scoped API.",
+			resourceConfig.resource,
+		),
 		Example: fmt.Sprintf("%s get ai-gateway %s --gateway-id <gateway-id>", meta.CLIName,
 			strings.Fields(resourceConfig.use)[0]),
 		Aliases: resourceConfig.aliases,
@@ -186,7 +189,16 @@ func runAIGatewayTLSResourceCommand(
 		identifier = resourceName
 	}
 	if identifier != "" {
-		return renderSingleAIGatewayTLSResource(helper, cfg, reader, gatewayID, identifier, resourceConfig, outType, printer)
+		return renderSingleAIGatewayTLSResource(
+			helper,
+			cfg,
+			reader,
+			gatewayID,
+			identifier,
+			resourceConfig,
+			outType,
+			printer,
+		)
 	}
 	return renderAIGatewayTLSResourceList(helper, cfg, reader, gatewayID, resourceConfig, outType, printer)
 }

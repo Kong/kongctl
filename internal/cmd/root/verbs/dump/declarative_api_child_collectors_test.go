@@ -136,11 +136,9 @@ func TestPopulateAPIChildrenExportContract(t *testing.T) {
 				APIPublicationAPI: sdk.GetAPIPublicationAPI(), APIImplementationAPI: sdk.GetAPIImplementationAPI(),
 			})
 			apis := []declresources.APIResource{
-				{BaseResource: declresources.BaseResource{Ref: " "}},
+				{Ref: " "},
 				{
-					BaseResource: declresources.BaseResource{
-						Ref: " api-id ",
-					}, CreateAPIRequest: kkComps.CreateAPIRequest{Name: "API name"},
+					Ref: " api-id ", Name: "API name",
 					Versions:        []declresources.APIVersionResource{{Ref: "existing"}},
 					Documents:       []declresources.APIDocumentResource{{Ref: "existing"}},
 					Publications:    []declresources.APIPublicationResource{{Ref: "existing"}},

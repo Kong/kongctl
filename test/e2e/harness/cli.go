@@ -80,6 +80,19 @@ type httpDump struct {
 	Body string
 }
 
+func profileConfigPath(cfgDir string) string {
+	return filepath.Join(cfgDir, "kongctl", "config.yaml")
+}
+
+func cliEnvironment(cfgDir string) []string {
+	// External helpers can start kongctl without the harness's --config-file
+	// flag. A host KONGCTL_CONFIG_FILE would take precedence over XDG_CONFIG_HOME.
+	return mergeEnvSlices(os.Environ(), map[string]string{
+		"XDG_CONFIG_HOME":     cfgDir,
+		"KONGCTL_CONFIG_FILE": profileConfigPath(cfgDir),
+	})
+}
+
 // NewCLI constructs a CLI instance with a temp config dir and default profile "e2e".
 // Kept for backward-compat; prefer NewCLIT to place artifacts under the run dir.
 func NewCLI() (*CLI, error) {
@@ -91,10 +104,9 @@ func NewCLI() (*CLI, error) {
 	if err != nil {
 		return nil, err
 	}
-	env := append(os.Environ(), fmt.Sprintf("XDG_CONFIG_HOME=%s", cfgDir))
 	cli := &CLI{
 		BinPath:      bin,
-		Env:          env,
+		Env:          cliEnvironment(cfgDir),
 		WorkDir:      "",
 		Profile:      "e2e",
 		ConfigDir:    cfgDir,
@@ -151,10 +163,9 @@ func NewCLIForArtifacts(name, group string) (*CLI, error) {
 	if err := os.MkdirAll(cfgDir, 0o755); err != nil {
 		return nil, err
 	}
-	env := append(os.Environ(), fmt.Sprintf("XDG_CONFIG_HOME=%s", cfgDir))
 	cli := &CLI{
 		BinPath:      bin,
-		Env:          env,
+		Env:          cliEnvironment(cfgDir),
 		WorkDir:      "",
 		Profile:      "e2e",
 		ConfigDir:    cfgDir,
@@ -337,7 +348,7 @@ func (c *CLI) runCommand(
 			}
 		}
 		if !haveConfig && c.ConfigDir != "" {
-			finalArgs = append(finalArgs, "--config-file", filepath.Join(c.ConfigDir, "kongctl", "config.yaml"))
+			finalArgs = append(finalArgs, "--config-file", profileConfigPath(c.ConfigDir))
 		}
 
 		// Auto-append --profile unless already set in args.
@@ -635,7 +646,7 @@ func (c *CLI) captureCommand(cmd *exec.Cmd, args []string, res Result, start, en
 		cmd.Dir,
 		c.Profile,
 		c.ConfigDir,
-		filepath.Join(c.ConfigDir, "kongctl", "config.yaml"),
+		profileConfigPath(c.ConfigDir),
 		cmd.Args,
 	}
 	if b, err := json.MarshalIndent(meta, "", "  "); err == nil {
@@ -806,7 +817,7 @@ func writeProfileConfig(cfgDir, profile, output, logLevel string) error {
 		fmt.Fprintf(&y, "    machine-client-id: %s\n", konnectTarget.MachineClientID)
 	}
 
-	path := filepath.Join(appDir, "config.yaml")
+	path := profileConfigPath(cfgDir)
 	// Best-effort write; if file exists, do not overwrite.
 	if _, err := os.Stat(path); err == nil {
 		Debugf("Config exists, not overwriting: %s", path)

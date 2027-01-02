@@ -26,7 +26,6 @@ Supported forms (Konnect-first):
 - `kongctl listen`
 - `kongctl listen audit-logs`
 - `kongctl listen konnect audit-logs`
-- `kongctl tail`
 - `kongctl tail audit-logs`
 - `kongctl tail konnect audit-logs`
 - `kongctl tail audit-logs listener`

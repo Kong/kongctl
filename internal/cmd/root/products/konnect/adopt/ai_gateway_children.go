@@ -92,8 +92,10 @@ func aiChildAdapter[T, Request any](name, alias, selector string, kind resources
 				if observed.payload[planner.FieldType] == "hcv" && config["auth_method"] == "approle" {
 					secretFile, _ := config["secret_id_file"].(string)
 					if strings.TrimSpace(secretFile) == "" {
-						return nil, fmt.Errorf("AppRole vault adoption cannot preserve redacted secret_id; backend metadata " +
-							"PATCH support or secret_id_file is required")
+						return nil, fmt.Errorf(
+							"AppRole vault adoption cannot preserve redacted secret_id; backend metadata " +
+								"PATCH support or secret_id_file is required",
+						)
 					}
 				}
 			}
@@ -312,14 +314,26 @@ func aiChildFamilies(client *state.Client) []aiChildFamily {
 				payload, err := resources.AIGatewayConsumerMutablePayloadMap(value.AIGatewayConsumer)
 				return aiChildSnapshot(resources.AIGatewayConsumerID(value.AIGatewayConsumer), payload, err)
 			}, client.UpdateAIGatewayConsumer),
-		aiChildAdapter("consumer-groups", "consumer-group", "consumer-group", resources.ResourceTypeAIGatewayConsumerGroup,
-			client.ListAIGatewayConsumerGroups, client.GetAIGatewayConsumerGroup,
+		aiChildAdapter(
+			"consumer-groups",
+			"consumer-group",
+			"consumer-group",
+			resources.ResourceTypeAIGatewayConsumerGroup,
+			client.ListAIGatewayConsumerGroups,
+			client.GetAIGatewayConsumerGroup,
 			func(value state.AIGatewayConsumerGroup) (aiChildObservation, error) {
 				payload, err := resources.AIGatewayConsumerGroupMutablePayloadMap(value.AIGatewayConsumerGroup)
 				return aiChildSnapshot(resources.AIGatewayConsumerGroupID(value.AIGatewayConsumerGroup), payload, err)
-			}, client.UpdateAIGatewayConsumerGroup),
-		aiChildAdapter("ca-certificates", "ca-certificate", "ca-certificate", resources.ResourceTypeAIGatewayCACertificate,
-			client.ListAIGatewayCACertificates, client.GetAIGatewayCACertificate,
+			},
+			client.UpdateAIGatewayConsumerGroup,
+		),
+		aiChildAdapter(
+			"ca-certificates",
+			"ca-certificate",
+			"ca-certificate",
+			resources.ResourceTypeAIGatewayCACertificate,
+			client.ListAIGatewayCACertificates,
+			client.GetAIGatewayCACertificate,
 			func(value state.AIGatewayCACertificate) (aiChildObservation, error) {
 				writable := resources.AIGatewayCACertificateResource{
 					Name:      value.Name,
@@ -328,7 +342,9 @@ func aiChildFamilies(client *state.Client) []aiChildFamily {
 					ManagedBy: value.ManagedBy,
 				}
 				return aiChildSnapshot(value.ID, writable.PayloadMap(), nil)
-			}, client.UpdateAIGatewayCACertificate),
+			},
+			client.UpdateAIGatewayCACertificate,
+		),
 		aiChildAdapter("snis", "sni", "sni", resources.ResourceTypeAIGatewaySNI,
 			client.ListAIGatewaySNIs, client.GetAIGatewaySNI,
 			func(value state.AIGatewaySNI) (aiChildObservation, error) {
@@ -447,7 +463,13 @@ func newAIGatewayChildCommands(verb verbs.VerbValue,
 				return err
 			}
 			return runChildAdoptions(setup, selected, func(value childCandidate) (preparedChildAdoption, error) {
-				return adapter.prepare(ctx, gateway.ID, value, setup.AdoptFlags.Namespace, setup.AdoptFlags.OverwriteNamespace)
+				return adapter.prepare(
+					ctx,
+					gateway.ID,
+					value,
+					setup.AdoptFlags.Namespace,
+					setup.AdoptFlags.OverwriteNamespace,
+				)
 			})
 		}
 		commands = append(commands, command)

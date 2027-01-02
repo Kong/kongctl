@@ -29,9 +29,15 @@ func TestBackendClusterAWSIAMAuthentication(t *testing.T) {
 			require.JSONEq(t, body, string(encoded), "PUT payload must preserve IAM configuration")
 
 			desired.BackendClusterAuthenticationSaslAwsIam.SaslAwsIam = components.CreateSaslAwsIamAssumeRole(
-				components.BackendClusterAuthenticationSaslAwsIamAssumeRole{Arn: "arn:aws:iam::123456789012:role/other"},
+				components.BackendClusterAuthenticationSaslAwsIamAssumeRole{
+					Arn: "arn:aws:iam::123456789012:role/other",
+				},
 			)
-			require.False(t, compareAuthenticationSchemes(current, desired), "changed IAM configuration needs an update")
+			require.False(
+				t,
+				compareAuthenticationSchemes(current, desired),
+				"changed IAM configuration needs an update",
+			)
 		})
 	}
 }
@@ -40,19 +46,15 @@ func TestShouldUpdateBackendCluster_EmptyLabelKeyChanged(t *testing.T) {
 	t.Parallel()
 
 	current := state.EventGatewayBackendCluster{
-		BackendCluster: components.BackendCluster{
-			Labels: map[string]string{"old": ""},
-			Authentication: components.BackendClusterAuthenticationSensitiveDataAwareScheme{
-				Type: components.BackendClusterAuthenticationSensitiveDataAwareSchemeTypeAnonymous,
-			},
+		Labels: map[string]string{"old": ""},
+		Authentication: components.BackendClusterAuthenticationSensitiveDataAwareScheme{
+			Type: components.BackendClusterAuthenticationSensitiveDataAwareSchemeTypeAnonymous,
 		},
 	}
 	desired := resources.EventGatewayBackendClusterResource{
-		CreateBackendClusterRequest: components.CreateBackendClusterRequest{
-			Labels: map[string]string{"new": ""},
-			Authentication: components.BackendClusterAuthenticationScheme{
-				Type: components.BackendClusterAuthenticationSchemeTypeAnonymous,
-			},
+		Labels: map[string]string{"new": ""},
+		Authentication: components.BackendClusterAuthenticationScheme{
+			Type: components.BackendClusterAuthenticationSchemeTypeAnonymous,
 		},
 	}
 

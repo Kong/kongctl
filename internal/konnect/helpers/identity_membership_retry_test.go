@@ -46,7 +46,10 @@ func TestMembershipCreateDoesNotReplayUncertainResponse(t *testing.T) {
 		identityDirectory,
 		identityGroupOne,
 		kkComps.CreateGroupMembershipEntryBody{
-			Member: kkComps.KongGroupMemberInput{Type: kkComps.KongGroupMembershipTypePrincipal, ID: identityPrincipal},
+			Member: kkComps.KongGroupMemberRequest{
+				Type: kkComps.KongGroupMembershipTypePrincipal.ToPointer(),
+				ID:   identityPrincipal,
+			},
 		},
 	)
 	require.ErrorContains(t, err, "inspect the collection before retrying")

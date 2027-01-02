@@ -57,7 +57,10 @@ func (p *Planner) resolveAIGatewayMCPSourceDeletes(
 			}
 			return fmt.Errorf(
 				"cannot delete AI Gateway MCP Server %q in gateway %q while %sMCP server %q still references it in sources",
-				deletion.Fields[FieldName], gatewayRef, qualifier, user.name,
+				deletion.Fields[FieldName],
+				gatewayRef,
+				qualifier,
+				user.name,
 			)
 		},
 	})

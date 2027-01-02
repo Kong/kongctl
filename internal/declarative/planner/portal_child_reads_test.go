@@ -58,7 +58,11 @@ func TestPortalParentOnlyPlanSkipsChildReads(t *testing.T) {
 					portalChildReadsConfig(transport), &logs)
 				plan := NewPlan(CurrentPlanVersion, "test", mode)
 				require.NoError(t, root.PlanChanges(t.Context(), cfg, plan))
-				require.Empty(t, transport.calls, "parent-only planning must work even when every child API returns 403")
+				require.Empty(
+					t,
+					transport.calls,
+					"parent-only planning must work even when every child API returns 403",
+				)
 			})
 		}
 	}
@@ -74,7 +78,14 @@ func TestPortalChildSelectionCoversRegisteredTypes(t *testing.T) {
 		t.Run(string(collection.ResourceType), func(t *testing.T) {
 			for _, external := range []bool{false, true} {
 				var logs bytes.Buffer
-				root, p, desired, _ := portalTraversalFixture(t, true, external, "portal-id", state.ClientConfig{}, &logs)
+				root, p, desired, _ := portalTraversalFixture(
+					t,
+					true,
+					external,
+					"portal-id",
+					state.ClientConfig{},
+					&logs,
+				)
 				portal := root.(*portalPlannerImpl)
 				apply := NewPlan(CurrentPlanVersion, "test", PlanModeApply)
 				sync := NewPlan(CurrentPlanVersion, "test", PlanModeSync)

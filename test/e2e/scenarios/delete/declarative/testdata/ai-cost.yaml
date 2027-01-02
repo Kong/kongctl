@@ -1,0 +1,23 @@
+---
+ai:
+  cost_management:
+    budgets:
+      - ref: delete-test-budget
+        name: delete-test-budget
+        effect: limit
+        scope: {filters: []}
+        limit: {value: "5000.00", currency: USD}
+        window:
+          type: fixed
+          interval: P1M
+          anchored_at: "2026-11-01T00:00:00+00:00[UTC]"
+        notification_rule:
+          thresholds: [{percent: 80}]
+          channels:
+            - id: !ref delete-test-notification-channel#id
+    notification_channels:
+      - ref: delete-test-notification-channel
+        name: delete-test-notification-channel
+        type: email
+        email:
+          recipients: [delete-test@example.com]

@@ -82,12 +82,29 @@ func WithChildSyncScope(parentType ResourceType, options ...ChildSyncScopeOption
 		if !reflect.PointerTo(ops.explain.typ).Implements(reflect.TypeFor[ResourceWithParent]()) {
 			return fmt.Errorf("child sync scope requires ResourceWithParent")
 		}
-		return withChildSyncScope(parentType, func(resource Resource) string {
-			if parent := resource.(ResourceWithParent).GetParentRef(); parent != nil {
-				return parent.Ref
-			}
-			return ""
-		}, options)(ops)
+		return withChildSyncScope(parentType, syncParentRef, options)(ops)
+	}
+}
+
+func syncParentRef(resource Resource) string {
+	if parent := resource.(ResourceWithParent).GetParentRef(); parent != nil {
+		return parent.Ref
+	}
+	return ""
+}
+
+// WithNestedSingletonSyncScope registers an update-only singleton that has
+// no top-level YAML collection and no separate parent selector.
+func WithNestedSingletonSyncScope(parentType ResourceType) ResourceRegistrationOption {
+	return func(ops *resourceOps) error {
+		if parentType == "" || ops.syncScope != nil || len(resourceSetDeclarationPath(ops.explain.typ)) != 0 {
+			return fmt.Errorf("nested singleton requires a parent and no root declaration")
+		}
+		if !reflect.PointerTo(ops.explain.typ).Implements(reflect.TypeFor[ResourceWithParent]()) {
+			return fmt.Errorf("nested singleton requires ResourceWithParent")
+		}
+		ops.syncScope = &syncScopeRegistration{parentType: parentType, parentRef: syncParentRef}
+		return nil
 	}
 }
 
@@ -222,7 +239,10 @@ func computeSyncCollections() []SyncCollection {
 			if !ok || parent.syncScope == nil {
 				panic("sync collection requires a registered owner: " + string(kind))
 			}
-			collection.ParentKey = syncParentKey(kind, collection.ParentType)
+			// A nested-only singleton gets its parent exclusively from its location.
+			if len(collection.RootPath) != 0 {
+				collection.ParentKey = syncParentKey(kind, collection.ParentType)
+			}
 			if parent.syncScope.captureNested != nil {
 				for _, field := range nestedSyncResourceFields(parent.explain.typ) {
 					if field.resourceType == kind && !field.array {
@@ -248,6 +268,9 @@ func computeSyncCollections() []SyncCollection {
 		}
 		if !registry[kind].syncScope.selectorAssignment {
 			collection.NestedPaths = syncDeclarationPaths(kind, byType, make(map[ResourceType]bool))[1:]
+		}
+		if len(collection.RootPath) == 0 && len(collection.NestedPaths) == 0 {
+			panic("nested singleton requires a location on its parent: " + string(kind))
 		}
 		if rootType := registry[kind].syncScope.nestedWithinRoot; rootType != "" {
 			root, ok := byType[rootType]
@@ -316,7 +339,13 @@ func syncDeclarationPaths(
 	parentPaths := syncDeclarationPaths(collection.ParentType, collections, visiting)
 	parent := registry[collection.ParentType]
 	for _, field := range nestedSyncResourceFields(parent.explain.typ) {
-		if field.resourceType != kind || (!field.array && parent.syncScope.captureNested == nil) {
+		if field.resourceType != kind {
+			continue
+		}
+		if len(collection.RootPath) == 0 && field.array {
+			panic("nested singleton cannot be an array: " + string(kind))
+		}
+		if !field.array && len(collection.RootPath) != 0 && parent.syncScope.captureNested == nil {
 			continue
 		}
 		for _, parentPath := range parentPaths {

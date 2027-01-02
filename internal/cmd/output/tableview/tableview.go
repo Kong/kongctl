@@ -9,7 +9,6 @@ import (
 	"os"
 	"reflect"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -1658,7 +1657,7 @@ func valueForLabel(parent reflect.Value, label string) (reflect.Value, bool) {
 		target := normalizeHeaderKey(label)
 		typ := parent.Type()
 		targetCompact := strings.ReplaceAll(target, " ", "")
-		for i := 0; i < typ.NumField(); i++ {
+		for i := range typ.NumField() {
 			field := typ.Field(i)
 			if field.PkgPath != "" {
 				continue
@@ -1784,8 +1783,8 @@ func mapEntriesFromValue(value reflect.Value) []mapEntry {
 		entries = append(entries, entry)
 	}
 
-	sort.Slice(entries, func(i, j int) bool {
-		return strings.Compare(entries[i].Key, entries[j].Key) < 0
+	slices.SortFunc(entries, func(a, b mapEntry) int {
+		return strings.Compare(a.Key, b.Key)
 	})
 	return entries
 }
@@ -1991,7 +1990,7 @@ func formatDetailValue(val any) string {
 			return "[]"
 		}
 		var builder strings.Builder
-		for i := 0; i < rv.Len(); i++ {
+		for i := range rv.Len() {
 			fmt.Fprintf(&builder, "- %v\n", rv.Index(i).Interface())
 		}
 		return strings.TrimRight(builder.String(), "\n")
@@ -2012,8 +2011,8 @@ func formatDetailValue(val any) string {
 				key:    k,
 			}
 		}
-		sort.Slice(kvs, func(i, j int) bool {
-			return kvs[i].keyStr < kvs[j].keyStr
+		slices.SortFunc(kvs, func(a, b keyValue) int {
+			return strings.Compare(a.keyStr, b.keyStr)
 		})
 		var builder strings.Builder
 		for _, kv := range kvs {
@@ -2040,7 +2039,7 @@ func renderStructDetail(data any) string {
 
 	typ := value.Type()
 	var builder strings.Builder
-	for i := 0; i < value.NumField(); i++ {
+	for i := range value.NumField() {
 		field := typ.Field(i)
 		if field.PkgPath != "" {
 			continue
@@ -2270,10 +2269,7 @@ func clamp(val, minVal, maxVal int) int {
 	if val < minVal {
 		return minVal
 	}
-	if val > maxVal {
-		return maxVal
-	}
-	return val
+	return min(val, maxVal)
 }
 
 func isValidIndex(index, length int) bool {
@@ -2779,7 +2775,7 @@ func isContextDefaultHeader(header string) bool {
 	switch header {
 	case "TYPE", "SPEC TYPE", "STATUS", "STATE", "ACTIVE", "ENABLED", "SYSTEM", "MANAGED", "VISIBILITY",
 		"SUCCESS", "ACTION", "ROLE", "ENTITY TYPE", "REGION", "REGIONS", "VALUE COUNT", "DNS LABEL", "SERVICE",
-		"LOG FORMAT", "PROFILE", "KIND":
+		"LOG FORMAT", "PROFILE", "KIND", "EFFECT", "ANCHOR":
 		return true
 	}
 	if strings.Contains(header, "SYSTEM") {
@@ -2833,6 +2829,7 @@ type detailView struct {
 }
 
 type childViewState struct {
+	rowLoader      RowLoader
 	headers        []string
 	rows           []table.Row
 	detailRenderer DetailRenderer
@@ -2850,6 +2847,7 @@ func newChildViewState(view ChildView) childViewState {
 	}
 
 	return childViewState{
+		rowLoader:      view.RowLoader,
 		headers:        append([]string(nil), view.Headers...),
 		rows:           rows,
 		detailRenderer: view.DetailRenderer,
@@ -3704,17 +3702,16 @@ func reorderDetailItems(items []detailItem) []detailItem {
 		}
 	}
 
-	sort.SliceStable(others, func(i, j int) bool {
-		keyI := normalizeHeaderKey(others[i].Label)
-		keyJ := normalizeHeaderKey(others[j].Label)
-		if keyI == keyJ {
-			return strings.ToLower(
-				strings.TrimSpace(others[i].Label),
-			) < strings.ToLower(
-				strings.TrimSpace(others[j].Label),
+	slices.SortStableFunc(others, func(a, b detailItem) int {
+		keyA := normalizeHeaderKey(a.Label)
+		keyB := normalizeHeaderKey(b.Label)
+		if keyA == keyB {
+			return strings.Compare(
+				strings.ToLower(strings.TrimSpace(a.Label)),
+				strings.ToLower(strings.TrimSpace(b.Label)),
 			)
 		}
-		return keyI < keyJ
+		return strings.Compare(keyA, keyB)
 	})
 
 	result := make([]detailItem, 0, len(items))
@@ -3730,6 +3727,9 @@ func (m *bubbleModel) activateDetailSelection() (bool, tea.Cmd) {
 	}
 	detail := &m.detailStack[len(m.detailStack)-1]
 	if detail.child != nil {
+		if detail.child.rowLoader != nil {
+			return m.openNestedRow(detail)
+		}
 		return m.openChildRowDetail(detail), nil
 	}
 	if detail.table == nil || len(detail.items) == 0 {
@@ -4768,7 +4768,15 @@ func (m *bubbleModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) { //nolint:iretur
 				m.setStatus(message)
 			} else {
 				label := formatRequestLabel(pr.label)
-				if detail != nil && key.itemIndex >= 0 && key.itemIndex < len(detail.items) {
+				validRow := detail != nil && key.itemIndex >= 0
+				if validRow {
+					if detail.child != nil && detail.child.rowLoader != nil {
+						validRow = key.itemIndex < len(detail.child.rows)
+					} else {
+						validRow = key.itemIndex < len(detail.items)
+					}
+				}
+				if validRow {
 					label = formatRequestLabel(m.presentDetailChild(detail, key.itemIndex, key.child, key.label))
 				}
 				m.setStatus(formatChildLoadedStatus(label, key.child, duration))
@@ -5063,4 +5071,34 @@ func (m *bubbleModel) View() tea.View {
 	v := tea.NewView(lipgloss.JoinVertical(lipgloss.Left, sections...))
 	v.AltScreen = m.useAltScreen
 	return v
+}
+
+// openNestedRow supports asynchronous discovery when entering a child row.
+func (m *bubbleModel) openNestedRow(detail *detailView) (bool, tea.Cmd) {
+	if m.pendingRequest.active || detail.table == nil {
+		return false, nil
+	}
+	row := detail.table.Cursor()
+	if row < 0 || row >= len(detail.child.rows) {
+		return false, nil
+	}
+	label := detail.child.labelForIndex(row)
+	requestID, tick := m.beginRequest(requestKindDetail, label, -1, detail.id, row)
+	if requestID == "" {
+		return false, nil
+	}
+	loader := detail.child.rowLoader
+	detailID := detail.id
+	run := func() tea.Msg {
+		child, err := loader(row)
+		return detailChildLoadedMsg{
+			requestID: requestID,
+			detailID:  detailID,
+			itemIndex: row,
+			child:     child,
+			err:       err,
+			label:     label,
+		}
+	}
+	return true, tea.Batch(tick, run)
 }

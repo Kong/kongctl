@@ -150,14 +150,10 @@ func testAIGatewayDataPlaneCertificateResourceSet(
 	namespace := "default"
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: &namespace},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: &namespace},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		SyncScope: scope,
 	}
@@ -170,13 +166,11 @@ func testAIGatewayDataPlaneCertificateResourceSet(
 func testAIGatewayDataPlaneCertificateResource() resources.AIGatewayDataPlaneCertificateResource {
 	description := "Support cert"
 	return resources.AIGatewayDataPlaneCertificateResource{
-		BaseResource: resources.BaseResource{Ref: "support-data-plane-cert"},
-		AIGateway:    "support-gateway",
-		CreateAIGatewayDataPlaneCertificateRequest: kkComps.CreateAIGatewayDataPlaneCertificateRequest{
-			Cert:        "first-cert",
-			Title:       "support-data-plane-cert",
-			Description: &description,
-		},
+		Ref:         "support-data-plane-cert",
+		AIGateway:   "support-gateway",
+		Cert:        "first-cert",
+		Title:       "support-data-plane-cert",
+		Description: &description,
 	}
 }
 

@@ -68,8 +68,8 @@ func collectIdentityAuthServerChildren(ctx context.Context, d *declarativeDumpCo
 		for _, scope := range scopes {
 			scopeIDs[scope.ID] = true
 			server.Scopes = append(server.Scopes, resources.IdentityAuthServerScopeResource{
-				IdentityAuthServerChild: resources.IdentityAuthServerChild{Ref: scope.ID, Name: scope.Name},
-				Description:             &scope.Description, Default: scope.Default,
+				Ref: scope.ID, Name: scope.Name,
+				Description: &scope.Description, Default: scope.Default,
 				IncludeInMetadata: scope.IncludeInMetadata, Enabled: scope.Enabled,
 			})
 		}
@@ -87,8 +87,8 @@ func collectIdentityAuthServerChildren(ctx context.Context, d *declarativeDumpCo
 				links = append(links, tags.RefPlaceholderPrefix+id+"#id")
 			}
 			server.Claims = append(server.Claims, resources.IdentityAuthServerClaimResource{
-				IdentityAuthServerChild: resources.IdentityAuthServerChild{Ref: claim.ID, Name: claim.Name},
-				Value:                   claim.Value, IncludeInToken: claim.IncludeInToken,
+				Ref: claim.ID, Name: claim.Name,
+				Value: claim.Value, IncludeInToken: claim.IncludeInToken,
 				IncludeInAllScopes: claim.IncludeInAllScopes,
 				IncludeInScopes:    links, Enabled: claim.Enabled,
 			})

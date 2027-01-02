@@ -53,6 +53,13 @@ def replace_tag(text, patch):
     optional_field = patch.get("optional_field")
     if optional_field and not re.search(r"^\s*" + re.escape(optional_field) + r"\s", text, re.M):
         return text
+    upstream_pattern = patch.get("upstream_pattern")
+    # Ignore our own replacement when checking for native support on a rerun.
+    if upstream_pattern and re.search(upstream_pattern, text.replace(after, ""), re.M):
+        raise ValueError(
+            f"{patch['file']}: native SDK support detected; remove the compatibility patch "
+            "and run the CLI regression test against the native SDK"
+        )
     if text.count(before) == count and after not in text:
         return text.replace(before, after, count)
     if text.count(after) == count and before not in text.replace(after, ""):
@@ -118,13 +125,17 @@ def configure_makefile(text, manifest):
     else:
         text = text.replace("$(wildcard .speakeasy/overlays/*.yaml)", "$(wildcard kongctl-patches/overlays/*.yaml)")
     if manifest.get("tests"):
+        text = text.replace(
+            "go test -count=1 -tags=kongctl_sdk_patched .\n",
+            "go test -count=1 -tags=kongctl_sdk_patched . ./models/components\n",
+        )
         test_hook = "\t$(MAKE) test.kongctl-patches\n"
         if test_hook not in text:
             text = text.replace(POST_GENERATE, POST_GENERATE + test_hook, 1)
         if ".PHONY: test.kongctl-patches\n" not in text:
             text += (
                 "\n.PHONY: test.kongctl-patches\ntest.kongctl-patches:\n"
-                "\tCGO_ENABLED=0 go test -count=1 -tags=kongctl_sdk_patched .\n"
+                "\tCGO_ENABLED=0 go test -count=1 -tags=kongctl_sdk_patched . ./models/components\n"
             )
     return text
 

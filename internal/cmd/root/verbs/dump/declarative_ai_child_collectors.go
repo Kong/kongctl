@@ -154,6 +154,17 @@ func buildAIGatewayChildCollectors() []aiGatewayChildCollector {
 			},
 			func(g *declresources.AIGatewayResource) *[]declresources.AIGatewaySNIResource { return &g.SNIs },
 		),
+		childSingleton(
+			"failed to load AI Gateway settings",
+			func(ctx context.Context, d *childDumpContext) (*declresources.AIGatewaySettingsResource, error) {
+				stored, err := d.client.GetAIGatewaySettings(ctx, d.parentID)
+				if err != nil {
+					return nil, err
+				}
+				return declresources.AIGatewaySettingsFromResponse(stored), nil
+			},
+			func(g *declresources.AIGatewayResource) **declresources.AIGatewaySettingsResource { return &g.Settings },
+		),
 	}
 	if err := validateAIGatewayChildCollectors(collectors); err != nil {
 		panic(err)

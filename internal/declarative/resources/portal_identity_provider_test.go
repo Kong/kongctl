@@ -15,22 +15,19 @@ func TestPortalIdentityProviderResourceMarshalIncludesMetadata(t *testing.T) {
 
 	enabled := false
 	loginPath := "/login/oidc"
-	config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-		kkComps.OIDCIdentityProviderConfig{
-			IssuerURL: "https://accounts.google.com",
-			ClientID:  "client-id-1",
+	config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://accounts.google.com"),
+			ClientID:  new("client-id-1"),
 			Scopes:    []string{"openid", "email"},
 		},
 	)
 	resource := PortalIdentityProviderResource{
 		Ref:    "portal-oidc",
 		Portal: "portal-1",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:      kkComps.IdentityProviderTypeOidc.ToPointer(),
-			Enabled:   &enabled,
-			LoginPath: &loginPath,
-			Config:    &config,
-		},
+		Type:   kkComps.IdentityProviderTypeOidc.ToPointer(), LoginPath: &loginPath,
+		Enabled: &enabled,
+		Config:  &config,
 	}
 
 	raw, err := json.Marshal(resource)
@@ -132,18 +129,16 @@ func TestPortalIdentityProviderResourceUnmarshalJSON_PreservesExplicitEnabled(t 
 func TestPortalIdentityProviderResourceValidate_RejectsMismatchedOIDCType(t *testing.T) {
 	t.Parallel()
 
-	config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-		kkComps.OIDCIdentityProviderConfig{
-			IssuerURL: "https://accounts.google.com",
-			ClientID:  "client-id-1",
+	config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://accounts.google.com"),
+			ClientID:  new("client-id-1"),
 		},
 	)
 	resource := PortalIdentityProviderResource{
-		Ref: "portal-idp",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:   kkComps.IdentityProviderTypeSaml.ToPointer(),
-			Config: &config,
-		},
+		Ref:    "portal-idp",
+		Type:   kkComps.IdentityProviderTypeSaml.ToPointer(),
+		Config: &config,
 	}
 
 	err := resource.Validate()
@@ -153,19 +148,101 @@ func TestPortalIdentityProviderResourceValidate_RejectsMismatchedOIDCType(t *tes
 func TestPortalIdentityProviderResourceValidate_RejectsMismatchedSAMLType(t *testing.T) {
 	t.Parallel()
 
-	config := kkComps.CreateCreateIdentityProviderConfigSAMLIdentityProviderConfigInput(
-		kkComps.SAMLIdentityProviderConfigInput{
+	config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateSAMLIdentityProviderConfig(
+		kkComps.UpdateSAMLIdentityProviderConfig{
 			IdpMetadataURL: new("https://example.test/saml.xml"),
 		},
 	)
 	resource := PortalIdentityProviderResource{
-		Ref: "portal-idp",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
-			Config: &config,
-		},
+		Ref:    "portal-idp",
+		Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+		Config: &config,
 	}
 
 	err := resource.Validate()
 	require.EqualError(t, err, `identity provider type "oidc" does not match saml config`)
+}
+
+func TestPortalIdentityProviderBackchannelLogoutRoundTrip(t *testing.T) {
+	for _, setting := range []string{
+		"", ", backchannel_logout: {enabled: true}", ", backchannel_logout: {enabled: false}", ", backchannel_logout: {}",
+	} {
+		input := "ref: oidc\ntype: oidc\nconfig: {issuer_url: 'https://issuer.test', client_id: client" + setting + "}"
+		var resource PortalIdentityProviderResource
+		require.NoError(t, sigsyaml.UnmarshalStrict([]byte(input), &resource))
+		encoded, err := json.Marshal(resource)
+		require.NoError(t, err)
+		var decoded PortalIdentityProviderResource
+		require.NoError(t, json.Unmarshal(encoded, &decoded))
+		require.Equal(
+			t,
+			resource.Config.UpdateOIDCIdentityProviderConfig.GetBackchannelLogout().GetEnabled(),
+			decoded.Config.UpdateOIDCIdentityProviderConfig.GetBackchannelLogout().GetEnabled(),
+		)
+		require.Equal(
+			t,
+			setting == "" || setting == ", backchannel_logout: {}",
+			decoded.Config.UpdateOIDCIdentityProviderConfig.GetBackchannelLogout().GetEnabled() == nil,
+		)
+	}
+}
+
+func TestPortalIdentityProviderBackchannelLogoutExplainScaffold(t *testing.T) {
+	subject, err := ResolveExplainSubject("portal_identity_provider.config.backchannel_logout")
+	require.NoError(t, err)
+	require.NotNil(t, subject)
+	subject, err = ResolveExplainSubject("portal_identity_provider")
+	require.NoError(t, err)
+	scaffold, err := RenderScaffoldYAML(subject)
+	require.NoError(t, err)
+	require.Contains(t, scaffold, "backchannel_logout")
+}
+
+func TestPortalIdentityProviderRejectsInvalidBackchannelLogout(t *testing.T) {
+	for _, setting := range []string{
+		"true", "{enabled: wrong}", "{supported: true}", "{session_supported: true}", "{typo: true}",
+	} {
+		input := "ref: oidc\ntype: oidc\nconfig: {issuer_url: 'https://issuer.test', client_id: client, " +
+			"backchannel_logout: " + setting + "}"
+		var resource PortalIdentityProviderResource
+		require.Error(t, sigsyaml.UnmarshalStrict([]byte(input), &resource))
+	}
+	input := `{"ref":"saml","type":"saml","config":{"idp_metadata_url":"https://idp.test",` +
+		`"backchannel_logout":{"enabled":true}}}`
+	var resource PortalIdentityProviderResource
+	require.Error(t, json.Unmarshal([]byte(input), &resource))
+}
+
+func TestPortalIdentityProviderLogoutFalseSurvivesDumpDefaults(t *testing.T) {
+	input := []byte(`
+portal_identity_providers:
+  - ref: oidc
+    portal: portal
+    type: oidc
+    config:
+      issuer_url: https://issuer.test
+      client_id: client
+      backchannel_logout:
+        enabled: false
+portals:
+  - ref: portal
+    name: portal
+    identity_providers:
+      - ref: nested-oidc
+        type: oidc
+        config:
+          issuer_url: https://issuer.test
+          client_id: client
+          backchannel_logout:
+            enabled: false
+`)
+	output, err := OmitAPIDefaults(input)
+	require.NoError(t, err)
+	var decoded map[string]any
+	require.NoError(t, sigsyaml.Unmarshal(output, &decoded))
+	root := decoded["portal_identity_providers"].([]any)[0].(map[string]any)
+	nested := decoded["portals"].([]any)[0].(map[string]any)["identity_providers"].([]any)[0].(map[string]any)
+	for _, provider := range []map[string]any{root, nested} {
+		require.Equal(t, false, provider["config"].(map[string]any)["backchannel_logout"].(map[string]any)["enabled"])
+	}
 }

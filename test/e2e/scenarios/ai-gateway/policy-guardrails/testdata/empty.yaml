@@ -1,0 +1,5 @@
+_defaults:
+  kongctl:
+    namespace: ai-gateway-policy-guardrails-e2e
+
+ai_gateways: []

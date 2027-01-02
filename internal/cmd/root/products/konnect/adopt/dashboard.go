@@ -110,12 +110,10 @@ func adoptDashboard(
 	ctx := adoptCommon.EnsureContext(helper.GetContext())
 
 	if result, dryRun, err := adoptCommon.PrepareRootAdoption(ctx, adoptCommon.AdoptionChange{
-		AdoptResult: adoptCommon.AdoptResult{
-			ResourceType: string(resources.ResourceTypeDashboard),
-			ID:           id,
-			Name:         dashboard.Name,
-			Namespace:    namespace,
-		},
+		ResourceType:     string(resources.ResourceTypeDashboard),
+		ID:               id,
+		Name:             dashboard.Name,
+		Namespace:        namespace,
 		MetadataLocation: resources.SchemaFieldLabels,
 		Before:           dashboard.Labels,
 		After:            updateReq.Labels,

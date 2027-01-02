@@ -57,7 +57,7 @@ func requireSecretExplainPath(t *testing.T, node *ExplainNode, path []string) in
 	if node == nil {
 		return 0
 	}
-	if len(path) == 0 {
+	if len(path) < 1 {
 		require.Equal(t, "!secret", node.PreferredTag)
 		return 1
 	}

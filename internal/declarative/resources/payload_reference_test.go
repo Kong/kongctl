@@ -8,9 +8,11 @@ import (
 )
 
 func TestPayloadReferenceSelectorsAndTypes(t *testing.T) {
-	portal := PortalResource{BaseResource: BaseResource{Ref: "portal"}}
-	portal.Name = "Portal"
-	portal.DisplayName = new("Display")
+	portal := PortalResource{
+		Ref:         "portal",
+		Name:        "Portal",
+		DisplayName: new("Display"),
+	}
 	rs := &ResourceSet{Portals: []PortalResource{portal}}
 	for _, selector := range []string{"name", "Name"} {
 		value, err := rs.ResolvePayloadReference("__REF__:portal#" + selector)
@@ -20,8 +22,10 @@ func TestPayloadReferenceSelectorsAndTypes(t *testing.T) {
 	_, err := rs.ResolvePayloadReference("__REF__:portal#unknown")
 	require.Error(t, err)
 	// A boolean selector retains its type in an arbitrary value slot.
-	policy := AIGatewayPolicyResource{BaseResource: BaseResource{Ref: "policy"}}
-	policy.Enabled = new(true)
+	policy := AIGatewayPolicyResource{
+		Ref:     "policy",
+		Enabled: new(true),
+	}
 	rs.AIGatewayPolicies = []AIGatewayPolicyResource{policy}
 	payload := map[string]any{"boolean": "__REF__:policy#enabled"}
 	err = values.Transform(payload, func(_ string, value string) (any, error) {
@@ -38,8 +42,8 @@ func TestPayloadReferenceSelectorsAndTypes(t *testing.T) {
 
 func TestPayloadReferenceAmbiguousAndSecretTargets(t *testing.T) {
 	rs := &ResourceSet{
-		APIs:    []APIResource{{BaseResource: BaseResource{Ref: "same"}}},
-		Portals: []PortalResource{{BaseResource: BaseResource{Ref: "same"}}},
+		APIs:    []APIResource{{Ref: "same"}},
+		Portals: []PortalResource{{Ref: "same"}},
 	}
 	_, err := rs.ResolvePayloadReference("__REF__:same#id")
 	require.ErrorContains(t, err, "ambiguous")
@@ -53,7 +57,7 @@ func TestPayloadReferenceAmbiguousAndSecretTargets(t *testing.T) {
 func TestPayloadReferenceNestedTargetAmbiguity(t *testing.T) {
 	rs := &ResourceSet{
 		EventGatewayControlPlanes: []EventGatewayControlPlaneResource{{
-			BaseResource: BaseResource{Ref: "gateway"},
+			Ref: "gateway",
 			VirtualClusters: []EventGatewayVirtualClusterResource{{
 				Ref:             "virtual",
 				ProducePolicies: []EventGatewayProducePolicyResource{{Ref: "policy"}},

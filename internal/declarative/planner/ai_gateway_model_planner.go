@@ -13,9 +13,7 @@ import (
 
 func (p *Planner) planAIGatewayModelChanges(
 	ctx context.Context,
-	namespace string,
 	gatewayRef string,
-	gatewayName string,
 	gatewayID string,
 	gatewayChangeID string,
 	providerCreateDepsByName map[string]string,
@@ -33,9 +31,8 @@ func (p *Planner) planAIGatewayModelChanges(
 
 	if gatewayID == "" {
 		p.planAIGatewayModelCreatesForNewGateway(
-			ctx, namespace,
+			ctx,
 			gatewayRef,
-			gatewayName,
 			gatewayChangeID,
 			providerCreateDepsByName,
 			policyCreateDepsByName,
@@ -57,7 +54,7 @@ func (p *Planner) planAIGatewayModelChanges(
 		return fmt.Errorf("failed to list AI Gateway models for gateway %s: %w", gatewayID, err)
 	}
 
-	if err := p.reconcileOwnedAIGatewayModels(ctx, gatewayRef, gatewayName, gatewayID,
+	if err := p.reconcileOwnedAIGatewayModels(ctx, gatewayRef, gatewayID,
 		providerCreateDepsByName, policyCreateDepsByName, desired, currentModels, namespaces, plan); err != nil {
 		return err
 	}
@@ -69,9 +66,7 @@ func (p *Planner) planAIGatewayModelChanges(
 
 func (p *Planner) planAIGatewayModelCreatesForNewGateway(
 	ctx context.Context,
-	namespace string,
 	gatewayRef string,
-	gatewayName string,
 	gatewayChangeID string,
 	providerCreateDepsByName map[string]string,
 	policyCreateDepsByName map[string]string,
@@ -87,15 +82,13 @@ func (p *Planner) planAIGatewayModelCreatesForNewGateway(
 		for _, dep := range aiGatewayModelCreateDependencies(model, providerCreateDepsByName, policyCreateDepsByName) {
 			modelDependsOn = appendDependsOn(modelDependsOn, dep)
 		}
-		p.planAIGatewayModelCreate(ctx, namespace, gatewayRef, gatewayName, "", model, modelDependsOn, plan)
+		p.planAIGatewayModelCreate(ctx, gatewayRef, "", model, modelDependsOn, plan)
 	}
 }
 
 func (p *Planner) planAIGatewayModelCreate(
 	ctx context.Context,
-	_ string,
 	gatewayRef string,
-	_ string,
 	gatewayID string,
 	model resources.AIGatewayModelResource,
 	dependsOn []string,
@@ -138,7 +131,6 @@ func (p *Planner) planAIGatewayModelCreate(
 }
 
 func (p *Planner) planAIGatewayModelUpdate(
-	_ string,
 	gatewayRef string,
 	gatewayID string,
 	modelID string,
@@ -204,8 +196,12 @@ func (p *Planner) shouldUpdateAIGatewayModel(
 		currentPayload, desiredPayload, normalizeAIGatewayPayloadsForComparison,
 		func(key string) bool { return key == "password" },
 	)
+	restoreAIGatewayModelMaxRequestBodySize(currentPayload, currentCompare)
+	restoreAIGatewayModelMaxRequestBodySize(desiredPayload, desiredCompare)
+	normalizeAIGatewayModelVisibilityForComparison(currentCompare, desiredCompare)
 	normalizeAIGateway23References(desiredCompare, p.resources, desired.AIGateway)
 	normalizeAIGatewayModelVectorDBForComparison(currentCompare, desiredCompare)
+	normalizeAIGatewaySessionAffinityForComparison(currentCompare, desiredCompare)
 	currentCompare, desiredCompare = normalizeAIGatewayModelSelectorForComparison(currentCompare, desiredCompare)
 	currentCompare, desiredCompare = normalizeAIGatewayPolicyReferencesForComparison(
 		currentCompare,
@@ -224,6 +220,14 @@ func (p *Planner) shouldUpdateAIGatewayModel(
 	}
 
 	return true, clonePayloadMap(desiredPayload), changedFields, nil
+}
+
+func normalizeAIGatewayModelVisibilityForComparison(current, desired map[string]any) {
+	currentConfig, _ := current[FieldConfig].(map[string]any)
+	desiredConfig, _ := desired[FieldConfig].(map[string]any)
+	defaults := map[string]any{FieldListed: true}
+	pruneAIGatewayLiteralDefaults(currentConfig, desiredConfig, defaults)
+	pruneAIGatewayLiteralDefaults(desiredConfig, currentConfig, defaults)
 }
 
 func normalizeAIGatewayModelSelectorForComparison(
@@ -253,7 +257,32 @@ func normalizeAIGatewayModelSelectorForComparison(
 	return currentPayload, desiredPayload
 }
 
-func aiGatewayProviderCreateDependencies(plan *Plan, _ string, gatewayRef string) map[string]string {
+// restoreAIGatewayModelMaxRequestBodySize undoes the shared comparison
+// pruner's 8388608 default for this one key. Unlike the agent and MCP
+// server configs, the model's max_request_body_size has no literal SDK
+// default: the gateway falls back to a value its providers publish, which
+// is commonly but not always 8 MB. Treating an explicit 8388608 as always
+// prunable here could mask a real difference for a provider whose
+// published limit happens to differ.
+func restoreAIGatewayModelMaxRequestBodySize(original, compare map[string]any) {
+	originalConfig, ok := original[FieldConfig].(map[string]any)
+	if !ok {
+		return
+	}
+	value, present := originalConfig["max_request_body_size"]
+	if !present {
+		return
+	}
+	compareConfig, ok := compare[FieldConfig].(map[string]any)
+	if !ok {
+		return
+	}
+	if _, exists := compareConfig["max_request_body_size"]; !exists {
+		compareConfig["max_request_body_size"] = value
+	}
+}
+
+func aiGatewayProviderCreateDependencies(plan *Plan, gatewayRef string) map[string]string {
 	if plan == nil {
 		return nil
 	}

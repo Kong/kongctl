@@ -8,6 +8,7 @@ import (
 	"github.com/kong/kongctl/internal/declarative/labels"
 	"github.com/kong/kongctl/internal/declarative/planner"
 	"github.com/kong/kongctl/internal/declarative/resources"
+	"github.com/kong/kongctl/internal/declarative/state"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -76,11 +77,31 @@ func TestProtectableAdaptersMapProtectionOnlyLabelUpdates(t *testing.T) {
 				return update.Labels
 			})
 	})
+	t.Run("mesh_control_plane", func(t *testing.T) {
+		covered[resources.ResourceTypeMeshControlPlane] = true
+		current := map[string]string{
+			labels.NamespaceKey: "test",
+			labels.ProtectedKey: labels.TrueValue,
+			"team":              "platform",
+		}
+		next := meshTargetLabels(current, nil, map[string]any{"old": true, "new": false})
+		assert.Equal(t, map[string]string{labels.NamespaceKey: "test", "team": "platform"}, next)
+		patch := state.MeshLabelPatch(current, next)
+		require.Contains(t, patch, labels.ProtectedKey)
+		assert.Nil(t, patch[labels.ProtectedKey])
+		next = meshTargetLabels(next, nil, planner.ProtectionChange{Old: false, New: true})
+		assert.Equal(t, current, next)
+	})
+
 	t.Run("organization_team", func(t *testing.T) {
 		covered[resources.ResourceTypeOrganizationTeam] = true
-		verifyPointerManagedLabels(t, NewOrganizationTeamAdapter(nil), func(update *kkComps.UpdateTeam) map[string]*string {
-			return update.Labels
-		})
+		verifyPointerManagedLabels(
+			t,
+			NewOrganizationTeamAdapter(nil),
+			func(update *kkComps.UpdateTeam) map[string]*string {
+				return update.Labels
+			},
+		)
 	})
 
 	assertAllProtectableResourcesCovered(t, covered)
@@ -177,7 +198,8 @@ func assertAllProtectableResourcesCovered(t *testing.T, covered map[resources.Re
 	protectable := make(map[resources.ResourceType]bool)
 	err := resourceSet.ForEachNamespaceParticipant(func(participant resources.NamespaceParticipant) error {
 		// Independently owned children use managed_by instead of the generic public-label adapter.
-		if participant.SupportsProtected && !resources.HasIndependentChildOwnership(participant.Type) {
+		if participant.SupportsProtected && !resources.UsesManagedByOwnership(participant.Type) &&
+			!resources.HasIndependentChildOwnership(participant.Type) {
 			protectable[participant.Type] = true
 		}
 		return nil

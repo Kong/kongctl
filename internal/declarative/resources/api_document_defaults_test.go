@@ -17,10 +17,8 @@ func TestAPIDocumentResource_SetDefaults(t *testing.T) {
 		{
 			name: "generates slug from title when slug not provided",
 			doc: &APIDocumentResource{
-				CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{
-					Title:   new("Main Document"),
-					Content: "Content here",
-				},
+				Title:   new("Main Document"),
+				Content: "Content here",
 			},
 			expectedSlug:  "main-document",
 			expectSlugSet: true,
@@ -28,11 +26,9 @@ func TestAPIDocumentResource_SetDefaults(t *testing.T) {
 		{
 			name: "does not override existing slug",
 			doc: &APIDocumentResource{
-				CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{
-					Title:   new("Main Document"),
-					Slug:    new("custom-slug"),
-					Content: "Content here",
-				},
+				Title:   new("Main Document"),
+				Slug:    new("custom-slug"),
+				Content: "Content here",
 			},
 			expectedSlug:  "custom-slug",
 			expectSlugSet: true,
@@ -40,29 +36,23 @@ func TestAPIDocumentResource_SetDefaults(t *testing.T) {
 		{
 			name: "does not generate slug when title is nil",
 			doc: &APIDocumentResource{
-				CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{
-					Content: "Content here",
-				},
+				Content: "Content here",
 			},
 			expectSlugSet: false,
 		},
 		{
 			name: "does not generate slug when title is empty",
 			doc: &APIDocumentResource{
-				CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{
-					Title:   new(""),
-					Content: "Content here",
-				},
+				Title:   new(""),
+				Content: "Content here",
 			},
 			expectSlugSet: false,
 		},
 		{
 			name: "handles special characters in title",
 			doc: &APIDocumentResource{
-				CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{
-					Title:   new("API v2.0 (Beta)"),
-					Content: "Content here",
-				},
+				Title:   new("API v2.0 (Beta)"),
+				Content: "Content here",
 			},
 			expectedSlug:  "api-v20-beta", // Dots are removed per server implementation
 			expectSlugSet: true,
@@ -98,10 +88,8 @@ func TestAPIDocumentResourceValidateRequiresEffectiveTitle(t *testing.T) {
 	t.Parallel()
 
 	document := APIDocumentResource{
-		Ref: "guide",
-		CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{
-			Content: "# Guide",
-		},
+		Ref:     "guide",
+		Content: "# Guide",
 	}
 
 	require.ErrorContains(t, document.Validate(), "title is required either in title or content frontmatter")

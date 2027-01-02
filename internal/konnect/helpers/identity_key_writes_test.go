@@ -384,7 +384,11 @@ func TestAPIKeyCreationAcceptsWholePlanCaptureReservation(t *testing.T) {
 						require.True(t, output.RequestAttempted())
 						posts++
 						if mode == "failed-create" {
-							return secretResponse(request, http.StatusServiceUnavailable, `{"detail":"private-material"}`), nil
+							return secretResponse(
+								request,
+								http.StatusServiceUnavailable,
+								`{"detail":"private-material"}`,
+							), nil
 						}
 						pending, err := os.ReadFile(path)
 						require.NoError(t, err)

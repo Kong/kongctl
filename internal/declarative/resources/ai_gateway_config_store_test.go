@@ -10,10 +10,10 @@ func TestAIGatewayConfigStoreValidateDisplayName(t *testing.T) {
 	t.Run("accepts API-supported characters", func(t *testing.T) {
 		displayName := "Support.Store_1~-Updated"
 		resource := AIGatewayConfigStoreResource{
-			BaseResource: BaseResource{Ref: "support-store"},
-			AIGateway:    "support-gateway",
-			Name:         "support-store",
-			DisplayName:  &displayName,
+			Ref:         "support-store",
+			AIGateway:   "support-gateway",
+			Name:        "support-store",
+			DisplayName: &displayName,
 		}
 
 		require.NoError(t, resource.Validate())
@@ -22,10 +22,10 @@ func TestAIGatewayConfigStoreValidateDisplayName(t *testing.T) {
 	t.Run("rejects spaces", func(t *testing.T) {
 		displayName := "Support Store"
 		resource := AIGatewayConfigStoreResource{
-			BaseResource: BaseResource{Ref: "support-store"},
-			AIGateway:    "support-gateway",
-			Name:         "support-store",
-			DisplayName:  &displayName,
+			Ref:         "support-store",
+			AIGateway:   "support-gateway",
+			Name:        "support-store",
+			DisplayName: &displayName,
 		}
 
 		err := resource.Validate()

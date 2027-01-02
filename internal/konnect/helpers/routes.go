@@ -8,7 +8,7 @@ import (
 	kkOps "github.com/Kong/sdk-konnect-go/models/operations"
 )
 
-func GetAllGatewayRoutes(ctx context.Context, requestPageSize int64, cpID string, kkClient *kk.SDK,
+func GetAllGatewayRoutes(ctx context.Context, requestPageSize int64, cpID string, kkClient *kk.SDK, workspace string,
 ) ([]kkComps.Route, error) {
 	var allData []kkComps.Route
 
@@ -17,6 +17,7 @@ func GetAllGatewayRoutes(ctx context.Context, requestPageSize int64, cpID string
 		req := kkOps.ListRouteRequest{
 			Size:           new(requestPageSize),
 			ControlPlaneID: cpID,
+			Workspace:      workspace,
 			Offset:         new(offset),
 		}
 

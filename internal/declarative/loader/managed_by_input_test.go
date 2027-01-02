@@ -32,7 +32,8 @@ func TestManagedByIsReservedAtResourceBoundaries(t *testing.T) {
 						child := maps.Clone(tc.Body)
 						child["ref"], child["name"] = "child", "child"
 						child["managed_by"] = value
-						if tc.Collection != "vaults" && tc.Collection != "ca_certificates" && tc.Collection != "certificates" {
+						if tc.Collection != "vaults" && tc.Collection != "ca_certificates" &&
+							tc.Collection != "certificates" {
 							child["display_name"] = "Child"
 						}
 						gateway := map[string]any{"ref": "shared", "_external": map[string]any{"id": "gateway-id"}}

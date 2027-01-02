@@ -97,7 +97,9 @@ organization:
 						listOrganizationTeams: func(context.Context, kkOps.ListTeamsRequest) (*kkOps.ListTeamsResponse, error) {
 							return &kkOps.ListTeamsResponse{TeamCollectionResponse: &kkComps.TeamCollectionResponse{
 								Data: observedTeams,
-								Meta: &kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: float64(len(observedTeams))}},
+								Meta: &kkComps.PaginatedMeta{
+									Page: kkComps.PageMeta{Total: float64(len(observedTeams))},
+								},
 							}}, nil
 						},
 					},
@@ -106,7 +108,9 @@ organization:
 							_ context.Context, req kkOps.ListUserTeamsRequest, _ ...kkOps.Option,
 						) (*kkOps.ListUserTeamsResponse, error) {
 							require.Equal(t, ownerID, req.UserID)
-							return &kkOps.ListUserTeamsResponse{UserTeamMembershipCollection: userTeamMembershipCollection(teams...)}, nil
+							return &kkOps.ListUserTeamsResponse{
+								UserTeamMembershipCollection: userTeamMembershipCollection(teams...),
+							}, nil
 						},
 					},
 					SystemAccountMembershipAPI: &systemAccountTeamMembershipAPIStub{
@@ -114,11 +118,16 @@ organization:
 							_ ...kkOps.Option,
 						) (*kkOps.GetSystemAccountsAccountIDTeamsResponse, error) {
 							require.Equal(t, ownerID, req.AccountID)
-							return &kkOps.GetSystemAccountsAccountIDTeamsResponse{TeamCollection: teamCollection(teams...)}, nil
+							return &kkOps.GetSystemAccountsAccountIDTeamsResponse{
+								TeamCollection: teamCollection(teams...),
+							}, nil
 						},
 					},
 				})
-				plan, err := NewPlanner(client, discardPlannerLogger()).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeSync})
+				plan, err := NewPlanner(
+					client,
+					discardPlannerLogger(),
+				).GeneratePlan(t.Context(), rs, Options{Mode: PlanModeSync})
 				require.NoError(t, err)
 				if tc.action == "" {
 					require.Empty(t, plan.Changes)

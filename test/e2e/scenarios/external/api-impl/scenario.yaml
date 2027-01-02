@@ -76,6 +76,24 @@ steps:
               fields:
                 "length(@)": 0
 
+  - name: 002b-repeat-is-noop
+    commands:
+      - name: 000-plan-noop
+        outputFormat: disable
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/api.yaml"
+          - -f
+          - "{{ .workdir }}/control-plane-with-gw-svc.yaml"
+          - --mode
+          - sync
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
   - name: 003-get-implementations
     skipInputs: true
     commands:
@@ -127,6 +145,40 @@ steps:
               fields:
                 id: "{{ .vars.gw_svc_id }}"
                 name: e2e-gw-svc
+
+  - name: 003b-dump-and-round-trip
+    skipInputs: true
+    commands:
+      - name: 000-dump
+        run:
+          - dump
+          - declarative
+          - "--resources=apis"
+          - --include-child-resources
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/dump.yaml"
+        assertions:
+          - select: "apis[?name=='e2e-api'] | [0]"
+            expect:
+              fields:
+                "length(implementations)": 1
+                "implementations[0].type": service
+                "implementations[0].service.control_plane_id": "{{ .vars.cp_id }}"
+                "implementations[0].service.id": "{{ .vars.gw_svc_id }}"
+      - name: 001-plan-from-dump
+        outputFormat: disable
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/dump.yaml"
+          - --mode
+          - apply
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
 
   - name: 004-get-implementation-by-id
     skipInputs: true

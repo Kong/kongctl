@@ -28,7 +28,9 @@ func TestDirectoryDeleteAndSyncRequireObservableEmptyVaultDependencies(t *testin
 					rs.SyncScope.AddRoot(resources.ResourceTypeIdentityDirectory)
 				}
 				if mode == PlanModeDelete {
-					rs.Identity = &resources.IdentityResource{Directories: []resources.IdentityDirectoryResource{directoryResource()}}
+					rs.Identity = &resources.IdentityResource{
+						Directories: []resources.IdentityDirectoryResource{directoryResource()},
+					}
 				}
 				plan, err := NewPlanner(client, slog.Default()).GeneratePlan(t.Context(), rs, Options{Mode: mode})
 				if enabled && attached == "" {

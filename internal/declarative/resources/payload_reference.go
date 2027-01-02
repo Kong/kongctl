@@ -13,6 +13,12 @@ import (
 // IsRelationshipPath identifies declared relationships, whose established
 // parent/ref/name semantics are handled separately from arbitrary values.
 func IsRelationshipPath(resource Resource, path string) bool {
+	if resource.GetType() == ResourceTypeCloudGateway {
+		parts := strings.Split(path, "/")
+		if len(parts) == 4 && parts[1] == SchemaFieldDataplaneGroups && parts[3] == SchemaFieldCloudGatewayNetworkID {
+			return true
+		}
+	}
 	// AI Gateway name-based associations predate relationship descriptors.
 	//exhaustive:ignore
 	switch resource.GetType() {

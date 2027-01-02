@@ -69,6 +69,7 @@ steps:
             expect:
               fields:
                 visibility: "private"
+                auto_approve_registrations: false
                 "length(portal_id)": 36
       - name: 002-get-publication-by-portal-id
         run:
@@ -163,6 +164,7 @@ steps:
             expect:
               fields:
                 visibility: "public"
+                auto_approve_registrations: false
       - name: 002-plan-no-op
         outputFormat: disable
         run:
@@ -224,6 +226,7 @@ steps:
             expect:
               fields:
                 visibility: "public"
+                auto_approve_registrations: false
       - name: 002-plan-no-op
         outputFormat: disable
         run:

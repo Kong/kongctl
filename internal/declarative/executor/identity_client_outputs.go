@@ -87,8 +87,13 @@ func (e *Executor) prepareClientSecretOutputs(plan *planner.Plan) (resultErr err
 		file, err := secretoutput.Reserve(path, metadata)
 		if err != nil {
 			if errors.Is(err, os.ErrExist) {
-				return fmt.Errorf("initial-secret output %q already exists for resource %q; preserve the existing capture "+
-					"and choose a new --secret-output-dir: %w", path, change.ResourceRef, err)
+				return fmt.Errorf(
+					"initial-secret output %q already exists for resource %q; preserve the existing capture "+
+						"and choose a new --secret-output-dir: %w",
+					path,
+					change.ResourceRef,
+					err,
+				)
 			}
 			return fmt.Errorf("reserve initial secret for resource %q: %w", change.ResourceRef, err)
 		}

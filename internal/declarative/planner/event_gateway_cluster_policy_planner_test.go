@@ -16,13 +16,11 @@ func TestShouldUpdateClusterPolicy_NoChanges(t *testing.T) {
 	enabled := true
 
 	current := state.EventGatewayClusterPolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:          "policy-123",
-			Name:        &name,
-			Description: &desc,
-			Enabled:     &enabled,
-			Type:        "acls",
-		},
+		ID:          "policy-123",
+		Name:        &name,
+		Description: &desc,
+		Enabled:     &enabled,
+		Type:        "acls",
 		NormalizedLabels: map[string]string{
 			"env":  "prod",
 			"team": "platform",
@@ -42,33 +40,31 @@ func TestShouldUpdateClusterPolicy_NoChanges(t *testing.T) {
 	}
 
 	desired := resources.EventGatewayClusterPolicyResource{
-		EventGatewayClusterPolicyModify: kkComps.EventGatewayClusterPolicyModify{
-			EventGatewayACLsPolicy: &kkComps.EventGatewayACLsPolicy{
-				Name:        &name,
-				Description: &desc,
-				Enabled:     &enabled,
-				Labels: map[string]string{
-					"env":  "prod",
-					"team": "platform",
-				},
-				Config: kkComps.EventGatewayACLPolicyConfig{
-					Rules: []kkComps.EventGatewayACLRule{
-						{
-							Action:       kkComps.ActionDeny,
-							ResourceType: kkComps.ResourceTypeTopic,
-							Operations:   []kkComps.EventGatewayACLOperation{},
-							ResourceNames: kkComps.CreateResourceNamesArrayOfEventGatewayACLResourceName(
-								[]kkComps.EventGatewayACLResourceName{
-									{Match: "*"},
-								},
-							),
-						},
+		EventGatewayACLsPolicy: &kkComps.EventGatewayACLsPolicy{
+			Name:        &name,
+			Description: &desc,
+			Enabled:     &enabled,
+			Labels: map[string]string{
+				"env":  "prod",
+				"team": "platform",
+			},
+			Config: kkComps.EventGatewayACLPolicyConfig{
+				Rules: []kkComps.EventGatewayACLRule{
+					{
+						Action:       kkComps.ActionDeny,
+						ResourceType: kkComps.ResourceTypeTopic,
+						Operations:   []kkComps.EventGatewayACLOperation{},
+						ResourceNames: kkComps.CreateResourceNamesArrayOfEventGatewayACLResourceName(
+							[]kkComps.EventGatewayACLResourceName{
+								{Match: "*"},
+							},
+						),
 					},
 				},
 			},
-			Type: kkComps.EventGatewayClusterPolicyModifyTypeAcls,
 		},
-		Ref: "test-policy-ref",
+		Type: kkComps.EventGatewayClusterPolicyModifyTypeAcls,
+		Ref:  "test-policy-ref",
 	}
 
 	p := &Planner{}
@@ -86,13 +82,11 @@ func TestShouldUpdateClusterPolicy_DescriptionChanged(t *testing.T) {
 	enabled := true
 
 	current := state.EventGatewayClusterPolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:          "policy-123",
-			Name:        &name,
-			Description: &oldDesc,
-			Enabled:     &enabled,
-			Type:        "acls",
-		},
+		ID:               "policy-123",
+		Name:             &name,
+		Description:      &oldDesc,
+		Enabled:          &enabled,
+		Type:             "acls",
 		NormalizedLabels: map[string]string{},
 		RawConfig: map[string]any{
 			"rules": []any{
@@ -107,27 +101,25 @@ func TestShouldUpdateClusterPolicy_DescriptionChanged(t *testing.T) {
 	}
 
 	desired := resources.EventGatewayClusterPolicyResource{
-		EventGatewayClusterPolicyModify: kkComps.EventGatewayClusterPolicyModify{
-			EventGatewayACLsPolicy: &kkComps.EventGatewayACLsPolicy{
-				Name:        &name,
-				Description: &newDesc,
-				Enabled:     &enabled,
-				Config: kkComps.EventGatewayACLPolicyConfig{
-					Rules: []kkComps.EventGatewayACLRule{
-						{
-							Action:       kkComps.ActionDeny,
-							ResourceType: kkComps.ResourceTypeTopic,
-							Operations:   []kkComps.EventGatewayACLOperation{},
-							ResourceNames: kkComps.CreateResourceNamesArrayOfEventGatewayACLResourceName(
-								[]kkComps.EventGatewayACLResourceName{},
-							),
-						},
+		EventGatewayACLsPolicy: &kkComps.EventGatewayACLsPolicy{
+			Name:        &name,
+			Description: &newDesc,
+			Enabled:     &enabled,
+			Config: kkComps.EventGatewayACLPolicyConfig{
+				Rules: []kkComps.EventGatewayACLRule{
+					{
+						Action:       kkComps.ActionDeny,
+						ResourceType: kkComps.ResourceTypeTopic,
+						Operations:   []kkComps.EventGatewayACLOperation{},
+						ResourceNames: kkComps.CreateResourceNamesArrayOfEventGatewayACLResourceName(
+							[]kkComps.EventGatewayACLResourceName{},
+						),
 					},
 				},
 			},
-			Type: kkComps.EventGatewayClusterPolicyModifyTypeAcls,
 		},
-		Ref: "test-policy-ref",
+		Type: kkComps.EventGatewayClusterPolicyModifyTypeAcls,
+		Ref:  "test-policy-ref",
 	}
 
 	p := &Planner{}
@@ -150,13 +142,11 @@ func TestShouldUpdateClusterPolicy_ConfigChangedNestedField(t *testing.T) {
 	enabled := true
 
 	current := state.EventGatewayClusterPolicyInfo{
-		EventGatewayPolicy: kkComps.EventGatewayPolicy{
-			ID:          "policy-123",
-			Name:        &name,
-			Description: &desc,
-			Enabled:     &enabled,
-			Type:        "acls",
-		},
+		ID:               "policy-123",
+		Name:             &name,
+		Description:      &desc,
+		Enabled:          &enabled,
+		Type:             "acls",
 		NormalizedLabels: map[string]string{},
 		RawConfig: map[string]any{
 			"rules": []any{
@@ -176,31 +166,29 @@ func TestShouldUpdateClusterPolicy_ConfigChangedNestedField(t *testing.T) {
 
 	// Desired has different config - nested rule changed
 	desired := resources.EventGatewayClusterPolicyResource{
-		EventGatewayClusterPolicyModify: kkComps.EventGatewayClusterPolicyModify{
-			EventGatewayACLsPolicy: &kkComps.EventGatewayACLsPolicy{
-				Name:        &name,
-				Description: &desc,
-				Enabled:     &enabled,
-				Config: kkComps.EventGatewayACLPolicyConfig{
-					Rules: []kkComps.EventGatewayACLRule{
-						{
-							Action:       kkComps.ActionAllow, // Changed from deny to allow
-							ResourceType: kkComps.ResourceTypeTopic,
-							Operations: []kkComps.EventGatewayACLOperation{
-								{Name: kkComps.NameWrite}, // Changed from read to write
-							},
-							ResourceNames: kkComps.CreateResourceNamesArrayOfEventGatewayACLResourceName(
-								[]kkComps.EventGatewayACLResourceName{
-									{Match: "new-topic-*"}, // Changed pattern
-								},
-							),
+		EventGatewayACLsPolicy: &kkComps.EventGatewayACLsPolicy{
+			Name:        &name,
+			Description: &desc,
+			Enabled:     &enabled,
+			Config: kkComps.EventGatewayACLPolicyConfig{
+				Rules: []kkComps.EventGatewayACLRule{
+					{
+						Action:       kkComps.ActionAllow, // Changed from deny to allow
+						ResourceType: kkComps.ResourceTypeTopic,
+						Operations: []kkComps.EventGatewayACLOperation{
+							{Name: kkComps.NameWrite}, // Changed from read to write
 						},
+						ResourceNames: kkComps.CreateResourceNamesArrayOfEventGatewayACLResourceName(
+							[]kkComps.EventGatewayACLResourceName{
+								{Match: "new-topic-*"}, // Changed pattern
+							},
+						),
 					},
 				},
 			},
-			Type: kkComps.EventGatewayClusterPolicyModifyTypeAcls,
 		},
-		Ref: "test-policy-ref",
+		Type: kkComps.EventGatewayClusterPolicyModifyTypeAcls,
+		Ref:  "test-policy-ref",
 	}
 
 	p := &Planner{}

@@ -1,5 +1,6 @@
 """Prepare public identity manifests; generated OAuth secrets stay private."""
 
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -27,6 +28,7 @@ def main():
     action, work = sys.argv[1:3]
     if action == "initial":
         directory, server, control_plane, consumer = sys.argv[3:7]
+        server_namespace = "identity-auth-server-e2e-" + hashlib.sha256(server.encode()).hexdigest()[:16]
         labels = {"e2e-fixture": "REF:people#id", "e2e-principal-id": "REF:person#id", "team": "identity"}
         associations = [
             {"ref": "employee", "type": "custom", "key": "employee_id", "value": directory},
@@ -47,7 +49,7 @@ def main():
             "control_planes": [{"ref": "gateway", "_external": {"id": control_plane}}],
             "identity": {
                 "auth_servers": [{"ref": "issuer", "name": server, "audience": "https://api.example.test",
-                                  "kongctl": {"namespace": "identity-auth-server-e2e"}, "clients": clients}],
+                                  "kongctl": {"namespace": server_namespace}, "clients": clients}],
                 "directories": [{
                     "ref": "people", "name": directory, "allow_all_control_planes": True, "vault": {"enabled": False},
                     "kongctl": {"namespace": "identity-directory-e2e", "protected": True},

@@ -105,18 +105,21 @@ func rootOwnerFixture(t *testing.T, kind, decision string, childFails bool) (fun
 			}
 			return dataPlaneCertificateListResponse(nil), nil
 		}}
-		p := NewPlanner(state.NewClient(state.ClientConfig{ControlPlaneAPI: api, DataPlaneCertificateAPI: certs}), logger)
+		p := NewPlanner(
+			state.NewClient(state.ClientConfig{ControlPlaneAPI: api, DataPlaneCertificateAPI: certs}),
+			logger,
+		)
 		p.resources = &resources.ResourceSet{ControlPlanes: []resources.ControlPlaneResource{
 			{
-				CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{Name: "kept", Description: description},
-				BaseResource:              resources.BaseResource{Ref: "kept-ref", Kongctl: meta},
+				Name: "kept", Description: description,
+				Ref: "kept-ref", Kongctl: meta,
 				DataPlaneCertificates: []resources.ControlPlaneDataPlaneCertificateResource{
 					{Ref: "kept-child", Cert: "kept-certificate"},
 				},
 			},
 			{
-				CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{Name: "later"},
-				BaseResource:              resources.BaseResource{Ref: "later-ref"},
+				Name: "later",
+				Ref:  "later-ref",
 				DataPlaneCertificates: []resources.ControlPlaneDataPlaneCertificateResource{
 					{Ref: "later-child", Cert: "later-certificate"},
 				},
@@ -125,7 +128,11 @@ func rootOwnerFixture(t *testing.T, kind, decision string, childFails bool) (fun
 		scope := p.resources.EnsureSyncScope()
 		scope.AddRoot(resources.ResourceTypeControlPlane)
 		for _, ref := range []string{"kept-ref", "later-ref"} {
-			scope.AddChild(resources.ResourceTypeControlPlane, ref, resources.ResourceTypeControlPlaneDataPlaneCertificate)
+			scope.AddChild(
+				resources.ResourceTypeControlPlane,
+				ref,
+				resources.ResourceTypeControlPlaneDataPlaneCertificate,
+			)
 		}
 		return func(plan *Plan) error {
 			return NewControlPlanePlanner(NewBasePlanner(p)).PlanChanges(t.Context(), NewConfig("default"), plan)
@@ -143,10 +150,10 @@ func rootOwnerFixture(t *testing.T, kind, decision string, childFails bool) (fun
 	}), logger)
 	p.resources = &resources.ResourceSet{Portals: []resources.PortalResource{
 		{
-			BaseResource: resources.BaseResource{Ref: "kept-ref", Kongctl: meta},
-			CreatePortal: kkComps.CreatePortal{Name: "kept", Description: description},
+			Ref: "kept-ref", Kongctl: meta,
+			Name: "kept", Description: description,
 		},
-		{BaseResource: resources.BaseResource{Ref: "later-ref"}, CreatePortal: kkComps.CreatePortal{Name: "later"}},
+		{Ref: "later-ref", Name: "later"},
 	}}
 	p.desiredPortals = p.resources.Portals
 	scope := p.resources.EnsureSyncScope()

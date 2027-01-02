@@ -25,14 +25,10 @@ func TestAIGatewayModelPlannerCreatesChildForExistingGateway(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayModels: []resources.AIGatewayModelResource{model},
 	}
@@ -65,7 +61,7 @@ func TestAIGatewayModelPlannerCreatesChildForExternalGatewayRef(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{Ref: "external-support-gateway"},
+			Ref: "external-support-gateway",
 			External: &resources.ExternalBlock{
 				Selector: &resources.ExternalSelector{
 					MatchFields: map[string]string{FieldDisplayName: "External Support Gateway"},
@@ -97,14 +93,10 @@ func TestAIGatewayModelPlannerPreservesGeminiGCPEnvironmentInCreatePlan(t *testi
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayModels: []resources.AIGatewayModelResource{model},
 	}
@@ -146,14 +138,10 @@ func TestAIGatewayModelPlannerSyncDeletesScopedModels(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		SyncScope: scope,
 	}
@@ -189,14 +177,10 @@ func TestAIGatewayModelPlannerSyncDeletesStaleModelThroughExternalLookup(t *test
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "bedrock-ai-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("bedrock-ai-gateway")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "bedrock-gateway",
-				DisplayName: "Amazon Bedrock AI Gateway",
-			},
+			Ref:         "bedrock-ai-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("bedrock-ai-gateway")},
+			Name:        "bedrock-gateway",
+			DisplayName: "Amazon Bedrock AI Gateway",
 		}},
 		AIGatewayModels:   []resources.AIGatewayModelResource{desiredModel},
 		DefaultNamespaces: []string{"bedrock-ai-gateway", "ai-gateway-feature-tests"},
@@ -213,8 +197,8 @@ func TestAIGatewayModelPlannerSyncDeletesStaleModelThroughExternalLookup(t *test
 
 func TestAIGatewayModelPlannerSyncDeletesLastModelFromExternalGateway(t *testing.T) {
 	gateway := resources.AIGatewayResource{
-		BaseResource: resources.BaseResource{Ref: "external-gateway"},
-		External:     &resources.ExternalBlock{ID: "gateway-id"},
+		Ref:      "external-gateway",
+		External: &resources.ExternalBlock{ID: "gateway-id"},
 	}
 	gateway.SetKonnectID("gateway-id")
 	scope := resources.NewSyncScope()
@@ -263,8 +247,7 @@ func TestAIGatewayModelPlannerIgnoresAPIDefaults(t *testing.T) {
 			"model": {
 				"name_header": true
 			},
-			"response_streaming": "allow",
-			"max_request_body_size": 8388608
+			"response_streaming": "allow"
 		},
 		"formats": [{"type": "openai"}],
 		"targets": [{
@@ -289,6 +272,82 @@ func TestAIGatewayModelPlannerIgnoresAPIDefaults(t *testing.T) {
 	require.Falsef(t, needsUpdate, "changed fields: %#v", changed)
 	require.Nil(t, fields)
 	require.Nil(t, changed)
+}
+
+// Unlike the agent and MCP server configs, the model's max_request_body_size
+// has no literal SDK default (SDK v0.90.0): the gateway falls back to a
+// value its providers publish, which is commonly but not always 8 MB.
+// Treating an explicit 8388608 as always equivalent to omission would mask
+// a real difference for a provider whose published limit differs.
+func TestAIGatewayModelPlannerFlagsExplicitMaxRequestBodySizeAgainstOmitted(t *testing.T) {
+	model := testAIGatewayModelResource(t)
+	var current kkComps.AIGatewayModel
+	require.NoError(t, json.Unmarshal([]byte(`{
+		"id": "model-id",
+		"type": "model",
+		"name": "support-gpt",
+		"display_name": "Support GPT",
+		"enabled": true,
+		"config": {
+			"route": {
+				"model": {"body_param": "model", "values": ["support-gpt"]}
+			},
+			"model": {
+				"name_header": true
+			},
+			"response_streaming": "allow",
+			"max_request_body_size": 8388608
+		},
+		"formats": [{"type": "openai"}],
+		"targets": [{
+			"name": "gpt-4o",
+			"provider": "support-openai",
+			"weight": 100,
+			"allow_auth_override": false,
+			"config": {"type": "openai"}
+		}],
+		"policies": [],
+		"capabilities": ["generate"],
+		"created_at": "2026-01-01T00:00:00Z",
+		"updated_at": "2026-01-01T00:00:00Z"
+	}`), &current))
+
+	needsUpdate, _, changed, err := (&Planner{}).shouldUpdateAIGatewayModel(
+		state.AIGatewayModel{AIGatewayModel: current},
+		model,
+	)
+
+	require.NoError(t, err)
+	require.Truef(t, needsUpdate, "expected a change for the omitted max_request_body_size")
+	require.Contains(t, changed, FieldConfig)
+}
+
+func TestNormalizeAIGatewayModelVisibility(t *testing.T) {
+	payload := func(model map[string]any) map[string]any {
+		return map[string]any{FieldConfig: model}
+	}
+	for _, tt := range []struct {
+		name             string
+		current, desired map[string]any
+		matches          bool
+	}{
+		{"observed default", map[string]any{FieldListed: true}, map[string]any{}, true},
+		{"explicit default", map[string]any{}, map[string]any{FieldListed: true}, true},
+		{"hide default", map[string]any{}, map[string]any{FieldListed: false}, false},
+		{"restore default", map[string]any{FieldListed: false}, map[string]any{}, false},
+		{"hide model", map[string]any{FieldListed: true}, map[string]any{FieldListed: false}, false},
+		{"relist model", map[string]any{FieldListed: false}, map[string]any{FieldListed: true}, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			current, desired := payload(tt.current), payload(tt.desired)
+			normalizeAIGatewayModelVisibilityForComparison(current, desired)
+			if tt.matches {
+				require.Equal(t, desired, current)
+			} else {
+				require.NotEqual(t, desired, current)
+			}
+		})
+	}
 }
 
 func TestNormalizeAIGatewayModelSelectorPrunesEmptyRoute(t *testing.T) {
@@ -355,8 +414,7 @@ func TestAIGatewayModelPlannerIgnoresTargetOrderAndAPIDefaults(t *testing.T) {
 				"slots": 10000,
 				"write_timeout": 60000
 			},
-			"response_streaming": "allow",
-			"max_request_body_size": 8388608
+			"response_streaming": "allow"
 		},
 		"formats": [{"type": "openai"}],
 		"targets": [
@@ -399,21 +457,17 @@ func TestAIGatewayModelPlannerDependsOnTargetProviderCreate(t *testing.T) {
 	})
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{
-				Ref:     "support-gateway",
-				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-			},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name:        "support-gateway",
-				DisplayName: "Support Gateway",
-			},
+			Ref:         "support-gateway",
+			Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
+			Name:        "support-gateway",
+			DisplayName: "Support Gateway",
 		}},
 		AIGatewayProviders: []resources.AIGatewayProviderResource{{
-			BaseResource: resources.BaseResource{Ref: "support-openai"},
-			AIGateway:    "support-gateway",
-			Name:         "support-openai",
-			Type:         "openai",
-			DisplayName:  "Support OpenAI",
+			Ref:         "support-openai",
+			AIGateway:   "support-gateway",
+			Name:        "support-openai",
+			Type:        "openai",
+			DisplayName: "Support OpenAI",
 			Config: map[string]any{
 				"auth": map[string]any{"type": "basic"},
 			},
@@ -525,7 +579,15 @@ func testAIGatewayModel(id string, name string) kkComps.AIGatewayModel {
 			ID:          id,
 			Name:        name,
 			DisplayName: name,
-			ManagedBy:   map[string]string{resources.ModelNamespaceKey: "default", resources.ModelProtectedKey: "false"},
+			ManagedBy: map[string]string{
+				resources.ModelNamespaceKey: "default",
+				resources.ModelProtectedKey: "false",
+			},
+			Config: kkComps.AIGatewayModelModelConfigOutput{
+				Route: kkComps.CreateAIGatewayModelModelConfigRouteAIGatewayModelRouteConfig(
+					kkComps.AIGatewayModelRouteConfig{},
+				),
+			},
 		},
 	}
 }

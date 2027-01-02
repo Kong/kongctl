@@ -122,7 +122,7 @@ func TestRBACRelationshipExplainUsesDiscriminatorContract(t *testing.T) {
 		require.Equal(t, "entity_type_name", schema.XRelationship.TargetDiscriminator)
 		require.ElementsMatch(
 			t,
-			[]ResourceType{ResourceTypeAPI, ResourceTypePortal, ResourceTypeControlPlane},
+			[]ResourceType{ResourceTypeAPI, ResourceTypePortal, ResourceTypeControlPlane, ResourceTypeMeshControlPlane},
 			schema.XRelationship.Targets,
 		)
 		require.Equal(t, []string{"!ref", "!external", "!lookup"}, schema.XRelationship.AcceptedTags)

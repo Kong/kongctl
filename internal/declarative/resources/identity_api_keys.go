@@ -275,8 +275,10 @@ func init() {
 			WithExplainAliases("identity.principal_api_keys", "principal-api-key", "principal-api-keys"),
 			WithExplainRecommendedFields("ref", "principal", "type"),
 			WithExplainFieldHint("type", ExplainFieldHint{
-				Enum:  []any{IdentityAPIKeyGeneratedType, IdentityAPIKeyImportedType},
-				Notes: []string{"Immutable creation type. Imported keys use user-supplied material; v1 keys generate it."},
+				Enum: []any{IdentityAPIKeyGeneratedType, IdentityAPIKeyImportedType},
+				Notes: []string{
+					"Immutable creation type. Imported keys use user-supplied material; v1 keys generate it.",
+				},
 			}),
 			WithExplainFieldHint("secret", ExplainFieldHint{PreferredTag: "!secret", Notes: []string{
 				"Imported keys only: deferred !secret source required on creation, optional for existing managed keys.",
@@ -345,7 +347,10 @@ func init() {
 			WithExplainAliases("identity.group_api_keys", "group-api-key", "group-api-keys"),
 			WithExplainRecommendedFields("ref", "group", "type"),
 			WithExplainFieldHint("type", ExplainFieldHint{Enum: []any{IdentityAPIKeyGeneratedType}}),
-			WithExplainFieldHint("name", ExplainFieldHint{Notes: []string{"Omission preserves the name; null clears it."}}),
+			WithExplainFieldHint(
+				"name",
+				ExplainFieldHint{Notes: []string{"Omission preserves the name; null clears it."}},
+			),
 			WithExplainFieldHint(
 				"expires_at",
 				ExplainFieldHint{

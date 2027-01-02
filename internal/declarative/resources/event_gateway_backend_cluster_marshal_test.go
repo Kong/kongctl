@@ -13,17 +13,15 @@ func TestEventGatewayBackendClusterResourceMarshalJSONIncludesMetadata(t *testin
 	auth := kkComps.CreateBackendClusterAuthenticationSchemeAnonymous(kkComps.BackendClusterAuthenticationAnonymous{})
 
 	cluster := EventGatewayBackendClusterResource{
-		CreateBackendClusterRequest: kkComps.CreateBackendClusterRequest{
-			Name:                          "backend",
-			Description:                   &desc,
-			Authentication:                auth,
-			BootstrapServers:              []string{"host:9092"},
-			TLS:                           kkComps.BackendClusterTLS{Enabled: true},
-			MetadataUpdateIntervalSeconds: &meta,
-			Labels:                        map[string]string{"env": "test"},
-		},
-		Ref:          "cluster-ref",
-		EventGateway: "gateway-ref",
+		Name:                          "backend",
+		Description:                   &desc,
+		Authentication:                auth,
+		BootstrapServers:              []string{"host:9092"},
+		TLS:                           kkComps.BackendClusterTLS{Enabled: true},
+		MetadataUpdateIntervalSeconds: &meta,
+		Labels:                        map[string]string{"env": "test"},
+		Ref:                           "cluster-ref",
+		EventGateway:                  "gateway-ref",
 	}
 
 	raw, err := json.Marshal(cluster)

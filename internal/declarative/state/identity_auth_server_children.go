@@ -113,8 +113,12 @@ func (c *Client) CreateIdentityAuthServerClaim(ctx context.Context, parent strin
 	}
 	// Names are not unique (Q12); neither transport nor SDK may replay a create
 	// after an uncertain outcome. Replanning observes any successfully created record.
-	response, err := c.identityAuthServerClaimsAPI.CreateAuthServerClaim(httpclient.WithoutRetries(ctx), parent, request,
-		kkOps.WithRetries(retry.Config{Strategy: "none"}))
+	response, err := c.identityAuthServerClaimsAPI.CreateAuthServerClaim(
+		httpclient.WithoutRetries(ctx),
+		parent,
+		request,
+		kkOps.WithRetries(retry.Config{Strategy: "none"}),
+	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create auth-server claim: %w", err)
 	}

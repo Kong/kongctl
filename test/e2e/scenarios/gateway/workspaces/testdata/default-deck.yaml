@@ -1,0 +1,10 @@
+_format_version: "3.0"
+services:
+  - name: payments
+    url: https://default.example.com
+    routes:
+      - name: payments-route
+        paths: [/workspace-default]
+consumers:
+  - username: payments
+    custom_id: default-consumer

@@ -321,3 +321,18 @@ func TestDiffOpaqueConfigRedactionKeepsUsefulChanges(t *testing.T) {
 	displayFieldChange(output, planner.FieldConfig, oldValue, oldValue, "", true)
 	assert.Empty(t, out.String(), "unchanged sensitive values must not create a diff")
 }
+
+func TestDiffDisplaysBoundAnchorReferences(t *testing.T) {
+	output := &diffOutput{
+		resourceType: resources.ResourceTypePolicyACL,
+		payloadRefs:  []planner.PayloadReference{{Path: "/anchor/id", Ref: "reviewers", Selector: "id"}},
+	}
+	const placeholder = "__REF__:reviewers#id"
+	anchor := output.child(planner.FieldAnchor)
+	require.Equal(t, "!ref reviewers#id", anchor.child(planner.FieldID).formatValue(placeholder, "", false))
+	require.Equal(
+		t,
+		`"__REF__:reviewers#id"`,
+		anchor.child(planner.FieldDirectoryID).formatValue(placeholder, "", false),
+	)
+}

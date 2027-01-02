@@ -141,7 +141,7 @@ func TestExtractedAPIParentContracts(t *testing.T) {
 						),
 						discardPlannerLogger(),
 					)
-					parent := resources.APIResource{BaseResource: resources.BaseResource{Ref: "api"}}
+					parent := resources.APIResource{Ref: "api"}
 					if tc.namespace != nil {
 						parent.Kongctl = &resources.KongctlMeta{Namespace: tc.namespace}
 					}
@@ -223,9 +223,9 @@ func planAPIParentFixture(ctx context.Context, p *Planner, plan *Plan, kind stri
 			items = append(
 				items,
 				resources.APIVersionResource{
-					Ref:                     ref,
-					API:                     "api",
-					CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{Version: new(ref)},
+					Ref:     ref,
+					API:     "api",
+					Version: new(ref),
 				},
 			)
 		}
@@ -256,15 +256,15 @@ func planAPIParentFixture(ctx context.Context, p *Planner, plan *Plan, kind stri
 	default:
 		return p.planAPIDocumentsChanges(ctx, cfg, []resources.APIDocumentResource{
 			{
-				Ref:                      refs[0],
-				API:                      "api",
-				CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{Slug: new("parent"), Content: "body"},
+				Ref:  refs[0],
+				API:  "api",
+				Slug: new("parent"), Content: "body",
 			},
 			{
-				Ref:                      refs[1],
-				API:                      "api",
-				ParentDocumentRef:        refs[0],
-				CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{Slug: new("child"), Content: "body"},
+				Ref:               refs[1],
+				API:               "api",
+				ParentDocumentRef: refs[0],
+				Slug:              new("child"), Content: "body",
 			},
 		}, plan)
 	}

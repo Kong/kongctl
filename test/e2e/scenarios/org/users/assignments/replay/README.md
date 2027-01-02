@@ -1,5 +1,44 @@
 # Organization user assignments replay
 
+## Control Plane and wildcard role refresh
+
+The [fresh live recording][cp-record] captured 137 exchanges and passed the
+complete expanded scenario and before/after resets under the existing
+acceptance lock. [Three isolated replays][cp-replay] each consumed all 137
+exchanges and passed every assertion.
+
+Coverage now includes exact user-role counts, wildcard roles by email and ID,
+Control Plane entity references and creation dependencies, resolved role
+IDs, no-op diff, explicit role removal, and Control Plane cleanup.
+
+Four new wildcard lookup reads shift the prior ranges after exchange 34 by
+four. Review confirmed that every original command range and mutation barrier
+is retained. The first 101 exchanges preserve the previous recording's command
+ranges and mutation barriers. Six read-only inventory phases cover individual
+Control Plane commands:
+
+| Exchanges | Command |
+| --- | --- |
+| 102-105 | Plan Control Plane and role creation |
+| 111-114 | Verify the no-op diff |
+| 115-119 | Plan role removal |
+| 120-125 | Sync role removal, including the executor lookup |
+| 127-129 | Plan Control Plane deletion |
+| 130-132 | Plan within the Control Plane delete command |
+
+Creates, role writes and deletions retain strict ordering. Annotations are
+bound to the raw candidate's SHA-256; matching and mandatory dependencies
+are unchanged.
+The packed representation preserves the validated recording losslessly.
+[Three further isolated replays][cp-committed] verified the committed
+representation, consuming all 137 exchanges each.
+
+[cp-record]: https://github.com/Kong/kongctl/actions/runs/47391367867
+[cp-replay]: https://github.com/Kong/kongctl/actions/runs/47394853893
+[cp-committed]: https://github.com/Kong/kongctl/actions/runs/47396599667
+
+## Earlier recording (superseded)
+
 The [live recording][record] captured 97 exchanges under the existing primary
 acceptance organization lock with successful before/after resets. Existing
 users remain lookup targets; replay substitutes reserved synthetic identities.
@@ -14,7 +53,7 @@ This refresh records explicit page-size and page-number queries for every
 team and user assigned-role read. Dump also passes its configured page size
 to the team-role reader. Scenario inputs and replay eligibility are unchanged.
 
-## Coverage and ordering
+### Coverage and ordering
 
 Reviewed phases are bound to the exact source recording SHA-256:
 

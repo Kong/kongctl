@@ -22,6 +22,11 @@ type Plan struct {
 	ExecutionGroups [][]string    `json:"execution_groups,omitempty"`
 	Summary         PlanSummary   `json:"summary"`
 	Warnings        []PlanWarning `json:"warnings,omitempty"`
+
+	// Namespace plans contribute only changes and warnings to the merged plan.
+	skipSummary bool
+
+	providerVaultReferences []providerVaultReference
 }
 
 // PlanMode represents the mode of plan generation
@@ -44,6 +49,9 @@ type PlanMetadata struct {
 
 // PlanSyncScope records the explicit resource collections used for sync planning.
 type PlanSyncScope struct {
+	MeshControlPlaneNamespaces   []string                       `json:"mesh_control_plane_namespaces,omitempty"`
+	PolicyACLNamespaces          []string                       `json:"policy_acl_namespaces,omitempty"`
+	CloudGatewayNamespaces       []string                       `json:"cloud_gateway_namespaces,omitempty"`
 	ChildNamespaces              map[string]map[string][]string `json:"child_namespaces,omitempty"`
 	ModelNamespaces              map[string][]string            `json:"model_namespaces,omitempty"`
 	GatewayNamespaces            []string                       `json:"gateway_namespaces,omitempty"`
@@ -129,6 +137,7 @@ type SecretWriteIntent struct {
 
 // PostResolutionTarget represents a resource that must be resolved after a change executes.
 type PostResolutionTarget struct {
+	Workspace        string                `json:"workspace,omitempty"`
 	ResourceType     string                `json:"resource_type"`
 	ResourceRef      string                `json:"resource_ref"`
 	ControlPlaneRef  string                `json:"control_plane_ref,omitempty"`
@@ -218,10 +227,18 @@ type ProtectionSummary struct {
 	Unprotecting int `json:"unprotecting"`
 }
 
-// PlanWarning represents a warning about the plan
+// PlanWarningCode identifies warnings that need special handling when displayed.
+type PlanWarningCode string
+
+// WarningUnverifiedProviderVaultReference identifies a provider vault reference
+// that Konnect omits from reads and that the plan will not write.
+const WarningUnverifiedProviderVaultReference PlanWarningCode = "unverified_provider_vault_reference"
+
+// PlanWarning represents a warning about the plan.
 type PlanWarning struct {
-	ChangeID string `json:"change_id"`
-	Message  string `json:"message"`
+	ChangeID string          `json:"change_id"`
+	Message  string          `json:"message"`
+	Code     PlanWarningCode `json:"code,omitempty"`
 }
 
 // ExternalToolDependency captures external tool execution requirements for summary output.
@@ -237,8 +254,9 @@ type ExternalToolDependency struct {
 
 // ExternalToolGatewayTarget represents a gateway service selector tied to a deck run.
 type ExternalToolGatewayTarget struct {
-	Ref      string                `json:"ref"`
-	Selector *ExternalToolSelector `json:"selector,omitempty"`
+	Workspace string                `json:"workspace,omitempty"`
+	Ref       string                `json:"ref"`
+	Selector  *ExternalToolSelector `json:"selector,omitempty"`
 }
 
 // ExternalToolSelector represents selector match fields for external tool dependencies.
@@ -268,12 +286,15 @@ func NewPlan(version, generator string, mode PlanMode) *Plan {
 // AddChange adds a change to the plan
 func (p *Plan) AddChange(change PlannedChange) {
 	p.Changes = append(p.Changes, change)
-	p.UpdateSummary()
+	if !p.skipSummary {
+		p.UpdateSummary()
+	}
 }
 
 // HasChange returns true if the plan already contains a change for the given resource type and ref.
 func (p *Plan) HasChange(resourceType, resourceRef string) bool {
-	for _, change := range p.Changes {
+	for i := range p.Changes {
+		change := &p.Changes[i]
 		if change.ResourceType == resourceType && change.ResourceRef == resourceRef {
 			return true
 		}
@@ -299,6 +320,16 @@ func (p *Plan) AddWarning(changeID, message string) {
 		ChangeID: changeID,
 		Message:  message,
 	})
+}
+
+// HasWarningCode reports whether the plan has a warning with the given code.
+func (p *Plan) HasWarningCode(code PlanWarningCode) bool {
+	for _, warning := range p.Warnings {
+		if warning.Code == code {
+			return true
+		}
+	}
+	return false
 }
 
 // UpdateSummary recalculates plan statistics
@@ -383,8 +414,9 @@ func gatewayTargetsFromPostResolutionTargets(targets []PostResolutionTarget) []E
 			continue
 		}
 		out = append(out, ExternalToolGatewayTarget{
-			Ref:      target.ResourceRef,
-			Selector: cloneExternalToolSelector(target.Selector),
+			Ref:       target.ResourceRef,
+			Workspace: target.Workspace,
+			Selector:  cloneExternalToolSelector(target.Selector),
 		})
 	}
 	if len(out) == 0 {
@@ -414,7 +446,8 @@ func gatewayTargetsFromFields(fields map[string]any) []ExternalToolGatewayTarget
 			if ref == "" {
 				continue
 			}
-			out = append(out, ExternalToolGatewayTarget{Ref: ref, Selector: selector})
+			workspace, _ := entry[FieldWorkspace].(string)
+			out = append(out, ExternalToolGatewayTarget{Ref: ref, Selector: selector, Workspace: workspace})
 		}
 		return out
 	case []any:
@@ -429,7 +462,8 @@ func gatewayTargetsFromFields(fields map[string]any) []ExternalToolGatewayTarget
 			if ref == "" {
 				continue
 			}
-			out = append(out, ExternalToolGatewayTarget{Ref: ref, Selector: selector})
+			workspace, _ := entry[FieldWorkspace].(string)
+			out = append(out, ExternalToolGatewayTarget{Ref: ref, Selector: selector, Workspace: workspace})
 		}
 		return out
 	}

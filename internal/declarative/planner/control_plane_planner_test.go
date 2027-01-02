@@ -33,15 +33,11 @@ func TestControlPlanePlanner_PlanCreate(t *testing.T) {
 	planner.resources = &resources.ResourceSet{
 		ControlPlanes: []resources.ControlPlaneResource{
 			{
-				CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{
-					Name:        "cp-create",
-					Description: new("Control Plane"),
-				},
-				BaseResource: resources.BaseResource{
-					Ref: "cp-create",
-					Kongctl: &resources.KongctlMeta{
-						Namespace: new("default"),
-					},
+				Name:        "cp-create",
+				Description: new("Control Plane"),
+				Ref:         "cp-create",
+				Kongctl: &resources.KongctlMeta{
+					Namespace: new("default"),
 				},
 			},
 		},
@@ -80,23 +76,15 @@ func TestControlPlanePlanner_PlanCreateGroupWithMembers(t *testing.T) {
 	planner.resources = &resources.ResourceSet{
 		ControlPlanes: []resources.ControlPlaneResource{
 			{
-				CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{
-					Name: "child-cp",
-				},
-				BaseResource: resources.BaseResource{
-					Ref:     "child-cp",
-					Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-				},
+				Name:    "child-cp",
+				Ref:     "child-cp",
+				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
 			},
 			{
-				CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{
-					Name:        "group-cp",
-					ClusterType: &clusterType,
-				},
-				BaseResource: resources.BaseResource{
-					Ref:     "group-cp",
-					Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-				},
+				Name:        "group-cp",
+				ClusterType: &clusterType,
+				Ref:         "group-cp",
+				Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
 				Members: []resources.ControlPlaneGroupMember{
 					{ID: "__REF__:child-cp#id"},
 				},
@@ -163,16 +151,12 @@ func TestControlPlanePlanner_PlanUpdate(t *testing.T) {
 	planner.resources = &resources.ResourceSet{
 		ControlPlanes: []resources.ControlPlaneResource{
 			{
-				CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{
-					Name:        "cp-update",
-					Description: new("new"),
-					ProxyUrls:   []kkComps.ProxyURL{{Host: "example.com", Port: 8443, Protocol: "https"}},
-				},
-				BaseResource: resources.BaseResource{
-					Ref: "cp-update",
-					Kongctl: &resources.KongctlMeta{
-						Namespace: new("default"),
-					},
+				Name:        "cp-update",
+				Description: new("new"),
+				ProxyUrls:   []kkComps.ProxyURL{{Host: "example.com", Port: 8443, Protocol: "https"}},
+				Ref:         "cp-update",
+				Kongctl: &resources.KongctlMeta{
+					Namespace: new("default"),
 				},
 			},
 		},
@@ -256,23 +240,15 @@ func TestControlPlanePlanner_PlanUpdateGroupMembers(t *testing.T) {
 	planner.resources = &resources.ResourceSet{
 		ControlPlanes: []resources.ControlPlaneResource{
 			{
-				CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{
-					Name: "child-cp",
-				},
-				BaseResource: resources.BaseResource{
-					Ref:     "child-cp",
-					Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-				},
+				Name:    "child-cp",
+				Ref:     "child-cp",
+				Kongctl: &resources.KongctlMeta{Namespace: new("default")},
 			},
 			{
-				CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{
-					Name:        "group-cp",
-					ClusterType: kkComps.CreateControlPlaneRequestClusterTypeClusterTypeControlPlaneGroup.ToPointer(),
-				},
-				BaseResource: resources.BaseResource{
-					Ref:     "group-cp",
-					Kongctl: &resources.KongctlMeta{Namespace: new("default")},
-				},
+				Name:        "group-cp",
+				ClusterType: kkComps.CreateControlPlaneRequestClusterTypeClusterTypeControlPlaneGroup.ToPointer(),
+				Ref:         "group-cp",
+				Kongctl:     &resources.KongctlMeta{Namespace: new("default")},
 				Members: []resources.ControlPlaneGroupMember{
 					{ID: "__REF__:child-cp#id"},
 				},
@@ -350,8 +326,8 @@ func TestControlPlanePlanner_ExternalNamespaceDoesNotListOrReconcile(t *testing.
 		logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
 		resources: &resources.ResourceSet{
 			ControlPlanes: []resources.ControlPlaneResource{{
-				BaseResource: resources.BaseResource{Ref: "external"},
-				External:     &resources.ExternalBlock{ID: "control-plane-123"},
+				Ref:      "external",
+				External: &resources.ExternalBlock{ID: "control-plane-123"},
 			}},
 		},
 	}
@@ -374,26 +350,20 @@ func TestControlPlanePlanner_PlanDeleteMembersDependOnGroupDelete(t *testing.T) 
 	plan := NewPlan("1.0", "test", PlanModeDelete)
 
 	cpPlanner.planControlPlaneDelete(state.ControlPlane{
-		ControlPlane: kkComps.ControlPlane{
-			ID:   "member-a-id",
-			Name: "member-a",
-		},
+		ID:               "member-a-id",
+		Name:             "member-a",
 		NormalizedLabels: map[string]string{labels.NamespaceKey: "default"},
 	}, plan)
 	cpPlanner.planControlPlaneDelete(state.ControlPlane{
-		ControlPlane: kkComps.ControlPlane{
-			ID:   "member-b-id",
-			Name: "member-b",
-		},
+		ID:               "member-b-id",
+		Name:             "member-b",
 		NormalizedLabels: map[string]string{labels.NamespaceKey: "default"},
 	}, plan)
 	cpPlanner.planControlPlaneDelete(state.ControlPlane{
-		ControlPlane: kkComps.ControlPlane{
-			ID:   "group-id",
-			Name: "group-cp",
-			Config: kkComps.ControlPlaneConfig{
-				ClusterType: kkComps.ControlPlaneClusterTypeClusterTypeControlPlaneGroup.ToPointer(),
-			},
+		ID:   "group-id",
+		Name: "group-cp",
+		Config: kkComps.ControlPlaneConfig{
+			ClusterType: kkComps.ControlPlaneClusterTypeClusterTypeControlPlaneGroup.ToPointer(),
 		},
 		NormalizedLabels: map[string]string{labels.NamespaceKey: "default"},
 		GroupMembers:     []string{"member-a-id", "member-b-id"},
@@ -442,15 +412,11 @@ func TestControlPlanePlanner_ProtectionChange(t *testing.T) {
 	planner.resources = &resources.ResourceSet{
 		ControlPlanes: []resources.ControlPlaneResource{
 			{
-				CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{
-					Name: "cp-protect",
-				},
-				BaseResource: resources.BaseResource{
-					Ref: "cp-protect",
-					Kongctl: &resources.KongctlMeta{
-						Namespace: new("default"),
-						Protected: new(true),
-					},
+				Name: "cp-protect",
+				Ref:  "cp-protect",
+				Kongctl: &resources.KongctlMeta{
+					Namespace: new("default"),
+					Protected: new(true),
 				},
 			},
 		},

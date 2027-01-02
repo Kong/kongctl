@@ -163,6 +163,46 @@ steps:
               fields:
                 total_changes: 0
 
+  - name: 004a-dump-round-trip-eu
+    skipInputs: true
+    commands:
+      - name: 001-dump-eu-apis
+        run:
+          - dump
+          - declarative
+          - "--resources=apis"
+          - --base-url
+          - ""
+          - --region
+          - eu
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/dump.yaml"
+        assertions:
+          - select: apis
+            expect:
+              fields:
+                "length(@)": 1
+                "[?slug=='region-api-eu'] | length(@)": 1
+                "[?slug=='region-api-us'] | length(@)": 0
+      - name: 002-plan-eu-dump
+        outputFormat: disable
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/dump.yaml"
+          - --mode
+          - apply
+          - --base-url
+          - ""
+          - --region
+          - eu
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
   - name: 005-update-us
     inputOverlayDirs:
       - overlays/001-us

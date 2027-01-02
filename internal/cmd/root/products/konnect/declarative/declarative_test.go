@@ -3,6 +3,8 @@ package declarative
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -160,7 +162,7 @@ func TestCreateStateClientWiresAIGatewayConsumerGroupsAPI(t *testing.T) {
 		AIGatewayConsumerGroupsFactory: func() helpers.AIGatewayConsumerGroupsAPI {
 			return groupAPI
 		},
-	})
+	}, testDeclarativeConfig())
 
 	groups, err := client.ListAIGatewayConsumerGroups(context.Background(), "gateway-id")
 
@@ -1159,18 +1161,46 @@ func TestDisplayTextDiff_RedactsDeferredEnvValues(t *testing.T) {
 }
 
 func TestDisplayTextDiff_WritesWarningsToStderr(t *testing.T) {
-	plan := planner.NewPlan("1.0", "test", planner.PlanModeApply)
-	plan.AddWarning("consumer-key", "--write-secrets skipped create-only field /api_key")
+	for _, tc := range []struct {
+		name, stdout string
+		warning      planner.PlanWarning
+	}{
+		{
+			name:   "consumer credential metadata drift",
+			stdout: "No changes detected. Konnect is up to date.\n",
+			warning: planner.PlanWarning{
+				ChangeID: "consumer-key",
+				Message:  "AI Gateway consumer credential has managed_by drift; no replacement was planned",
+			},
+		},
+		{
+			name:   "unverified provider vault reference",
+			stdout: "No changes detected.\n",
+			warning: planner.PlanWarning{
+				ChangeID: "model-provider",
+				Message:  "Konnect omits the configured vault reference from reads",
+				Code:     planner.WarningUnverifiedProviderVaultReference,
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			plan := planner.NewPlan("1.0", "test", planner.PlanModeApply)
+			plan.Warnings = append(plan.Warnings, tc.warning)
+			saved, err := json.Marshal(plan)
+			require.NoError(t, err)
+			var loaded planner.Plan
+			require.NoError(t, json.Unmarshal(saved, &loaded))
 
-	var stdout, stderr bytes.Buffer
-	command := &cobra.Command{}
-	command.SetOut(&stdout)
-	command.SetErr(&stderr)
+			var stdout, stderr bytes.Buffer
+			command := &cobra.Command{}
+			command.SetOut(&stdout)
+			command.SetErr(&stderr)
 
-	err := displayTextDiff(command, plan, false)
-	require.NoError(t, err)
-	assert.NotContains(t, stdout.String(), "--write-secrets skipped")
-	assert.Contains(t, stderr.String(), "Warning: --write-secrets skipped create-only field /api_key")
+			require.NoError(t, displayTextDiff(command, &loaded, false))
+			assert.Equal(t, tc.stdout, stdout.String())
+			assert.Contains(t, stderr.String(), "Warning: "+tc.warning.Message)
+		})
+	}
 }
 
 func TestDisplayTextDiff_ShowsUnknownReferencesAsPending(t *testing.T) {
@@ -1201,4 +1231,40 @@ func TestDisplayTextDiff_ShowsUnknownReferencesAsPending(t *testing.T) {
 
 	assert.Contains(t, out.String(), "default_application_auth_strategy_id: basic-auth (to be resolved)")
 	assert.NotContains(t, out.String(), "basic-auth → [unknown]")
+}
+
+func TestCreateStateClientHonorsSystemAccountRolePageSize(t *testing.T) {
+	for _, tc := range []struct {
+		name                          string
+		configured, environment, want int
+	}{
+		{"default", 0, 0, 10}, {"profile", 3, 0, 3}, {"environment", 0, 7, 7}, {"API cap", 1000, 0, 100},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.environment > 0 {
+				t.Setenv("KONGCTL_DEFAULT_KONNECT_PAGE_SIZE", fmt.Sprint(tc.environment))
+			}
+			cfg := testDeclarativeConfig()
+			if tc.configured > 0 {
+				cfg.Set(konnectcommon.RequestPageSizeConfigPath, tc.configured)
+			}
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				require.Equal(t, fmt.Sprint(tc.want), r.URL.Query().Get("page[size]"))
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(`{"data":[{"id":"role-1"}],"meta":{"page":{"total":1}}}`))
+			}))
+			defer server.Close()
+			client := createStateClient(&helpers.MockKonnectSDK{
+				CPAPIFactory: func() helpers.ControlPlaneAPI { return nil },
+				SystemAccountRolesFactory: func() helpers.SystemAccountRolesAPI {
+					return &helpers.SystemAccountRolesAPIImpl{
+						BaseURL: server.URL, HTTPClient: server.Client(),
+					}
+				},
+			}, cfg)
+			roles, err := client.ListOrganizationSystemAccountRoles(t.Context(), "account-1")
+			require.NoError(t, err)
+			require.Len(t, roles, 1)
+		})
+	}
 }

@@ -135,7 +135,10 @@ func TestEnvNamespaceNestedModelsAndTemplates(t *testing.T) {
 			Path: writeLoaderTestFile(t, "_templates: {env-portal: {kongctl: {namespace: !env MODEL_DEFAULT_NS}}}"),
 			Type: SourceTypeFile,
 		},
-		{Path: writeLoaderTestFile(t, "portals: [{_extends: env-portal, ref: portal, name: portal}]"), Type: SourceTypeFile},
+		{
+			Path: writeLoaderTestFile(t, "portals: [{_extends: env-portal, ref: portal, name: portal}]"),
+			Type: SourceTypeFile,
+		},
 	}
 	rs, err := New().LoadFromSources(sources, false)
 	require.NoError(t, err)

@@ -16,6 +16,9 @@ The `AGENTS.md` file contains detailed information about:
 
 ## Key Reminders for Copilot
 
+Follow the [communication guidance in AGENTS.md](/AGENTS.md#communicate-clearly)
+when writing technical docs or explaining something to the user.
+
 Before adding or expanding imperative write commands (including
 `kongctl create`), follow the [human-approval rule in AGENTS.md][write-approval].
 Resource support defaults to declarative workflows. Existing command patterns

@@ -285,11 +285,16 @@ func TestVaultProviderDeletionRequiresFreshTerminalEmptyCredentials(t *testing.T
 						}
 						if mode == "attached-user" {
 							credential["credential_type"] = "user"
-							credential["principal"] = map[string]any{"id": writeFixtureBasicAuth, "display_name": "Fixture user"}
+							credential["principal"] = map[string]any{
+								"id":           writeFixtureBasicAuth,
+								"display_name": "Fixture user",
+							}
 							credential["expires_at"] = nil
 						}
 						return providerWriteResponse(t, request, 200, map[string]any{
-							"data": []any{credential}, "meta": map[string]any{"page": map[string]any{"size": 20, "next": nil}},
+							"data": []any{
+								credential,
+							}, "meta": map[string]any{"page": map[string]any{"size": 20, "next": nil}},
 						}), nil
 					case "nonterminal":
 						body = `{"data":[],"meta":{"page":{"size":20,"next":"cursor"}}}`

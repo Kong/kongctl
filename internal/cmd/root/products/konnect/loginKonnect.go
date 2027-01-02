@@ -112,6 +112,20 @@ func (c *loginKonnectCmd) validate(helper cmd.Helper) error {
 		return err
 	}
 
+	mode, err := auth.ParseLoginMode(os.Getenv(auth.LoginModeEnv))
+	if err != nil {
+		return err
+	}
+	if mode == auth.ConnectedAppsMode {
+		base, err := common.ResolveIdentityBaseURL(c.Command, cfg)
+		if err != nil {
+			return cmd.PrepareExecutionErrorWithHelper(helper, "invalid identity URL", err)
+		}
+		if err := auth.ValidateKonnectURL(base); err != nil {
+			return cmd.PrepareExecutionErrorWithHelper(helper, "invalid identity URL", err)
+		}
+		return nil
+	}
 	authURL, pollURL := resolveAuthURLs(cfg)
 	if err := auth.ValidateKonnectURL(authURL); err != nil {
 		return cmd.PrepareExecutionErrorWithHelper(helper, "invalid auth URL", err)
@@ -390,6 +404,19 @@ func runAnimatedLogin(
 		return waitForDeviceAuthorization(ctx, resp, poll)
 	}
 
+	return runAnimatedLoginInstructions(
+		ctx,
+		streams,
+		loginInstructions(resp, styled),
+		time.Duration(resp.Interval)*time.Second,
+		time.Now().Add(time.Duration(resp.ExpiresIn)*time.Second),
+		poll,
+	)
+}
+
+func runAnimatedLoginInstructions(ctx context.Context, streams *iostreams.IOStreams, instructions string,
+	interval time.Duration, expiresAt time.Time, poll loginPollTokenFunc,
+) (*auth.AccessToken, error) {
 	terminal := loginTerminalData(streams.Out)
 	useNativeColor := roarcmd.ShouldUseNativeAnimationColor(roarcmd.NativeColorValue, terminal)
 	frames, err := roarcmd.AnimationFrames(nil, useNativeColor)
@@ -400,9 +427,9 @@ func runAnimatedLogin(
 	model := newLoginAnimationModel(
 		ctx,
 		frames,
-		loginInstructions(resp, styled),
-		time.Duration(resp.Interval)*time.Second,
-		time.Now().Add(time.Duration(resp.ExpiresIn)*time.Second),
+		instructions,
+		interval,
+		expiresAt,
 		poll,
 	)
 	programOpts := []tea.ProgramOption{
@@ -573,6 +600,10 @@ func waitForDeviceAuthorization(
 }
 
 func (c *loginKonnectCmd) run(helper cmd.Helper) error {
+	mode, err := auth.ParseLoginMode(os.Getenv(auth.LoginModeEnv))
+	if err != nil {
+		return err
+	}
 	logger, err := helper.GetLogger()
 	if err != nil {
 		return err
@@ -598,6 +629,10 @@ func (c *loginKonnectCmd) run(helper cmd.Helper) error {
 		c.SilenceUsage = true
 		c.SilenceErrors = true
 		return err
+	}
+
+	if mode == auth.ConnectedAppsMode {
+		return c.runConnectedApps(helper, cfg, streams, styledLoginOutput)
 	}
 
 	// Device authorization endpoints default to the global Konnect API host but can be overridden.

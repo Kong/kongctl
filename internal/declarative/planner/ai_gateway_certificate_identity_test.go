@@ -32,46 +32,44 @@ func certificateIdentityResources(kind, ref, name string) (certificateIdentityRe
 	switch kind {
 	case ResourceTypeAIGatewayDataPlaneCertificate:
 		return &resources.AIGatewayDataPlaneCertificateResource{
-				BaseResource: base, AIGateway: "gateway",
-				CreateAIGatewayDataPlaneCertificateRequest: kkComps.CreateAIGatewayDataPlaneCertificateRequest{
-					Title: name, Cert: "new-cert",
-				},
-			}, func(id, name string) any {
-				return kkComps.AIGatewayDataPlaneClientCertificate{ID: id, Title: name, Cert: "old-cert"}
-			}
+			BaseResource: base, AIGateway: "gateway",
+			Title: name, Cert: "new-cert",
+		}, func(id, name string) any {
+			return kkComps.AIGatewayDataPlaneClientCertificate{ID: id, Title: name, Cert: "old-cert"}
+		}
 	case ResourceTypeAIGatewayCertificate:
 		return &resources.AIGatewayCertificateResource{
-				BaseResource: base, AIGateway: "gateway", Name: name, Cert: "new-cert",
-			}, func(id, name string) any {
-				return kkComps.AIGatewayCertificate{ID: id, Name: name, Cert: "old-cert"}
-			}
+			BaseResource: base, AIGateway: "gateway", Name: name, Cert: "new-cert",
+		}, func(id, name string) any {
+			return kkComps.AIGatewayCertificate{ID: id, Name: name, Cert: "old-cert"}
+		}
 	case ResourceTypeAIGatewayCACertificate:
 		return &resources.AIGatewayCACertificateResource{
-				BaseResource: base, AIGateway: "gateway", Name: name, Cert: "new-cert",
-			}, func(id, name string) any {
-				return kkComps.AIGatewayCACertificate{
-					ID: id, Name: name, Cert: "old-cert",
-					ManagedBy: resources.BuildChildManagedBy(
-						DefaultNamespace,
-						false,
-						"dev",
-					),
-				}
+			BaseResource: base, AIGateway: "gateway", Name: name, Cert: "new-cert",
+		}, func(id, name string) any {
+			return kkComps.AIGatewayCACertificate{
+				ID: id, Name: name, Cert: "old-cert",
+				ManagedBy: resources.BuildChildManagedBy(
+					DefaultNamespace,
+					false,
+					"dev",
+				),
 			}
+		}
 	default:
 		return &resources.AIGatewaySNIResource{
-				BaseResource: base, AIGateway: "gateway", Name: name,
-				Hostname: "new.example.test", Certificate: "unchanged-cert",
-			}, func(id, name string) any {
-				return kkComps.AIGatewaySNI{
-					ID: id, Name: name, Hostname: "old.example.test", Certificate: "unchanged-cert",
-					ManagedBy: resources.BuildChildManagedBy(
-						DefaultNamespace,
-						false,
-						"dev",
-					),
-				}
+			BaseResource: base, AIGateway: "gateway", Name: name,
+			Hostname: "new.example.test", Certificate: "unchanged-cert",
+		}, func(id, name string) any {
+			return kkComps.AIGatewaySNI{
+				ID: id, Name: name, Hostname: "old.example.test", Certificate: "unchanged-cert",
+				ManagedBy: resources.BuildChildManagedBy(
+					DefaultNamespace,
+					false,
+					"dev",
+				),
 			}
+		}
 	}
 }
 
@@ -254,11 +252,11 @@ func TestAIGatewayCertificateIdentitySNIDependencies(t *testing.T) {
 			rs := &resources.ResourceSet{
 				SyncScope: resources.NewSyncScope(),
 				AIGatewayCertificates: []resources.AIGatewayCertificateResource{{
-					BaseResource: resources.BaseResource{Ref: "cert-ref"}, AIGateway: "gateway",
+					Ref: "cert-ref", AIGateway: "gateway",
 					Name: "new-cert", Cert: "new-public-cert",
 				}},
 				AIGatewaySNIs: []resources.AIGatewaySNIResource{{
-					BaseResource: resources.BaseResource{Ref: "sni-ref"}, AIGateway: "gateway",
+					Ref: "sni-ref", AIGateway: "gateway",
 					Name: "sni", Hostname: "api.example.test", Certificate: "__REF__:cert-ref#name",
 				}},
 			}
@@ -371,7 +369,7 @@ func TestAIGatewayCertificateDeleteRejectsPlannedSNIReference(t *testing.T) {
 			rs := &resources.ResourceSet{
 				SyncScope: resources.NewSyncScope(),
 				AIGatewaySNIs: []resources.AIGatewaySNIResource{{
-					BaseResource: resources.BaseResource{Ref: "sni-ref"}, AIGateway: "gateway",
+					Ref: "sni-ref", AIGateway: "gateway",
 					Name: "sni", Hostname: "api.example.test", Certificate: "old-cert",
 				}},
 			}

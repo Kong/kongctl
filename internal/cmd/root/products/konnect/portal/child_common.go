@@ -63,8 +63,7 @@ func resolvePortalIDByName(
 ) (string, error) {
 	portal, err := runListByName(name, portalClient, helper, cfg)
 	if err != nil {
-		var execErr *cmd.ExecutionError
-		if errors.As(err, &execErr) {
+		if _, ok := errors.AsType[*cmd.ExecutionError](err); ok {
 			return "", err
 		}
 		return "", &cmd.ConfigurationError{Err: err}

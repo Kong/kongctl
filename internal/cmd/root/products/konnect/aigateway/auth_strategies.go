@@ -103,7 +103,9 @@ func (h aiGatewayAuthStrategiesHandler) run(args []string) error {
 	helper := cmd.BuildHelper(h.cmd, args)
 	if len(args) > 1 {
 		return &cmd.ConfigurationError{
-			Err: fmt.Errorf("too many arguments. Listing AI Gateway Auth Strategies requires 0 or 1 arguments (ID or name)"),
+			Err: fmt.Errorf(
+				"too many arguments. Listing AI Gateway Auth Strategies requires 0 or 1 arguments (ID or name)",
+			),
 		}
 	}
 
@@ -336,7 +338,11 @@ func fetchAIGatewayAuthStrategies(
 		res, err := providerAPI.ListAiGatewayAuthStrategies(helper.GetContext(), req)
 		if err != nil {
 			attrs := cmd.TryConvertErrorToAttrs(err)
-			return nil, cmd.PrepareExecutionError("Failed to list AI Gateway Auth Strategies", err, helper.GetCmd(), attrs...)
+			return nil, cmd.PrepareExecutionError(
+				"Failed to list AI Gateway Auth Strategies",
+				err,
+				helper.GetCmd(),
+				attrs...)
 		}
 		if res.GetListAIGatewayAuthStrategiesResponse() == nil {
 			break
@@ -503,7 +509,7 @@ func redactAIGatewayAuthStrategyValue(value any) any {
 	case map[string]any:
 		result := make(map[string]any, len(typed))
 		for key, val := range typed {
-			if strings.EqualFold(key, "client_secret") {
+			if strings.EqualFold(key, "client_secret") || strings.EqualFold(key, "pepper") {
 				result[key] = "[redacted]"
 				continue
 			}

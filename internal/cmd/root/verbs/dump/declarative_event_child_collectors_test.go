@@ -181,11 +181,11 @@ func TestPopulateEventGatewayChildrenExportContract(t *testing.T) {
 			})
 			retained := []declresources.EventGatewayBackendClusterResource{{Ref: "retained"}}
 			gateways := []declresources.EventGatewayControlPlaneResource{
-				{BaseResource: declresources.BaseResource{Ref: "  "}},
+				{Ref: "  "},
 				{
-					BaseResource:         declresources.BaseResource{Ref: " gateway-id "},
-					CreateGatewayRequest: kkComps.CreateGatewayRequest{Name: "gateway-name"},
-					BackendClusters:      retained,
+					Ref:             " gateway-id ",
+					Name:            "gateway-name",
+					BackendClusters: retained,
 				},
 			}
 			var logs bytes.Buffer

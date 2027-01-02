@@ -127,10 +127,11 @@ func prepareAdoptIdentityAuthServerClient(ctx context.Context, api helpers.Ident
 		if !reflect.DeepEqual(fresh, current) {
 			return nil, fmt.Errorf("child changed after adoption validation; retry adoption")
 		}
+		tokenEndpointAuthMethod := kkComps.UpdateTokenEndpointAuthMethod(*current.TokenEndpointAuthMethod)
 		response, err := api.UpdateAuthServerClient(ctx, kkOps.UpdateAuthServerClientRequest{
 			AuthServerID: parent, ClientID: current.ID,
 			UpdateClient: kkComps.UpdateClient{
-				TokenEndpointAuthMethod: current.TokenEndpointAuthMethod,
+				TokenEndpointAuthMethod: &tokenEndpointAuthMethod,
 				Labels: map[string]*string{
 					labels.NamespaceKey: &namespace,
 					labels.ProtectedKey: &protected,

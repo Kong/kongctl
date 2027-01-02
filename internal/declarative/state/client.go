@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 
+	kkSDK "github.com/Kong/sdk-konnect-go"
 	// kk = Kong Konnect
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	kkOps "github.com/Kong/sdk-konnect-go/models/operations"
@@ -25,6 +26,9 @@ import (
 
 // ClientConfig contains all the API interfaces needed by the state client
 type ClientConfig struct {
+	// SystemAccountRolePageSize controls assigned-role reads; nonpositive values use the internal pagination default.
+	SystemAccountRolePageSize         int64
+	PolicyACLs                        *PolicyACLAPI
 	AICostAPI                         *AICostAPI
 	IdentityPrincipalKeysAPI          helpers.IdentityPrincipalKeysAPI
 	IdentityGroupKeysAPI              helpers.IdentityGroupKeysAPI
@@ -54,6 +58,8 @@ type ClientConfig struct {
 	DataPlaneCertificateAPI           helpers.DataPlaneCertificateAPI
 	ControlPlaneGroupsAPI             helpers.ControlPlaneGroupsAPI
 	CatalogServiceAPI                 helpers.CatalogServicesAPI
+	CloudGatewaysAPI                  helpers.CloudGatewaysAPI
+	AIGatewaySettingsAPI              helpers.AIGatewaySettingsAPI
 	AIGatewayAPI                      helpers.AIGatewayAPI
 	AIGatewayProvidersAPI             helpers.AIGatewayProvidersAPI
 	AIGatewayAuthStrategiesAPI        helpers.AIGatewayAuthStrategiesAPI
@@ -77,6 +83,7 @@ type ClientConfig struct {
 	PortalPageAPI             helpers.PortalPageAPI
 	PortalAuthSettingsAPI     helpers.PortalAuthSettingsAPI
 	PortalIPAllowListAPI      helpers.PortalIPAllowListAPI
+	PortalNavigationAPI       kkSDK.PortalNavigationSDK
 	PortalIntegrationsAPI     helpers.PortalIntegrationsAPI
 	PortalIdentityProviderAPI helpers.PortalIdentityProviderAPI
 	PortalCustomizationAPI    helpers.PortalCustomizationAPI
@@ -98,6 +105,7 @@ type ClientConfig struct {
 	APIDocumentAPI       helpers.APIDocumentAPI
 
 	// Event Gateway APIs
+	MeshControlPlanes                   *MeshControlPlaneAPI
 	EGWControlPlaneAPI                  helpers.EGWControlPlaneAPI
 	EventGatewayBackendClusterAPI       helpers.EventGatewayBackendClusterAPI
 	EventGatewayVirtualClusterAPI       helpers.EventGatewayVirtualClusterAPI
@@ -123,6 +131,8 @@ type ClientConfig struct {
 
 // Client wraps Konnect SDK for state management
 type Client struct {
+	systemAccountRolePageSize         int64
+	PolicyACLs                        *PolicyACLAPI
 	Cost                              *AICostAPI
 	identityPrincipalKeysAPI          helpers.IdentityPrincipalKeysAPI
 	identityGroupKeysAPI              helpers.IdentityGroupKeysAPI
@@ -152,6 +162,8 @@ type Client struct {
 	dataPlaneCertificateAPI           helpers.DataPlaneCertificateAPI
 	controlPlaneGroupsAPI             helpers.ControlPlaneGroupsAPI
 	catalogServiceAPI                 helpers.CatalogServicesAPI
+	cloudGatewaysAPI                  helpers.CloudGatewaysAPI
+	aiGatewaySettingsAPI              helpers.AIGatewaySettingsAPI
 	aiGatewayAPI                      helpers.AIGatewayAPI
 	aiGatewayProvidersAPI             helpers.AIGatewayProvidersAPI
 	aiGatewayAuthStrategiesAPI        helpers.AIGatewayAuthStrategiesAPI
@@ -175,6 +187,7 @@ type Client struct {
 	portalPageAPI             helpers.PortalPageAPI
 	portalAuthSettingsAPI     helpers.PortalAuthSettingsAPI
 	portalIPAllowListAPI      helpers.PortalIPAllowListAPI
+	portalNavigationAPI       kkSDK.PortalNavigationSDK
 	portalIntegrationsAPI     helpers.PortalIntegrationsAPI
 	portalIdentityProviderAPI helpers.PortalIdentityProviderAPI
 	portalCustomizationAPI    helpers.PortalCustomizationAPI
@@ -196,6 +209,7 @@ type Client struct {
 	apiDocumentAPI       helpers.APIDocumentAPI
 
 	// Event Gateway APIs
+	meshControlPlanes                   *MeshControlPlaneAPI
 	egwControlPlaneAPI                  helpers.EGWControlPlaneAPI
 	eventGatewayBackendClusterAPI       helpers.EventGatewayBackendClusterAPI
 	eventGatewayVirtualClusterAPI       helpers.EventGatewayVirtualClusterAPI
@@ -221,10 +235,17 @@ type Client struct {
 
 // NewClient creates a new state client with the provided configuration
 func NewClient(config ClientConfig) *Client {
+	const defaultSystemAccountRolePageSize int64 = 100
+	rolePageSize := config.SystemAccountRolePageSize
+	if rolePageSize <= 0 {
+		rolePageSize = defaultSystemAccountRolePageSize
+	}
 	if config.IdentityAuthServerClientsAPI == nil && config.IdentityAuthServerClientAPI != nil {
 		config.IdentityAuthServerClientsAPI = config.IdentityAuthServerClientAPI
 	}
 	return &Client{
+		systemAccountRolePageSize:         rolePageSize,
+		PolicyACLs:                        config.PolicyACLs,
 		Cost:                              config.AICostAPI,
 		identityStaticVaultCredentialsAPI: config.IdentityStaticVaultCredentialsAPI,
 
@@ -255,6 +276,8 @@ func NewClient(config ClientConfig) *Client {
 		dataPlaneCertificateAPI:           config.DataPlaneCertificateAPI,
 		controlPlaneGroupsAPI:             config.ControlPlaneGroupsAPI,
 		catalogServiceAPI:                 config.CatalogServiceAPI,
+		cloudGatewaysAPI:                  config.CloudGatewaysAPI,
+		aiGatewaySettingsAPI:              config.AIGatewaySettingsAPI,
 		aiGatewayAPI:                      config.AIGatewayAPI,
 		aiGatewayProvidersAPI:             config.AIGatewayProvidersAPI,
 		aiGatewayAuthStrategiesAPI:        config.AIGatewayAuthStrategiesAPI,
@@ -279,6 +302,7 @@ func NewClient(config ClientConfig) *Client {
 		portalAuthSettingsAPI:     config.PortalAuthSettingsAPI,
 		portalIPAllowListAPI:      config.PortalIPAllowListAPI,
 		portalIntegrationsAPI:     config.PortalIntegrationsAPI,
+		portalNavigationAPI:       config.PortalNavigationAPI,
 		portalIdentityProviderAPI: config.PortalIdentityProviderAPI,
 		portalCustomizationAPI:    config.PortalCustomizationAPI,
 		portalCustomDomainAPI:     config.PortalCustomDomainAPI,
@@ -297,6 +321,7 @@ func NewClient(config ClientConfig) *Client {
 		apiDocumentAPI:       config.APIDocumentAPI,
 
 		// Event Gateway APIs
+		meshControlPlanes:                   config.MeshControlPlanes,
 		egwControlPlaneAPI:                  config.EGWControlPlaneAPI,
 		eventGatewayBackendClusterAPI:       config.EventGatewayBackendClusterAPI,
 		eventGatewayVirtualClusterAPI:       config.EventGatewayVirtualClusterAPI,
@@ -342,6 +367,7 @@ type ControlPlane struct {
 
 // GatewayService represents a gateway service for internal use.
 type GatewayService struct {
+	Workspace      string `json:"workspace"`
 	ID             string
 	Name           string
 	ControlPlaneID string
@@ -764,8 +790,8 @@ func (c *Client) GetPortalByName(ctx context.Context, name string) (*Portal, err
 
 // GetPortalByFilter finds a managed portal using a filter expression
 func (c *Client) GetPortalByFilter(ctx context.Context, filter string) (*Portal, error) {
-	if c.portalAPI == nil {
-		return nil, fmt.Errorf("Portal API client not configured")
+	if err := ValidateAPIClient(c.portalAPI, "Portal API"); err != nil {
+		return nil, err
 	}
 
 	// Use the filter in the SDK list operation
@@ -1115,12 +1141,20 @@ func (c *Client) RemoveControlPlaneGroupMemberships(ctx context.Context, groupID
 	return nil
 }
 
-// ListGatewayServices returns all gateway services for the provided control plane.
-func (c *Client) ListGatewayServices(ctx context.Context, controlPlaneID string) ([]GatewayService, error) {
+// ListGatewayServices returns gateway services in one control plane and workspace.
+func (c *Client) ListGatewayServices(
+	ctx context.Context,
+	controlPlaneID string,
+	workspace string,
+) ([]GatewayService, error) {
 	if err := ValidateAPIClient(c.gatewayServiceAPI, "Gateway Service API"); err != nil {
 		return nil, err
 	}
 
+	if workspace == "" {
+		workspace = "default"
+	}
+	seenOffsets := make(map[string]bool)
 	const defaultPageSize int64 = 100
 	pageSize := defaultPageSize
 	var (
@@ -1132,6 +1166,7 @@ func (c *Client) ListGatewayServices(ctx context.Context, controlPlaneID string)
 	for {
 		req := kkOps.ListServiceRequest{
 			ControlPlaneID: controlPlaneID,
+			Workspace:      workspace,
 			Size:           &pageSize,
 		}
 
@@ -1145,7 +1180,7 @@ func (c *Client) ListGatewayServices(ctx context.Context, controlPlaneID string)
 		}
 
 		if resp == nil || resp.Object == nil {
-			break
+			return nil, fmt.Errorf("failed to list gateway services in workspace %s: missing response", workspace)
 		}
 
 		for _, svc := range resp.Object.Data {
@@ -1163,12 +1198,17 @@ func (c *Client) ListGatewayServices(ctx context.Context, controlPlaneID string)
 				ID:             id,
 				Name:           name,
 				ControlPlaneID: controlPlaneID,
+				Workspace:      workspace,
 				Service:        svc,
 			})
 		}
 
-		if resp.Object.Offset != nil && strings.TrimSpace(*resp.Object.Offset) != "" && len(resp.Object.Data) > 0 {
+		if resp.Object.Offset != nil && strings.TrimSpace(*resp.Object.Offset) != "" {
 			offsetVal = strings.TrimSpace(*resp.Object.Offset)
+			if seenOffsets[offsetVal] {
+				return nil, fmt.Errorf("failed to list gateway services: repeated pagination offset")
+			}
+			seenOffsets[offsetVal] = true
 			hasOffset = true
 			continue
 		}
@@ -1313,8 +1353,8 @@ func (c *Client) GetControlPlaneByName(ctx context.Context, name string) (*Contr
 
 // GetControlPlaneByFilter finds a managed control plane using a filter expression
 func (c *Client) GetControlPlaneByFilter(ctx context.Context, filter string) (*ControlPlane, error) {
-	if c.controlPlaneAPI == nil {
-		return nil, fmt.Errorf("control plane API client not configured")
+	if err := ValidateAPIClient(c.controlPlaneAPI, "control plane API"); err != nil {
+		return nil, err
 	}
 
 	controlPlanes, err := c.ListManagedControlPlanes(ctx, []string{"*"})
@@ -1336,8 +1376,8 @@ func (c *Client) GetControlPlaneByFilter(ctx context.Context, filter string) (*C
 
 // GetControlPlaneByID finds a control plane by ID (used for fallback during protection changes)
 func (c *Client) GetControlPlaneByID(ctx context.Context, id string) (*ControlPlane, error) {
-	if c.controlPlaneAPI == nil {
-		return nil, fmt.Errorf("control plane API client not configured")
+	if err := ValidateAPIClient(c.controlPlaneAPI, "control plane API"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.controlPlaneAPI.GetControlPlane(ctx, id)
@@ -1451,161 +1491,86 @@ func (c *Client) DeleteControlPlane(ctx context.Context, id string) error {
 	return nil
 }
 
-// ListManagedAPIs returns all KONGCTL-managed APIs in the specified namespaces
-// If namespaces is empty, no resources are returned (breaking change from previous behavior)
-// To get all managed resources across all namespaces, pass []string{"*"}
+// ListManagedAPIs returns managed APIs in the given namespaces. Use "*" for all namespaces.
 func (c *Client) ListManagedAPIs(ctx context.Context, namespaces []string) ([]API, error) {
-	// Validate API client
+	return c.listAPIs(ctx, func(_ string, values map[string]string) bool {
+		return labels.IsManagedResource(values) && shouldIncludeNamespace(values[labels.NamespaceKey], namespaces)
+	})
+}
+
+// ListAllAPIs includes unmanaged APIs for external resource lookups.
+func (c *Client) ListAllAPIs(ctx context.Context) ([]API, error) {
+	return c.listAPIs(ctx, nil)
+}
+
+func (c *Client) listAPIs(ctx context.Context, include func(string, map[string]string) bool) ([]API, error) {
 	if err := ValidateAPIClient(c.apiAPI, "API"); err != nil {
 		return nil, err
 	}
-
-	// Create paginated lister function
-	lister := func(ctx context.Context, pageSize, pageNumber int64) ([]API, *PageMeta, error) {
-		req := kkOps.ListApisRequest{
-			PageSize:   &pageSize,
-			PageNumber: &pageNumber,
-		}
-
-		resp, err := c.apiAPI.ListApis(ctx, req)
+	return PaginateAll(ctx, func(ctx context.Context, size, page int64) ([]API, *PageMeta, error) {
+		resp, err := c.apiAPI.ListApis(ctx, kkOps.ListApisRequest{PageSize: &size, PageNumber: &page})
 		if err != nil {
 			return nil, nil, WrapAPIError(err, "list APIs", nil)
 		}
-
-		if resp.ListAPIResponse == nil {
-			return []API{}, &PageMeta{Total: 0}, nil
+		if resp == nil || resp.ListAPIResponse == nil {
+			if page > 1 {
+				return nil, nil, fmt.Errorf("incomplete API list: missing page %d", page)
+			}
+			return nil, &PageMeta{}, nil
 		}
-
-		var filteredAPIs []API
-
-		// Process and filter APIs
-		for _, a := range resp.ListAPIResponse.Data {
-			// Labels are already map[string]string in the SDK
-			normalized := a.Labels
+		body := resp.ListAPIResponse
+		var apis []API
+		for _, api := range body.Data {
+			if include != nil && !include(api.Name, api.Labels) {
+				continue
+			}
+			normalized := api.Labels
 			if normalized == nil {
 				normalized = make(map[string]string)
 			}
-
-			// Check if resource has a namespace label (new criteria for managed resources)
-			if labels.IsManagedResource(normalized) {
-				// Filter by namespace if specified
-				if shouldIncludeNamespace(normalized[labels.NamespaceKey], namespaces) {
-					api := API{
-						APIResponseSchema: a,
-						NormalizedLabels:  normalized,
-					}
-					filteredAPIs = append(filteredAPIs, api)
-				}
-			}
+			apis = append(apis, API{APIResponseSchema: api, NormalizedLabels: normalized})
 		}
-
-		// Extract pagination metadata
-		meta := &PageMeta{
-			Total:    resp.ListAPIResponse.Meta.Page.Total,
-			RawCount: len(resp.ListAPIResponse.Data),
-		}
-
-		return filteredAPIs, meta, nil
-	}
-
-	return PaginateAll(ctx, lister)
+		return apis, &PageMeta{Total: body.Meta.Page.Total, RawCount: len(body.Data)}, nil
+	})
 }
 
-// GetAPIByName finds a managed API by name
-func (c *Client) GetAPIByName(ctx context.Context, name string) (*API, error) {
-	// Get logger from context
-	logger := ctx.Value(log.LoggerKey).(*slog.Logger)
-	logger.Debug("Looking up API by name", "name", name)
-
-	// Primary strategy: Standard managed resource lookup
-	apis, err := c.ListManagedAPIs(ctx, []string{"*"})
-	if err != nil {
-		logger.Error("Failed to list managed APIs", "error", err)
+// Find the first eligible match without retaining the rest of the inventory.
+// Read every page so a later error still fails the lookup.
+func (c *Client) findAPI(ctx context.Context, name string, eligible func(map[string]string) bool) (*API, error) {
+	matches, err := c.listAPIs(ctx, func(candidate string, values map[string]string) bool {
+		return candidate == name && eligible(values)
+	})
+	if err != nil || len(matches) == 0 {
 		return nil, err
 	}
+	return &matches[0], nil
+}
 
-	logger.Debug("Found managed APIs", "count", len(apis))
-
-	for _, a := range apis {
-		if a.Name == name {
-			logger.Debug("Found API via managed lookup", "name", name, "id", a.ID)
-			return &a, nil
-		}
+// GetAPIByName reads current protection state. Prefer a managed API, then
+// accept one that still has kongctl labels during a protection change.
+func (c *Client) GetAPIByName(ctx context.Context, name string) (*API, error) {
+	api, err := c.findAPI(ctx, name, labels.IsManagedResource)
+	if err != nil || api != nil {
+		return api, err
 	}
-
-	// Fallback strategy: Look for resources that might be undergoing protection changes
-	// This includes resources that might temporarily appear "unmanaged" during updates
-	logger.Debug("API not found in managed resources, trying fallback lookup", "name", name)
-
-	allAPIs, err := c.ListAllAPIs(ctx)
+	api, err = c.findAPI(ctx, name, c.hasAnyKongctlLabels)
 	if err != nil {
-		logger.Error("Fallback lookup failed", "error", err)
 		return nil, fmt.Errorf("fallback lookup failed: %w", err)
 	}
-
-	logger.Debug("Found total APIs", "count", len(allAPIs))
-
-	for _, a := range allAPIs {
-		if a.Name == name {
-			// Check if this resource has any KONGCTL labels (indicating it was managed)
-			if c.hasAnyKongctlLabels(a.Labels) {
-				logger.Warn("Found API via fallback - may indicate protection change issue",
-					"name", name, "id", a.ID, "labels", a.Labels)
-				return &a, nil
-			}
-		}
-	}
-
-	logger.Debug("API not found in any lookup strategy", "name", name)
-	return nil, nil // Not found
+	return api, nil
 }
 
-// GetAPIByFilter finds a managed API using a filter expression
+// GetAPIByFilter supports the SDK name equality filter across all namespaces.
 func (c *Client) GetAPIByFilter(ctx context.Context, filter string) (*API, error) {
-	if c.apiAPI == nil {
-		return nil, fmt.Errorf("API client not configured")
-	}
-
-	// Use the filter in the SDK list operation
-	// For now, we'll use ListManagedAPIs and filter locally
-	// TODO: Update when SDK supports server-side filtering
-	// Search across all namespaces for backward compatibility
-	apis, err := c.ListManagedAPIs(ctx, []string{"*"})
-	if err != nil {
-		return nil, err
-	}
-
-	// Parse filter (e.g., "name[eq]=foo")
-	if after, ok := strings.CutPrefix(filter, "name[eq]="); ok {
-		name := after
-		for _, a := range apis {
-			if a.Name == name {
-				return &a, nil
-			}
-		}
-	}
-
-	return nil, nil // Not found
+	name, supported := strings.CutPrefix(filter, "name[eq]=")
+	return c.findAPI(ctx, name, func(values map[string]string) bool {
+		return supported && labels.IsManagedResource(values)
+	})
 }
 
-// GetAPIByRef finds a managed API by declarative ref (stored in labels)
-// TODO: This will be replaced by filtered lookup in Phase 2
+// GetAPIByRef retains the legacy lookup that treats the ref as a managed API name.
 func (c *Client) GetAPIByRef(ctx context.Context, ref string) (*API, error) {
-	// Search across all namespaces for backward compatibility
-	apis, err := c.ListManagedAPIs(ctx, []string{"*"})
-	if err != nil {
-		return nil, err
-	}
-
-	for _, a := range apis {
-		// For now, we'll search by name assuming ref == name
-		// This will be improved with proper identity resolution
-		if a.Name == ref {
-			return &a, nil
-		}
-	}
-
-	return nil, nil // Not found
+	return c.findAPI(ctx, ref, labels.IsManagedResource)
 }
 
 // CreateAPI creates a new API with management labels
@@ -1614,8 +1579,8 @@ func (c *Client) CreateAPI(
 	api kkComps.CreateAPIRequest,
 	namespace string,
 ) (*kkComps.APIResponseSchema, error) {
-	if c.apiAPI == nil {
-		return nil, fmt.Errorf("API client not configured")
+	if err := ValidateAPIClient(c.apiAPI, "API"); err != nil {
+		return nil, err
 	}
 
 	// Get logger from context
@@ -1667,8 +1632,8 @@ func (c *Client) UpdateAPI(
 	_ string, // namespace - labels already built by executor
 	allowOperationRemoval bool,
 ) (*kkComps.APIResponseSchema, error) {
-	if c.apiAPI == nil {
-		return nil, fmt.Errorf("API client not configured")
+	if err := ValidateAPIClient(c.apiAPI, "API"); err != nil {
+		return nil, err
 	}
 
 	// Labels have already been built by the executor using BuildUpdateLabels
@@ -1688,8 +1653,8 @@ func (c *Client) UpdateAPI(
 
 // DeleteAPI deletes an API by ID
 func (c *Client) DeleteAPI(ctx context.Context, id string) error {
-	if c.apiAPI == nil {
-		return fmt.Errorf("API client not configured")
+	if err := ValidateAPIClient(c.apiAPI, "API"); err != nil {
+		return err
 	}
 
 	_, err := c.apiAPI.DeleteAPI(ctx, id)
@@ -1752,8 +1717,8 @@ func (c *Client) ListManagedCatalogServices(
 
 // GetCatalogServiceByName finds a managed catalog service by name.
 func (c *Client) GetCatalogServiceByName(ctx context.Context, name string) (*CatalogService, error) {
-	if c.catalogServiceAPI == nil {
-		return nil, fmt.Errorf("catalog service API not configured")
+	if err := ValidateAPIClient(c.catalogServiceAPI, "catalog service API"); err != nil {
+		return nil, err
 	}
 
 	services, err := c.ListManagedCatalogServices(ctx, []string{"*"})
@@ -1772,8 +1737,8 @@ func (c *Client) GetCatalogServiceByName(ctx context.Context, name string) (*Cat
 
 // GetCatalogServiceByID fetches a catalog service by ID.
 func (c *Client) GetCatalogServiceByID(ctx context.Context, id string) (*CatalogService, error) {
-	if c.catalogServiceAPI == nil {
-		return nil, fmt.Errorf("catalog service API not configured")
+	if err := ValidateAPIClient(c.catalogServiceAPI, "catalog service API"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.catalogServiceAPI.FetchCatalogService(ctx, id)
@@ -1802,8 +1767,8 @@ func (c *Client) CreateCatalogService(
 	req kkComps.CreateCatalogService,
 	namespace string,
 ) (*kkComps.CatalogService, error) {
-	if c.catalogServiceAPI == nil {
-		return nil, fmt.Errorf("catalog service API not configured")
+	if err := ValidateAPIClient(c.catalogServiceAPI, "catalog service API"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.catalogServiceAPI.CreateCatalogService(ctx, req)
@@ -1830,8 +1795,8 @@ func (c *Client) UpdateCatalogService(
 	req kkComps.UpdateCatalogService,
 	namespace string,
 ) (*kkComps.CatalogService, error) {
-	if c.catalogServiceAPI == nil {
-		return nil, fmt.Errorf("catalog service API not configured")
+	if err := ValidateAPIClient(c.catalogServiceAPI, "catalog service API"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.catalogServiceAPI.UpdateCatalogService(ctx, id, req)
@@ -1857,8 +1822,8 @@ func (c *Client) UpdateCatalogService(
 
 // DeleteCatalogService deletes a catalog service by ID.
 func (c *Client) DeleteCatalogService(ctx context.Context, id string) error {
-	if c.catalogServiceAPI == nil {
-		return fmt.Errorf("catalog service API not configured")
+	if err := ValidateAPIClient(c.catalogServiceAPI, "catalog service API"); err != nil {
+		return err
 	}
 
 	_, err := c.catalogServiceAPI.DeleteCatalogService(ctx, id)
@@ -1955,8 +1920,8 @@ func (c *Client) ListAllAIGateways(ctx context.Context) ([]AIGateway, error) {
 
 // GetAIGatewayByDisplayName finds a managed AI Gateway by display name.
 func (c *Client) GetAIGatewayByDisplayName(ctx context.Context, displayName string) (*AIGateway, error) {
-	if c.aiGatewayAPI == nil {
-		return nil, fmt.Errorf("AI Gateway API not configured")
+	if err := ValidateAPIClient(c.aiGatewayAPI, "AI Gateway API"); err != nil {
+		return nil, err
 	}
 
 	gateways, err := c.ListManagedAIGateways(ctx, []string{"*"})
@@ -1975,8 +1940,8 @@ func (c *Client) GetAIGatewayByDisplayName(ctx context.Context, displayName stri
 
 // GetAIGatewayByName finds a managed AI Gateway by name.
 func (c *Client) GetAIGatewayByName(ctx context.Context, name string) (*AIGateway, error) {
-	if c.aiGatewayAPI == nil {
-		return nil, fmt.Errorf("AI Gateway API not configured")
+	if err := ValidateAPIClient(c.aiGatewayAPI, "AI Gateway API"); err != nil {
+		return nil, err
 	}
 
 	gateways, err := c.ListManagedAIGateways(ctx, []string{"*"})
@@ -1995,8 +1960,8 @@ func (c *Client) GetAIGatewayByName(ctx context.Context, name string) (*AIGatewa
 
 // GetAIGatewayByID fetches an AI Gateway by ID.
 func (c *Client) GetAIGatewayByID(ctx context.Context, id string) (*AIGateway, error) {
-	if c.aiGatewayAPI == nil {
-		return nil, fmt.Errorf("AI Gateway API not configured")
+	if err := ValidateAPIClient(c.aiGatewayAPI, "AI Gateway API"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.aiGatewayAPI.GetAiGateway(ctx, id)
@@ -2025,8 +1990,8 @@ func (c *Client) CreateAIGateway(
 	req kkComps.CreateAIGatewayRequest,
 	namespace string,
 ) (*kkComps.AIGateway, error) {
-	if c.aiGatewayAPI == nil {
-		return nil, fmt.Errorf("AI Gateway API not configured")
+	if err := ValidateAPIClient(c.aiGatewayAPI, "AI Gateway API"); err != nil {
+		return nil, err
 	}
 	if strings.TrimSpace(req.Name) == "" {
 		return nil, fmt.Errorf("AI Gateway name is required")
@@ -2056,8 +2021,8 @@ func (c *Client) UpdateAIGateway(
 	req kkComps.UpdateAIGatewayRequest,
 	namespace string,
 ) (*kkComps.AIGateway, error) {
-	if c.aiGatewayAPI == nil {
-		return nil, fmt.Errorf("AI Gateway API not configured")
+	if err := ValidateAPIClient(c.aiGatewayAPI, "AI Gateway API"); err != nil {
+		return nil, err
 	}
 	resp, err := c.aiGatewayAPI.UpdateAiGateway(ctx, id, req)
 	if err != nil {
@@ -2078,8 +2043,8 @@ func (c *Client) UpdateAIGateway(
 
 // DeleteAIGateway deletes an AI Gateway by ID.
 func (c *Client) DeleteAIGateway(ctx context.Context, id string) error {
-	if c.aiGatewayAPI == nil {
-		return fmt.Errorf("AI Gateway API not configured")
+	if err := ValidateAPIClient(c.aiGatewayAPI, "AI Gateway API"); err != nil {
+		return err
 	}
 
 	_, err := c.aiGatewayAPI.DeleteAiGateway(ctx, id)
@@ -2346,8 +2311,8 @@ func (c *Client) ListManagedDashboards(
 
 // GetDashboardByID fetches a dashboard by ID.
 func (c *Client) GetDashboardByID(ctx context.Context, id string) (*Dashboard, error) {
-	if c.dashboardsAPI == nil {
-		return nil, fmt.Errorf("dashboards API not configured")
+	if err := ValidateAPIClient(c.dashboardsAPI, "dashboards API"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.dashboardsAPI.DashboardsGet(ctx, id)
@@ -2376,8 +2341,8 @@ func (c *Client) CreateDashboard(
 	req kkComps.DashboardUpdateRequest,
 	namespace string,
 ) (*kkComps.DashboardResponse, error) {
-	if c.dashboardsAPI == nil {
-		return nil, fmt.Errorf("dashboards API not configured")
+	if err := ValidateAPIClient(c.dashboardsAPI, "dashboards API"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.dashboardsAPI.DashboardsCreate(ctx, req)
@@ -2404,8 +2369,8 @@ func (c *Client) UpdateDashboard(
 	req kkComps.DashboardUpdateRequest,
 	namespace string,
 ) (*kkComps.DashboardResponse, error) {
-	if c.dashboardsAPI == nil {
-		return nil, fmt.Errorf("dashboards API not configured")
+	if err := ValidateAPIClient(c.dashboardsAPI, "dashboards API"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.dashboardsAPI.DashboardsUpdate(ctx, id, req)
@@ -2427,8 +2392,8 @@ func (c *Client) UpdateDashboard(
 
 // DeleteDashboard deletes a dashboard by ID.
 func (c *Client) DeleteDashboard(ctx context.Context, id string) error {
-	if c.dashboardsAPI == nil {
-		return fmt.Errorf("dashboards API not configured")
+	if err := ValidateAPIClient(c.dashboardsAPI, "dashboards API"); err != nil {
+		return err
 	}
 
 	_, err := c.dashboardsAPI.DashboardsDelete(ctx, id)
@@ -2439,64 +2404,10 @@ func (c *Client) DeleteDashboard(ctx context.Context, id string) error {
 	return nil
 }
 
-// ListAllAPIs returns all APIs without managed filtering (for fallback lookups)
-func (c *Client) ListAllAPIs(ctx context.Context) ([]API, error) {
-	if c.apiAPI == nil {
-		return nil, fmt.Errorf("API client not configured")
-	}
-
-	var allAPIs []API
-	var pageNumber int64 = 1
-	pageSize := int64(100)
-
-	for {
-		req := kkOps.ListApisRequest{
-			PageSize:   &pageSize,
-			PageNumber: &pageNumber,
-		}
-
-		resp, err := c.apiAPI.ListApis(ctx, req)
-		if err != nil {
-			return nil, fmt.Errorf("failed to list APIs: %w", err)
-		}
-
-		if resp.ListAPIResponse == nil || len(resp.ListAPIResponse.Data) == 0 {
-			break
-		}
-
-		for _, api := range resp.ListAPIResponse.Data {
-			// Labels are already map[string]string in the SDK
-			normalized := api.Labels
-			if normalized == nil {
-				normalized = make(map[string]string)
-			}
-
-			parsedAPI := API{
-				APIResponseSchema: api,
-				NormalizedLabels:  normalized,
-			}
-			allAPIs = append(allAPIs, parsedAPI)
-		}
-
-		// Check if we've retrieved all pages
-		// Since Meta and Page are not pointers, we check the total count
-		if resp.ListAPIResponse.Meta.Page.Total <= float64(pageNumber*pageSize) {
-			break
-		}
-
-		pageNumber++
-	}
-
-	return allAPIs, nil
-}
-
 // hasAnyKongctlLabels checks if a resource has any KONGCTL labels
-func (c *Client) hasAnyKongctlLabels(labels map[string]string) bool {
-	if labels == nil {
-		return false
-	}
-	for key := range labels {
-		if strings.HasPrefix(key, "KONGCTL-") {
+func (c *Client) hasAnyKongctlLabels(values map[string]string) bool {
+	for key := range values {
+		if labels.IsKongctlLabel(key) {
 			return true
 		}
 	}
@@ -2505,8 +2416,8 @@ func (c *Client) hasAnyKongctlLabels(labels map[string]string) bool {
 
 // GetAPIByID finds an API by ID (for fallback during protection changes)
 func (c *Client) GetAPIByID(ctx context.Context, id string) (*API, error) {
-	if c.apiAPI == nil {
-		return nil, fmt.Errorf("API client not configured")
+	if err := ValidateAPIClient(c.apiAPI, "API"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.apiAPI.FetchAPI(ctx, id)
@@ -2536,8 +2447,8 @@ func (c *Client) GetAPIByID(ctx context.Context, id string) (*API, error) {
 
 // ListAPIVersions returns all versions for an API
 func (c *Client) ListAPIVersions(ctx context.Context, apiID string) ([]APIVersion, error) {
-	if c.apiVersionAPI == nil {
-		return nil, fmt.Errorf("API version client not configured")
+	if err := ValidateAPIClient(c.apiVersionAPI, "API version"); err != nil {
+		return nil, err
 	}
 
 	var allVersions []APIVersion
@@ -2583,8 +2494,8 @@ func (c *Client) ListAPIVersions(ctx context.Context, apiID string) ([]APIVersio
 func (c *Client) CreateAPIVersion(
 	ctx context.Context, apiID string, version kkComps.CreateAPIVersionRequest,
 ) (*kkComps.APIVersionResponse, error) {
-	if c.apiVersionAPI == nil {
-		return nil, fmt.Errorf("API version client not configured")
+	if err := ValidateAPIClient(c.apiVersionAPI, "API version"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.apiVersionAPI.CreateAPIVersion(ctx, apiID, version)
@@ -2604,8 +2515,8 @@ func (c *Client) UpdateAPIVersion(
 	ctx context.Context, apiID, versionID string, version kkComps.APIVersionRequest,
 	allowOperationRemoval bool,
 ) (*kkComps.APIVersionResponse, error) {
-	if c.apiVersionAPI == nil {
-		return nil, fmt.Errorf("API version client not configured")
+	if err := ValidateAPIClient(c.apiVersionAPI, "API version"); err != nil {
+		return nil, err
 	}
 
 	// Create the request object as expected by the SDK
@@ -2632,8 +2543,8 @@ func (c *Client) UpdateAPIVersion(
 
 // FetchAPIVersion retrieves a single API version with full content
 func (c *Client) FetchAPIVersion(ctx context.Context, apiID, versionID string) (*APIVersion, error) {
-	if c.apiVersionAPI == nil {
-		return nil, fmt.Errorf("API version client not configured")
+	if err := ValidateAPIClient(c.apiVersionAPI, "API version"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.apiVersionAPI.FetchAPIVersion(ctx, apiID, versionID)
@@ -2661,8 +2572,8 @@ func (c *Client) FetchAPIVersion(ctx context.Context, apiID, versionID string) (
 
 // DeleteAPIVersion deletes an API version
 func (c *Client) DeleteAPIVersion(ctx context.Context, apiID string, versionID string) error {
-	if c.apiVersionAPI == nil {
-		return fmt.Errorf("API version client not configured")
+	if err := ValidateAPIClient(c.apiVersionAPI, "API version"); err != nil {
+		return err
 	}
 
 	_, err := c.apiVersionAPI.DeleteAPIVersion(ctx, apiID, versionID)
@@ -2677,8 +2588,8 @@ func (c *Client) DeleteAPIVersion(ctx context.Context, apiID string, versionID s
 
 // ListAPIPublications returns all publications for an API
 func (c *Client) ListAPIPublications(ctx context.Context, apiID string) ([]APIPublication, error) {
-	if c.apiPublicationAPI == nil {
-		return nil, fmt.Errorf("API publication client not configured")
+	if err := ValidateAPIClient(c.apiPublicationAPI, "API publication"); err != nil {
+		return nil, err
 	}
 
 	var allPublications []APIPublication
@@ -2732,8 +2643,8 @@ func (c *Client) ListAPIPublications(ctx context.Context, apiID string) ([]APIPu
 func (c *Client) CreateAPIPublication(
 	ctx context.Context, apiID string, portalID string, publication kkComps.APIPublication,
 ) (*kkComps.APIPublicationResponse, error) {
-	if c.apiPublicationAPI == nil {
-		return nil, fmt.Errorf("API publication client not configured")
+	if err := ValidateAPIClient(c.apiPublicationAPI, "API publication"); err != nil {
+		return nil, err
 	}
 
 	req := kkOps.PublishAPIToPortalRequest{
@@ -2756,8 +2667,8 @@ func (c *Client) CreateAPIPublication(
 
 // DeleteAPIPublication deletes an API publication
 func (c *Client) DeleteAPIPublication(ctx context.Context, apiID, portalID string) error {
-	if c.apiPublicationAPI == nil {
-		return fmt.Errorf("API publication client not configured")
+	if err := ValidateAPIClient(c.apiPublicationAPI, "API publication"); err != nil {
+		return err
 	}
 
 	_, err := c.apiPublicationAPI.DeletePublication(ctx, apiID, portalID)
@@ -2772,8 +2683,8 @@ func (c *Client) DeleteAPIPublication(ctx context.Context, apiID, portalID strin
 
 // ListAPIImplementations returns all implementations for an API
 func (c *Client) ListAPIImplementations(ctx context.Context, apiID string) ([]APIImplementation, error) {
-	if c.apiImplementationAPI == nil {
-		return nil, fmt.Errorf("API implementation client not configured")
+	if err := ValidateAPIClient(c.apiImplementationAPI, "API implementation"); err != nil {
+		return nil, err
 	}
 
 	var allImplementations []APIImplementation
@@ -2879,8 +2790,8 @@ func (c *Client) DeleteAPIImplementation(ctx context.Context, apiID, implementat
 
 // ListAPIDocuments returns all documents for an API
 func (c *Client) ListAPIDocuments(ctx context.Context, apiID string) ([]APIDocument, error) {
-	if c.apiDocumentAPI == nil {
-		return nil, fmt.Errorf("API document client not configured")
+	if err := ValidateAPIClient(c.apiDocumentAPI, "API document"); err != nil {
+		return nil, err
 	}
 
 	var allDocuments []APIDocument
@@ -2948,8 +2859,8 @@ func (c *Client) addChildDocuments(allDocuments *[]APIDocument, children []kkCom
 func (c *Client) CreateAPIDocument(
 	ctx context.Context, apiID string, document kkComps.CreateAPIDocumentRequest,
 ) (*kkComps.APIDocumentResponse, error) {
-	if c.apiDocumentAPI == nil {
-		return nil, fmt.Errorf("API document client not configured")
+	if err := ValidateAPIClient(c.apiDocumentAPI, "API document"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.apiDocumentAPI.CreateAPIDocument(ctx, apiID, document)
@@ -2968,8 +2879,8 @@ func (c *Client) CreateAPIDocument(
 func (c *Client) UpdateAPIDocument(
 	ctx context.Context, apiID, documentID string, document kkComps.APIDocument,
 ) (*kkComps.APIDocumentResponse, error) {
-	if c.apiDocumentAPI == nil {
-		return nil, fmt.Errorf("API document client not configured")
+	if err := ValidateAPIClient(c.apiDocumentAPI, "API document"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.apiDocumentAPI.UpdateAPIDocument(ctx, apiID, documentID, document)
@@ -2986,8 +2897,8 @@ func (c *Client) UpdateAPIDocument(
 
 // DeleteAPIDocument deletes an API document
 func (c *Client) DeleteAPIDocument(ctx context.Context, apiID, documentID string) error {
-	if c.apiDocumentAPI == nil {
-		return fmt.Errorf("API document client not configured")
+	if err := ValidateAPIClient(c.apiDocumentAPI, "API document"); err != nil {
+		return err
 	}
 
 	_, err := c.apiDocumentAPI.DeleteAPIDocument(ctx, apiID, documentID)
@@ -2999,8 +2910,8 @@ func (c *Client) DeleteAPIDocument(ctx context.Context, apiID, documentID string
 
 // GetAPIDocument retrieves a single API document with full content
 func (c *Client) GetAPIDocument(ctx context.Context, apiID, documentID string) (*APIDocument, error) {
-	if c.apiDocumentAPI == nil {
-		return nil, fmt.Errorf("API document client not configured")
+	if err := ValidateAPIClient(c.apiDocumentAPI, "API document"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.apiDocumentAPI.FetchAPIDocument(ctx, apiID, documentID)
@@ -3037,8 +2948,8 @@ func (c *Client) CreateApplicationAuthStrategy(
 	authStrategy kkComps.CreateAppAuthStrategyRequest,
 	_ string, // namespace - labels already built by executor
 ) (*kkOps.CreateAppAuthStrategyResponse, error) {
-	if c.appAuthAPI == nil {
-		return nil, fmt.Errorf("app auth API client not configured")
+	if err := ValidateAPIClient(c.appAuthAPI, "app auth API"); err != nil {
+		return nil, err
 	}
 
 	// Labels have already been built by the executor using BuildCreateLabels
@@ -3384,8 +3295,8 @@ func (c *Client) CreateDCRProvider(
 	provider kkComps.CreateDcrProviderRequest,
 	_ string,
 ) (*DCRProvider, error) {
-	if c.dcrProviderAPI == nil {
-		return nil, fmt.Errorf("dcr provider API client not configured")
+	if err := ValidateAPIClient(c.dcrProviderAPI, "dcr provider API"); err != nil {
+		return nil, err
 	}
 
 	if _, err := c.dcrProviderAPI.CreateDcrProvider(ctx, provider); err != nil {
@@ -3487,8 +3398,8 @@ func (c *Client) UpdateDCRProvider(
 	provider kkComps.UpdateDcrProviderRequest,
 	_ string,
 ) error {
-	if c.dcrProviderAPI == nil {
-		return fmt.Errorf("dcr provider API client not configured")
+	if err := ValidateAPIClient(c.dcrProviderAPI, "dcr provider API"); err != nil {
+		return err
 	}
 	if _, err := c.dcrProviderAPI.UpdateDcrProvider(ctx, id, provider); err != nil {
 		return fmt.Errorf("failed to update DCR provider: %w", err)
@@ -3497,8 +3408,8 @@ func (c *Client) UpdateDCRProvider(
 }
 
 func (c *Client) DeleteDCRProvider(ctx context.Context, id string) error {
-	if c.dcrProviderAPI == nil {
-		return fmt.Errorf("dcr provider API client not configured")
+	if err := ValidateAPIClient(c.dcrProviderAPI, "dcr provider API"); err != nil {
+		return err
 	}
 	if _, err := c.dcrProviderAPI.DeleteDcrProvider(ctx, id); err != nil {
 		return fmt.Errorf("failed to delete DCR provider: %w", err)
@@ -3545,8 +3456,8 @@ func (c *Client) GetAuthStrategyByID(ctx context.Context, id string) (*Applicati
 
 // GetAuthStrategyByFilter finds a managed auth strategy using a filter expression
 func (c *Client) GetAuthStrategyByFilter(ctx context.Context, filter string) (*ApplicationAuthStrategy, error) {
-	if c.appAuthAPI == nil {
-		return nil, fmt.Errorf("application auth API client not configured")
+	if err := ValidateAPIClient(c.appAuthAPI, "application auth API"); err != nil {
+		return nil, err
 	}
 
 	// Use the filter in the SDK list operation
@@ -3578,8 +3489,8 @@ func (c *Client) UpdateApplicationAuthStrategy(
 	authStrategy kkComps.UpdateAppAuthStrategyRequest,
 	_ string, // namespace - labels already built by executor
 ) (*kkOps.UpdateAppAuthStrategyResponse, error) {
-	if c.appAuthAPI == nil {
-		return nil, fmt.Errorf("app auth API client not configured")
+	if err := ValidateAPIClient(c.appAuthAPI, "app auth API"); err != nil {
+		return nil, err
 	}
 
 	// Labels have already been built by the executor using BuildUpdateLabels
@@ -3595,8 +3506,8 @@ func (c *Client) UpdateApplicationAuthStrategy(
 
 // DeleteApplicationAuthStrategy deletes an auth strategy by ID
 func (c *Client) DeleteApplicationAuthStrategy(ctx context.Context, id string) error {
-	if c.appAuthAPI == nil {
-		return fmt.Errorf("app auth API client not configured")
+	if err := ValidateAPIClient(c.appAuthAPI, "app auth API"); err != nil {
+		return err
 	}
 
 	_, err := c.appAuthAPI.DeleteAppAuthStrategy(ctx, id)
@@ -4024,8 +3935,7 @@ func (c *Client) GetPortalIdentityProvider(
 
 	resp, err := c.portalIdentityProviderAPI.GetPortalIdentityProvider(ctx, portalID, id)
 	if err != nil {
-		var notFound *kkErrors.NotFoundError
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*kkErrors.NotFoundError](err); ok {
 			return nil, nil
 		}
 		return nil, WrapAPIError(
@@ -4083,25 +3993,16 @@ func (c *Client) UpdatePortalIdentityProvider(
 	ctx context.Context,
 	portalID string,
 	id string,
-	body kkComps.UpdateIdentityProvider,
+	body kkComps.PortalUpdateIdentityProvider,
 	namespace string,
 ) error {
 	if err := ValidateAPIClient(c.portalIdentityProviderAPI, "portal identity provider API"); err != nil {
 		return err
 	}
 
-	portalUpdate, err := portalUpdateIdentityProviderFromUpdate(body)
-	if err != nil {
-		return err
-	}
-
-	_, err = c.portalIdentityProviderAPI.UpdatePortalIdentityProvider(
+	_, err := c.portalIdentityProviderAPI.UpdatePortalIdentityProvider(
 		ctx,
-		kkOps.UpdatePortalIdentityProviderRequest{
-			PortalID:                     portalID,
-			ID:                           id,
-			PortalUpdateIdentityProvider: portalUpdate,
-		},
+		kkOps.UpdatePortalIdentityProviderRequest{PortalID: portalID, ID: id, PortalUpdateIdentityProvider: body},
 	)
 	if err != nil {
 		return WrapAPIError(
@@ -4116,63 +4017,6 @@ func (c *Client) UpdatePortalIdentityProvider(
 		)
 	}
 	return nil
-}
-
-func portalUpdateIdentityProviderFromUpdate(
-	body kkComps.UpdateIdentityProvider,
-) (kkComps.PortalUpdateIdentityProvider, error) {
-	converted := kkComps.PortalUpdateIdentityProvider{Enabled: body.Enabled}
-	if body.Config == nil {
-		return converted, nil
-	}
-
-	config, err := portalUpdateIdentityProviderConfigFromUpdate(body.Config)
-	if err != nil {
-		return kkComps.PortalUpdateIdentityProvider{}, err
-	}
-	converted.Config = config
-	return converted, nil
-}
-
-func portalUpdateIdentityProviderConfigFromUpdate(
-	config *kkComps.UpdateIdentityProviderConfig,
-) (*kkComps.PortalUpdateIdentityProviderConfig, error) {
-	switch config.Type {
-	case kkComps.UpdateIdentityProviderConfigTypeOIDCIdentityProviderConfig:
-		if config.OIDCIdentityProviderConfig == nil {
-			return nil, fmt.Errorf("oidc identity provider config is required")
-		}
-		oidc := config.OIDCIdentityProviderConfig
-		updated := kkComps.UpdateOIDCIdentityProviderConfig{
-			IssuerURL:    &oidc.IssuerURL,
-			ClientID:     &oidc.ClientID,
-			ClientSecret: oidc.ClientSecret,
-			Scopes:       oidc.Scopes,
-		}
-		if oidc.ClaimMappings != nil {
-			updated.ClaimMappings = &kkComps.UpdateOIDCIdentityProviderClaimMappings{
-				Name:   oidc.ClaimMappings.Name,
-				Email:  oidc.ClaimMappings.Email,
-				Groups: oidc.ClaimMappings.Groups,
-			}
-		}
-		converted := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(updated)
-		return &converted, nil
-	case kkComps.UpdateIdentityProviderConfigTypeSAMLIdentityProviderConfigInput:
-		if config.SAMLIdentityProviderConfigInput == nil {
-			return nil, fmt.Errorf("saml identity provider config is required")
-		}
-		convertedSAML := kkComps.UpdateSAMLIdentityProviderConfig{
-			IdpMetadataURL: config.SAMLIdentityProviderConfigInput.IdpMetadataURL,
-			IdpMetadataXML: config.SAMLIdentityProviderConfigInput.IdpMetadataXML,
-		}
-		converted := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateSAMLIdentityProviderConfig(
-			convertedSAML,
-		)
-		return &converted, nil
-	default:
-		return nil, fmt.Errorf("identity provider config type is required")
-	}
 }
 
 // DeletePortalIdentityProvider deletes an identity provider from a portal.
@@ -4197,7 +4041,7 @@ func (c *Client) DeletePortalIdentityProvider(ctx context.Context, portalID stri
 }
 
 func normalizePortalIdentityProvider(provider kkComps.PortalIdentityProvider) PortalIdentityProvider {
-	normalized := PortalIdentityProvider{Config: normalizePortalIdentityProviderConfig(provider.Config)}
+	normalized := PortalIdentityProvider{Config: provider.Config}
 	if provider.ID != nil {
 		normalized.ID = *provider.ID
 	}
@@ -4205,47 +4049,8 @@ func normalizePortalIdentityProvider(provider kkComps.PortalIdentityProvider) Po
 		normalized.Type = *provider.Type
 	}
 	normalized.Enabled = provider.Enabled
+
 	return normalized
-}
-
-func normalizePortalIdentityProviderConfig(
-	config *kkComps.PortalIdentityProviderConfig,
-) *kkComps.IdentityProviderConfig {
-	if config == nil {
-		return nil
-	}
-
-	switch config.Type {
-	case kkComps.PortalIdentityProviderConfigTypePortalOIDCIdentityProviderConfig:
-		if config.PortalOIDCIdentityProviderConfig == nil {
-			return nil
-		}
-		oidc := config.PortalOIDCIdentityProviderConfig
-		converted := kkComps.CreateIdentityProviderConfigOIDCIdentityProviderConfigOutput(
-			kkComps.OIDCIdentityProviderConfigOutput{
-				IssuerURL:     oidc.IssuerURL,
-				ClientID:      oidc.ClientID,
-				Scopes:        oidc.Scopes,
-				ClaimMappings: oidc.ClaimMappings,
-			},
-		)
-		return &converted
-	case kkComps.PortalIdentityProviderConfigTypePortalSAMLIdentityProviderConfig:
-		if config.PortalSAMLIdentityProviderConfig == nil {
-			return nil
-		}
-		convertedSAML := kkComps.SAMLIdentityProviderConfig{
-			IdpMetadataURL: config.PortalSAMLIdentityProviderConfig.IdpMetadataURL,
-			IdpMetadataXML: config.PortalSAMLIdentityProviderConfig.IdpMetadataXML,
-			SpMetadataURL:  config.PortalSAMLIdentityProviderConfig.SpMetadataURL,
-			SpEntityID:     config.PortalSAMLIdentityProviderConfig.SpEntityID,
-			CallbackURL:    config.PortalSAMLIdentityProviderConfig.CallbackURL,
-		}
-		converted := kkComps.CreateIdentityProviderConfigSAMLIdentityProviderConfig(convertedSAML)
-		return &converted
-	default:
-		return nil
-	}
 }
 
 func portalIdentityProviderName(body kkComps.CreateIdentityProvider) string {
@@ -4263,8 +4068,7 @@ func (c *Client) GetPortalEmailConfig(ctx context.Context, portalID string) (*kk
 
 	resp, err := c.portalEmailsAPI.GetEmailConfig(ctx, portalID)
 	if err != nil {
-		var notFound *kkErrors.NotFoundError
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*kkErrors.NotFoundError](err); ok {
 			return nil, nil
 		}
 		return nil, WrapAPIError(err, "get portal email config", nil)
@@ -4381,8 +4185,7 @@ func (c *Client) GetPortalAuditLogWebhook(
 
 	resp, err := c.portalAuditLogsAPI.GetPortalAuditLogWebhook(ctx, portalID)
 	if err != nil {
-		var notFound *kkErrors.NotFoundError
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*kkErrors.NotFoundError](err); ok {
 			return nil, nil
 		}
 		return nil, WrapAPIError(err, "get portal audit-log webhook", nil)
@@ -4471,8 +4274,7 @@ func (c *Client) GetPortalCustomEmailTemplate(
 
 	resp, err := c.portalEmailsAPI.GetPortalCustomEmailTemplate(ctx, portalID, name)
 	if err != nil {
-		var notFound *kkErrors.NotFoundError
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*kkErrors.NotFoundError](err); ok {
 			return nil, nil
 		}
 		return nil, WrapAPIError(err, "get portal email template", &ErrorWrapperOptions{
@@ -4568,8 +4370,8 @@ func (c *Client) GetPortalCustomization(
 	ctx context.Context,
 	portalID string,
 ) (*kkComps.PortalCustomization, error) {
-	if c.portalCustomizationAPI == nil {
-		return nil, fmt.Errorf("portal customization API not configured")
+	if err := ValidateAPIClient(c.portalCustomizationAPI, "portal customization API"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.portalCustomizationAPI.GetPortalCustomization(ctx, portalID)
@@ -4590,8 +4392,8 @@ func (c *Client) UpdatePortalCustomization(
 	portalID string,
 	customization kkComps.PortalCustomization,
 ) error {
-	if c.portalCustomizationAPI == nil {
-		return fmt.Errorf("portal customization API not configured")
+	if err := ValidateAPIClient(c.portalCustomizationAPI, "portal customization API"); err != nil {
+		return err
 	}
 
 	_, err := c.portalCustomizationAPI.UpdatePortalCustomization(ctx, portalID, &customization)
@@ -4603,8 +4405,8 @@ func (c *Client) UpdatePortalCustomization(
 
 // GetPortalAssetLogo fetches the logo for a portal as a data URL
 func (c *Client) GetPortalAssetLogo(ctx context.Context, portalID string) (string, error) {
-	if c.assetsAPI == nil {
-		return "", fmt.Errorf("assets API not configured")
+	if err := ValidateAPIClient(c.assetsAPI, "assets API"); err != nil {
+		return "", err
 	}
 
 	resp, err := c.assetsAPI.GetPortalAssetLogo(ctx, portalID)
@@ -4625,8 +4427,8 @@ func (c *Client) GetPortalAssetLogo(ctx context.Context, portalID string) (strin
 
 // ReplacePortalAssetLogo uploads a new logo for a portal
 func (c *Client) ReplacePortalAssetLogo(ctx context.Context, portalID, dataURL string) error {
-	if c.assetsAPI == nil {
-		return fmt.Errorf("assets API not configured")
+	if err := ValidateAPIClient(c.assetsAPI, "assets API"); err != nil {
+		return err
 	}
 
 	req := &kkComps.ReplacePortalImageAsset{
@@ -4647,8 +4449,8 @@ func (c *Client) ReplacePortalAssetLogo(ctx context.Context, portalID, dataURL s
 
 // GetPortalAssetFavicon fetches the favicon for a portal as a data URL
 func (c *Client) GetPortalAssetFavicon(ctx context.Context, portalID string) (string, error) {
-	if c.assetsAPI == nil {
-		return "", fmt.Errorf("assets API not configured")
+	if err := ValidateAPIClient(c.assetsAPI, "assets API"); err != nil {
+		return "", err
 	}
 
 	resp, err := c.assetsAPI.GetPortalAssetFavicon(ctx, portalID)
@@ -4669,8 +4471,8 @@ func (c *Client) GetPortalAssetFavicon(ctx context.Context, portalID string) (st
 
 // ReplacePortalAssetFavicon uploads a new favicon for a portal
 func (c *Client) ReplacePortalAssetFavicon(ctx context.Context, portalID, dataURL string) error {
-	if c.assetsAPI == nil {
-		return fmt.Errorf("assets API not configured")
+	if err := ValidateAPIClient(c.assetsAPI, "assets API"); err != nil {
+		return err
 	}
 
 	req := &kkComps.ReplacePortalImageAsset{
@@ -4697,8 +4499,7 @@ func (c *Client) GetPortalCustomDomain(ctx context.Context, portalID string) (*P
 
 	resp, err := c.portalCustomDomainAPI.GetPortalCustomDomain(ctx, portalID)
 	if err != nil {
-		var notFound *kkErrors.NotFoundError
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*kkErrors.NotFoundError](err); ok {
 			return nil, nil
 		}
 		return nil, WrapAPIError(err, "get portal custom domain", nil)
@@ -4746,8 +4547,8 @@ func (c *Client) CreatePortalCustomDomain(
 	portalID string,
 	req kkComps.CreatePortalCustomDomainRequest,
 ) error {
-	if c.portalCustomDomainAPI == nil {
-		return fmt.Errorf("portal custom domain API not configured")
+	if err := ValidateAPIClient(c.portalCustomDomainAPI, "portal custom domain API"); err != nil {
+		return err
 	}
 
 	_, err := c.portalCustomDomainAPI.CreatePortalCustomDomain(ctx, portalID, req)
@@ -4763,8 +4564,8 @@ func (c *Client) UpdatePortalCustomDomain(
 	portalID string,
 	req kkComps.UpdatePortalCustomDomainRequest,
 ) error {
-	if c.portalCustomDomainAPI == nil {
-		return fmt.Errorf("portal custom domain API not configured")
+	if err := ValidateAPIClient(c.portalCustomDomainAPI, "portal custom domain API"); err != nil {
+		return err
 	}
 
 	_, err := c.portalCustomDomainAPI.UpdatePortalCustomDomain(ctx, portalID, req)
@@ -4776,8 +4577,8 @@ func (c *Client) UpdatePortalCustomDomain(
 
 // DeletePortalCustomDomain deletes a portal custom domain
 func (c *Client) DeletePortalCustomDomain(ctx context.Context, portalID string) error {
-	if c.portalCustomDomainAPI == nil {
-		return fmt.Errorf("portal custom domain API not configured")
+	if err := ValidateAPIClient(c.portalCustomDomainAPI, "portal custom domain API"); err != nil {
+		return err
 	}
 
 	_, err := c.portalCustomDomainAPI.DeletePortalCustomDomain(ctx, portalID)
@@ -4789,8 +4590,8 @@ func (c *Client) DeletePortalCustomDomain(ctx context.Context, portalID string) 
 
 // ListManagedPortalPages returns all KONGCTL-managed portal pages for a portal
 func (c *Client) ListManagedPortalPages(ctx context.Context, portalID string) ([]PortalPage, error) {
-	if c.portalPageAPI == nil {
-		return nil, fmt.Errorf("portal page API not configured")
+	if err := ValidateAPIClient(c.portalPageAPI, "portal page API"); err != nil {
+		return nil, err
 	}
 
 	var allPages []PortalPage
@@ -4850,8 +4651,8 @@ func (c *Client) processPortalPages(allPages *[]PortalPage, pages []kkComps.Port
 
 // GetPortalPage fetches a single portal page with full details including content
 func (c *Client) GetPortalPage(ctx context.Context, portalID string, pageID string) (*PortalPage, error) {
-	if c.portalPageAPI == nil {
-		return nil, fmt.Errorf("portal page API not configured")
+	if err := ValidateAPIClient(c.portalPageAPI, "portal page API"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.portalPageAPI.GetPortalPage(ctx, portalID, pageID)
@@ -4896,8 +4697,8 @@ func (c *Client) CreatePortalPage(
 	portalID string,
 	req kkComps.CreatePortalPageRequest,
 ) (string, error) {
-	if c.portalPageAPI == nil {
-		return "", fmt.Errorf("portal page API not configured")
+	if err := ValidateAPIClient(c.portalPageAPI, "portal page API"); err != nil {
+		return "", err
 	}
 
 	resp, err := c.portalPageAPI.CreatePortalPage(ctx, portalID, req)
@@ -4919,8 +4720,8 @@ func (c *Client) UpdatePortalPage(
 	pageID string,
 	req kkComps.UpdatePortalPageRequest,
 ) error {
-	if c.portalPageAPI == nil {
-		return fmt.Errorf("portal page API not configured")
+	if err := ValidateAPIClient(c.portalPageAPI, "portal page API"); err != nil {
+		return err
 	}
 
 	updateReq := kkOps.UpdatePortalPageRequest{
@@ -4938,8 +4739,8 @@ func (c *Client) UpdatePortalPage(
 
 // DeletePortalPage deletes a page from a portal
 func (c *Client) DeletePortalPage(ctx context.Context, portalID string, pageID string) error {
-	if c.portalPageAPI == nil {
-		return fmt.Errorf("portal page API not configured")
+	if err := ValidateAPIClient(c.portalPageAPI, "portal page API"); err != nil {
+		return err
 	}
 
 	_, err := c.portalPageAPI.DeletePortalPage(ctx, portalID, pageID)
@@ -4953,8 +4754,8 @@ func (c *Client) DeletePortalPage(ctx context.Context, portalID string, pageID s
 
 // ListPortalSnippets returns all snippets for a portal
 func (c *Client) ListPortalSnippets(ctx context.Context, portalID string) ([]PortalSnippet, error) {
-	if c.portalSnippetAPI == nil {
-		return nil, fmt.Errorf("portal snippet API not configured")
+	if err := ValidateAPIClient(c.portalSnippetAPI, "portal snippet API"); err != nil {
+		return nil, err
 	}
 
 	var allSnippets []PortalSnippet
@@ -5014,8 +4815,8 @@ func (c *Client) ListPortalSnippets(ctx context.Context, portalID string) ([]Por
 
 // GetPortalSnippet fetches a single portal snippet with full details including content
 func (c *Client) GetPortalSnippet(ctx context.Context, portalID string, snippetID string) (*PortalSnippet, error) {
-	if c.portalSnippetAPI == nil {
-		return nil, fmt.Errorf("portal snippet API not configured")
+	if err := ValidateAPIClient(c.portalSnippetAPI, "portal snippet API"); err != nil {
+		return nil, err
 	}
 
 	resp, err := c.portalSnippetAPI.GetPortalSnippet(ctx, portalID, snippetID)
@@ -5056,8 +4857,8 @@ func (c *Client) CreatePortalSnippet(
 	portalID string,
 	req kkComps.CreatePortalSnippetRequest,
 ) (string, error) {
-	if c.portalSnippetAPI == nil {
-		return "", fmt.Errorf("portal snippet API not configured")
+	if err := ValidateAPIClient(c.portalSnippetAPI, "portal snippet API"); err != nil {
+		return "", err
 	}
 
 	resp, err := c.portalSnippetAPI.CreatePortalSnippet(ctx, portalID, req)
@@ -5079,8 +4880,8 @@ func (c *Client) UpdatePortalSnippet(
 	snippetID string,
 	req kkComps.UpdatePortalSnippetRequest,
 ) error {
-	if c.portalSnippetAPI == nil {
-		return fmt.Errorf("portal snippet API not configured")
+	if err := ValidateAPIClient(c.portalSnippetAPI, "portal snippet API"); err != nil {
+		return err
 	}
 
 	updateReq := kkOps.UpdatePortalSnippetRequest{
@@ -5098,8 +4899,8 @@ func (c *Client) UpdatePortalSnippet(
 
 // DeletePortalSnippet deletes a snippet from a portal
 func (c *Client) DeletePortalSnippet(ctx context.Context, portalID string, snippetID string) error {
-	if c.portalSnippetAPI == nil {
-		return fmt.Errorf("portal snippet API not configured")
+	if err := ValidateAPIClient(c.portalSnippetAPI, "portal snippet API"); err != nil {
+		return err
 	}
 
 	_, err := c.portalSnippetAPI.DeletePortalSnippet(ctx, portalID, snippetID)
@@ -5113,8 +4914,8 @@ func (c *Client) DeletePortalSnippet(ctx context.Context, portalID string, snipp
 
 // ListPortalTeams returns all teams for a portal
 func (c *Client) ListPortalTeams(ctx context.Context, portalID string) ([]PortalTeam, error) {
-	if c.portalTeamAPI == nil {
-		return nil, fmt.Errorf("portal team API not configured")
+	if err := ValidateAPIClient(c.portalTeamAPI, "portal team API"); err != nil {
+		return nil, err
 	}
 
 	var allTeams []PortalTeam
@@ -5170,8 +4971,8 @@ func (c *Client) CreatePortalTeam(
 	req kkComps.PortalCreateTeamRequest,
 	namespace string,
 ) (string, error) {
-	if c.portalTeamAPI == nil {
-		return "", fmt.Errorf("portal team API not configured")
+	if err := ValidateAPIClient(c.portalTeamAPI, "portal team API"); err != nil {
+		return "", err
 	}
 
 	resp, err := c.portalTeamAPI.CreatePortalTeam(ctx, portalID, &req)
@@ -5199,8 +5000,8 @@ func (c *Client) UpdatePortalTeam(
 	req kkComps.PortalUpdateTeamRequest,
 	namespace string,
 ) error {
-	if c.portalTeamAPI == nil {
-		return fmt.Errorf("portal team API not configured")
+	if err := ValidateAPIClient(c.portalTeamAPI, "portal team API"); err != nil {
+		return err
 	}
 
 	updateReq := kkOps.UpdatePortalTeamRequest{
@@ -5228,8 +5029,8 @@ func (c *Client) UpdatePortalTeam(
 
 // DeletePortalTeam deletes a portal team
 func (c *Client) DeletePortalTeam(ctx context.Context, portalID string, teamID string) error {
-	if c.portalTeamAPI == nil {
-		return fmt.Errorf("portal team API not configured")
+	if err := ValidateAPIClient(c.portalTeamAPI, "portal team API"); err != nil {
+		return err
 	}
 
 	_, err := c.portalTeamAPI.DeletePortalTeam(ctx, teamID, portalID)
@@ -5248,8 +5049,8 @@ func (c *Client) ListPortalTeamRoles(
 	portalID string,
 	teamID string,
 ) ([]PortalTeamRole, error) {
-	if c.portalTeamRolesAPI == nil {
-		return nil, fmt.Errorf("portal team roles API not configured")
+	if err := ValidateAPIClient(c.portalTeamRolesAPI, "portal team roles API"); err != nil {
+		return nil, err
 	}
 
 	lister := func(ctx context.Context, pageSize, pageNumber int64) ([]PortalTeamRole, *PageMeta, error) {
@@ -5305,8 +5106,8 @@ func (c *Client) AssignPortalTeamRole(
 	req kkComps.PortalAssignRoleRequest,
 	namespace string,
 ) (string, error) {
-	if c.portalTeamRolesAPI == nil {
-		return "", fmt.Errorf("portal team roles API not configured")
+	if err := ValidateAPIClient(c.portalTeamRolesAPI, "portal team roles API"); err != nil {
+		return "", err
 	}
 
 	assignReq := kkOps.AssignRoleToPortalTeamsRequest{
@@ -5335,8 +5136,8 @@ func (c *Client) AssignPortalTeamRole(
 
 // RemovePortalTeamRole removes an assigned role from a portal team
 func (c *Client) RemovePortalTeamRole(ctx context.Context, portalID string, teamID string, roleID string) error {
-	if c.portalTeamRolesAPI == nil {
-		return fmt.Errorf("portal team roles API not configured")
+	if err := ValidateAPIClient(c.portalTeamRolesAPI, "portal team roles API"); err != nil {
+		return err
 	}
 
 	removeReq := kkOps.RemoveRoleFromPortalTeamRequest{
@@ -5887,11 +5688,23 @@ func (c *Client) ListOrganizationSystemAccountRoles(
 	ctx context.Context,
 	accountID string,
 ) ([]OrganizationSystemAccountRole, error) {
+	return c.ListOrganizationSystemAccountRolesWithPageSize(ctx, accountID, c.systemAccountRolePageSize)
+}
+
+// ListOrganizationSystemAccountRolesWithPageSize honors the requested page size.
+func (c *Client) ListOrganizationSystemAccountRolesWithPageSize(
+	ctx context.Context, accountID string, pageSize int64,
+) ([]OrganizationSystemAccountRole, error) {
 	if err := ValidateAPIClient(c.systemAccountRolesAPI, "system account roles API"); err != nil {
 		return nil, err
 	}
 
-	resp, err := c.systemAccountRolesAPI.ListSystemAccountRoles(ctx, accountID, nil)
+	assignedRoles, err := helpers.ListAllOrganizationSystemAccountRoles(
+		ctx,
+		c.systemAccountRolesAPI,
+		accountID,
+		pageSize,
+	)
 	if err != nil {
 		return nil, WrapAPIError(err, "list organization system account roles", &ErrorWrapperOptions{
 			ResourceType: string(resources.ResourceTypeOrganizationSystemAccountRole),
@@ -5899,24 +5712,45 @@ func (c *Client) ListOrganizationSystemAccountRoles(
 			UseEnhanced:  true,
 		})
 	}
-	if resp == nil || resp.AssignedRoleCollection == nil {
-		return []OrganizationSystemAccountRole{}, nil
-	}
-	roles := make([]OrganizationSystemAccountRole, 0, len(resp.AssignedRoleCollection.Data))
-	for _, r := range resp.AssignedRoleCollection.Data {
-		role := OrganizationSystemAccountRole{
-			ID:              getString(r.ID),
-			RoleName:        getString(r.RoleName),
-			EntityID:        getString(r.EntityID),
-			EntityTypeName:  getString(r.EntityTypeName),
-			SystemAccountID: accountID,
-		}
-		if r.EntityRegion != nil {
-			role.EntityRegion = string(*r.EntityRegion)
-		}
-		roles = append(roles, role)
+	roles := make([]OrganizationSystemAccountRole, 0, len(assignedRoles))
+	for _, r := range assignedRoles {
+		roles = append(roles, organizationSystemAccountRoleFromSDK(accountID, r))
 	}
 	return roles, nil
+}
+
+func organizationSystemAccountRoleFromSDK(accountID string, r kkComps.AssignedRole) OrganizationSystemAccountRole {
+	role := OrganizationSystemAccountRole{
+		ID:              getString(r.ID),
+		RoleName:        getString(r.RoleName),
+		EntityID:        getString(r.EntityID),
+		EntityTypeName:  getString(r.EntityTypeName),
+		SystemAccountID: accountID,
+	}
+	if r.EntityRegion != nil {
+		role.EntityRegion = string(*r.EntityRegion)
+	}
+	return role
+}
+
+// GetOrganizationSystemAccountRole stops reading once the assignment is found.
+func (c *Client) GetOrganizationSystemAccountRole(
+	ctx context.Context, accountID, roleID string,
+) (*OrganizationSystemAccountRole, error) {
+	if err := ValidateAPIClient(c.systemAccountRolesAPI, "system account roles API"); err != nil {
+		return nil, err
+	}
+	role, err := helpers.FindOrganizationSystemAccountRole(
+		ctx, c.systemAccountRolesAPI, accountID, roleID, c.systemAccountRolePageSize,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("find organization system account role: %w", err)
+	}
+	if role == nil {
+		return nil, nil
+	}
+	result := organizationSystemAccountRoleFromSDK(accountID, *role)
+	return &result, nil
 }
 
 // AssignOrganizationSystemAccountRole assigns a role to an organization system account.

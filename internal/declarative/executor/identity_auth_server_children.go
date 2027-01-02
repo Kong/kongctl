@@ -322,6 +322,6 @@ func (e *Executor) registerIdentityAuthServerChildExecutors() {
 		},
 		update: e.client.UpdateIdentityAuthServerClaim, remove: e.client.DeleteIdentityAuthServerClaim,
 	}
-	e.registerResourceExecutor(crudResourceExecutor(NewBaseExecutor(scope, e.client, e.dryRun)))
-	e.registerResourceExecutor(crudResourceExecutor(NewBaseExecutor(claim, e.client, e.dryRun)))
+	e.registerResourceExecutor(e.crudResource(scope))
+	e.registerResourceExecutor(e.crudResource(claim))
 }

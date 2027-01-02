@@ -1,0 +1,14 @@
+_defaults:
+  kongctl:
+    namespace: example-org-access
+
+policies:
+  acls:
+    - ref: restrict-archived-model
+      display_name: Restrict an archived model across the organization
+      type: definition
+      effect: deny
+      # Omitting anchor applies this rule to the entire organization.
+      resources:
+        - type: Model
+          model_id: kongctl-example-archived

@@ -15,6 +15,7 @@ import (
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/api"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/auditlogs"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/authstrategy"
+	"github.com/kong/kongctl/internal/cmd/root/products/konnect/cloudgateway"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/dcrprovider"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/declarative"
@@ -24,6 +25,7 @@ import (
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/me"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/mesh"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/organization"
+	"github.com/kong/kongctl/internal/cmd/root/products/konnect/policies"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/portal"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/regions"
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/token"
@@ -366,6 +368,7 @@ func NewKonnectCmd(verb verbs.VerbValue) (*cobra.Command, error) {
 			return nil, err
 		}
 		cmd.AddCommand(controlPlaneCmd)
+		cmd.AddCommand(adopt.NewMeshControlPlaneCmd(verb, addFlags, preRunE))
 
 		apiCmd, err := adopt.NewAPICmd(verb, &cobra.Command{}, addFlags, preRunE)
 		if err != nil {
@@ -402,6 +405,8 @@ func NewKonnectCmd(verb verbs.VerbValue) (*cobra.Command, error) {
 			return nil, err
 		}
 		cmd.AddCommand(aiGatewayCmd)
+		cmd.AddCommand(adopt.NewCloudGatewayCmd(verb, addFlags, preRunE))
+		cmd.AddCommand(adopt.NewAICostCmd(verb, addFlags, preRunE))
 
 		orgCmd, err := organization.NewOrganizationCmd(verb, addFlags, preRunE)
 		if err != nil {
@@ -415,7 +420,11 @@ func NewKonnectCmd(verb verbs.VerbValue) (*cobra.Command, error) {
 
 	// For all other verbs, build the standard command tree
 	if verb == verbs.Get || verb == verbs.List {
-		cmd.AddCommand(aicost.NewCmd(verb, addFlags, preRunE))
+		cmd.AddCommand(
+			aicost.NewCmd(verb, addFlags, preRunE),
+			cloudgateway.NewCmd(verb, addFlags, preRunE),
+			policies.NewCmd(verb, addFlags, preRunE),
+		)
 		identityCmd, err := identity.NewIdentityCmd(verb, addFlags, preRunE)
 		if err != nil {
 			return nil, err

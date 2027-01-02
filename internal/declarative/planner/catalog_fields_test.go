@@ -25,7 +25,7 @@ func TestBackendUpdateLogsExcludeAuthenticationValues(t *testing.T) {
 			current := kkComps.BackendCluster{ID: "backend-id", Name: "backend"}
 			desired := resources.EventGatewayBackendClusterResource{
 				Ref: "backend-ref", EventGateway: "gateway-ref",
-				CreateBackendClusterRequest: kkComps.CreateBackendClusterRequest{Name: "backend"},
+				Name: "backend",
 			}
 			for _, value := range []struct {
 				password    string
@@ -78,12 +78,10 @@ func TestNewCatalogFieldWritePlans(t *testing.T) {
 				if kind == resources.ResourceTypePortalCustomDomain {
 					domain := resources.PortalCustomDomainResource{
 						Ref: "target", Portal: "parent",
-						CreatePortalCustomDomainRequest: kkComps.CreatePortalCustomDomainRequest{
-							Hostname: "developer.example.com", Enabled: true,
-							Ssl: kkComps.CreateCreatePortalCustomDomainSSLCustomCertificate(kkComps.CustomCertificate{
-								CustomCertificate: "public-certificate", CustomPrivateKey: placeholder,
-							}),
-						},
+						Hostname: "developer.example.com", Enabled: true,
+						Ssl: kkComps.CreateCreatePortalCustomDomainSSLCustomCertificate(kkComps.CustomCertificate{
+							CustomCertificate: "public-certificate", CustomPrivateKey: placeholder,
+						}),
 					}
 					require.True(t, domain.TryMatchKonnectResource(struct{ Hostname, ID string }{
 						"developer.example.com", "parent-id",
@@ -93,12 +91,10 @@ func TestNewCatalogFieldWritePlans(t *testing.T) {
 				} else {
 					backend := resources.EventGatewayBackendClusterResource{
 						Ref: "target", EventGateway: "parent",
-						CreateBackendClusterRequest: kkComps.CreateBackendClusterRequest{
-							Name: "backend",
-							Authentication: kkComps.CreateBackendClusterAuthenticationSchemeSaslPlain(
-								kkComps.BackendClusterAuthenticationSaslPlain{Username: "user", Password: placeholder},
-							),
-						},
+						Name: "backend",
+						Authentication: kkComps.CreateBackendClusterAuthenticationSchemeSaslPlain(
+							kkComps.BackendClusterAuthenticationSaslPlain{Username: "user", Password: placeholder},
+						),
 					}
 					require.True(t, backend.TryMatchKonnectResource(struct{ Name, ID string }{"backend", "backend-id"}))
 					rs.EventGatewayBackendClusters = []resources.EventGatewayBackendClusterResource{backend}
@@ -140,13 +136,11 @@ func TestBackendOrdinaryUpdateStripsDeferredPasswords(t *testing.T) {
 		for _, placeholder := range []string{secret, "__ENV__:UNAVAILABLE_BACKEND_PASSWORD"} {
 			for _, selected := range []bool{false, true} {
 				for _, renameUser := range []bool{false, true} {
-					current := state.EventGatewayBackendCluster{BackendCluster: kkComps.BackendCluster{Name: "backend"}}
+					current := state.EventGatewayBackendCluster{Name: "backend"}
 					description := "ordinary update"
 					desired := resources.EventGatewayBackendClusterResource{
 						Ref: "backend", EventGateway: "gateway",
-						CreateBackendClusterRequest: kkComps.CreateBackendClusterRequest{
-							Name: "backend", Description: &description,
-						},
+						Name: "backend", Description: &description,
 					}
 					username := "user"
 					if renameUser {

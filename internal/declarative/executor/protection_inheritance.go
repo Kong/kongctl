@@ -14,7 +14,15 @@ import (
 )
 
 func (e *Executor) validateInheritedProtection(ctx context.Context, change planner.PlannedChange) error {
-	if e == nil || e.client == nil || change.ProtectingParent == nil {
+	if e == nil || e.client == nil {
+		return nil
+	}
+	if change.ResourceType == planner.ResourceTypeAIGatewaySettings {
+		if id := aiGatewayIDFromChange(&change, true); id != "" {
+			return protection.ValidateAIGatewaySettingsParent(ctx, e.client, id, change.Namespace)
+		}
+	}
+	if change.ProtectingParent == nil {
 		return nil
 	}
 

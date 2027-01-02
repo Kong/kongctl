@@ -43,26 +43,35 @@ steps:
 
   - name: 002-sync-external-children
     commands:
-      - name: 000-sync-providers
+      - name: 000-plan-providers
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/providers.yaml"
+          - --mode
+          - sync
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 2
+                by_action.CREATE: 2
+          - select: "length(changes[?resource_type=='ai_gateway'])"
+            expect:
+              fields:
+                "@": 0
+          - select: metadata
+            expect:
+              fields:
+                mode: sync
+
+      - name: 001-sync-providers
         run:
           - sync
           - -f
           - "{{ .workdir }}/providers.yaml"
           - --auto-approve
         assertions:
-          - select: plan.summary
-            expect:
-              fields:
-                total_changes: 2
-                by_action.CREATE: 2
-          - select: "length(plan.changes[?resource_type=='ai_gateway'])"
-            expect:
-              fields:
-                "@": 0
-          - select: plan.metadata
-            expect:
-              fields:
-                mode: sync
           - select: summary
             expect:
               fields:
@@ -110,7 +119,43 @@ steps:
     inputOverlayDirs:
       - overlays/001-retain-one-provider
     commands:
-      - name: 000-sync-delete-omitted-provider
+      - name: 000-plan-delete-omitted-provider
+        run:
+          - plan
+          - -f
+          - "{{ .workdir }}/providers.yaml"
+          - --mode
+          - sync
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 1
+                by_action.DELETE: 1
+          - select: changes[?resource_type=='ai_gateway_model_provider'] | [0]
+            expect:
+              fields:
+                action: DELETE
+                resource_ref: lookup-openai-provider
+          - select: changes[?resource_type=='ai_gateway']
+            expect:
+              fields:
+                "length(@)": 0
+
+      - name: 001-sync-delete-omitted-provider
+        run:
+          - sync
+          - -f
+          - "{{ .workdir }}/providers.yaml"
+          - --auto-approve
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                failed: 0
+                status: success
+
+      - name: 002-sync-delete-again
         run:
           - sync
           - -f
@@ -120,25 +165,14 @@ steps:
           - select: plan.summary
             expect:
               fields:
-                total_changes: 1
-                by_action.DELETE: 1
-          - select: plan.changes[?resource_type=='ai_gateway_model_provider'] | [0]
-            expect:
-              fields:
-                action: DELETE
-                resource_ref: lookup-openai-provider
-          - select: plan.changes[?resource_type=='ai_gateway']
-            expect:
-              fields:
-                "length(@)": 0
+                total_changes: 0
           - select: summary
             expect:
               fields:
-                applied: 1
                 failed: 0
                 status: success
 
-      - name: 001-get-providers
+      - name: 003-get-providers
         run:
           - get
           - ai-gateway

@@ -35,7 +35,9 @@ func groupFixture(id string) map[string]any {
 func groupMembershipFixture(id, principal string) map[string]any {
 	return map[string]any{
 		"id": id, "created_at": "2026-10-31T00:00:00Z",
-		"member": map[string]any{"id": principal, "type": "principal", "display_name": "Alice"},
+		"member": map[string]any{
+			"id": principal, "type": "principal", "entity_type": "principal", "kind": "user", "display_name": "Alice",
+		},
 	}
 }
 
@@ -178,8 +180,13 @@ func TestIdentityGroupCollectionsRejectIncompleteOrAmbiguousResults(t *testing.T
 				var err error
 				var empty bool
 				if membership {
-					values, listErr := helpers.ListIdentityGroupMemberships(t.Context(), sdk.GetIdentityGroupMembershipsReader(),
-						identityDirectory, identityGroupOne, 1)
+					values, listErr := helpers.ListIdentityGroupMemberships(
+						t.Context(),
+						sdk.GetIdentityGroupMembershipsReader(),
+						identityDirectory,
+						identityGroupOne,
+						1,
+					)
 					err, count, empty = listErr, len(values), values == nil
 				} else {
 					values, listErr := helpers.ListIdentityGroups(t.Context(), sdk.GetIdentityGroupsReader(), identityDirectory, 1)
@@ -228,7 +235,8 @@ func TestIdentityGroupMembershipDetailRequiresEntryScopeAndStableMember(t *testi
 				identityDirectory, identityGroupOne, identityID, 1)
 			if mode == "complete" {
 				require.NoError(t, err)
-				require.Equal(t, identityPrincipal, value.Member.ID)
+				memberID, _, _ := helpers.GroupMemberIdentity(value.Member)
+				require.Equal(t, identityPrincipal, memberID)
 			} else {
 				require.Error(t, err)
 				require.Nil(t, value)

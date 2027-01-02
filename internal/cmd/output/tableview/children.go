@@ -2,7 +2,7 @@ package tableview
 
 import (
 	"context"
-	"sort"
+	"slices"
 	"strings"
 
 	"charm.land/bubbles/v2/table"
@@ -14,6 +14,7 @@ import (
 type ChildLoader func(ctx context.Context, helper cmd.Helper, parent any) (ChildView, error)
 
 type ChildView struct {
+	RowLoader      RowLoader
 	Headers        []string
 	Rows           []table.Row
 	DetailRenderer DetailRenderer
@@ -80,8 +81,8 @@ func childLoaderFields(parentType string) []childRegistration {
 			loader: reg.loader,
 		})
 	}
-	sort.Slice(fields, func(i, j int) bool {
-		return fields[i].field < fields[j].field
+	slices.SortFunc(fields, func(a, b childRegistration) int {
+		return strings.Compare(a.field, b.field)
 	})
 	return fields
 }

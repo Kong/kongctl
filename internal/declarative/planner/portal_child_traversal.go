@@ -84,19 +84,27 @@ func (p *portalPlannerImpl) planPortalChildren(
 		}
 	}
 
+	navigations := portalChildrenForRef(planner.desiredPortalNavigations, desired.Ref,
+		func(item *resources.PortalNavigationResource) *string { return &item.Portal })
+	if childInScope(resources.ResourceTypePortalNavigation, len(navigations) > 0) {
+		if err := planner.planPortalNavigations(ctx, parentNamespace, portalID, desired.Ref, navigations, plan); err != nil {
+			return err
+		}
+	}
+
 	// Plan identity providers
 	identityProviders := portalChildrenForRef(planner.desiredPortalIdentityProviders, desired.Ref,
 		func(item *resources.PortalIdentityProviderResource) *string { return &item.Portal })
 	if childInScope(resources.ResourceTypePortalIdentityProvider, len(identityProviders) > 0) {
-		if err := handleChildError(planner.planPortalIdentityProvidersChanges(
+		if err := planner.planPortalIdentityProvidersChanges(
 			ctx,
 			parentNamespace,
 			portalID,
 			desired.Ref,
 			identityProviders,
 			plan,
-		), "identity provider", "identity providers"); err != nil {
-			return err
+		); err != nil {
+			return fmt.Errorf("failed to plan portal identity provider changes: %w", err)
 		}
 	}
 

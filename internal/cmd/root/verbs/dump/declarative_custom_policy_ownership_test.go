@@ -55,7 +55,9 @@ func TestCustomPolicyDumpWarnsAboutProtectionWithoutOwnership(t *testing.T) {
 			sdk := &helpers.KonnectSDK{SDK: kkSDK.New(
 				kkSDK.WithServerURL("https://example.test"), kkSDK.WithClient(httpClient),
 			)}
-			client := state.NewClient(state.ClientConfig{AIGatewayCustomPoliciesAPI: sdk.GetAIGatewayCustomPoliciesAPI()})
+			client := state.NewClient(
+				state.ClientConfig{AIGatewayCustomPoliciesAPI: sdk.GetAIGatewayCustomPoliciesAPI()},
+			)
 			var logs bytes.Buffer
 			logger := slog.New(slog.NewTextHandler(&logs, nil))
 			policies, err := buildAIGatewayCustomPolicies(t.Context(), logger, client, "gateway-id", "Gateway", "")

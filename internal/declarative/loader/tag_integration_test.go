@@ -667,11 +667,11 @@ portals:
 
 	config := rs.PortalIdentityProviders[0].Config
 	require.NotNil(t, config)
-	require.NotNil(t, config.OIDCIdentityProviderConfig)
-	assert.Equal(t, "https://example.okta.test/oauth2/default", config.OIDCIdentityProviderConfig.IssuerURL)
-	assert.Equal(t, "client-id-from-env", config.OIDCIdentityProviderConfig.ClientID)
-	require.NotNil(t, config.OIDCIdentityProviderConfig.ClientSecret)
-	assert.Equal(t, "__ENV__:IDP_CLIENT_SECRET", *config.OIDCIdentityProviderConfig.ClientSecret)
+	require.NotNil(t, config.UpdateOIDCIdentityProviderConfig)
+	assert.Equal(t, "https://example.okta.test/oauth2/default", *config.UpdateOIDCIdentityProviderConfig.IssuerURL)
+	assert.Equal(t, "client-id-from-env", *config.UpdateOIDCIdentityProviderConfig.ClientID)
+	require.NotNil(t, config.UpdateOIDCIdentityProviderConfig.ClientSecret)
+	assert.Equal(t, "__ENV__:IDP_CLIENT_SECRET", *config.UpdateOIDCIdentityProviderConfig.ClientSecret)
 
 	envSources := rs.GetEnvSources("env-portal-idp")
 	assert.Equal(t, "__ENV__:IDP_ISSUER_URL", envSources["/config/issuer_url"])

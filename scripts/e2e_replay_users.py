@@ -45,9 +45,9 @@ def recording_inputs(scenario, environ):
 
 
 def recording_org(scenario):
-    if scenario == "dump/portal-owned":
-        # Match this scenario's successful live shard. Acceptance-3 injects a
-        # default auth-strategy ID that cannot survive its reset round trip.
+    if scenario in {"dump/portal-owned", "dump/organization-teams"}:
+        # Both dump scenarios use this existing shard and its configured users.
+        # Acceptance-3's default auth-strategy ID prevents Portal reconstruction.
         return "kongctl-acceptance-2"
     return "kongctl-acceptance" if scenario in USER_SCENARIOS else "kongctl-acceptance-3"
 

@@ -17,11 +17,10 @@ func ownedPolicy(
 ) (resources.AIGatewayPolicyResource, kkComps.AIGatewayPolicy) {
 	t.Helper()
 	desired := resources.AIGatewayPolicyResource{
-		BaseResource: resources.BaseResource{Ref: name, Kongctl: &resources.KongctlMeta{Namespace: new(namespace)}},
-		AIGateway:    "shared", CreateAIGatewayPolicyRequest: kkComps.CreateAIGatewayPolicyRequest{
-			Name: name, DisplayName: name, Type: "ai-sanitizer", Enabled: new(true), Global: new(false),
-			Config: map[string]any{"anonymize": []any{"email"}},
-		},
+		Ref: name, Kongctl: &resources.KongctlMeta{Namespace: new(namespace)},
+		AIGateway: "shared",
+		Name:      name, DisplayName: name, Type: "ai-sanitizer", Enabled: new(true), Global: new(false),
+		Config: map[string]any{"anonymize": []any{"email"}},
 	}
 
 	payload, err := desired.PayloadMap()

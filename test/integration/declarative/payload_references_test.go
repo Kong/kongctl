@@ -74,7 +74,8 @@ ai_gateways:
 `
 			require.NoError(t, os.WriteFile(file, []byte(config), 0o600))
 			generate := func() *planner.Plan {
-				rs, err := loader.New().LoadFromSources([]loader.Source{{Path: file, Type: loader.SourceTypeFile}}, false)
+				rs, err := loader.New().
+					LoadFromSources([]loader.Source{{Path: file, Type: loader.SourceTypeFile}}, false)
 				require.NoError(t, err)
 				plan, err := planner.NewPlanner(client, slog.Default()).GeneratePlan(t.Context(), rs,
 					planner.Options{Mode: planner.PlanModeApply})

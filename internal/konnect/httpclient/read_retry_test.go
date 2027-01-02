@@ -129,7 +129,13 @@ func TestReadRecoveryWrappedReset(t *testing.T) {
 	cfg := defaultRetryConfig()
 	cfg.RetryReadErrors = true
 	inner := &mockHTTPClient{responses: []*mockResponse{
-		{err: &url.Error{Op: "Get", URL: "https://example.test", Err: &net.OpError{Op: "read", Err: syscall.ECONNRESET}}},
+		{
+			err: &url.Error{
+				Op:  "Get",
+				URL: "https://example.test",
+				Err: &net.OpError{Op: "read", Err: syscall.ECONNRESET},
+			},
+		},
 		{statusCode: http.StatusOK},
 	}}
 	client := NewRetryingHTTPClient(inner, cfg, nil)

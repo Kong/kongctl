@@ -24,7 +24,7 @@ func TestAdoptIdentityClientPreservesAuthenticationAndPublicFields(t *testing.T)
 	request := api.ClientUpdates[0].UpdateClient
 	require.Nil(t, request.ClientSecret)
 	require.Nil(t, request.AllowScopes)
-	require.Equal(t, method, *request.TokenEndpointAuthMethod)
+	require.Equal(t, kkComps.UpdateTokenEndpointAuthMethod(method), *request.TokenEndpointAuthMethod)
 	require.True(t, labels.IsProtectedResource(api.Clients[parent][0].Labels))
 	require.Equal(t, "platform", api.Clients[parent][0].Labels["team"])
 	require.Equal(t, []string{"keep"}, api.Clients[parent][0].AllowScopes)

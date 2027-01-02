@@ -479,6 +479,10 @@ Co-locate [scope capabilities][scope-capabilities] with registration:
 - `WithChildSyncScope(ownerType, options...)` handles child collections whose
   sync owner matches `GetParentRef()` and a root-only parent relationship.
   Owners may themselves be children; nested paths follow that ownership chain.
+- `WithNestedSingletonSyncScope(ownerType)` handles an update-only child
+  declared only under its parent. AI Gateway settings use the parent
+  `ref` to derive a plan key. Keep the normalized slice out of root YAML
+  with `yaml:"-"`. Omission leaves the singleton alone in both modes.
 - `WithChildSyncScopeFrom(ownerType, accessor, options...)` supplies a typed
   owner accessor when the sync owner differs from `GetParentRef()` or that
   interface is absent. Portal team roles use their portal as sync owner while
@@ -553,6 +557,11 @@ namespace queries, reuse, and filtering. Compatible managed-root observations
 should use this boundary. Initialize their typed cache in
 `newPlanningResourceCache` and keep planner listing methods as thin adapters.
 Portal child caches remain separate and keyed by portal ID.
+
+API identity resolution indexes the first managed API for each name.
+Inherited protection uses a fresh lookup for each distinct root. Only this
+lookup can fall back to an API that retains other kongctl labels. Count
+rows before filtering, and check all pages even after the first match.
 
 Namespace planners share observations within a run; `GeneratePlan` resets the
 cache on every invocation. Preserve request counts and order, wildcard reuse,
@@ -999,8 +1008,12 @@ Add resources in their family's runtime registration:
 | APIs and children | [APIs][api-execs] |
 
 The typed base executor supplies its resource kind and payload contract.
-`crudResourceExecutor` exposes create/update/delete;
-`createDeleteResourceExecutor` leaves update unsupported.
+Use `e.crudResource` for create, update, and delete operations. Use
+`e.managedLabelResource` when the adapter also manages labels. Use
+`e.createDeleteResource` to expose only create and delete on a CRUD adapter.
+These methods reuse the executor client and dry-run setting. For a dedicated
+create/delete executor, use `createDeleteResourceExecutor`. Register Portal
+singletons with `e.registerPortalSingleton`.
 Registration rejects missing contracts, empty action sets, and duplicate kinds.
 Executor construction also checks exact coverage of kinds with managed sync
 scope. Gateway services use decK/external lookup; audit-log destinations are

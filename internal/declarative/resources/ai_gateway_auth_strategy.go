@@ -302,6 +302,10 @@ func aiGatewayAuthStrategyExplainNode(_ ExplainBuildContext) (*ExplainNode, erro
 	)
 
 	setExplainLiteral(keyAuth, []string{aiGatewayAuthStrategyFieldConfig, "key_names"}, "apikey")
+	for _, branch := range []*ExplainNode{keyAuth, openIDConnect} {
+		explainReplacePath(branch, []string{aiGatewayAuthStrategyFieldConfig, "principals_cache", "pepper"},
+			explainSecretEnvNode("PRINCIPALS_CACHE_PEPPER"))
+	}
 	setExplainLiteral(
 		openIDConnect,
 		[]string{aiGatewayAuthStrategyFieldConfig, "auth_methods"},

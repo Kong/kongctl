@@ -184,7 +184,5 @@ func (a *identityVaultKeyAdapter) Delete(ctx context.Context, id string, execCtx
 }
 
 func (e *Executor) registerIdentityVaultKeyExecutor() {
-	e.registerResourceExecutor(crudResourceExecutor(NewBaseExecutor(
-		&identityVaultKeyAdapter{client: e.client}, e.client, e.dryRun,
-	)))
+	e.registerResourceExecutor(e.crudResource(&identityVaultKeyAdapter{client: e.client}))
 }

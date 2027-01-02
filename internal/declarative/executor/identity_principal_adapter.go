@@ -276,9 +276,7 @@ func (a *IdentityPrincipalAdapter) Delete(ctx context.Context, id string, execCt
 }
 
 func (e *Executor) registerIdentityPrincipalExecutor() {
-	e.registerResourceExecutor(
-		crudResourceExecutor(NewBaseExecutor(&IdentityPrincipalAdapter{client: e.client}, e.client, e.dryRun)),
-	)
+	e.registerResourceExecutor(e.crudResource(&IdentityPrincipalAdapter{client: e.client}))
 }
 
 // Complete observation is required again at execution because refs are not unique in the API.

@@ -163,12 +163,10 @@ func validateIdentityOrgChartImportCounts(value *IdentityOrgChartImportCounts) e
 }
 
 func identityOrgChartImportFailureBody(err error) []byte {
-	var generic *sdkerrors.SDKError
-	if errors.As(err, &generic) {
+	if generic, ok := errors.AsType[*sdkerrors.SDKError](err); ok {
 		return []byte(generic.Body)
 	}
-	var validation *sdkerrors.ResponseValidationError
-	if errors.As(err, &validation) {
+	if validation, ok := errors.AsType[*sdkerrors.ResponseValidationError](err); ok {
 		return []byte(validation.Body)
 	}
 	for cause := err; cause != nil; cause = errors.Unwrap(cause) {

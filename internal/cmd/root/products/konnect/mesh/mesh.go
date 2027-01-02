@@ -109,13 +109,15 @@ func NewMeshCmd(
 		`, meta.CLIName))
 	case verbs.Apply:
 		baseCmd.Short = "Apply Kong Mesh resource documents"
-		baseCmd.Long = normalizers.LongDesc(`Apply resource documents directly to a Kong Mesh 3.0 or later control plane.
+		baseCmd.Long = normalizers.LongDesc(
+			`Apply resource documents directly to a Kong Mesh 3.0 or later control plane.
 
 Each document creates or replaces the resource addressed by its type and name.
 This command does not generate a declarative plan or show a diff. It does not
 delete resources omitted from the input. Documents are processed in input order;
 if a write fails, later documents are still attempted and the command exits
-with an error after reporting all results.`)
+with an error after reporting all results.`,
+		)
 	case verbs.Delete:
 		baseCmd.Short = "Delete a Kong Mesh resource"
 		baseCmd.Long = normalizers.LongDesc(`Delete one resource from a Kong Mesh 3.0 or later control plane.
@@ -124,7 +126,8 @@ Specify the resource type and name. For a mesh scoped resource, select its mesh
 with --mesh; the default is "default". Read-only types cannot be deleted.`)
 	case verbs.Dump:
 		baseCmd.Short = "Export Kong Mesh resources as YAML"
-		baseCmd.Long = normalizers.LongDesc(`Export resources from a Kong Mesh 3.0 or later control plane as a YAML stream.
+		baseCmd.Long = normalizers.LongDesc(
+			`Export resources from a Kong Mesh 3.0 or later control plane as a YAML stream.
 
 The export covers the entire control plane, including every mesh. The default
 federation profile prepares resources for migration to another global control
@@ -133,7 +136,8 @@ These profiles strip control-plane-owned labels so the destination can set them.
 
 The all and no-dataplanes profiles retain source labels and may include read-only
 resources; they are inventories and cannot necessarily be applied back unchanged.
-Exports can contain secrets. Save them in a location appropriate for credentials.`)
+Exports can contain secrets. Save them in a location appropriate for credentials.`,
+		)
 	}
 
 	baseCmd.PreRunE = chainMeshPreRun(parentPreRun)

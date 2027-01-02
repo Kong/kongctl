@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"charm.land/bubbles/v2/table"
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 
 	"github.com/kong/kongctl/internal/cmd"
 	"github.com/kong/kongctl/internal/cmd/output/tableview"
@@ -17,13 +16,16 @@ import (
 
 func init() {
 	tableview.RegisterChildLoader(kkCommon.ViewParentControlPlane, kkCommon.ViewFieldServices, loadControlPlaneServices)
+	tableview.RegisterChildLoader(kkCommon.ViewParentWorkspace, kkCommon.ViewFieldServices, loadControlPlaneServices)
 }
 
 func loadControlPlaneServices(_ context.Context, helper cmd.Helper, parent any) (tableview.ChildView, error) {
-	controlPlaneID, err := controlPlaneIDFromParent(parent)
+	scope, err := gatewaycommon.ControlPlaneScopeFromParent(parent)
 	if err != nil {
 		return tableview.ChildView{}, err
 	}
+
+	controlPlaneID := scope.ControlPlaneID
 
 	cfg, err := helper.GetConfig()
 	if err != nil {
@@ -46,7 +48,13 @@ func loadControlPlaneServices(_ context.Context, helper cmd.Helper, parent any) 
 	}
 
 	requestPageSize := int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath))
-	services, err := helpers.GetAllGatewayServices(helper.GetContext(), requestPageSize, controlPlaneID, konnectSDK.SDK)
+	services, err := helpers.GetAllGatewayServices(
+		helper.GetContext(),
+		requestPageSize,
+		controlPlaneID,
+		konnectSDK.SDK,
+		scope.Workspace,
+	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
 		return tableview.ChildView{}, cmd.PrepareExecutionError(
@@ -86,31 +94,9 @@ func loadControlPlaneServices(_ context.Context, helper cmd.Helper, parent any) 
 			}
 			return &gatewaycommon.ServiceContext{
 				ControlPlaneID: controlPlaneID,
+				Workspace:      scope.Workspace,
 				ServiceID:      serviceID,
 			}
 		},
 	}, nil
-}
-
-func controlPlaneIDFromParent(parent any) (string, error) {
-	if parent == nil {
-		return "", fmt.Errorf("control plane parent is nil")
-	}
-
-	switch cp := parent.(type) {
-	case *kkComps.ControlPlane:
-		id := strings.TrimSpace(cp.ID)
-		if id == "" {
-			return "", fmt.Errorf("control plane identifier is missing")
-		}
-		return id, nil
-	case kkComps.ControlPlane:
-		id := strings.TrimSpace(cp.ID)
-		if id == "" {
-			return "", fmt.Errorf("control plane identifier is missing")
-		}
-		return id, nil
-	default:
-		return "", fmt.Errorf("unexpected parent type %T", parent)
-	}
 }

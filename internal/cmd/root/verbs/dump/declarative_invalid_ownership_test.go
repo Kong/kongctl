@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	kkSDK "github.com/Kong/sdk-konnect-go"
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/resources"
 	"github.com/kong/kongctl/internal/declarative/state"
 	"github.com/kong/kongctl/internal/konnect/helpers"
@@ -68,8 +67,8 @@ func TestAIGatewayDumpSkipsMalformedOwnershipWithoutLosingSiblings(t *testing.T)
 				AIGatewaySNIsAPI:                  api.GetAIGatewaySNIsAPI(),
 			})
 			gateways := []resources.AIGatewayResource{{
-				BaseResource:           resources.BaseResource{Ref: "gateway-id"},
-				CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{Name: "shared", DisplayName: "Shared"},
+				Ref:  "gateway-id",
+				Name: "shared", DisplayName: "Shared",
 			}}
 			var logs bytes.Buffer
 			populateAIGatewayChildren(t.Context(), slog.New(slog.NewTextHandler(&logs, nil)), client, gateways)

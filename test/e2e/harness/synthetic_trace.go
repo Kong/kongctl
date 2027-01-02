@@ -29,7 +29,8 @@ func traceSyntheticRequest(ctx context.Context, dir string) (context.Context, fu
 		mu.Lock()
 		defer mu.Unlock()
 		if !closed {
-			_ = json.NewEncoder(f).Encode(map[string]any{"phase": phase, "elapsed_ms": time.Since(start).Milliseconds()})
+			_ = json.NewEncoder(f).
+				Encode(map[string]any{"phase": phase, "elapsed_ms": time.Since(start).Milliseconds()})
 		}
 	}
 	trace := &httptrace.ClientTrace{

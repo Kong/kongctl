@@ -56,12 +56,12 @@ func TestAIGatewayWriteOnlyFieldsPlanSecretOnlyUpdates(t *testing.T) {
 		return func(t *testing.T, placeholder string) *resources.ResourceSet {
 			t.Helper()
 			resource := resources.AIGatewayProviderResource{
-				BaseResource: resources.BaseResource{Ref: "provider"},
-				AIGateway:    testAIGatewaySecretRef,
-				Name:         "provider",
-				Type:         "openai",
-				DisplayName:  "Provider",
-				Config:       config(placeholder),
+				Ref:         "provider",
+				AIGateway:   testAIGatewaySecretRef,
+				Name:        "provider",
+				Type:        "openai",
+				DisplayName: "Provider",
+				Config:      config(placeholder),
 			}
 			resource.SetKonnectID("remote-id")
 			return aiGatewaySecretResourceSet(&resource)
@@ -71,12 +71,12 @@ func TestAIGatewayWriteOnlyFieldsPlanSecretOnlyUpdates(t *testing.T) {
 		return func(t *testing.T, placeholder string) *resources.ResourceSet {
 			t.Helper()
 			resource := resources.AIGatewayAuthStrategyResource{
-				BaseResource: resources.BaseResource{Ref: "auth-strategy"},
-				AIGateway:    testAIGatewaySecretRef,
-				Name:         "auth-strategy",
-				Type:         "openid-connect",
-				DisplayName:  "Auth Strategy",
-				Config:       config(placeholder),
+				Ref:         "auth-strategy",
+				AIGateway:   testAIGatewaySecretRef,
+				Name:        "auth-strategy",
+				Type:        "openid-connect",
+				DisplayName: "Auth Strategy",
+				Config:      config(placeholder),
 			}
 			resource.SetKonnectID("remote-id")
 			return aiGatewaySecretResourceSet(&resource)
@@ -118,6 +118,21 @@ func TestAIGatewayWriteOnlyFieldsPlanSecretOnlyUpdates(t *testing.T) {
 				placeholder,
 			) + `}`
 			var resource resources.AIGatewayMCPServerResource
+			require.NoError(t, json.Unmarshal([]byte(payload), &resource))
+			resource.SetKonnectID("remote-id")
+			return aiGatewaySecretResourceSet(&resource)
+		}
+	}
+	model := func(balancer string) func(*testing.T, string) *resources.ResourceSet {
+		return func(t *testing.T, placeholder string) *resources.ResourceSet {
+			t.Helper()
+			payload := `{"ref":"affinity-model","ai_gateway":"` + testAIGatewaySecretRef + `","type":"model",` +
+				`"name":"affinity-model","display_name":"Affinity model","formats":[{"type":"openai"}],` +
+				`"capabilities":["generate"],"targets":[` +
+				`{"name":"target-a","provider":"provider","config":{"type":"openai"}},` +
+				`{"name":"target-b","provider":"provider","config":{"type":"openai"}}],` +
+				`"config":{"route":{},"model":{},"balancer":` + strings.ReplaceAll(balancer, "SECRET", placeholder) + `}}`
+			var resource resources.AIGatewayModelResource
 			require.NoError(t, json.Unmarshal([]byte(payload), &resource))
 			resource.SetKonnectID("remote-id")
 			return aiGatewaySecretResourceSet(&resource)
@@ -209,6 +224,17 @@ func TestAIGatewayWriteOnlyFieldsPlanSecretOnlyUpdates(t *testing.T) {
 				return map[string]any{
 					"issuer":                    "https://issuer.example.test",
 					"https_proxy_authorization": secret,
+				}
+			}),
+		},
+		{
+			name: "principal cache pepper", resourceType: resources.ResourceTypeAIGatewayAuthStrategy,
+			resourceRef: "auth-strategy", field: "/config/principals_cache/pepper",
+			selector: "config.principals_cache.pepper",
+			resourceSet: authStrategy(func(secret string) map[string]any {
+				return map[string]any{
+					"issuer":           "https://issuer.example.test",
+					"principals_cache": map[string]any{"pepper": secret},
 				}
 			}),
 		},
@@ -383,14 +409,14 @@ func TestAIGatewayWriteOnlyFieldsPlanSecretOnlyUpdates(t *testing.T) {
 			resourceSet: func(t *testing.T, placeholder string) *resources.ResourceSet {
 				t.Helper()
 				secret := resources.AIGatewayConfigStoreSecretResource{
-					BaseResource:         resources.BaseResource{Ref: "config-store-secret"},
+					Ref:                  "config-store-secret",
 					AIGatewayConfigStore: "config-store", Key: "secret", Value: placeholder,
 				}
 				secret.SetKonnectID("remote-id")
 				store := resources.AIGatewayConfigStoreResource{
-					BaseResource: resources.BaseResource{Ref: "config-store"},
-					AIGateway:    testAIGatewaySecretRef,
-					Name:         "store",
+					Ref:       "config-store",
+					AIGateway: testAIGatewaySecretRef,
+					Name:      "store",
 				}
 				store.SetKonnectID("store-id")
 				rs := aiGatewaySecretResourceSet(&secret)
@@ -404,9 +430,7 @@ func TestAIGatewayWriteOnlyFieldsPlanSecretOnlyUpdates(t *testing.T) {
 			resourceSet: func(t *testing.T, placeholder string) *resources.ResourceSet {
 				t.Helper()
 				certificate := resources.AIGatewayCertificateResource{
-					BaseResource: resources.BaseResource{
-						Ref: "certificate",
-					}, AIGateway: testAIGatewaySecretRef,
+					Ref: "certificate", AIGateway: testAIGatewaySecretRef,
 					Name: "certificate", Cert: "public-certificate", Key: placeholder,
 				}
 				certificate.SetKonnectID("remote-id")
@@ -420,14 +444,22 @@ func TestAIGatewayWriteOnlyFieldsPlanSecretOnlyUpdates(t *testing.T) {
 				t.Helper()
 				certificateAlt := "alternative-public-certificate"
 				certificate := resources.AIGatewayCertificateResource{
-					BaseResource: resources.BaseResource{
-						Ref: "certificate",
-					}, AIGateway: testAIGatewaySecretRef,
+					Ref: "certificate", AIGateway: testAIGatewaySecretRef,
 					Name: "certificate", Cert: "public-certificate", CertAlt: &certificateAlt, KeyAlt: &placeholder,
 				}
 				certificate.SetKonnectID("remote-id")
 				return aiGatewaySecretResourceSet(&certificate)
 			},
+		},
+		{
+			name:         "model session affinity redis password",
+			resourceType: resources.ResourceTypeAIGatewayModel,
+			resourceRef:  "affinity-model",
+			field:        "/config/balancer/session_affinity/storage/password",
+			selector:     "config.balancer.session_affinity.storage.password",
+			resourceSet: model(
+				`{"algorithm":"round-robin","session_affinity":{"storage":{"type":"redis","password":"SECRET"}}}`,
+			),
 		},
 	}
 	for _, datastore := range []struct{ field, kind string }{
@@ -629,15 +661,13 @@ func TestApplySecretWriteIntentsKeepsConsumerCredentialParentOutOfCreateFields(t
 	require.NoError(t, err)
 	ttl := int64(0)
 	credential := resources.AIGatewayConsumerCredentialResource{
-		BaseResource:      resources.BaseResource{Ref: "consumer-key"},
+		Ref:               "consumer-key",
 		AIGatewayConsumer: "consumer",
-		CreateAIGatewayConsumerCredentialRequest: kkComps.CreateAIGatewayConsumerCredentialRequest{
-			Name:        "consumer-key",
-			DisplayName: "Consumer key",
-			Type:        kkComps.CreateAIGatewayConsumerCredentialRequestTypeAPIKey,
-			TTL:         &ttl,
-			APIKey:      &placeholder,
-		},
+		Name:              "consumer-key",
+		DisplayName:       "Consumer key",
+		Type:              kkComps.CreateAIGatewayConsumerCredentialRequestTypeAPIKey,
+		TTL:               &ttl,
+		APIKey:            &placeholder,
 	}
 	resourceSet := &resources.ResourceSet{
 		AIGatewayConsumerCredentials: []resources.AIGatewayConsumerCredentialResource{credential},
@@ -676,12 +706,12 @@ func TestApplySecretWriteIntentsKeepsConsumerCredentialParentOutOfCreateFields(t
 
 func TestSecretResourceFieldsUsesMutablePayloadContract(t *testing.T) {
 	provider := resources.AIGatewayProviderResource{
-		BaseResource: resources.BaseResource{Ref: "provider"},
-		AIGateway:    "gateway",
-		Name:         "provider",
-		Type:         "openai",
-		DisplayName:  "Provider",
-		Config:       map[string]any{"auth": map[string]any{"header": "placeholder"}},
+		Ref:         "provider",
+		AIGateway:   "gateway",
+		Name:        "provider",
+		Type:        "openai",
+		DisplayName: "Provider",
+		Config:      map[string]any{"auth": map[string]any{"header": "placeholder"}},
 	}
 
 	fields, err := secretResourceFields(t.Context(), &provider, ActionCreate)
@@ -698,20 +728,20 @@ func TestResolveSecretResourceIDLooksUpAIGatewayConfigStoreSecretByKey(t *testin
 	}
 	client := state.NewClient(state.ClientConfig{AIGatewayConfigStoresAPI: api})
 	gateway := resources.AIGatewayResource{
-		BaseResource: resources.BaseResource{Ref: "support-gateway"},
+		Ref: "support-gateway",
 	}
 	gateway.SetKonnectID("gateway-id")
 	store := resources.AIGatewayConfigStoreResource{
-		BaseResource: resources.BaseResource{Ref: "support-store"},
-		AIGateway:    "support-gateway",
-		Name:         "support-store",
+		Ref:       "support-store",
+		AIGateway: "support-gateway",
+		Name:      "support-store",
 	}
 	store.SetKonnectID("store-id")
 	rs := &resources.ResourceSet{
 		AIGateways:            []resources.AIGatewayResource{gateway},
 		AIGatewayConfigStores: []resources.AIGatewayConfigStoreResource{store},
 		AIGatewayConfigStoreSecrets: []resources.AIGatewayConfigStoreSecretResource{{
-			BaseResource:         resources.BaseResource{Ref: "support-openai-header"},
+			Ref:                  "support-openai-header",
 			AIGatewayConfigStore: "support-store",
 			Key:                  "openai-auth-header",
 		}},
@@ -733,9 +763,9 @@ func TestResolveSecretResourceIDLooksUpAIGatewayConfigStoreSecretByKey(t *testin
 func TestSecretResourceFieldsUsesPortalIdentityProviderUpdateContract(t *testing.T) {
 	providerType := kkComps.IdentityProviderTypeOidc
 	provider := resources.PortalIdentityProviderResource{
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{Type: &providerType},
-		Ref:                    "identity-provider",
-		Portal:                 "portal",
+		Type:   &providerType,
+		Ref:    "identity-provider",
+		Portal: "portal",
 	}
 
 	fields, err := secretResourceFields(t.Context(), &provider, ActionUpdate)
@@ -746,7 +776,7 @@ func TestSecretResourceFieldsUsesPortalIdentityProviderUpdateContract(t *testing
 
 func TestSecretResourceFieldsUsesDCRProviderUpdateContract(t *testing.T) {
 	provider := resources.DCRProviderResource{
-		BaseResource: resources.BaseResource{Ref: "http-dcr"},
+		Ref:          "http-dcr",
 		Name:         "http-dcr",
 		ProviderType: "http",
 		Issuer:       "https://issuer.example.test",
@@ -762,7 +792,7 @@ func TestSecretResourceFieldsUsesDCRProviderUpdateContract(t *testing.T) {
 
 func TestApplySecretWriteIntentsWarnsForExistingCreateOnlyCredentialWithWriteSecrets(t *testing.T) {
 	credential := resources.AIGatewayConsumerCredentialResource{
-		BaseResource: resources.BaseResource{Ref: "consumer-key"},
+		Ref: "consumer-key",
 	}
 	credential.SetKonnectID("remote-credential-id")
 	resourceSet := &resources.ResourceSet{
@@ -791,11 +821,11 @@ func TestApplySecretWriteIntentsWarnsForExistingCreateOnlyCredentialWithWriteSec
 func TestApplySecretWriteIntentsReportsAllUnwritableSecrets(t *testing.T) {
 	resourceSet := dcrSecretResourceSet(t)
 	first := resources.AIGatewayConsumerCredentialResource{
-		BaseResource: resources.BaseResource{Ref: "consumer-key-a"},
+		Ref: "consumer-key-a",
 	}
 	first.SetKonnectID("remote-credential-a")
 	second := resources.AIGatewayConsumerCredentialResource{
-		BaseResource: resources.BaseResource{Ref: "consumer-key-b"},
+		Ref: "consumer-key-b",
 	}
 	second.SetKonnectID("remote-credential-b")
 	resourceSet.AIGatewayConsumerCredentials = []resources.AIGatewayConsumerCredentialResource{
@@ -849,7 +879,7 @@ func TestApplySecretWriteIntentsAllowsWriteSecretsWithNoConfiguredSecrets(t *tes
 
 func TestApplySecretWriteIntentsRejectsExplicitExistingCreateOnlyCredential(t *testing.T) {
 	credential := resources.AIGatewayConsumerCredentialResource{
-		BaseResource: resources.BaseResource{Ref: "consumer-key"},
+		Ref: "consumer-key",
 	}
 	credential.SetKonnectID("remote-credential-id")
 	resourceSet := &resources.ResourceSet{
@@ -876,7 +906,7 @@ func TestApplySecretWriteIntentsRejectsExplicitExistingCreateOnlyCredential(t *t
 
 func TestApplySecretWriteIntentsExplicitSelectorRemainsStrictWithWriteSecrets(t *testing.T) {
 	credential := resources.AIGatewayConsumerCredentialResource{
-		BaseResource: resources.BaseResource{Ref: "consumer-key"},
+		Ref: "consumer-key",
 	}
 	credential.SetKonnectID("remote-credential-id")
 	resourceSet := &resources.ResourceSet{
@@ -902,7 +932,7 @@ func TestApplySecretWriteIntentsExplicitSelectorRemainsStrictWithWriteSecrets(t 
 
 func TestApplySecretWriteIntentsRejectsSelectingCreateOnlyFieldDuringReplacement(t *testing.T) {
 	credential := resources.AIGatewayConsumerCredentialResource{
-		BaseResource: resources.BaseResource{Ref: "consumer-key"},
+		Ref: "consumer-key",
 	}
 	credential.SetKonnectID("remote-credential-id")
 	resourceSet := &resources.ResourceSet{
@@ -1077,16 +1107,14 @@ func TestApplySecretWriteIntentsOrdersSecretOnlyChangesDeterministically(t *test
 func TestAIGatewayConsumerCredentialAPIKeyIsExcludedFromComparison(t *testing.T) {
 	ttl := int64(0)
 	apiKey := "configured-key"
-	current := state.AIGatewayConsumerCredential{AIGatewayConsumerCredential: kkComps.AIGatewayConsumerCredential{
+	current := state.AIGatewayConsumerCredential{
 		Name: "consumer-key", DisplayName: "Consumer Key", Type: kkComps.AIGatewayConsumerCredentialTypeAPIKey,
 		TTL: &ttl, ManagedBy: resources.ManagedByWithProvenance(nil, "older"),
-	}}
+	}
 	desired := resources.AIGatewayConsumerCredentialResource{
-		BaseResource: resources.BaseResource{Ref: "consumer-key"},
-		CreateAIGatewayConsumerCredentialRequest: kkComps.CreateAIGatewayConsumerCredentialRequest{
-			Name: "consumer-key", DisplayName: "Consumer Key",
-			Type: kkComps.CreateAIGatewayConsumerCredentialRequestTypeAPIKey, TTL: &ttl, APIKey: &apiKey,
-		},
+		Ref:  "consumer-key",
+		Name: "consumer-key", DisplayName: "Consumer Key",
+		Type: kkComps.CreateAIGatewayConsumerCredentialRequestTypeAPIKey, TTL: &ttl, APIKey: &apiKey,
 	}
 
 	replace, changed, err := shouldReplaceAIGatewayConsumerCredential(current, desired)
@@ -1100,7 +1128,7 @@ func dcrSecretResourceSet(t *testing.T) *resources.ResourceSet {
 	placeholder, err := tags.BuildSecretPlaceholder(envSecretExpression("DCR_API_KEY"))
 	require.NoError(t, err)
 	dcr := resources.DCRProviderResource{
-		BaseResource: resources.BaseResource{Ref: "dcr"}, Name: "dcr", ProviderType: "http",
+		Ref: "dcr", Name: "dcr", ProviderType: "http",
 		Issuer: "https://issuer.example.test", DCRConfig: map[string]any{
 			"dcr_base_url": "https://dcr.example.test", FieldAPIKey: placeholder,
 		},
@@ -1119,7 +1147,7 @@ func envSecretExpression(reference string) tags.SecretExpression {
 
 func aiGatewaySecretResourceSet(resource resources.Resource) *resources.ResourceSet {
 	gateway := resources.AIGatewayResource{
-		BaseResource: resources.BaseResource{Ref: testAIGatewaySecretRef},
+		Ref: testAIGatewaySecretRef,
 	}
 	gateway.SetKonnectID("gateway-id")
 	rs := &resources.ResourceSet{AIGateways: []resources.AIGatewayResource{gateway}}
@@ -1140,6 +1168,8 @@ func aiGatewaySecretResourceSet(resource resources.Resource) *resources.Resource
 		rs.AIGatewayConfigStoreSecrets = []resources.AIGatewayConfigStoreSecretResource{*typed}
 	case *resources.AIGatewayCertificateResource:
 		rs.AIGatewayCertificates = []resources.AIGatewayCertificateResource{*typed}
+	case *resources.AIGatewayModelResource:
+		rs.AIGatewayModels = []resources.AIGatewayModelResource{*typed}
 	}
 	return rs
 }

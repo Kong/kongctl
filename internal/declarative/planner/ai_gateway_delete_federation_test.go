@@ -76,13 +76,13 @@ func TestDirectDeleteDispatchesEveryEnrolledAIGatewayFamily(t *testing.T) {
 func TestExternalGatewayDeleteDoesNotEnrollExcludedFamilies(t *testing.T) {
 	rs := federatedResourceSet()
 	rs.AIGatewayConfigStores = []resources.AIGatewayConfigStoreResource{{
-		BaseResource: resources.BaseResource{Ref: "store"}, AIGateway: "shared", Name: "store",
+		Ref: "store", AIGateway: "shared", Name: "store",
 	}}
 	rs.AIGatewayCertificates = []resources.AIGatewayCertificateResource{{
-		BaseResource: resources.BaseResource{Ref: "cert"}, AIGateway: "shared", Name: "cert", Cert: "public-cert",
+		Ref: "cert", AIGateway: "shared", Name: "cert", Cert: "public-cert",
 	}}
 	rs.AIGatewayDataPlaneCertificates = []resources.AIGatewayDataPlaneCertificateResource{{
-		BaseResource: resources.BaseResource{Ref: "dp-cert"}, AIGateway: "shared",
+		Ref: "dp-cert", AIGateway: "shared",
 	}}
 	p := NewPlanner(state.NewClient(state.ClientConfig{}), slog.Default())
 	plan, err := p.GeneratePlan(t.Context(), rs, Options{Mode: PlanModeDelete})

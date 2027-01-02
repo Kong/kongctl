@@ -380,11 +380,9 @@ func TestAIGatewayAuthStrategyPlannerNameIdentity(t *testing.T) {
 				api.children = append(api.children, child)
 			}
 			desired := resources.AIGatewayAuthStrategyResource{
-				BaseResource: resources.BaseResource{
-					Ref:     tt.ref,
-					Kongctl: &resources.KongctlMeta{Namespace: new("test-namespace")},
-				},
-				Name: tt.desiredName, Type: "key-auth", DisplayName: "Updated child",
+				Ref:     tt.ref,
+				Kongctl: &resources.KongctlMeta{Namespace: new("test-namespace")},
+				Name:    tt.desiredName, Type: "key-auth", DisplayName: "Updated child",
 			}
 			if tt.unchanged {
 				desired.DisplayName = "Original child"
@@ -533,6 +531,45 @@ func TestOIDCDisplayNameUpdatePreservesStoredHeader(t *testing.T) {
 	}
 }
 
+func TestOIDCServerDefaultConvergesAndCanBeCleared(t *testing.T) {
+	raw := []byte(`{
+		"id": "probe-id", "name": "probe", "type": "openid-connect", "display_name": "Probe",
+		"config": {
+			"issuer": "https://example.com", "cache_tokens_salt": "salt",
+			"hide_credentials": true, "upstream_access_token_header": "authorization:bearer"
+		},
+		"created_at": "2026-12-04T00:00:00Z", "updated_at": "2026-12-04T00:00:00Z"
+	}`)
+	var response kkComps.AIGatewayAuthStrategy
+	require.NoError(t, json.Unmarshal(raw, &response))
+	current, err := state.NormalizeAIGatewayAuthStrategy(response)
+	require.NoError(t, err)
+	require.Equal(t, "authorization:bearer", current.Config["upstream_access_token_header"])
+
+	desired := resources.AIGatewayAuthStrategyResource{
+		Name: "probe", Type: "openid-connect", DisplayName: "Probe",
+		Config: map[string]any{"issuer": "https://example.com", "cache_tokens_salt": "salt", "hide_credentials": true},
+	}
+	changed, _, _, err := shouldUpdateAIGatewayAuthStrategy(current, desired)
+	require.NoError(t, err)
+	require.False(t, changed, "an omitted header must not drift against the server default")
+
+	desired.Config["upstream_access_token_header"] = nil
+	changed, fields, changes, err := shouldUpdateAIGatewayAuthStrategy(current, desired)
+	require.NoError(t, err)
+	require.True(t, changed)
+	require.Contains(t, changes, FieldConfig)
+	config := fields[FieldConfig].(map[string]any)
+	require.Contains(t, config, "upstream_access_token_header")
+	require.Nil(t, config["upstream_access_token_header"])
+	require.Equal(t, true, config["hide_credentials"])
+
+	current.Config = config
+	changed, _, _, err = shouldUpdateAIGatewayAuthStrategy(current, desired)
+	require.NoError(t, err)
+	require.False(t, changed, "the explicit null must converge after clearing the default")
+}
+
 func TestOIDCExplicitHeaderPlansUpdateFromUnconfiguredObservedState(t *testing.T) {
 	for _, stateName := range []string{"omitted", "null"} {
 		t.Run(stateName, func(t *testing.T) {
@@ -564,7 +601,11 @@ func TestOIDCExplicitHeaderPlansUpdateFromUnconfiguredObservedState(t *testing.T
 			require.True(t, changed)
 			require.Contains(t, changes, FieldConfig)
 			require.NotContains(t, changes, FieldDisplayName)
-			require.Equal(t, "authorization:bearer", fields[FieldConfig].(map[string]any)["upstream_access_token_header"])
+			require.Equal(
+				t,
+				"authorization:bearer",
+				fields[FieldConfig].(map[string]any)["upstream_access_token_header"],
+			)
 		})
 	}
 }

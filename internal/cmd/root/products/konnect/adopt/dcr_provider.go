@@ -118,12 +118,10 @@ func adoptDCRProvider(
 	ctx := adoptCommon.EnsureContext(helper.GetContext())
 
 	if result, dryRun, err := adoptCommon.PrepareRootAdoption(ctx, adoptCommon.AdoptionChange{
-		AdoptResult: adoptCommon.AdoptResult{
-			ResourceType: string(resources.ResourceTypeDCRProvider),
-			ID:           provider.ID,
-			Name:         provider.Name,
-			Namespace:    namespace,
-		},
+		ResourceType:     string(resources.ResourceTypeDCRProvider),
+		ID:               provider.ID,
+		Name:             provider.Name,
+		Namespace:        namespace,
 		MetadataLocation: resources.SchemaFieldLabels,
 		Before:           provider.Labels,
 		After:            adoptCommon.StringLabelMap(provider.Labels, namespace),

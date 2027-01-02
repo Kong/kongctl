@@ -1,0 +1,149 @@
+baseInputsPath: testdata
+
+test:
+  cleanupResources:
+    - resource: api
+      nameVar: api_name
+      nameEnv: KONGCTL_E2E_WORKSPACE_API_NAME
+    - resource: control_plane
+      nameVar: cp_name
+      nameEnv: KONGCTL_E2E_WORKSPACE_CP_NAME
+
+steps:
+  - name: 001-deploy-default
+    commands:
+      - name: apply-default-with-implementation
+        run: [apply, -f, "{{ .workdir }}/default.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields: {failed: 0, status: success}
+      - name: discover-default-only
+        run: [get, gateway, control-plane, workspaces,
+              --control-plane-name, "{{ .vars.cp_name }}"]
+        assertions:
+          - select: "@"
+            expect:
+              fields: {"length(@)": 1, "[0].name": default}
+      - name: get-default-service
+        run: [get, gateway, control-plane, service, payments,
+              --control-plane-name, "{{ .vars.cp_name }}"]
+        recordVar: {name: default_service_id, responsePath: id}
+        assertions:
+          - select: "@"
+            expect:
+              fields: {name: payments, host: default.example.com}
+
+  - name: 002-deploy-finance
+    commands:
+      - name: apply-finance
+        run: [apply, -f, "{{ .workdir }}/finance.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields: {failed: 0, status: success}
+      - name: discover-all-workspaces-with-pagination
+        run: [get, gateway, control-plane, workspaces,
+              --control-plane-name, "{{ .vars.cp_name }}", --page-size, "1"]
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                "length(@)": 2
+                "length([?name=='finance'])": 1
+                "length([?name=='default'])": 1
+      - name: get-finance-service-by-name
+        run: [get, gateway, control-plane, service, payments,
+              --control-plane-name, "{{ .vars.cp_name }}", --workspace, finance]
+        recordVar: {name: finance_service_id, responsePath: id}
+        assertions:
+          - select: "@"
+            expect:
+              fields: {name: payments, host: finance.example.com}
+      - name: get-finance-service-by-id
+        run: [get, gateway, control-plane, service,
+              "{{ .vars.finance_service_id }}", --workspace, finance,
+              --control-plane-name, "{{ .vars.cp_name }}"]
+        assertions:
+          - select: "@"
+            expect:
+              fields:
+                id: "{{ .vars.finance_service_id }}"
+                host: finance.example.com
+      - name: list-finance-services
+        run: [list, gateway, control-plane, services, --workspace, finance,
+              --control-plane-name, "{{ .vars.cp_name }}"]
+        assertions:
+          - select: "@"
+            expect:
+              fields: {"length(@)": 1, "[0].host": finance.example.com}
+      - name: get-finance-route-by-name
+        run: [get, gateway, control-plane, route, payments-route,
+              --control-plane-name, "{{ .vars.cp_name }}", --workspace, finance]
+        recordVar: {name: finance_route_id, responsePath: id}
+        assertions:
+          - select: "@"
+            expect:
+              fields: {name: payments-route, "paths[0]": /workspace-finance}
+      - name: get-finance-route-by-id
+        run: [get, gateway, control-plane, route,
+              "{{ .vars.finance_route_id }}", --workspace, finance,
+              --control-plane-name, "{{ .vars.cp_name }}"]
+        assertions:
+          - select: "@"
+            expect:
+              fields: {id: "{{ .vars.finance_route_id }}"}
+      - name: get-finance-consumer-by-username
+        run: [get, gateway, control-plane, consumer, payments,
+              --control-plane-name, "{{ .vars.cp_name }}", --workspace, finance]
+        recordVar: {name: finance_consumer_id, responsePath: id}
+        assertions:
+          - select: "@"
+            expect:
+              fields: {username: payments, custom_id: finance-consumer}
+      - name: get-finance-consumer-by-id
+        run: [get, gateway, control-plane, consumer,
+              "{{ .vars.finance_consumer_id }}", --workspace, finance,
+              --control-plane-name, "{{ .vars.cp_name }}"]
+        assertions:
+          - select: "@"
+            expect:
+              fields: {id: "{{ .vars.finance_consumer_id }}"}
+      - name: missing-workspace-never-falls-back
+        run: [get, gateway, control-plane, service, payments,
+              --control-plane-name, "{{ .vars.cp_name }}", --workspace, missing]
+        expectFailure: {exitCode: 1, contains: "403"}
+
+  - name: 003-reference-lookup-and-dump
+    commands:
+      # Planning proves scoped resolution without claiming the backend accepts
+      # named-workspace implementation creation. See docs/gateway-workspaces.md.
+      - name: plan-same-named-service-references
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/lookup.yaml", --mode, apply]
+        assertions:
+          - select: "changes[?resource_type=='api_implementation']"
+            expect:
+              fields:
+                "length(@)": 1
+                "[0].fields.service.id": "{{ .vars.finance_service_id }}"
+      - name: dump-finance-references
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/dump.yaml"
+        run: [dump, declarative, --resources, control_planes,
+              --filter-name, "{{ .vars.cp_name }}", --include-child-resources,
+              --workspace, finance, --default-namespace, workspace-tests]
+        assertions:
+          - select: "control_planes[0].gateway_services"
+            expect:
+              fields:
+                "length(@)": 1
+                "[0].workspace": finance
+                "[0]._external.id": "{{ .vars.finance_service_id }}"
+      - name: reapply-dump
+        run: [apply, -f, "{{ .workdir }}/dump.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields: {failed: 0, status: success}

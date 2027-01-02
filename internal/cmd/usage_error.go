@@ -93,8 +93,7 @@ func UnknownSubcommandError(command *cobra.Command, arg string) error {
 }
 
 func SuggestionForError(command *cobra.Command, err error) Suggestion {
-	var usageErr *UsageError
-	if errors.As(err, &usageErr) {
+	if usageErr, ok := errors.AsType[*UsageError](err); ok {
 		return usageErr.Suggestion
 	}
 	if suggestion := SuggestSimilarFlags(command, err); len(suggestion.Values) > 0 {
@@ -108,33 +107,27 @@ func IsUsageError(err error) bool {
 		return false
 	}
 
-	var usageErr *UsageError
-	if errors.As(err, &usageErr) {
+	if _, ok := errors.AsType[*UsageError](err); ok {
 		return true
 	}
 
-	var configErr *ConfigurationError
-	if errors.As(err, &configErr) {
+	if _, ok := errors.AsType[*ConfigurationError](err); ok {
 		return true
 	}
 
-	var notExistErr *pflag.NotExistError
-	if errors.As(err, &notExistErr) {
+	if _, ok := errors.AsType[*pflag.NotExistError](err); ok {
 		return true
 	}
 
-	var valueRequiredErr *pflag.ValueRequiredError
-	if errors.As(err, &valueRequiredErr) {
+	if _, ok := errors.AsType[*pflag.ValueRequiredError](err); ok {
 		return true
 	}
 
-	var invalidValueErr *pflag.InvalidValueError
-	if errors.As(err, &invalidValueErr) {
+	if _, ok := errors.AsType[*pflag.InvalidValueError](err); ok {
 		return true
 	}
 
-	var invalidSyntaxErr *pflag.InvalidSyntaxError
-	if errors.As(err, &invalidSyntaxErr) {
+	if _, ok := errors.AsType[*pflag.InvalidSyntaxError](err); ok {
 		return true
 	}
 

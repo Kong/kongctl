@@ -1,6 +1,8 @@
 package resources
 
 import (
+	"reflect"
+	"strings"
 	"testing"
 
 	kkComps "github.com/Kong/sdk-konnect-go/models/components"
@@ -9,7 +11,7 @@ import (
 )
 
 type explainInlineUnionResource struct {
-	ExplainInlineUnion `yaml:",inline" json:",inline"`
+	ExplainInlineUnion `       yaml:",inline" json:",inline"`
 	Ref                string `yaml:"ref"     json:"ref"`
 }
 
@@ -495,7 +497,7 @@ func TestRenderExplainText_ResourceSubject(t *testing.T) {
 	assert.Contains(
 		t,
 		text,
-		"CHILD RESOURCES: audit_log_webhook, auth_settings, custom_domain, customization, email_config, identity_providers, integrations, ip_allow_list, pages, snippets, teams", //nolint:lll
+		"CHILD RESOURCES: audit_log_webhook, auth_settings, custom_domain, customization, email_config, identity_providers, integrations, ip_allow_list, navigations, pages, snippets, teams", //nolint:lll
 	)
 	assert.Contains(t, text, "\nFIELD DETAILS: use --extended")
 	assert.NotContains(t, text, "RESOURCE: portal")
@@ -531,7 +533,7 @@ func TestRenderExplainText_FieldSubject(t *testing.T) {
 	assert.Contains(
 		t,
 		text,
-		"CHILD RESOURCES: audit_log_webhook, auth_settings, custom_domain, customization, email_config, identity_providers, integrations, ip_allow_list, pages, snippets, teams", //nolint:lll
+		"CHILD RESOURCES: audit_log_webhook, auth_settings, custom_domain, customization, email_config, identity_providers, integrations, ip_allow_list, navigations, pages, snippets, teams", //nolint:lll
 	)
 	assert.NotContains(t, text, "PLACEMENT")
 	assert.NotContains(t, text, "YAML PATH:")
@@ -771,6 +773,8 @@ func TestRenderScaffoldYAML_AIGatewayModelsNestedChildResource(t *testing.T) {
 	assert.Contains(t, scaffold, "values:\n                - support-gpt")
 	assert.Contains(t, scaffold, "# header_param: X-Model")
 	assert.Contains(t, scaffold, "# name_header: true")
+	_, supportsListed := reflect.TypeFor[kkComps.AIGatewayModelModelConfig]().FieldByName("Listed")
+	assert.Equal(t, supportsListed, strings.Contains(scaffold, "# listed: true"))
 	assert.Contains(t, scaffold, "formats:")
 	assert.Contains(t, scaffold, "- type: openai")
 	assert.Contains(t, scaffold, "targets:")

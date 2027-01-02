@@ -47,7 +47,11 @@ func (p *Planner) reconcileOwnedAIGatewayAuthStrategies(
 			continue
 		}
 		if declared[strategy.Name] {
-			return fmt.Errorf("duplicate desired AI Gateway auth strategy name %q on gateway %q", strategy.Name, gatewayRef)
+			return fmt.Errorf(
+				"duplicate desired AI Gateway auth strategy name %q on gateway %q",
+				strategy.Name,
+				gatewayRef,
+			)
 		}
 		declared[strategy.Name] = true
 	}
@@ -158,6 +162,7 @@ func (p *Planner) reconcileOwnedAIGatewayAuthStrategies(
 func AIGatewayAuthStrategyObservedFields(strategy state.AIGatewayAuthStrategy) map[string]any {
 	return map[string]any{
 		FieldName: strategy.Name, FieldType: strategy.Type, FieldDisplayName: strategy.DisplayName,
-		FieldConfig: strategy.Config, FieldLabels: strategy.Labels, FieldManagedBy: strategy.ManagedBy,
+		FieldConfig: publicAIGatewayAuthStrategyConfig(strategy.Config),
+		FieldLabels: strategy.Labels, FieldManagedBy: strategy.ManagedBy,
 	}
 }

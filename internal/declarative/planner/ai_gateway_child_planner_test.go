@@ -34,12 +34,12 @@ func TestAIGatewayChildTraversalParentRoutingAndDependencies(t *testing.T) {
 			rs := &resources.ResourceSet{
 				AIGateways: []resources.AIGatewayResource{gateway},
 				AIGatewayConfigStores: []resources.AIGatewayConfigStoreResource{{
-					BaseResource: resources.BaseResource{Ref: "store-ref"},
-					AIGateway:    gateway.Ref, Name: "support-store",
+					Ref:       "store-ref",
+					AIGateway: gateway.Ref, Name: "support-store",
 				}},
 				AIGatewayProviders: []resources.AIGatewayProviderResource{{
-					BaseResource: resources.BaseResource{Ref: "provider-ref"},
-					AIGateway:    gateway.Ref, Name: "support-openai", Type: "openai", DisplayName: "OpenAI",
+					Ref:       "provider-ref",
+					AIGateway: gateway.Ref, Name: "support-openai", Type: "openai", DisplayName: "OpenAI",
 				}},
 				AIGatewayPolicies:       []resources.AIGatewayPolicyResource{policy},
 				AIGatewayConsumers:      []resources.AIGatewayConsumerResource{consumer},
@@ -165,7 +165,7 @@ func TestAIGatewayChildTraversalStopsAfterObservationError(t *testing.T) {
 	p.resources = &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{gateway},
 		AIGatewayProviders: []resources.AIGatewayProviderResource{{
-			BaseResource: resources.BaseResource{Ref: "provider-ref"}, AIGateway: gateway.Ref, Name: "support-openai",
+			Ref: "provider-ref", AIGateway: gateway.Ref, Name: "support-openai",
 		}},
 		AIGatewayConsumerGroups: []resources.AIGatewayConsumerGroupResource{testAIGatewayConsumerGroupResource(t, nil)},
 	}

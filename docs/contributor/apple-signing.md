@@ -4,7 +4,7 @@ Status: automated validation complete; first production rollout pending.
 
 ## What validation tests
 
-The `Apple signing validation` workflow builds both macOS architectures with
+The `Apple / Signing Validation` workflow builds both macOS architectures with
 GoReleaser 2.13.3, signs with Kong's Developer ID Application certificate, and
 submits each executable to Apple using the App Store Connect API key.
 GoReleaser's open-source cross-platform notarization implementation uses Quill;
@@ -189,7 +189,7 @@ arbitrary previews needs a separate trusted approval boundary.
 
 ### Diagnose an existing signed release without publishing it
 
-Use **Apple notarization diagnostics**, dispatched from `main`, when a native
+Use **Apple / Notarization Diagnostics**, dispatched from `main`, when a native
 notarization check repeatedly fails despite GoReleaser reporting success:
 
 - `release_tag`: the existing draft or published tag, such as `v1.15.1`.

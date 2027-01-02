@@ -21,7 +21,10 @@ func TestExecutor_registeredPortalRejectsProtectedWrites(t *testing.T) {
 				ListPortalsResponse: &kkComps.ListPortalsResponse{
 					Data: []kkComps.ListPortalsResponsePortal{{
 						ID: "portal-123", Name: "protected-portal",
-						Labels: map[string]string{labels.NamespaceKey: "default", labels.ProtectedKey: labels.TrueValue},
+						Labels: map[string]string{
+							labels.NamespaceKey: "default",
+							labels.ProtectedKey: labels.TrueValue,
+						},
 					}},
 					Meta: kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
 				},
@@ -60,7 +63,10 @@ func TestExecutor_updateResourcePortalUnprotects(t *testing.T) {
 				ListPortalsResponse: &kkComps.ListPortalsResponse{
 					Data: []kkComps.ListPortalsResponsePortal{{
 						ID: "portal-123", Name: "protected-portal",
-						Labels: map[string]string{labels.NamespaceKey: "default", labels.ProtectedKey: labels.TrueValue},
+						Labels: map[string]string{
+							labels.NamespaceKey: "default",
+							labels.ProtectedKey: labels.TrueValue,
+						},
 					}},
 					Meta: kkComps.PaginatedMeta{Page: kkComps.PageMeta{Total: 1}},
 				},

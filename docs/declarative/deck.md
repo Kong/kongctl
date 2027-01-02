@@ -5,6 +5,9 @@
 Read this page when orchestrating decK state through a control plane's `_deck`
 block.
 
+For named-workspace service discovery and decK selection, see
+[Gateway workspaces](../gateway-workspaces.md).
+
 [Deck](https://developer.konghq.com/deck/) integration is configured on control planes via the `_deck` pseudo-resource. kongctl runs deck once per
 control plane that declares `_deck`, then resolves external gateway services by
 selector name. `_external.requires.deck` is not supported.

@@ -268,9 +268,10 @@ func firstDeclarativeValidationLeaf(
 			// selected branch. Keep the selected branch's actual shape error.
 			if additional, ok := current.ErrorKind.(*kind.AdditionalProperties); ok {
 				known := declarativeSchemaPropertiesAt(schema, document, current.InstanceLocation)
-				if len(additional.Properties) > 0 && slices.ContainsFunc(additional.Properties, func(field string) bool {
-					return slices.Contains(known, field)
-				}) {
+				if len(additional.Properties) > 0 &&
+					slices.ContainsFunc(additional.Properties, func(field string) bool {
+						return slices.Contains(known, field)
+					}) {
 					return
 				}
 			}

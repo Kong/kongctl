@@ -30,8 +30,8 @@ func TestAIGatewayPUTPreservesWritableState(t *testing.T) {
 				ProxyUrls: []kkComps.AIGatewayProxyURL{{Host: "smoke.example.com", Port: 443, Protocol: "https"}},
 			}
 			desired := resources.AIGatewayResource{
-				BaseResource:           resources.BaseResource{Ref: "gateway"},
-				CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{Name: "gateway", DisplayName: "Gateway"},
+				Ref:  "gateway",
+				Name: "gateway", DisplayName: "Gateway",
 			}
 			switch test {
 			case "description and labels":

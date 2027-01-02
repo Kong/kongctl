@@ -101,12 +101,12 @@ func TestAIGatewaySemanticDatastorePlansConverge(t *testing.T) {
 				require.NoError(t, json.Unmarshal(data, &model))
 				current = ownedAIGatewayObservation(t, current, "default", false)
 				client := state.NewClient(state.ClientConfig{AIGatewayModelAPI: &providerOrderModelAPI{
-					testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{current}},
+					models: []kkComps.AIGatewayModel{current},
 				}})
 				p := NewPlanner(client, slog.Default())
 				p.resources = rs
 				plan := &Plan{Metadata: PlanMetadata{Mode: mode}}
-				require.NoError(t, p.reconcileOwnedAIGatewayModels(t.Context(), "gateway", "gateway", "gateway-id",
+				require.NoError(t, p.reconcileOwnedAIGatewayModels(t.Context(), "gateway", "gateway-id",
 					nil, nil, []resources.AIGatewayModelResource{model},
 					[]state.AIGatewayModel{{AIGatewayModel: current}}, map[string]bool{"default": true}, plan))
 				require.Empty(t, plan.Changes)
@@ -138,7 +138,10 @@ func TestAIGatewaySemanticDatastorePreservesModelChanges(t *testing.T) {
 		t.Run(tc.new, func(t *testing.T) {
 			_, current, rs := semanticDatastoreModelFixture(t)
 			var model resources.AIGatewayModelResource
-			require.NoError(t, json.Unmarshal([]byte(strings.Replace(semanticDatastoreModelJSON, tc.old, tc.new, 1)), &model))
+			require.NoError(
+				t,
+				json.Unmarshal([]byte(strings.Replace(semanticDatastoreModelJSON, tc.old, tc.new, 1)), &model),
+			)
 			model.Ref, model.AIGateway = "semantic-model", "gateway"
 			update, fields, changed, err := (&Planner{resources: rs}).shouldUpdateAIGatewayModel(
 				state.AIGatewayModel{AIGatewayModel: current}, model,
@@ -178,8 +181,8 @@ func TestAIGatewaySemanticDatastoreDumpRoundTrip(t *testing.T) {
 	}
 	rs.AIGatewayModels = []resources.AIGatewayModelResource{exported}
 	rs.AIGateways = []resources.AIGatewayResource{{
-		BaseResource: resources.BaseResource{Ref: "gateway"},
-		External:     &resources.ExternalBlock{ID: "gateway-id"},
+		Ref:      "gateway",
+		External: &resources.ExternalBlock{ID: "gateway-id"},
 	}}
 	data, err := yaml.Marshal(rs)
 	require.NoError(t, err)
@@ -192,7 +195,8 @@ func TestAIGatewaySemanticDatastoreDumpRoundTrip(t *testing.T) {
 			}
 			path := filepath.Join(t.TempDir(), "dump.yaml")
 			require.NoError(t, os.WriteFile(path, input, 0o600))
-			reloaded, err := loader.New().LoadFromSources([]loader.Source{{Path: path, Type: loader.SourceTypeFile}}, false)
+			reloaded, err := loader.New().
+				LoadFromSources([]loader.Source{{Path: path, Type: loader.SourceTypeFile}}, false)
 			require.NoError(t, err)
 			require.Len(t, reloaded.AIGatewayModels, 1)
 			update, _, changed, err := (&Planner{resources: reloaded}).shouldUpdateAIGatewayModel(
@@ -285,7 +289,7 @@ func TestAIGatewaySemanticDatastoreComparisonScope(t *testing.T) {
 			}
 			if tc.gatewayIDs != nil {
 				for i, ref := range []string{"gateway", "other"} {
-					gateway := resources.AIGatewayResource{BaseResource: resources.BaseResource{Ref: ref}}
+					gateway := resources.AIGatewayResource{Ref: ref}
 					gateway.SetKonnectID(tc.gatewayIDs[i])
 					rs.AIGateways = append(rs.AIGateways, gateway)
 				}

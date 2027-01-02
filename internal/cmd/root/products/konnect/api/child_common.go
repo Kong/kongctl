@@ -63,8 +63,7 @@ func resolveAPIIDByName(
 ) (string, error) {
 	api, err := runListByName(name, apiClient, helper, cfg)
 	if err != nil {
-		var execErr *cmd.ExecutionError
-		if errors.As(err, &execErr) {
+		if _, ok := errors.AsType[*cmd.ExecutionError](err); ok {
 			return "", err
 		}
 		return "", &cmd.ConfigurationError{Err: err}

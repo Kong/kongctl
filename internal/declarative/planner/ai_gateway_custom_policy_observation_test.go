@@ -54,9 +54,9 @@ func TestCustomPolicyConflictFailsSafelyWhenObservationFails(t *testing.T) {
 func TestCustomPolicyDeletionReusesPolicyObservation(t *testing.T) {
 	policy := testAIGatewayPolicy()
 	policy.Type = "plugin"
-	api := &countingCustomPolicyUsersAPI{testAIGatewayPolicyAPI: testAIGatewayPolicyAPI{
+	api := &countingCustomPolicyUsersAPI{
 		policies: []kkComps.AIGatewayPolicy{policy},
-	}}
+	}
 	p := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayPoliciesAPI: api}), slog.Default())
 	p.resourceCache = newPlanningResourceCache()
 	_, err := p.listAIGatewayPolicies(t.Context(), "gateway-id")

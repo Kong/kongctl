@@ -4,8 +4,8 @@
   "inputs_sha256": "sha256:586c163251973bbdc2eb7dc39423e2ce7d848428570512910288adfd68889988",
   "source": {
     "kind": "recorded",
-    "commit": "155dfd8599c2d844c707069fc1e662f2d4dc1a14",
-    "run_url": "https://github.com/Kong/kongctl/actions/runs/41902479438"
+    "commit": "4d33f96948d9ea0aa7c3adbda81c195d8abc89ce",
+    "run_url": "https://github.com/Kong/kongctl/actions/runs/46733441443"
   },
   "interactions": [
     {
@@ -99,7 +99,7 @@
           "name": "portal-email-templates",
           "display_name": "Portal Email Templates",
           "description": null,
-          "default_domain": "f97a89d96f88.us.kongportals.com",
+          "default_domain": "e82c612fee94.us.kongportals.com",
           "authentication_enabled": true,
           "rbac_enabled": false,
           "auto_approve_developers": false,
@@ -110,11 +110,69 @@
           "labels": {
             "KONGCTL-namespace": "portal-email-templates"
           },
-          "updated_at": "2026-11-04T20:17:58.256Z",
-          "created_at": "2026-11-04T20:17:58.256Z",
-          "canonical_domain": "f97a89d96f88.us.kongportals.com",
+          "updated_at": "2026-12-01T20:14:43.268Z",
+          "created_at": "2026-12-01T20:14:43.268Z",
+          "canonical_domain": "e82c612fee94.us.kongportals.com",
           "sipr_enabled": false,
-          "notifications_developer_pii_visibility_enabled": false
+          "notifications_developer_pii_visibility_enabled": false,
+          "ai": {
+            "enabled": false,
+            "features": {
+              "portal_agent": {
+                "enabled": false,
+                "display_name": "AI",
+                "audience": "all"
+              },
+              "ai_search": {
+                "enabled": false
+              },
+              "mcp_server": {
+                "enabled": false,
+                "write_operations_enabled": false
+              }
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "PATCH",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/email-templates/app-registration-approved",
+        "query": [],
+        "body": {
+          "content": {
+            "body": "The application {{ application_name }} has been approved.",
+            "subject": "Your app is approved"
+          },
+          "enabled": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "default_content": {
+            "body": "Your request to register application {{application_name}} with {{api_name}} {{api_version}} has been approved.\n\nCheck out the [API specs]({{api_documentation_url}}) to access the API.\n    ",
+            "button_label": "View API docs",
+            "subject": "Application Registration Approved",
+            "title": "App registration approved"
+          },
+          "label": "App Registration Approved",
+          "variables": [
+            "application_name"
+          ],
+          "name": "app-registration-approved",
+          "content": {
+            "body": "The application {{ application_name }} has been approved.",
+            "button_label": null,
+            "subject": "Your app is approved",
+            "title": null
+          },
+          "enabled": true,
+          "created_at": "2026-12-01T20:14:44.020Z",
+          "updated_at": "2026-12-01T20:14:44.020Z"
         },
         "content_type": "application/json"
       }
@@ -161,49 +219,8 @@
             "title": "Reset Password"
           },
           "enabled": true,
-          "created_at": "2026-11-04T20:17:58.819Z",
-          "updated_at": "2026-11-04T20:17:58.819Z"
-        },
-        "content_type": "application/json"
-      }
-    },
-    {
-      "request": {
-        "endpoint": "regional",
-        "method": "PATCH",
-        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/email-templates/app-registration-approved",
-        "query": [],
-        "body": {
-          "content": {
-            "body": "The application {{ application_name }} has been approved.",
-            "subject": "Your app is approved"
-          },
-          "enabled": true
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": {
-          "default_content": {
-            "body": "Your request to register application {{application_name}} with {{api_name}} {{api_version}} has been approved.\n\nCheck out the [API specs]({{api_documentation_url}}) to access the API.\n    ",
-            "button_label": "View API docs",
-            "subject": "Application Registration Approved",
-            "title": "App registration approved"
-          },
-          "label": "App Registration Approved",
-          "variables": [
-            "application_name"
-          ],
-          "name": "app-registration-approved",
-          "content": {
-            "body": "The application {{ application_name }} has been approved.",
-            "button_label": null,
-            "subject": "Your app is approved",
-            "title": null
-          },
-          "enabled": true,
-          "created_at": "2026-11-04T20:17:59.027Z",
-          "updated_at": "2026-11-04T20:17:59.027Z"
+          "created_at": "2026-12-01T20:14:44.420Z",
+          "updated_at": "2026-12-01T20:14:44.420Z"
         },
         "content_type": "application/json"
       }
@@ -244,6 +261,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -252,10 +272,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -303,8 +323,8 @@
                 "title": null
               },
               "enabled": true,
-              "created_at": "2026-11-04T20:17:59.027Z",
-              "updated_at": "2026-11-04T20:17:59.027Z"
+              "created_at": "2026-12-01T20:14:44.020Z",
+              "updated_at": "2026-12-01T20:14:44.020Z"
             },
             {
               "default_content": {
@@ -330,45 +350,10 @@
                 "title": "Reset Password"
               },
               "enabled": true,
-              "created_at": "2026-11-04T20:17:58.819Z",
-              "updated_at": "2026-11-04T20:17:58.819Z"
+              "created_at": "2026-12-01T20:14:44.420Z",
+              "updated_at": "2026-12-01T20:14:44.420Z"
             }
           ]
-        },
-        "content_type": "application/json"
-      }
-    },
-    {
-      "request": {
-        "endpoint": "regional",
-        "method": "GET",
-        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/email-templates/app-registration-approved",
-        "query": [],
-        "body": null
-      },
-      "response": {
-        "status": 200,
-        "body": {
-          "default_content": {
-            "body": "Your request to register application {{application_name}} with {{api_name}} {{api_version}} has been approved.\n\nCheck out the [API specs]({{api_documentation_url}}) to access the API.\n    ",
-            "button_label": "View API docs",
-            "subject": "Application Registration Approved",
-            "title": "App registration approved"
-          },
-          "label": "App Registration Approved",
-          "variables": [
-            "application_name"
-          ],
-          "name": "app-registration-approved",
-          "content": {
-            "body": "The application {{ application_name }} has been approved.",
-            "button_label": null,
-            "subject": "Your app is approved",
-            "title": null
-          },
-          "enabled": true,
-          "created_at": "2026-11-04T20:17:59.027Z",
-          "updated_at": "2026-11-04T20:17:59.027Z"
         },
         "content_type": "application/json"
       }
@@ -407,8 +392,43 @@
             "title": "Reset Password"
           },
           "enabled": true,
-          "created_at": "2026-11-04T20:17:58.819Z",
-          "updated_at": "2026-11-04T20:17:58.819Z"
+          "created_at": "2026-12-01T20:14:44.420Z",
+          "updated_at": "2026-12-01T20:14:44.420Z"
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/email-templates/app-registration-approved",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "default_content": {
+            "body": "Your request to register application {{application_name}} with {{api_name}} {{api_version}} has been approved.\n\nCheck out the [API specs]({{api_documentation_url}}) to access the API.\n    ",
+            "button_label": "View API docs",
+            "subject": "Application Registration Approved",
+            "title": "App registration approved"
+          },
+          "label": "App Registration Approved",
+          "variables": [
+            "application_name"
+          ],
+          "name": "app-registration-approved",
+          "content": {
+            "body": "The application {{ application_name }} has been approved.",
+            "button_label": null,
+            "subject": "Your app is approved",
+            "title": null
+          },
+          "enabled": true,
+          "created_at": "2026-12-01T20:14:44.020Z",
+          "updated_at": "2026-12-01T20:14:44.020Z"
         },
         "content_type": "application/json"
       }
@@ -449,6 +469,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -457,10 +480,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -513,6 +536,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -521,10 +547,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -577,6 +603,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -585,10 +614,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -601,6 +630,41 @@
               "number": 1
             }
           }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/email-templates/app-registration-approved",
+        "query": [],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "default_content": {
+            "body": "Your request to register application {{application_name}} with {{api_name}} {{api_version}} has been approved.\n\nCheck out the [API specs]({{api_documentation_url}}) to access the API.\n    ",
+            "button_label": "View API docs",
+            "subject": "Application Registration Approved",
+            "title": "App registration approved"
+          },
+          "label": "App Registration Approved",
+          "variables": [
+            "application_name"
+          ],
+          "name": "app-registration-approved",
+          "content": {
+            "body": "The application {{ application_name }} has been approved.",
+            "button_label": null,
+            "subject": "Your app is approved",
+            "title": null
+          },
+          "enabled": true,
+          "created_at": "2026-12-01T20:14:44.020Z",
+          "updated_at": "2026-12-01T20:14:44.020Z"
         },
         "content_type": "application/json"
       }
@@ -639,88 +703,8 @@
             "title": "Reset Password"
           },
           "enabled": true,
-          "created_at": "2026-11-04T20:17:58.819Z",
-          "updated_at": "2026-11-04T20:17:58.819Z"
-        },
-        "content_type": "application/json"
-      }
-    },
-    {
-      "request": {
-        "endpoint": "regional",
-        "method": "GET",
-        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/email-templates/app-registration-approved",
-        "query": [],
-        "body": null
-      },
-      "response": {
-        "status": 200,
-        "body": {
-          "default_content": {
-            "body": "Your request to register application {{application_name}} with {{api_name}} {{api_version}} has been approved.\n\nCheck out the [API specs]({{api_documentation_url}}) to access the API.\n    ",
-            "button_label": "View API docs",
-            "subject": "Application Registration Approved",
-            "title": "App registration approved"
-          },
-          "label": "App Registration Approved",
-          "variables": [
-            "application_name"
-          ],
-          "name": "app-registration-approved",
-          "content": {
-            "body": "The application {{ application_name }} has been approved.",
-            "button_label": null,
-            "subject": "Your app is approved",
-            "title": null
-          },
-          "enabled": true,
-          "created_at": "2026-11-04T20:17:59.027Z",
-          "updated_at": "2026-11-04T20:17:59.027Z"
-        },
-        "content_type": "application/json"
-      }
-    },
-    {
-      "request": {
-        "endpoint": "regional",
-        "method": "PATCH",
-        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/email-templates/reset-password",
-        "query": [],
-        "body": {
-          "content": {
-            "body": "Use the link below to reset your credentials.",
-            "subject": "Reset your password now"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": {
-          "default_content": {
-            "body": "We received a request to reset your password. If you did not make this request, please ignore this email.",
-            "button_label": "Reset your password",
-            "subject": "Reset your Developer Portal password",
-            "title": "Reset your Developer Portal password"
-          },
-          "label": "Reset Password",
-          "variables": [
-            "portal_display_name",
-            "portal_domain",
-            "developer_email",
-            "developer_fullname",
-            "dev_portal_reply_to",
-            "developer_status"
-          ],
-          "name": "reset-password",
-          "content": {
-            "body": "Use the link below to reset your credentials.",
-            "button_label": "Reset",
-            "subject": "Reset your password now",
-            "title": "Reset Password"
-          },
-          "enabled": true,
-          "created_at": "2026-11-04T20:17:58.819Z",
-          "updated_at": "2026-11-04T20:18:01.587Z"
+          "created_at": "2026-12-01T20:14:44.420Z",
+          "updated_at": "2026-12-01T20:14:44.420Z"
         },
         "content_type": "application/json"
       }
@@ -768,8 +752,53 @@
             "title": null
           },
           "enabled": false,
-          "created_at": "2026-11-04T20:17:59.027Z",
-          "updated_at": "2026-11-04T20:18:01.804Z"
+          "created_at": "2026-12-01T20:14:44.020Z",
+          "updated_at": "2026-12-01T20:14:48.767Z"
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "PATCH",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/email-templates/reset-password",
+        "query": [],
+        "body": {
+          "content": {
+            "body": "Use the link below to reset your credentials.",
+            "subject": "Reset your password now"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "default_content": {
+            "body": "We received a request to reset your password. If you did not make this request, please ignore this email.",
+            "button_label": "Reset your password",
+            "subject": "Reset your Developer Portal password",
+            "title": "Reset your Developer Portal password"
+          },
+          "label": "Reset Password",
+          "variables": [
+            "portal_display_name",
+            "portal_domain",
+            "developer_email",
+            "developer_fullname",
+            "dev_portal_reply_to",
+            "developer_status"
+          ],
+          "name": "reset-password",
+          "content": {
+            "body": "Use the link below to reset your credentials.",
+            "button_label": "Reset",
+            "subject": "Reset your password now",
+            "title": "Reset Password"
+          },
+          "enabled": true,
+          "created_at": "2026-12-01T20:14:44.420Z",
+          "updated_at": "2026-12-01T20:14:49.224Z"
         },
         "content_type": "application/json"
       }
@@ -810,6 +839,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -818,10 +850,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -863,6 +895,9 @@
           "ai": {
             "enabled": false,
             "features": {
+              "ai_search": {
+                "enabled": false
+              },
               "mcp_server": {
                 "enabled": false,
                 "write_operations_enabled": false
@@ -871,10 +906,10 @@
           },
           "auto_approve_developers": false,
           "auto_approve_applications": false,
-          "canonical_domain": "f97a89d96f88.us.kongportals.com",
-          "default_domain": "f97a89d96f88.us.kongportals.com",
-          "created_at": "2026-11-04T20:17:58.256Z",
-          "updated_at": "2026-11-04T20:17:58.256Z",
+          "canonical_domain": "e82c612fee94.us.kongportals.com",
+          "default_domain": "e82c612fee94.us.kongportals.com",
+          "created_at": "2026-12-01T20:14:43.268Z",
+          "updated_at": "2026-12-01T20:14:43.268Z",
           "labels": {
             "KONGCTL-namespace": "portal-email-templates"
           }
@@ -908,6 +943,42 @@
               "total": 1,
               "size": 10,
               "number": 2
+            }
+          }
+        },
+        "content_type": "application/json"
+      }
+    },
+    {
+      "request": {
+        "endpoint": "regional",
+        "method": "GET",
+        "path": "/v3/portals/00000000-0000-4000-8000-000000000001/customization/navigations",
+        "query": [
+          [
+            "page[number]",
+            "1"
+          ],
+          [
+            "page[size]",
+            "100"
+          ],
+          [
+            "sort",
+            "name"
+          ]
+        ],
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [],
+          "meta": {
+            "page": {
+              "number": 1,
+              "size": 100,
+              "total": 0
             }
           }
         },
@@ -1097,7 +1168,7 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "instance": "kong:trace:16223075652734500974",
+          "instance": "kong:trace:13842817814878378244",
           "detail": "custom domain not found"
         },
         "content_type": "application/problem+json"
@@ -1116,7 +1187,7 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "instance": "kong:trace:16615467365395731663",
+          "instance": "kong:trace:12972720314145683238",
           "detail": "Portal email config not found"
         },
         "content_type": "application/problem+json"
@@ -1161,8 +1232,8 @@
                 "title": null
               },
               "enabled": false,
-              "created_at": "2026-11-04T20:17:59.027Z",
-              "updated_at": "2026-11-04T20:18:01.804Z"
+              "created_at": "2026-12-01T20:14:44.020Z",
+              "updated_at": "2026-12-01T20:14:48.767Z"
             },
             {
               "default_content": {
@@ -1188,8 +1259,8 @@
                 "title": "Reset Password"
               },
               "enabled": true,
-              "created_at": "2026-11-04T20:17:58.819Z",
-              "updated_at": "2026-11-04T20:18:01.587Z"
+              "created_at": "2026-12-01T20:14:44.420Z",
+              "updated_at": "2026-12-01T20:14:49.224Z"
             }
           ]
         },
@@ -1282,6 +1353,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1290,10 +1364,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -1371,8 +1445,8 @@
                 "title": null
               },
               "enabled": false,
-              "created_at": "2026-11-04T20:17:59.027Z",
-              "updated_at": "2026-11-04T20:18:01.804Z"
+              "created_at": "2026-12-01T20:14:44.020Z",
+              "updated_at": "2026-12-01T20:14:48.767Z"
             },
             {
               "default_content": {
@@ -1398,8 +1472,8 @@
                 "title": "Reset Password"
               },
               "enabled": true,
-              "created_at": "2026-11-04T20:17:58.819Z",
-              "updated_at": "2026-11-04T20:18:01.587Z"
+              "created_at": "2026-12-01T20:14:44.420Z",
+              "updated_at": "2026-12-01T20:14:49.224Z"
             }
           ]
         },
@@ -1443,8 +1517,8 @@
             "title": null
           },
           "enabled": false,
-          "created_at": "2026-11-04T20:17:59.027Z",
-          "updated_at": "2026-11-04T20:18:01.804Z"
+          "created_at": "2026-12-01T20:14:44.020Z",
+          "updated_at": "2026-12-01T20:14:48.767Z"
         },
         "content_type": "application/json"
       }
@@ -1483,8 +1557,8 @@
             "title": "Reset Password"
           },
           "enabled": true,
-          "created_at": "2026-11-04T20:17:58.819Z",
-          "updated_at": "2026-11-04T20:18:01.587Z"
+          "created_at": "2026-12-01T20:14:44.420Z",
+          "updated_at": "2026-12-01T20:14:49.224Z"
         },
         "content_type": "application/json"
       }
@@ -1571,6 +1645,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1579,10 +1656,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -1638,8 +1715,8 @@
                 "title": null
               },
               "enabled": false,
-              "created_at": "2026-11-04T20:17:59.027Z",
-              "updated_at": "2026-11-04T20:18:01.804Z"
+              "created_at": "2026-12-01T20:14:44.020Z",
+              "updated_at": "2026-12-01T20:14:48.767Z"
             },
             {
               "default_content": {
@@ -1665,8 +1742,8 @@
                 "title": "Reset Password"
               },
               "enabled": true,
-              "created_at": "2026-11-04T20:17:58.819Z",
-              "updated_at": "2026-11-04T20:18:01.587Z"
+              "created_at": "2026-12-01T20:14:44.420Z",
+              "updated_at": "2026-12-01T20:14:49.224Z"
             }
           ]
         },
@@ -1710,8 +1787,8 @@
             "title": null
           },
           "enabled": false,
-          "created_at": "2026-11-04T20:17:59.027Z",
-          "updated_at": "2026-11-04T20:18:01.804Z"
+          "created_at": "2026-12-01T20:14:44.020Z",
+          "updated_at": "2026-12-01T20:14:48.767Z"
         },
         "content_type": "application/json"
       }
@@ -1752,6 +1829,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1760,10 +1840,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -1816,6 +1896,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1824,10 +1907,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -1881,8 +1964,8 @@
             "title": null
           },
           "enabled": false,
-          "created_at": "2026-11-04T20:17:59.027Z",
-          "updated_at": "2026-11-04T20:18:01.804Z"
+          "created_at": "2026-12-01T20:14:44.020Z",
+          "updated_at": "2026-12-01T20:14:48.767Z"
         },
         "content_type": "application/json"
       }
@@ -1929,8 +2012,8 @@
             "title": null
           },
           "enabled": false,
-          "created_at": "2026-11-04T20:17:59.027Z",
-          "updated_at": "2026-11-04T20:18:09.456Z"
+          "created_at": "2026-12-01T20:14:44.020Z",
+          "updated_at": "2026-12-01T20:15:02.562Z"
         },
         "content_type": "application/json"
       }
@@ -1971,6 +2054,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -1979,10 +2065,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -2038,8 +2124,8 @@
                 "title": null
               },
               "enabled": false,
-              "created_at": "2026-11-04T20:17:59.027Z",
-              "updated_at": "2026-11-04T20:18:09.456Z"
+              "created_at": "2026-12-01T20:14:44.020Z",
+              "updated_at": "2026-12-01T20:15:02.562Z"
             },
             {
               "default_content": {
@@ -2065,8 +2151,8 @@
                 "title": "Reset Password"
               },
               "enabled": true,
-              "created_at": "2026-11-04T20:17:58.819Z",
-              "updated_at": "2026-11-04T20:18:01.587Z"
+              "created_at": "2026-12-01T20:14:44.420Z",
+              "updated_at": "2026-12-01T20:14:49.224Z"
             }
           ]
         },
@@ -2110,8 +2196,8 @@
             "title": null
           },
           "enabled": false,
-          "created_at": "2026-11-04T20:17:59.027Z",
-          "updated_at": "2026-11-04T20:18:09.456Z"
+          "created_at": "2026-12-01T20:14:44.020Z",
+          "updated_at": "2026-12-01T20:15:02.562Z"
         },
         "content_type": "application/json"
       }
@@ -2152,6 +2238,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2160,10 +2249,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -2219,8 +2308,8 @@
                 "title": null
               },
               "enabled": false,
-              "created_at": "2026-11-04T20:17:59.027Z",
-              "updated_at": "2026-11-04T20:18:09.456Z"
+              "created_at": "2026-12-01T20:14:44.020Z",
+              "updated_at": "2026-12-01T20:15:02.562Z"
             },
             {
               "default_content": {
@@ -2246,8 +2335,8 @@
                 "title": "Reset Password"
               },
               "enabled": true,
-              "created_at": "2026-11-04T20:17:58.819Z",
-              "updated_at": "2026-11-04T20:18:01.587Z"
+              "created_at": "2026-12-01T20:14:44.420Z",
+              "updated_at": "2026-12-01T20:14:49.224Z"
             }
           ]
         },
@@ -2288,8 +2377,8 @@
             "title": "Reset Password"
           },
           "enabled": true,
-          "created_at": "2026-11-04T20:17:58.819Z",
-          "updated_at": "2026-11-04T20:18:01.587Z"
+          "created_at": "2026-12-01T20:14:44.420Z",
+          "updated_at": "2026-12-01T20:14:49.224Z"
         },
         "content_type": "application/json"
       }
@@ -2330,6 +2419,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2338,10 +2430,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -2394,6 +2486,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2402,10 +2497,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -2458,6 +2553,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2466,10 +2564,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -2520,8 +2618,8 @@
             "title": "Reset Password"
           },
           "enabled": true,
-          "created_at": "2026-11-04T20:17:58.819Z",
-          "updated_at": "2026-11-04T20:18:01.587Z"
+          "created_at": "2026-12-01T20:14:44.420Z",
+          "updated_at": "2026-12-01T20:14:49.224Z"
         },
         "content_type": "application/json"
       }
@@ -2563,8 +2661,8 @@
             "title": null
           },
           "enabled": false,
-          "created_at": "2026-11-04T20:17:59.027Z",
-          "updated_at": "2026-11-04T20:18:09.456Z"
+          "created_at": "2026-12-01T20:14:44.020Z",
+          "updated_at": "2026-12-01T20:15:02.562Z"
         },
         "content_type": "application/json"
       }
@@ -2605,8 +2703,8 @@
             "title": "Reset Password"
           },
           "enabled": true,
-          "created_at": "2026-11-04T20:17:58.819Z",
-          "updated_at": "2026-11-04T20:18:01.587Z"
+          "created_at": "2026-12-01T20:14:44.420Z",
+          "updated_at": "2026-12-01T20:14:49.224Z"
         },
         "content_type": "application/json"
       }
@@ -2661,6 +2759,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2669,10 +2770,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -2725,6 +2826,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2733,10 +2837,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -2789,6 +2893,9 @@
               "ai": {
                 "enabled": false,
                 "features": {
+                  "ai_search": {
+                    "enabled": false
+                  },
                   "mcp_server": {
                     "enabled": false,
                     "write_operations_enabled": false
@@ -2797,10 +2904,10 @@
               },
               "auto_approve_developers": false,
               "auto_approve_applications": false,
-              "canonical_domain": "f97a89d96f88.us.kongportals.com",
-              "default_domain": "f97a89d96f88.us.kongportals.com",
-              "created_at": "2026-11-04T20:17:58.256Z",
-              "updated_at": "2026-11-04T20:17:58.256Z",
+              "canonical_domain": "e82c612fee94.us.kongportals.com",
+              "default_domain": "e82c612fee94.us.kongportals.com",
+              "created_at": "2026-12-01T20:14:43.268Z",
+              "updated_at": "2026-12-01T20:14:43.268Z",
               "labels": {
                 "KONGCTL-namespace": "portal-email-templates"
               }
@@ -2854,13 +2961,13 @@
       "after": {}
     },
     {
-      "start": 37,
-      "end": 38,
+      "start": 38,
+      "end": 39,
       "after": {}
     },
     {
-      "start": 56,
-      "end": 61,
+      "start": 57,
+      "end": 62,
       "after": {}
     }
   ]

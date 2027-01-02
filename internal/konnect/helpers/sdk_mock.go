@@ -1,6 +1,10 @@
 package helpers
 
-import "testing"
+import (
+	"testing"
+
+	kkSDK "github.com/Kong/sdk-konnect-go"
+)
 
 // This is a mock implementation of the SDKAPI interface
 type MockKonnectSDK struct {
@@ -38,6 +42,7 @@ type MockKonnectSDK struct {
 	ControlPlaneGroupsFactory               func() ControlPlaneGroupsAPI
 	PortalFactory                           func() PortalAPI
 	APIFactory                              func() APIFullAPI
+	AIGatewaySettingsFactory                func() AIGatewaySettingsAPI
 	AIGatewayFactory                        func() AIGatewayAPI
 	AIGatewayProvidersFactory               func() AIGatewayProvidersAPI
 	AIGatewayAuthStrategiesFactory          func() AIGatewayAuthStrategiesAPI
@@ -80,6 +85,7 @@ type MockKonnectSDK struct {
 	PortalPageFactory                    func() PortalPageAPI
 	PortalAuthSettingsFactory            func() PortalAuthSettingsAPI
 	PortalIPAllowListFactory             func() PortalIPAllowListAPI
+	PortalNavigationFactory              func() kkSDK.PortalNavigationSDK
 	PortalIntegrationsFactory            func() PortalIntegrationsAPI
 	PortalIdentityProviderFactory        func() PortalIdentityProviderAPI
 	PortalCustomizationFactory           func() PortalCustomizationAPI
@@ -395,6 +401,13 @@ func (m *MockKonnectSDK) GetAIGatewayConfigStoresAPI() AIGatewayConfigStoresAPI 
 func (m *MockKonnectSDK) GetAIGatewayVaultsAPI() AIGatewayVaultsAPI {
 	if m.AIGatewayVaultsFactory != nil {
 		return m.AIGatewayVaultsFactory()
+	}
+	return nil
+}
+
+func (m *MockKonnectSDK) GetAIGatewaySettingsAPI() AIGatewaySettingsAPI {
+	if m.AIGatewaySettingsFactory != nil {
+		return m.AIGatewaySettingsFactory()
 	}
 	return nil
 }
@@ -861,6 +874,13 @@ func (m *MockKonnectSDK) GetAIGatewayCustomPoliciesAPI() AIGatewayCustomPolicies
 func (m *MockKonnectSDK) GetIdentityAuthServersAPI() IdentityAuthServersAPI {
 	if m.IdentityAuthServersFactory != nil {
 		return m.IdentityAuthServersFactory()
+	}
+	return nil
+}
+
+func (m *MockKonnectSDK) GetPortalNavigationAPI() kkSDK.PortalNavigationSDK {
+	if m.PortalNavigationFactory != nil {
+		return m.PortalNavigationFactory()
 	}
 	return nil
 }

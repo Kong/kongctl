@@ -89,9 +89,10 @@ func populateControlPlaneChildren(
 	logger *slog.Logger,
 	client *declstate.Client,
 	controlPlanes []declresources.ControlPlaneResource,
-) {
+	workspace string,
+) error {
 	if client == nil {
-		return
+		return nil
 	}
 
 	for i := range controlPlanes {
@@ -102,8 +103,13 @@ func populateControlPlaneChildren(
 		}
 
 		// Services are exported before managed children but do not have managed sync scope.
-		if gatewayServices, err := buildGatewayServices(ctx, client, controlPlaneID); err != nil {
-			logWarn(logger, "failed to load gateway services", controlPlaneID, cp.Name, err)
+		if gatewayServices, err := buildGatewayServices(ctx, client, controlPlaneID, workspace); err != nil {
+			return fmt.Errorf(
+				"export Gateway service references for control plane %s workspace %s: %w",
+				cp.Name,
+				workspace,
+				err,
+			)
 		} else if len(gatewayServices) > 0 {
 			cp.GatewayServices = gatewayServices
 		}
@@ -117,6 +123,7 @@ func populateControlPlaneChildren(
 			}
 		}
 	}
+	return nil
 }
 
 func populateEventGatewayChildren(
@@ -289,6 +296,7 @@ func buildAIGatewayAuthStrategies(
 			continue
 		}
 		resource.Ref, resource.Kongctl = ref, kongctl
+		declexport.OmitSecrets(declresources.ResourceTypeAIGatewayAuthStrategy, resource.Config, "/config")
 		if resource.Type == "key-auth" {
 			// "anonymous" is a response-only echo (SDK v0.88.0); it is not
 			// accepted on create/update, so re-applying this dump must not
@@ -579,9 +587,15 @@ func buildAIGatewayModels(
 	}
 	result := make([]declresources.AIGatewayModelResource, 0, len(models))
 	for _, model := range models {
-		owner, err := buildAIGatewayChildOwnership(logger, "AI Gateway Model",
-			declresources.AIGatewayModelID(model.AIGatewayModel), declresources.AIGatewayModelName(model.AIGatewayModel),
-			declresources.AIGatewayModelManagedBy(model.AIGatewayModel))
+		owner, err := buildAIGatewayChildOwnership(
+			logger,
+			"AI Gateway Model",
+			declresources.AIGatewayModelID(
+				model.AIGatewayModel,
+			),
+			declresources.AIGatewayModelName(model.AIGatewayModel),
+			declresources.AIGatewayModelManagedBy(model.AIGatewayModel),
+		)
 		if err != nil {
 			continue
 		}
@@ -927,12 +941,10 @@ func buildEventGatewayDataPlaneCertificates(
 		}
 
 		res := declresources.EventGatewayDataPlaneCertificateResource{
-			CreateEventGatewayDataPlaneCertificateRequest: kkComps.CreateEventGatewayDataPlaneCertificateRequest{
-				Certificate: cert.Certificate,
-				Name:        cert.Name,
-				Description: cert.Description,
-			},
-			Ref: cert.ID,
+			Certificate: cert.Certificate,
+			Name:        cert.Name,
+			Description: cert.Description,
+			Ref:         cert.ID,
 		}
 
 		results = append(results, res)
@@ -1021,13 +1033,11 @@ func buildEventGatewayTLSTrustBundles(
 		}
 
 		res := declresources.EventGatewayTLSTrustBundleResource{
-			CreateTLSTrustBundleRequest: kkComps.CreateTLSTrustBundleRequest{
-				Name:        tb.Name,
-				Description: tb.Description,
-				Config:      kkComps.TLSTrustBundleConfig{TrustedCa: tb.Config.TrustedCa},
-				Labels:      tb.Labels,
-			},
-			Ref: tb.ID,
+			Name:        tb.Name,
+			Description: tb.Description,
+			Config:      kkComps.TLSTrustBundleConfig{TrustedCa: tb.Config.TrustedCa},
+			Labels:      tb.Labels,
+			Ref:         tb.ID,
 		}
 
 		results = append(results, res)
@@ -1065,13 +1075,11 @@ func buildEventGatewayStaticKeys(
 			value = *sk.Value
 		}
 		res := declresources.EventGatewayStaticKeyResource{
-			EventGatewayStaticKeyCreate: kkComps.EventGatewayStaticKeyCreate{
-				Name:        sk.Name,
-				Description: sk.Description,
-				Labels:      sk.Labels,
-				Value:       value,
-			},
-			Ref: sk.ID,
+			Name:        sk.Name,
+			Description: sk.Description,
+			Labels:      sk.Labels,
+			Value:       value,
+			Ref:         sk.ID,
 		}
 
 		results = append(results, res)
@@ -1165,11 +1173,9 @@ func mapPortalPageToResource(page *declstate.PortalPage) (declresources.PortalPa
 	}
 
 	res := declresources.PortalPageResource{
-		CreatePortalPageRequest: kkComps.CreatePortalPageRequest{
-			Slug:    slug,
-			Content: page.Content,
-		},
-		Ref: page.ID,
+		Slug:    slug,
+		Content: page.Content,
+		Ref:     page.ID,
 	}
 
 	contentMetadata := contentFrontmatterFields(page.Content, frontmatter.PortalPageFields)
@@ -1299,10 +1305,8 @@ func buildPortalTeams(
 	results := make([]declresources.PortalTeamResource, 0, len(teams))
 	for _, team := range teams {
 		teamRes := declresources.PortalTeamResource{
-			PortalCreateTeamRequest: kkComps.PortalCreateTeamRequest{
-				Name: team.Name,
-			},
-			Ref: team.ID,
+			Name: team.Name,
+			Ref:  team.ID,
 		}
 
 		if strings.TrimSpace(team.Description) != "" {
@@ -1450,12 +1454,12 @@ func collectOrganizationUsersFromTeamMemberships(
 
 func collectOrganizationSystemAccountsFromTeamMemberships(
 	ctx context.Context,
-	logger *slog.Logger,
 	client *declstate.Client,
 	teams []declresources.OrganizationTeamResource,
-) []declresources.OrganizationSystemAccountResource {
+	pageSize int64,
+) ([]declresources.OrganizationSystemAccountResource, error) {
 	if client == nil || len(teams) == 0 {
-		return nil
+		return nil, nil
 	}
 
 	teamsByID := make(map[string]struct{}, len(teams))
@@ -1465,21 +1469,19 @@ func collectOrganizationSystemAccountsFromTeamMemberships(
 		}
 	}
 	if len(teamsByID) == 0 {
-		return nil
+		return nil, nil
 	}
 
 	accounts, err := client.ListOrganizationSystemAccounts(ctx)
 	if err != nil {
-		logWarn(logger, "failed to load organization system accounts", "", "", err)
-		return nil
+		return nil, fmt.Errorf("failed to load organization system accounts: %w", err)
 	}
 
 	results := make([]declresources.OrganizationSystemAccountResource, 0, len(accounts))
 	for _, account := range accounts {
 		memberships, err := client.ListOrganizationSystemAccountTeams(ctx, account.ID)
 		if err != nil {
-			logWarn(logger, "failed to load organization system account teams", account.ID, account.Name, err)
-			continue
+			return nil, fmt.Errorf("failed to load organization system account teams for %s: %w", account.ID, err)
 		}
 
 		accountRef := strings.TrimSpace(account.Name)
@@ -1513,10 +1515,11 @@ func collectOrganizationSystemAccountsFromTeamMemberships(
 		}
 		accountRes.SetKonnectID(account.ID)
 
-		roles, err := client.ListOrganizationSystemAccountRoles(ctx, account.ID)
+		roles, err := client.ListOrganizationSystemAccountRolesWithPageSize(ctx, account.ID, pageSize)
 		if err != nil {
-			logWarn(logger, "failed to load organization system account roles", account.ID, account.Name, err)
-		} else if len(roles) > 0 {
+			return nil, fmt.Errorf("failed to load organization system account roles for %s: %w", account.ID, err)
+		}
+		if len(roles) > 0 {
 			accountRes.Roles = make([]declresources.OrganizationSystemAccountRoleResource, 0, len(roles))
 			for _, role := range roles {
 				accountRes.Roles = append(accountRes.Roles, declresources.OrganizationSystemAccountRoleResource{
@@ -1542,7 +1545,7 @@ func collectOrganizationSystemAccountsFromTeamMemberships(
 		return cmp.Compare(a.Ref, b.Ref)
 	})
 
-	return results
+	return results, nil
 }
 
 func buildPortalAuthSettings(
@@ -1560,12 +1563,10 @@ func buildPortalAuthSettings(
 
 	ref := buildChildRef("portal-auth-settings", portalID)
 	resource := declresources.PortalAuthSettingsResource{
-		Ref: ref,
-		PortalAuthenticationSettingsUpdateRequest: kkComps.PortalAuthenticationSettingsUpdateRequest{
-			BasicAuthEnabled:      new(settings.BasicAuthEnabled),
-			KonnectMappingEnabled: new(settings.KonnectMappingEnabled),
-			IdpMappingEnabled:     settings.IdpMappingEnabled,
-		},
+		Ref:                   ref,
+		BasicAuthEnabled:      new(settings.BasicAuthEnabled),
+		KonnectMappingEnabled: new(settings.KonnectMappingEnabled),
+		IdpMappingEnabled:     settings.IdpMappingEnabled,
 	}
 
 	return &resource, nil
@@ -1672,6 +1673,19 @@ func buildPortalIntegration(
 	}, nil
 }
 
+func portalIdentityProviderClaimMappings(
+	mapping *kkComps.OIDCIdentityProviderClaimMappings,
+) *kkComps.UpdateOIDCIdentityProviderClaimMappings {
+	if mapping == nil {
+		return nil
+	}
+	return &kkComps.UpdateOIDCIdentityProviderClaimMappings{
+		Name:   mapping.Name,
+		Email:  mapping.Email,
+		Groups: mapping.Groups,
+	}
+}
+
 func buildPortalIdentityProviders(
 	ctx context.Context,
 	client *declstate.Client,
@@ -1688,33 +1702,39 @@ func buildPortalIdentityProviders(
 	results := make([]declresources.PortalIdentityProviderResource, 0, len(providers))
 	for _, provider := range providers {
 		providerRes := declresources.PortalIdentityProviderResource{
-			Ref: buildChildRef("portal-identity-provider", provider.ID),
-			CreateIdentityProvider: kkComps.CreateIdentityProvider{
-				Type:    provider.Type.ToPointer(),
-				Enabled: provider.Enabled,
-			},
+			Ref:     buildChildRef("portal-identity-provider", provider.ID),
+			Type:    provider.Type.ToPointer(),
+			Enabled: provider.Enabled,
 		}
 
 		if provider.Config != nil {
 			switch provider.Config.Type {
-			case kkComps.IdentityProviderConfigTypeOIDCIdentityProviderConfigOutput:
-				if provider.Config.OIDCIdentityProviderConfigOutput != nil {
-					config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-						kkComps.OIDCIdentityProviderConfig{
-							IssuerURL:     provider.Config.OIDCIdentityProviderConfigOutput.IssuerURL,
-							ClientID:      provider.Config.OIDCIdentityProviderConfigOutput.ClientID,
-							Scopes:        provider.Config.OIDCIdentityProviderConfigOutput.Scopes,
-							ClaimMappings: provider.Config.OIDCIdentityProviderConfigOutput.ClaimMappings,
+			case kkComps.PortalIdentityProviderConfigTypePortalOIDCIdentityProviderConfig:
+				if provider.Config.PortalOIDCIdentityProviderConfig != nil {
+					config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+						kkComps.UpdateOIDCIdentityProviderConfig{
+							IssuerURL: new(provider.Config.PortalOIDCIdentityProviderConfig.IssuerURL),
+							ClientID:  new(provider.Config.PortalOIDCIdentityProviderConfig.ClientID),
+							Scopes:    provider.Config.PortalOIDCIdentityProviderConfig.Scopes,
+							ClaimMappings: portalIdentityProviderClaimMappings(
+								provider.Config.PortalOIDCIdentityProviderConfig.ClaimMappings,
+							),
 						},
 					)
+					if logout := provider.Config.PortalOIDCIdentityProviderConfig.BackchannelLogout; logout != nil &&
+						logout.Enabled != nil {
+						config.UpdateOIDCIdentityProviderConfig.BackchannelLogout = &kkComps.UpdateOIDCIdentityProviderBackChannelLogout{
+							Enabled: logout.Enabled,
+						}
+					}
 					providerRes.Config = &config
 				}
-			case kkComps.IdentityProviderConfigTypeSAMLIdentityProviderConfig:
-				if provider.Config.SAMLIdentityProviderConfig != nil {
-					config := kkComps.CreateCreateIdentityProviderConfigSAMLIdentityProviderConfigInput(
-						kkComps.SAMLIdentityProviderConfigInput{
-							IdpMetadataURL: provider.Config.SAMLIdentityProviderConfig.IdpMetadataURL,
-							IdpMetadataXML: provider.Config.SAMLIdentityProviderConfig.IdpMetadataXML,
+			case kkComps.PortalIdentityProviderConfigTypePortalSAMLIdentityProviderConfig:
+				if provider.Config.PortalSAMLIdentityProviderConfig != nil {
+					config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateSAMLIdentityProviderConfig(
+						kkComps.UpdateSAMLIdentityProviderConfig{
+							IdpMetadataURL: provider.Config.PortalSAMLIdentityProviderConfig.IdpMetadataURL,
+							IdpMetadataXML: provider.Config.PortalSAMLIdentityProviderConfig.IdpMetadataXML,
 						},
 					)
 					providerRes.Config = &config
@@ -1776,12 +1796,10 @@ func buildPortalCustomDomain(
 	case "http":
 		ssl := kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{})
 		resource := declresources.PortalCustomDomainResource{
-			CreatePortalCustomDomainRequest: kkComps.CreatePortalCustomDomainRequest{
-				Hostname: domain.Hostname,
-				Enabled:  domain.Enabled,
-				Ssl:      ssl,
-			},
-			Ref: buildChildRef("portal-custom-domain", portalID),
+			Hostname: domain.Hostname,
+			Enabled:  domain.Enabled,
+			Ssl:      ssl,
+			Ref:      buildChildRef("portal-custom-domain", portalID),
 		}
 		return &resource, nil
 	case "custom_certificate":
@@ -1828,13 +1846,11 @@ func buildPortalEmailConfig(
 	}
 
 	resource := declresources.PortalEmailConfigResource{
-		Ref: ref,
-		PostPortalEmailConfig: kkComps.PostPortalEmailConfig{
-			DomainName:   cfg.DomainName,
-			FromName:     cfg.FromName,
-			FromEmail:    cfg.FromEmail,
-			ReplyToEmail: cfg.ReplyToEmail,
-		},
+		Ref:          ref,
+		DomainName:   cfg.DomainName,
+		FromName:     cfg.FromName,
+		FromEmail:    cfg.FromEmail,
+		ReplyToEmail: cfg.ReplyToEmail,
 	}
 
 	return &resource, nil
@@ -1949,11 +1965,9 @@ func buildAPIVersions(
 
 		ver := full.Version
 		res := declresources.APIVersionResource{
-			CreateAPIVersionRequest: kkComps.CreateAPIVersionRequest{
-				Version: &ver,
-				Spec: kkComps.CreateAPIVersionRequestSpec{
-					Content: stringPointer(full.Spec),
-				},
+			Version: &ver,
+			Spec: kkComps.CreateAPIVersionRequestSpec{
+				Content: stringPointer(full.Spec),
 			},
 			Ref: full.ID,
 		}
@@ -1985,12 +1999,10 @@ func buildAPIPublications(
 		}
 
 		res := declresources.APIPublicationResource{
-			APIPublication: kkComps.APIPublication{
-				AuthStrategyIds:          publication.AuthStrategyIDs,
-				AutoApproveRegistrations: new(publication.AutoApproveRegistrations),
-			},
-			Ref:      ref,
-			PortalID: strings.TrimSpace(publication.PortalID),
+			AuthStrategyIds:          publication.AuthStrategyIDs,
+			AutoApproveRegistrations: new(publication.AutoApproveRegistrations),
+			Ref:                      ref,
+			PortalID:                 strings.TrimSpace(publication.PortalID),
 		}
 
 		if strings.TrimSpace(publication.Visibility) != "" {
@@ -2150,10 +2162,8 @@ func buildAPIDocuments(
 
 func mapAPIDocumentToResource(doc *declstate.APIDocument) declresources.APIDocumentResource {
 	res := declresources.APIDocumentResource{
-		CreateAPIDocumentRequest: kkComps.CreateAPIDocumentRequest{
-			Content: doc.Content,
-		},
-		Ref: doc.ID,
+		Content: doc.Content,
+		Ref:     doc.ID,
 	}
 
 	contentMetadata := contentFrontmatterFields(doc.Content, frontmatter.APIDocumentFields)
@@ -2191,8 +2201,9 @@ func buildGatewayServices(
 	ctx context.Context,
 	client *declstate.Client,
 	controlPlaneID string,
+	workspace string,
 ) ([]declresources.GatewayServiceResource, error) {
-	services, err := client.ListGatewayServices(ctx, controlPlaneID)
+	services, err := client.ListGatewayServices(ctx, controlPlaneID, workspace)
 	if err != nil {
 		return nil, err
 	}
@@ -2200,6 +2211,10 @@ func buildGatewayServices(
 		return nil, nil
 	}
 
+	exportedWorkspace := workspace
+	if exportedWorkspace == "default" {
+		exportedWorkspace = ""
+	}
 	results := make([]declresources.GatewayServiceResource, 0, len(services))
 	for _, svc := range services {
 		ref := strings.TrimSpace(svc.ID)
@@ -2213,7 +2228,8 @@ func buildGatewayServices(
 			}
 			ref = buildChildRef("gateway-service", controlPlaneID, name)
 			res := declresources.GatewayServiceResource{
-				Ref: ref,
+				Ref:       ref,
+				Workspace: exportedWorkspace,
 				External: &declresources.ExternalBlock{
 					Selector: &declresources.ExternalSelector{
 						MatchFields: map[string]string{"name": name},
@@ -2225,7 +2241,8 @@ func buildGatewayServices(
 		}
 
 		res := declresources.GatewayServiceResource{
-			Ref: ref,
+			Ref:       ref,
+			Workspace: exportedWorkspace,
 			External: &declresources.ExternalBlock{
 				ID: ref,
 			},
@@ -2297,17 +2314,15 @@ func buildEventGatewayBackendClusters(
 		}
 
 		res := declresources.EventGatewayBackendClusterResource{
-			CreateBackendClusterRequest: kkComps.CreateBackendClusterRequest{
-				Name:                                     cluster.Name,
-				Description:                              cluster.Description,
-				Authentication:                           auth,
-				InsecureAllowAnonymousVirtualClusterAuth: cluster.InsecureAllowAnonymousVirtualClusterAuth,
-				BootstrapServers:                         cluster.BootstrapServers,
-				TLS:                                      cluster.TLS,
-				MetadataUpdateIntervalSeconds:            cluster.MetadataUpdateIntervalSeconds,
-				Labels:                                   cluster.Labels,
-			},
-			Ref: cluster.ID,
+			Name:                                     cluster.Name,
+			Description:                              cluster.Description,
+			Authentication:                           auth,
+			InsecureAllowAnonymousVirtualClusterAuth: cluster.InsecureAllowAnonymousVirtualClusterAuth,
+			BootstrapServers:                         cluster.BootstrapServers,
+			TLS:                                      cluster.TLS,
+			MetadataUpdateIntervalSeconds:            cluster.MetadataUpdateIntervalSeconds,
+			Labels:                                   cluster.Labels,
+			Ref:                                      cluster.ID,
 		}
 
 		results = append(results, res)
@@ -2341,18 +2356,16 @@ func buildEventGatewayVirtualClusters(
 
 		destination := convertBackendClusterDestination(cluster.Destination)
 		res := declresources.EventGatewayVirtualClusterResource{
-			CreateVirtualClusterRequest: kkComps.CreateVirtualClusterRequest{
-				Name:           cluster.Name,
-				Description:    cluster.Description,
-				Destination:    destination,
-				Authentication: auth,
-				Namespace:      cluster.Namespace,
-				TopicAliases:   cluster.TopicAliases,
-				ACLMode:        cluster.ACLMode,
-				DNSLabel:       cluster.DNSLabel,
-				Labels:         cluster.Labels,
-			},
-			Ref: cluster.ID,
+			Name:           cluster.Name,
+			Description:    cluster.Description,
+			Destination:    destination,
+			Authentication: auth,
+			Namespace:      cluster.Namespace,
+			TopicAliases:   cluster.TopicAliases,
+			ACLMode:        cluster.ACLMode,
+			DNSLabel:       cluster.DNSLabel,
+			Labels:         cluster.Labels,
+			Ref:            cluster.ID,
 		}
 
 		// Fetch cluster policies for this virtual cluster
@@ -2401,14 +2414,12 @@ func buildEventGatewayListeners(
 	results := make([]declresources.EventGatewayListenerResource, 0, len(listeners))
 	for _, listener := range listeners {
 		res := declresources.EventGatewayListenerResource{
-			CreateEventGatewayListenerRequest: kkComps.CreateEventGatewayListenerRequest{
-				Name:        listener.Name,
-				Description: listener.Description,
-				Addresses:   listener.Addresses,
-				Ports:       listener.Ports,
-				Labels:      listener.Labels,
-			},
-			Ref: listener.ID,
+			Name:        listener.Name,
+			Description: listener.Description,
+			Addresses:   listener.Addresses,
+			Ports:       listener.Ports,
+			Labels:      listener.Labels,
+			Ref:         listener.ID,
 		}
 
 		// Fetch listener policies for this listener
@@ -2957,4 +2968,25 @@ func buildAIGatewayChildOwnership(logger *slog.Logger, kind, id, name string,
 			"omitting unowned protection metadata from dump", id, name, nil)
 	}
 	return kongctl, nil
+}
+
+func buildPortalNavigations(
+	ctx context.Context,
+	client *declstate.Client,
+	portalID string,
+) ([]declresources.PortalNavigationResource, error) {
+	items, err := client.ListPortalNavigations(ctx, portalID)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]declresources.PortalNavigationResource, 0, len(items))
+	for _, item := range items {
+		result = append(result, declresources.PortalNavigationResource{
+			Ref:                buildChildRef("portal-navigation", item.ID),
+			Name:               item.Name,
+			ShowOnPathPrefixes: item.ShowOnPathPrefixes,
+			Groups:             item.Groups,
+		})
+	}
+	return result, nil
 }

@@ -1,0 +1,81 @@
+baseInputsPath: testdata
+test:
+  meshControlPlanes: [adopt_id]
+  cleanupResources:
+    - resource: mesh_control_plane
+      nameVar: plane_name
+      nameEnv: KONGCTL_E2E_HOSTED_MESH_NAME
+
+steps:
+  - name: provision-and-export
+    commands:
+      - name: create-plan
+        outputFormat: none
+        run: [plan, --mode, apply, -f, "{{ .workdir }}/create.yaml",
+              --output-file, "{{ .workdir }}/create.json"]
+      - name: review-create
+        run: [diff, --plan, "{{ .workdir }}/create.json"]
+        assertions:
+          - select: "changes[?resource_type=='mesh_control_plane'] | [0]"
+            expect:
+              fields:
+                action: CREATE
+                fields.version: v3
+      - name: apply-saved-plan
+        run: [apply, --plan, "{{ .workdir }}/create.json", --auto-approve]
+      - name: read-created
+        run: [get, mesh, control-planes, "{{ .vars.plane_name }}"]
+        assertions:
+          - expect:
+              fields:
+                version: v3
+      - name: protection-blocks-pruning
+        run: [sync, -f, "{{ .workdir }}/empty.yaml", --auto-approve]
+        expectFailure:
+          exitCode: 1
+      - name: clear-protection
+        run: [apply, -f, "{{ .workdir }}/unprotect.yaml", --auto-approve]
+      - name: update
+        run: [apply, -f, "{{ .workdir }}/update.yaml", --auto-approve]
+      - name: export
+        run: [dump, declarative, --resources, mesh_control_planes,
+              --filter-name, "{{ .vars.plane_name }}"]
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/export.yaml"
+      - name: reapply
+        run: [diff, --mode, apply, -f, "{{ .workdir }}/export.yaml"]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+      - name: prune
+        run: [sync, -f, "{{ .workdir }}/empty.yaml", --auto-approve]
+        assertions:
+          - select: "plan.changes[?resource_type=='mesh_control_plane'] | [0]"
+            expect:
+              fields:
+                action: DELETE
+
+  - name: adopt-and-delete
+    skipInputs: true
+    commands:
+      - name: preview-adoption
+        run: [adopt, mesh-control-plane, "{{ .vars.adopt_id }}",
+              --namespace, "{{ .vars.plane_name }}", --dry-run]
+      - name: adopt
+        run: [adopt, mesh-control-plane, "{{ .vars.adopt_id }}",
+              --namespace, "{{ .vars.plane_name }}"]
+      - name: dump-adopted
+        run: [dump, declarative, --resources, mesh_control_planes,
+              --filter-id, "{{ .vars.adopt_id }}"]
+        outputFormat: none
+        parseAs: yaml
+        stdoutFile: "{{ .workdir }}/adopted.yaml"
+      - name: plan-delete-adopted
+        outputFormat: none
+        run: [plan, --mode, delete, -f, "{{ .workdir }}/adopted.yaml",
+              --output-file, "{{ .workdir }}/delete.json"]
+      - name: execute-saved-delete
+        run: [delete, --plan, "{{ .workdir }}/delete.json", --auto-approve]

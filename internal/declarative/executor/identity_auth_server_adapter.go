@@ -234,7 +234,5 @@ func authServerPayload(value any) (map[string]any, error) {
 }
 
 func (e *Executor) registerIdentityAuthServerExecutor() {
-	e.registerResourceExecutor(crudResourceExecutor(NewManagedLabelBaseExecutor(
-		&IdentityAuthServerAdapter{client: e.client}, e.client, e.dryRun,
-	)))
+	e.registerResourceExecutor(e.managedLabelResource(&IdentityAuthServerAdapter{client: e.client}))
 }

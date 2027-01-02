@@ -20,7 +20,7 @@ func TestPayloadBinderPreservesExistingEventGatewayBackendReference(t *testing.T
 		t.Run(string(action), func(t *testing.T) {
 			backend := resources.EventGatewayBackendClusterResource{
 				Ref: "backend-ref", EventGateway: "event-gateway-ref",
-				CreateBackendClusterRequest: kkComps.CreateBackendClusterRequest{Name: "backend-cluster"},
+				Name: "backend-cluster",
 			}
 			backend.Authentication.Type = kkComps.BackendClusterAuthenticationSchemeTypeAnonymous
 			remoteBackend := kkComps.BackendCluster{ID: "backend-cluster-id", Name: "backend-cluster"}
@@ -115,10 +115,10 @@ func TestPayloadBinderPreservesNestedProducePolicySchemaRegistryReference(t *tes
 func TestPayloadBinderCreatesDependencyOnNestedEventGatewayTarget(t *testing.T) {
 	rs := &resources.ResourceSet{
 		EventGatewayControlPlanes: []resources.EventGatewayControlPlaneResource{{
-			BaseResource:    resources.BaseResource{Ref: "gateway"},
+			Ref:             "gateway",
 			VirtualClusters: []resources.EventGatewayVirtualClusterResource{{Ref: "virtual"}},
 		}},
-		AIGatewayPolicies: []resources.AIGatewayPolicyResource{{BaseResource: resources.BaseResource{Ref: "policy"}}},
+		AIGatewayPolicies: []resources.AIGatewayPolicyResource{{Ref: "policy"}},
 	}
 	plan := NewPlan(CurrentPlanVersion, "test", PlanModeApply)
 	plan.AddChange(PlannedChange{

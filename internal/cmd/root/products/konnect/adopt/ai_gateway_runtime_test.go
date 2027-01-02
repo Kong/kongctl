@@ -57,7 +57,9 @@ func TestAIGatewayAdoptionExportPreservesRuntimeSettings(t *testing.T) {
 				}
 			}))
 			defer server.Close()
-			sdk := &helpers.KonnectSDK{SDK: kkSDK.New(kkSDK.WithServerURL(server.URL), kkSDK.WithClient(server.Client()))}
+			sdk := &helpers.KonnectSDK{
+				SDK: kkSDK.New(kkSDK.WithServerURL(server.URL), kkSDK.WithClient(server.Client())),
+			}
 			result, err := adoptAIGateway(setup.Helper, sdk.GetAIGatewayAPI(), stubConfig{pageSize: 100},
 				"team-a", false, adoptionGatewayID)
 			require.NoError(t, err)
@@ -68,7 +70,11 @@ func TestAIGatewayAdoptionExportPreservesRuntimeSettings(t *testing.T) {
 			plan, err := planner.NewPlanner(client, slog.Default()).GeneratePlan(t.Context(), resources,
 				planner.Options{Mode: planner.PlanModeApply})
 			require.NoError(t, err)
-			require.Empty(t, plan.Changes, "adoption must not change runtime settings behind its exported configuration")
+			require.Empty(
+				t,
+				plan.Changes,
+				"adoption must not change runtime settings behind its exported configuration",
+			)
 			mu.Lock()
 			defer mu.Unlock()
 			require.Equal(t, autoUpgrade, current["runtime_auto_upgrade"])

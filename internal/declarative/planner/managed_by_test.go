@@ -50,7 +50,7 @@ func TestManagedByVersionUpgradeConvergesAndKeepsProtection(t *testing.T) {
 		metadata := resources.AIGatewayModelManagedBy(observed)
 		metadata[resources.ManagedByVersionKey] = "old-version"
 		api := &providerOrderModelAPI{
-			testAIGatewayModelAPI: testAIGatewayModelAPI{models: []kkComps.AIGatewayModel{observed}},
+			models: []kkComps.AIGatewayModel{observed},
 		}
 		p := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayModelAPI: api}), slog.Default())
 		ctx := context.WithValue(t.Context(), build.InfoKey, &build.Info{Version: "new-version"})

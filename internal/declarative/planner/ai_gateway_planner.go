@@ -377,6 +377,9 @@ func (p *Planner) planAIGatewayDelete(current state.AIGateway, plan *Plan) {
 		},
 		Namespace: namespace,
 	}
+	if current.DeploymentType != nil {
+		change.Fields[FieldDeploymentType] = string(*current.DeploymentType)
+	}
 	plan.AddChange(change)
 }
 

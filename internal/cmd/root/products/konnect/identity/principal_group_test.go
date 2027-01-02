@@ -32,7 +32,11 @@ func TestPrincipalGroupTextPreservesInheritedStatusAndNullableEntry(t *testing.T
 	value := helpers.IdentityPrincipalGroup{
 		ID: "group-id", Name: "Engineering", Type: new(kkComps.KongGroupTypeTeam), Direct: new(false),
 		ProvisionedBy: new(kkComps.ProvisionedBy("imported")),
-		TeamManager:   &kkComps.KongTeamManager{ID: "manager-id", DisplayName: "Manager", Email: new("manager@example.test")},
+		TeamManager: &kkComps.KongTeamManager{
+			ID:          "manager-id",
+			DisplayName: "Manager",
+			Email:       new("manager@example.test"),
+		},
 	}
 	var table bytes.Buffer
 	require.NoError(t, printPrincipalGroupRows(&table, []helpers.IdentityPrincipalGroup{value}, false))

@@ -4,7 +4,12 @@ func aiGatewayRouteExplainNode() *ExplainNode {
 	return explainObject(
 		explainField("headers", &ExplainNode{Kind: explainKindObject, Additional: &ExplainNode{}}, false, false),
 		explainField("hosts", explainArrayOf(explainStringNode("api.example.com")), false, false),
-		explainField("https_redirect_status_code", &ExplainNode{Kind: explainKindInteger, Literal: "426"}, false, false),
+		explainField(
+			"https_redirect_status_code",
+			&ExplainNode{Kind: explainKindInteger, Literal: "426"},
+			false,
+			false,
+		),
 		explainField("methods", explainArrayOf(explainStringNode("POST")), false, false),
 		explainField("paths", explainArrayOf(explainStringNode("/v1")), false, false),
 		explainField("preserve_host", explainBoolNode("false"), false, false),

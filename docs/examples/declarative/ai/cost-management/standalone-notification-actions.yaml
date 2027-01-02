@@ -1,0 +1,34 @@
+---
+_defaults:
+  kongctl:
+    namespace: ai-cost-rule-example
+
+ai:
+  cost_management:
+    budgets:
+      - ref: existing-budget
+        _external:
+          id: !env AI_COST_BUDGET_ID
+
+    notification_channels:
+      - ref: existing-channel
+        _external:
+          id: !env AI_COST_CHANNEL_ID
+
+    notification_rules:
+      - budget: !ref existing-budget#id
+        actions:
+          - thresholds:
+              - percent: 50
+              - percent: 80
+              - percent: 100
+            recipients:
+              subject: true
+          - thresholds:
+              - percent: 80
+              - percent: 100
+            channels:
+              - id: !ref existing-channel#id
+            recipients:
+              team_manager:
+                levels: 0

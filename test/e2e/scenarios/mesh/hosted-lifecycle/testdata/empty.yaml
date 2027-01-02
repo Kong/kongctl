@@ -1,0 +1,4 @@
+_defaults:
+  kongctl:
+    namespace: !env KONGCTL_E2E_HOSTED_MESH_NAME
+mesh_control_planes: []

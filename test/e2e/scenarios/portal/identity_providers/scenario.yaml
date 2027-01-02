@@ -337,6 +337,7 @@ steps:
               fields:
                 action: UPDATE
                 fields.config.scopes[2]: email
+                fields.config.backchannel_logout.enabled: true
                 "contains(keys(fields), 'enabled')": false
       - name: 001-apply-config-only-update
         outputFormat: json
@@ -366,6 +367,7 @@ steps:
               fields:
                 enabled: true
                 config.scopes[2]: email
+                config.backchannel_logout.enabled: true
       - name: 003-plan-config-update-idempotent
         outputFormat: disable
         run:
@@ -406,6 +408,7 @@ steps:
                 enabled: false
                 config.client_id: __ENV__:KONGCTL_E2E_PORTAL_IDP_UPDATE_CLIENT_ID
                 config.issuer_url: __ENV__:KONGCTL_E2E_PORTAL_IDP_UPDATE_ISSUER_URL
+                config.backchannel_logout.enabled: false
       - name: 001-apply-root-level-update
         outputFormat: json
         run:
@@ -436,6 +439,7 @@ steps:
                 enabled: false
                 config.client_id: "{{ .vars.updateClientID }}"
                 config.claim_mappings.name: full_name
+                config.backchannel_logout.enabled: false
 
   - name: 002a-plan-and-apply-secret-only-update
     inputOverlayDirs:
@@ -510,6 +514,7 @@ steps:
                 enabled: false
                 config.client_id: "{{ .vars.updateClientID }}"
                 config.claim_mappings.name: full_name
+                config.backchannel_logout.enabled: false
       - name: 001-plan-from-dump
         outputFormat: disable
         run:

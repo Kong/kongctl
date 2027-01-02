@@ -47,10 +47,10 @@ portals:
 func TestPortalIntegrationValidateRejectsInvalidIDs(t *testing.T) {
 	resource := PortalIntegrationResource{
 		Ref: "portal-integrations",
-	}
 
-	resource.GoogleTagManager = nil
-	resource.GoogleAnalytics4 = nil
+		GoogleTagManager: nil,
+		GoogleAnalytics4: nil,
+	}
 	assert.NoError(t, resource.Validate())
 
 	gtm := testGoogleTagManagerIntegration("not-gtm")

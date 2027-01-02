@@ -47,7 +47,10 @@ func TestAIGatewayPolicyObservationsSharedAndReset(t *testing.T) {
 					scope.AddChild(resources.ResourceTypeAIGateway, "support-gateway", kind)
 				}
 			}
-			rs := &resources.ResourceSet{AIGateways: []resources.AIGatewayResource{testAIGatewayResource()}, SyncScope: scope}
+			rs := &resources.ResourceSet{
+				AIGateways: []resources.AIGatewayResource{testAIGatewayResource()},
+				SyncScope:  scope,
+			}
 			p := NewPlanner(state.NewClient(cfg), slog.Default())
 			for run := range 2 {
 				plan, err := p.GeneratePlan(t.Context(), rs, Options{Mode: PlanModeSync})

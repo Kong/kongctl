@@ -2,7 +2,8 @@ package portal
 
 import (
 	"fmt"
-	"sort"
+	"maps"
+	"slices"
 	"strings"
 	"time"
 
@@ -172,25 +173,16 @@ func renderPortalDetail(data portalDetailData) string {
 		"updated_at":       data.UpdatedAt.In(time.Local).Format("2006-01-02 15:04:05"),
 	}
 
-	switch {
-	case data.Labels == nil:
-		fields["labels"] = ""
-	case len(data.Labels) == 0:
-		fields["labels"] = ""
-	default:
+	if len(data.Labels) > 0 {
 		fields["labels"] = fmt.Sprintf("%d label(s)", len(data.Labels))
+	} else {
+		fields["labels"] = ""
 	}
-
-	keys := make([]string, 0, len(fields))
-	for key := range fields {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "id: %s\n", id)
 	fmt.Fprintf(&b, "name: %s\n", name)
-	for _, key := range keys {
+	for _, key := range slices.Sorted(maps.Keys(fields)) {
 		fmt.Fprintf(&b, "%s: %s\n", key, fields[key])
 	}
 
@@ -248,7 +240,7 @@ func runListByName(name string, kkClient helpers.PortalAPI, helper cmd.Helper,
 		requestPageSize = int64(common.DefaultRequestPageSize)
 	}
 
-	var allData []kkComps.ListPortalsResponsePortal
+	var totalFetched int
 
 	for {
 		req := kkOps.ListPortalsRequest{
@@ -263,23 +255,23 @@ func runListByName(name string, kkClient helpers.PortalAPI, helper cmd.Helper,
 		}
 
 		// Filter by name since SDK doesn't support name filtering for portals
-		for _, portal := range res.GetListPortalsResponse().Data {
+		page := res.GetListPortalsResponse()
+		for _, portal := range page.Data {
 			if portal.Name == name {
-				return &portal, nil
+				return new(portal), nil
 			}
 		}
 
-		allData = append(allData, res.GetListPortalsResponse().Data...)
-		totalItems := res.GetListPortalsResponse().Meta.Page.Total
-
-		if len(allData) >= int(totalItems) {
+		totalFetched += len(page.Data)
+		if totalFetched >= int(page.Meta.Page.Total) {
 			break
 		}
 
 		pageNumber++
 	}
 
-	return nil, fmt.Errorf("portal with name %s not found", name)
+	return nil, cmd.PrepareExecutionErrorMsg(helper,
+		fmt.Sprintf("portal with name %s not found", name))
 }
 
 func runList(kkClient helpers.PortalAPI, helper cmd.Helper,

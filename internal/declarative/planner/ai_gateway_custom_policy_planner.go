@@ -44,7 +44,15 @@ func (p *Planner) planAIGatewayCustomPolicyChanges(
 		return fmt.Errorf("failed to list AI Gateway Custom Policies for gateway %s: %w", gatewayID, err)
 	}
 
-	return p.reconcileOwnedAIGatewayCustomPolicies(ctx, gatewayRef, gatewayName, gatewayID, desired, currentPolicies, plan)
+	return p.reconcileOwnedAIGatewayCustomPolicies(
+		ctx,
+		gatewayRef,
+		gatewayName,
+		gatewayID,
+		desired,
+		currentPolicies,
+		plan,
+	)
 }
 
 func (p *Planner) planAIGatewayCustomPolicyCreatesForNewGateway(

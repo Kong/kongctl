@@ -11,8 +11,16 @@ import (
 )
 
 type IdentityAuthServersAPI interface {
-	ListAuthServers(context.Context, kkOps.ListAuthServersRequest, ...kkOps.Option) (*kkOps.ListAuthServersResponse, error)
-	CreateAuthServer(context.Context, kkComps.CreateAuthServer, ...kkOps.Option) (*kkOps.CreateAuthServerResponse, error)
+	ListAuthServers(
+		context.Context,
+		kkOps.ListAuthServersRequest,
+		...kkOps.Option,
+	) (*kkOps.ListAuthServersResponse, error)
+	CreateAuthServer(
+		context.Context,
+		kkComps.CreateAuthServer,
+		...kkOps.Option,
+	) (*kkOps.CreateAuthServerResponse, error)
 	GetAuthServer(context.Context, string, ...kkOps.Option) (*kkOps.GetAuthServerResponse, error)
 	UpdateAuthServer(context.Context, string, kkComps.UpdateAuthServer, ...kkOps.Option) (
 		*kkOps.UpdateAuthServerResponse, error,

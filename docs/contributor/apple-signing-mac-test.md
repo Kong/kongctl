@@ -9,7 +9,7 @@ tests. Repeat public installation tests after the first signed release.
 1. Use a clean Mac or disposable macOS VM that has not approved this test
    executable. Keep Gatekeeper enabled and connect to the internet. Do not
    reset system-wide security settings or uninstall an existing kongctl.
-2. Open a successful `Apple signing validation` run in `Kong/kongctl` Actions.
+2. Open a successful `Apple / Signing Validation` run in `Kong/kongctl` Actions.
    Record the run URL and commit. In its Artifacts section, download
    `apple-signed-validation` through Safari or Chrome while signed into GitHub.
    Save the ZIP; disable automatic opening of downloaded archives if necessary.
@@ -21,7 +21,7 @@ tests. Repeat public installation tests after the first signed release.
 
    The result must match the artifact's SHA-256 digest. Extract the outer ZIP
    using Finder. These artifacts expire after seven days. After merge, obtain
-   a fresh set by manually running Apple signing validation on `main`.
+   a fresh set by manually running **Apple / Signing Validation** on `main`.
 
 ## Verify the native archive without changing security settings
 

@@ -106,13 +106,13 @@ func findStructField(val reflect.Value, fieldName string) reflect.Value {
 
 		// Also check JSON/YAML tags
 		if tag := field.Tag.Get("json"); tag != "" {
-			tagName := strings.Split(tag, ",")[0]
+			tagName, _, _ := strings.Cut(tag, ",")
 			if strings.ToLower(tagName) == fieldNameLower {
 				return val.Field(i)
 			}
 		}
 		if tag := field.Tag.Get("yaml"); tag != "" {
-			tagName := strings.Split(tag, ",")[0]
+			tagName, _, _ := strings.Cut(tag, ",")
 			if strings.ToLower(tagName) == fieldNameLower {
 				return val.Field(i)
 			}
@@ -165,11 +165,11 @@ func GetAvailablePaths(data any, prefix string, maxDepth int) []string {
 			fieldName := field.Name
 			// Prefer JSON/YAML tag name if available
 			if tag := field.Tag.Get("json"); tag != "" {
-				if tagName := strings.Split(tag, ",")[0]; tagName != "" && tagName != "-" {
+				if tagName, _, _ := strings.Cut(tag, ","); tagName != "" && tagName != "-" {
 					fieldName = tagName
 				}
 			} else if tag := field.Tag.Get("yaml"); tag != "" {
-				if tagName := strings.Split(tag, ",")[0]; tagName != "" && tagName != "-" {
+				if tagName, _, _ := strings.Cut(tag, ","); tagName != "" && tagName != "-" {
 					fieldName = tagName
 				}
 			}

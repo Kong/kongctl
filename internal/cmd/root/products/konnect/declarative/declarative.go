@@ -1008,7 +1008,7 @@ func runPlan(command *cobra.Command, args []string) error {
 	}
 
 	// Create planner
-	stateClient := createStateClient(kkClient)
+	stateClient := createStateClient(kkClient, cfg)
 	p := planner.NewPlanner(stateClient, logger)
 
 	// Show namespace processing info if outputting to file
@@ -1376,12 +1376,12 @@ func runDiff(command *cobra.Command, args []string) error {
 			return err
 		}
 
-		totalResources := resourceSet.ResourceCount()
-		if totalResources == 0 {
+		// Sync can remove managed resources even when a collection is empty.
+		if resourceSet.ResourceCount() == 0 && planMode != planner.PlanModeSync {
 			return fmt.Errorf("no resources found in configuration files")
 		}
 
-		stateClient := createStateClient(kkClient)
+		stateClient := createStateClient(kkClient, cfg)
 		p := planner.NewPlanner(stateClient, logger)
 		deckOpts, err := deckPlanOptions(resourceSet, cfg, logger)
 		if err != nil {
@@ -1441,7 +1441,11 @@ func displayTextDiff(command *cobra.Command, plan *planner.Plan, fullContent boo
 
 	// Handle empty plan
 	if plan.IsEmpty() {
-		fmt.Fprintln(out, "No changes detected. Konnect is up to date.")
+		if plan.HasWarningCode(planner.WarningUnverifiedProviderVaultReference) {
+			fmt.Fprintln(out, "No changes detected.")
+		} else {
+			fmt.Fprintln(out, "No changes detected. Konnect is up to date.")
+		}
 		return nil
 	}
 
@@ -1509,6 +1513,7 @@ func displayTextDiff(command *cobra.Command, plan *planner.Plan, fullContent boo
 		// Display each change in this namespace
 		for _, change := range changesByNamespace[namespace] {
 			out.resourceType = resources.ResourceType(change.ResourceType)
+			out.payloadRefs = change.PayloadReferences
 
 			switch change.Action {
 			case planner.ActionCreate:
@@ -2001,7 +2006,7 @@ func runExecution(command *cobra.Command, args []string, verb verbs.VerbValue, p
 		}
 
 		// Create planner
-		stateClient := createStateClient(kkClient)
+		stateClient := createStateClient(kkClient, cfg)
 		p := planner.NewPlanner(stateClient, logger)
 		deckOpts, err := deckPlanOptions(resourceSet, cfg, logger)
 		if err != nil {
@@ -2082,7 +2087,7 @@ func runExecution(command *cobra.Command, args []string, verb verbs.VerbValue, p
 	}
 
 	// Create executor
-	stateClient := createStateClient(kkClient)
+	stateClient := createStateClient(kkClient, cfg)
 
 	var reporter executor.ProgressReporter
 	if outputFormat == textOutputFormat {
@@ -2273,6 +2278,14 @@ func outputExecutionResult(command *cobra.Command,
 ) error {
 	// Human-readable output already handled by progress reporter
 	if format == "text" {
+		for _, change := range result.ChangesApplied {
+			for _, host := range change.ProxyHostnames {
+				_, err := fmt.Fprintf(command.ErrOrStderr(), "Cloud Gateway proxy (%s): %s\n", change.ResourceRef, host)
+				if err != nil {
+					return err
+				}
+			}
+		}
 		for _, path := range result.GeneratedFiles {
 			if _, err := fmt.Fprintf(command.ErrOrStderr(), "Generated credential file: %s\n", path); err != nil {
 				return err
@@ -2612,7 +2625,7 @@ func runDelete(command *cobra.Command, args []string) error {
 		}
 
 		// Create planner
-		stateClient := createStateClient(kkClient)
+		stateClient := createStateClient(kkClient, cfg)
 		p := planner.NewPlanner(stateClient, logger)
 		deckOpts, err := deckPlanOptions(resourceSet, cfg, logger)
 		if err != nil {
@@ -2684,7 +2697,7 @@ func runDelete(command *cobra.Command, args []string) error {
 	}
 
 	// Create executor
-	stateClient := createStateClient(kkClient)
+	stateClient := createStateClient(kkClient, cfg)
 
 	var reporter executor.ProgressReporter
 	if outputFormat == textOutputFormat {
@@ -2756,12 +2769,14 @@ func maxConcurrencyFromCmd(cmd *cobra.Command, cfg config.Hook) (int, error) {
 }
 
 // createStateClient creates a new state client with all necessary APIs
-func createStateClient(kkClient helpers.SDKAPI) *state.Client {
+func createStateClient(kkClient helpers.SDKAPI, cfg config.Hook) *state.Client {
 	return state.NewClient(state.ClientConfig{
+		SystemAccountRolePageSize: konnectcommon.ResolveRequestPageSize(cfg),
 		// Core APIs
 		PortalAPI:                         kkClient.GetPortalAPI(),
 		APIAPI:                            kkClient.GetAPIAPI(),
 		AppAuthAPI:                        kkClient.GetAppAuthStrategiesAPI(),
+		PolicyACLs:                        state.NewPolicyACLAPI(kkClient),
 		AICostAPI:                         state.NewAICostAPI(kkClient),
 		IdentityDirectoriesAPI:            kkClient.GetIdentityDirectoriesAPI(),
 		IdentityDirectoryDependenciesAPI:  kkClient.GetIdentityDirectoryDependenciesAPI(),
@@ -2787,6 +2802,8 @@ func createStateClient(kkClient helpers.SDKAPI) *state.Client {
 		GatewayServiceAPI:                 kkClient.GetGatewayServiceAPI(),
 		DataPlaneCertificateAPI:           kkClient.GetDataPlaneCertificateAPI(),
 		CatalogServiceAPI:                 kkClient.GetCatalogServicesAPI(),
+		CloudGatewaysAPI:                  kkClient.GetCloudGatewaysAPI(),
+		AIGatewaySettingsAPI:              kkClient.GetAIGatewaySettingsAPI(),
 		AIGatewayAPI:                      kkClient.GetAIGatewayAPI(),
 		AIGatewayProvidersAPI:             kkClient.GetAIGatewayProvidersAPI(),
 		AIGatewayAuthStrategiesAPI:        kkClient.GetAIGatewayAuthStrategiesAPI(),
@@ -2813,6 +2830,7 @@ func createStateClient(kkClient helpers.SDKAPI) *state.Client {
 		PortalIntegrationsAPI:     kkClient.GetPortalIntegrationsAPI(),
 		PortalIdentityProviderAPI: kkClient.GetPortalIdentityProviderAPI(),
 		PortalCustomizationAPI:    kkClient.GetPortalCustomizationAPI(),
+		PortalNavigationAPI:       kkClient.GetPortalNavigationAPI(),
 		PortalCustomDomainAPI:     kkClient.GetPortalCustomDomainAPI(),
 		PortalSnippetAPI:          kkClient.GetPortalSnippetAPI(),
 		PortalTeamAPI:             kkClient.GetPortalTeamAPI(),
@@ -2829,6 +2847,7 @@ func createStateClient(kkClient helpers.SDKAPI) *state.Client {
 		APIDocumentAPI:       kkClient.GetAPIDocumentAPI(),
 
 		// Event Gateway APIs
+		MeshControlPlanes:                   state.NewMeshControlPlaneAPI(kkClient),
 		EGWControlPlaneAPI:                  kkClient.GetEventGatewayControlPlaneAPI(),
 		EventGatewayBackendClusterAPI:       kkClient.GetEventGatewayBackendClusterAPI(),
 		EventGatewayVirtualClusterAPI:       kkClient.GetEventGatewayVirtualClusterAPI(),

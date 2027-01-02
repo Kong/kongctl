@@ -26,6 +26,9 @@ func (p *PortalCustomizationAdapter) MapUpdateFields(_ context.Context, fields m
 	// Handle theme
 	if themeData, ok := fields[planner.FieldTheme].(map[string]any); ok {
 		theme := &kkComps.Theme{}
+		if radius, ok := themeData[planner.FieldBorderRadius].(string); ok {
+			theme.BorderRadius = kkComps.BorderRadius(radius).ToPointer()
+		}
 
 		if name, ok := themeData[planner.FieldName].(string); ok {
 			theme.Name = &name
@@ -76,6 +79,9 @@ func (p *PortalCustomizationAdapter) MapUpdateFields(_ context.Context, fields m
 
 	if specRendererData, ok := fields[planner.FieldSpecRenderer].(map[string]any); ok {
 		specRenderer := &kkComps.PortalCustomizationSpecRenderer{}
+		if audience, ok := specRendererData[planner.FieldTryItUIAudience].(string); ok {
+			specRenderer.TryItUIAudience = kkComps.PortalCustomizationTryItUIAudience(audience).ToPointer()
+		}
 
 		if tryItUI, ok := specRendererData[planner.FieldTryItUI].(bool); ok {
 			specRenderer.TryItUI = &tryItUI

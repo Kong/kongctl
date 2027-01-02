@@ -53,7 +53,6 @@ type textDisplayRecord struct {
 	ID               string
 	Name             string
 	Description      string
-	VersionCount     string
 	PublicationCount string
 	LocalCreatedTime string
 	LocalUpdatedTime string
@@ -78,10 +77,6 @@ func apiToDisplayRecord(a *kkComps.APIResponseSchema) textDisplayRecord {
 		description = *a.Description
 	}
 
-	versionCount := valueNA
-	// Version count is not directly available in APIResponseSchema
-	// It would require a separate API call to list versions
-
 	publicationCount := valueNA
 	if a.Portals != nil {
 		publicationCount = fmt.Sprintf("%d", len(a.Portals))
@@ -94,7 +89,6 @@ func apiToDisplayRecord(a *kkComps.APIResponseSchema) textDisplayRecord {
 		ID:               id,
 		Name:             name,
 		Description:      description,
-		VersionCount:     versionCount,
 		PublicationCount: publicationCount,
 		LocalCreatedTime: createdAt,
 		LocalUpdatedTime: updatedAt,
@@ -274,8 +268,7 @@ func runListByName(name string, kkClient helpers.APIAPI, helper cmd.Helper,
 ) (*kkComps.APIResponseSchema, error) {
 	var pageNumber int64 = 1
 	requestPageSize := int64(cfg.GetInt(common.RequestPageSizeConfigPath))
-
-	var allData []kkComps.APIResponseSchema
+	var totalFetched int
 
 	for {
 		req := kkOps.ListApisRequest{
@@ -293,16 +286,15 @@ func runListByName(name string, kkClient helpers.APIAPI, helper cmd.Helper,
 		}
 
 		// Filter by name since SDK doesn't support name filtering for APIs
-		for _, api := range res.ListAPIResponse.Data {
+		page := res.ListAPIResponse
+		for _, api := range page.Data {
 			if api.Name == name {
-				return &api, nil
+				return new(api), nil
 			}
 		}
 
-		allData = append(allData, res.ListAPIResponse.Data...)
-		totalItems := res.ListAPIResponse.Meta.Page.Total
-
-		if len(allData) >= int(totalItems) {
+		totalFetched += len(page.Data)
+		if totalFetched >= int(page.Meta.Page.Total) {
 			break
 		}
 

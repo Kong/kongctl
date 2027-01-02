@@ -60,10 +60,8 @@ func schemaRegistryStateWithPassword(password string) state.EventGatewaySchemaRe
 	}
 
 	return state.EventGatewaySchemaRegistry{
-		SchemaRegistry: kkComps.SchemaRegistry{
-			Name: "schema-registry",
-			Type: "confluent",
-		},
+		Name: "schema-registry",
+		Type: "confluent",
 		RawConfig: map[string]any{
 			"schema_type":       "json",
 			"endpoint":          "https://schema-registry.example.com",

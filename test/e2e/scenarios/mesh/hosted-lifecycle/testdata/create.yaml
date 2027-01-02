@@ -1,0 +1,9 @@
+mesh_control_planes:
+  - ref: hosted
+    name: !env KONGCTL_E2E_HOSTED_MESH_NAME
+    version: v3
+    description: Initial description
+    labels: {team: mesh}
+    kongctl:
+      namespace: !env KONGCTL_E2E_HOSTED_MESH_NAME
+      protected: true

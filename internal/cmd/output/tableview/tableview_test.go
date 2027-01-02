@@ -618,7 +618,14 @@ func TestSelectLayoutColumns(t *testing.T) {
 					settings := textoutput.Settings{Layout: layout, IDFormat: textoutput.IDFormatCompact}
 					headers, rows := selectLayoutColumns(compactHeaders, compactRows, sources, settings, width, tty)
 					settings.NoTrunc = true
-					fullHeaders, fullRows := selectLayoutColumns(compactHeaders, compactRows, sources, settings, width, tty)
+					fullHeaders, fullRows := selectLayoutColumns(
+						compactHeaders,
+						compactRows,
+						sources,
+						settings,
+						width,
+						tty,
+					)
 					require.Equal(t, headers, fullHeaders)
 					require.Equal(t, rows, fullRows)
 				}
@@ -907,6 +914,37 @@ func newMinimalBubbleModel(t *testing.T, opts ...Option) *bubbleModel {
 		len(rows),
 		[]string{"NAME"},
 	)
+}
+
+func TestNestedRowDiscoveryOpensDetailAndReportsFailure(t *testing.T) {
+	for _, fail := range []bool{false, true} {
+		t.Run(fmt.Sprint(fail), func(t *testing.T) {
+			model := newMinimalBubbleModel(t)
+			model.presentRowChild(0, ChildView{
+				Title: "Control Planes", Headers: []string{"NAME"}, Rows: []table.Row{{"production"}},
+				RowLoader: func(index int) (ChildView, error) {
+					require.Zero(t, index)
+					if fail {
+						return ChildView{}, fmt.Errorf("workspace discovery denied")
+					}
+					return ChildView{
+						Title: "production", Mode: ChildViewModeDetail,
+						DetailRenderer: func(int) string { return "name: production\n" },
+					}, nil
+				},
+			})
+			handled, command := model.activateDetailSelection()
+			require.True(t, handled)
+			model = executeCmd(t, model, command)
+			if fail {
+				require.Len(t, model.detailStack, 1)
+				require.Contains(t, model.statusMessage, "workspace discovery denied")
+			} else {
+				require.Len(t, model.detailStack, 2)
+				require.Equal(t, "production", model.detailStack[1].label)
+			}
+		})
+	}
 }
 
 func sendKey(t *testing.T, model *bubbleModel, key string) *bubbleModel {

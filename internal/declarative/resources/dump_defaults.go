@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/Kong/sdk-konnect-go/optionalnullable"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -173,6 +174,10 @@ func buildDumpDefaultSchema() (*dumpSchema, error) {
 func (b *dumpSchemaBuilder) build(typ reflect.Type) (*dumpSchema, error) {
 	for typ.Kind() == reflect.Pointer {
 		typ = typ.Elem()
+	}
+	if optionalnullable.IsOptionalNullableType(typ) {
+		// The SDK stores presence in a map[bool]*T. YAML only contains T or null.
+		return b.build(typ.Elem())
 	}
 	if schema, ok := b.cache[typ]; ok {
 		return schema, nil
@@ -366,7 +371,11 @@ func applyDumpDefaultRules(resourceType ResourceType, schema *dumpSchema, rules 
 			switch rule.kind {
 			case dumpDefaultRuleExclusion:
 				if field.defaultValue == nil {
-					return fmt.Errorf("dump default exclusion for %s.%s does not match an SDK default", resourceType, path)
+					return fmt.Errorf(
+						"dump default exclusion for %s.%s does not match an SDK default",
+						resourceType,
+						path,
+					)
 				}
 				if field.defaultExclusions == nil {
 					field.defaultExclusions = make(map[ResourceType]bool)
@@ -420,20 +429,21 @@ func dumpDefaultFromOverride(typ reflect.Type, value any) (*dumpDefault, error) 
 }
 
 func lookupDumpFields(schema *dumpSchema, path []string, visiting map[*dumpSchema]bool) []*dumpField {
-	if schema == nil || len(path) == 0 || visiting[schema] {
+	if schema == nil || len(path) < 1 || visiting[schema] {
 		return nil
 	}
+	head, tail := path[0], path[1:]
 	visiting[schema] = true
 	defer delete(visiting, schema)
 
 	if schema.kind == reflect.Slice || schema.kind == reflect.Array {
 		return lookupDumpFields(schema.elem, path, visiting)
 	}
-	if field, ok := schema.fields[path[0]]; ok {
-		if len(path) == 1 {
+	if field, ok := schema.fields[head]; ok {
+		if len(tail) == 0 {
 			return []*dumpField{field}
 		}
-		return lookupDumpFields(field.schema, path[1:], visiting)
+		return lookupDumpFields(field.schema, tail, visiting)
 	}
 
 	var result []*dumpField

@@ -101,7 +101,7 @@ func NewDumpCmd() (*cobra.Command, error) {
 
 		ctx := context.WithValue(cmd.Context(), verbs.Verb, Verb)
 		cmd.SetContext(context.WithValue(ctx,
-			helpers.SDKAPIFactoryKey, helpers.SDKAPIFactory(konnectCommon.KonnectSDKFactory)))
+			helpers.SDKAPIFactoryKey, konnectCommon.GetSDKFactory()))
 		return nil
 	}
 

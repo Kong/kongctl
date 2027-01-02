@@ -114,12 +114,10 @@ func adoptAuthStrategy(
 	ctx := adoptCommon.EnsureContext(helper.GetContext())
 
 	if result, dryRun, err := adoptCommon.PrepareRootAdoption(ctx, adoptCommon.AdoptionChange{
-		AdoptResult: adoptCommon.AdoptResult{
-			ResourceType: string(resources.ResourceTypeApplicationAuthStrategy),
-			ID:           id,
-			Name:         name,
-			Namespace:    namespace,
-		},
+		ResourceType:     string(resources.ResourceTypeApplicationAuthStrategy),
+		ID:               id,
+		Name:             name,
+		Namespace:        namespace,
 		MetadataLocation: resources.SchemaFieldLabels,
 		Before:           existingLabels,
 		After:            adoptCommon.StringLabelMap(existingLabels, namespace),

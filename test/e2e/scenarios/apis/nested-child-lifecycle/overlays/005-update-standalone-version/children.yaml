@@ -24,3 +24,13 @@ api_documents:
     content: |
       # Standalone Documentation
       Root-level document for API Nested.
+
+  - ref: api-nested-standalone-child-document
+    api: api-nested
+    parent_document_ref: api-nested-standalone-document
+    title: "Standalone Child Document"
+    slug: standalone-child-document
+    status: published
+    content: |
+      ## Standalone Child
+      Child document declared through parent_document_ref.

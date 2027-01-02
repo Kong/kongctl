@@ -78,7 +78,9 @@ func TestAIGatewayModelAPIImplCreateAiGatewayModelAddsTargetsToSDKRequest(t *tes
 		DisplayName: "Support GPT",
 		Name:        "support-gpt",
 		Config: kkComps.AIGatewayModelModelConfig{
-			Route: kkComps.AIGatewayModelRouteConfig{Model: &routeModel},
+			Route: kkComps.CreateAIGatewayModelModelConfigRouteAIGatewayModelRouteConfig(
+				kkComps.AIGatewayModelRouteConfig{Model: &routeModel},
+			),
 		},
 		Formats: []kkComps.AIGatewayModelFormat{
 			{Type: &formatType},

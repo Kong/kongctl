@@ -68,6 +68,10 @@ func (f *FileTagResolver) ReadLocalFile(path string) ([]byte, error) {
 	if err := f.validateResolvedPath(path, fullPath); err != nil {
 		return nil, err
 	}
+	return readLocalFile(fullPath)
+}
+
+func readLocalFile(fullPath string) ([]byte, error) {
 	info, err := os.Stat(fullPath)
 	if err != nil {
 		return nil, fmt.Errorf("stat local input: %w", err)

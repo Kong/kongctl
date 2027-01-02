@@ -440,8 +440,18 @@ func TestResetResourcesCancellationStopsActiveAndQueuedReads(t *testing.T) {
 	var err error
 	go func() {
 		defer close(done)
-		details, err = resetResources(ctx, server.URL, server.URL, "test-token", sequence,
-			HTTPRetryPolicy{RequestTimeout: 10 * time.Second, Backoff: BackoffConfig{Attempts: 1}}, HTTPTransportOptions{})
+		details, err = resetResources(
+			ctx,
+			server.URL,
+			server.URL,
+			"test-token",
+			sequence,
+			HTTPRetryPolicy{
+				RequestTimeout: 10 * time.Second,
+				Backoff:        BackoffConfig{Attempts: 1},
+			},
+			HTTPTransportOptions{},
+		)
 	}()
 	for range resetInventoryConcurrency {
 		select {
@@ -647,7 +657,8 @@ func TestResetEventsRecordRecoveryWithoutSensitiveData(t *testing.T) {
 				t.Fatalf("events=%+v", events)
 			}
 			for i, event := range events {
-				if event.Outcome != expected || event.Attempt != i+1 || event.Operation != "list" || event.Timestamp == "" {
+				if event.Outcome != expected || event.Attempt != i+1 || event.Operation != "list" ||
+					event.Timestamp == "" {
 					t.Fatalf("event=%+v", event)
 				}
 			}
@@ -673,7 +684,11 @@ func TestResetRetriesStructuredGatewayFailures(t *testing.T) {
 						t.Errorf("method=%s", r.Method)
 					}
 					if calls == 1 || !recovered {
-						http.Error(w, `{"message":"An invalid response was received from the upstream server"}`, http.StatusBadGateway)
+						http.Error(
+							w,
+							`{"message":"An invalid response was received from the upstream server"}`,
+							http.StatusBadGateway,
+						)
 						return
 					}
 					if operation == "list" {
@@ -685,7 +700,9 @@ func TestResetRetriesStructuredGatewayFailures(t *testing.T) {
 				defer server.Close()
 				session := newResetHTTPSession(time.Second, HTTPTransportOptions{})
 				defer session.Close()
-				policy := HTTPRetryPolicy{Backoff: BackoffConfig{Attempts: 3, Base: time.Millisecond, Max: time.Millisecond}}
+				policy := HTTPRetryPolicy{
+					Backoff: BackoffConfig{Attempts: 3, Base: time.Millisecond, Max: time.Millisecond},
+				}
 				var err error
 				if operation == "list" {
 					_, err = retryListItems(t.Context(), session, server.URL, "token", "audit-log-destinations", policy)
@@ -707,7 +724,8 @@ func TestResetRetriesStructuredGatewayFailures(t *testing.T) {
 					t.Fatalf("events=%+v", events)
 				}
 				for _, event := range events {
-					if event.Class != string(RetryClassTransient) || event.Outcome != outcome || event.Operation != operation {
+					if event.Class != string(RetryClassTransient) || event.Outcome != outcome ||
+						event.Operation != operation {
 						t.Fatalf("incorrect event: %+v", event)
 					}
 				}

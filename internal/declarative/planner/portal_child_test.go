@@ -169,23 +169,17 @@ func TestGeneratePlan_PortalCustomDomain(t *testing.T) {
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{
-					Name: "dev-portal",
-				},
-				BaseResource: resources.BaseResource{
-					Ref: "dev-portal",
-				},
+				Name: "dev-portal",
+				Ref:  "dev-portal",
 			},
 		},
 		PortalCustomDomains: []resources.PortalCustomDomainResource{
 			{
-				Ref:    "portal-custom-domain",
-				Portal: "dev-portal",
-				CreatePortalCustomDomainRequest: kkComps.CreatePortalCustomDomainRequest{
-					Hostname: "developer.example.com",
-					Enabled:  true,
-					Ssl:      kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{}),
-				},
+				Ref:      "portal-custom-domain",
+				Portal:   "dev-portal",
+				Hostname: "developer.example.com",
+				Enabled:  true,
+				Ssl:      kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{}),
 			},
 		},
 	}
@@ -371,26 +365,22 @@ Issue 1210 content-only update.
 		logger: slog.Default(),
 		desiredPortals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{Name: "pages-portal"},
-				BaseResource: resources.BaseResource{
-					Ref: "pages-portal",
-				},
+				Name: "pages-portal",
+				Ref:  "pages-portal",
 			},
 		},
 	}
 	plan := NewPlan("1.0", "test", PlanModeApply)
 	desired := []resources.PortalPageResource{
 		{
-			Ref:    "getting-started-page",
-			Portal: "pages-portal",
-			CreatePortalPageRequest: kkComps.CreatePortalPageRequest{
-				Slug:        "getting-started",
-				Title:       &title,
-				Description: &description,
-				Content:     desiredContent,
-				Visibility:  &desiredVisibility,
-				Status:      &desiredStatus,
-			},
+			Ref:         "getting-started-page",
+			Portal:      "pages-portal",
+			Slug:        "getting-started",
+			Title:       &title,
+			Description: &description,
+			Content:     desiredContent,
+			Visibility:  &desiredVisibility,
+			Status:      &desiredStatus,
 		},
 	}
 
@@ -440,18 +430,16 @@ func TestShouldUpdatePortalCustomizationDetectsSpecRendererAndRobots(t *testing.
 		Robots: stringPtr("User-agent: *"),
 	}
 	desired := resources.PortalCustomizationResource{
-		PortalCustomization: kkComps.PortalCustomization{
-			SpecRenderer: &kkComps.PortalCustomizationSpecRenderer{
-				TryItUI:               boolPtr(false),
-				TryItInsomnia:         boolPtr(false),
-				InfiniteScroll:        boolPtr(false),
-				ShowSchemas:           boolPtr(false),
-				HideInternal:          boolPtr(true),
-				HideDeprecated:        boolPtr(true),
-				AllowCustomServerUrls: boolPtr(false),
-			},
-			Robots: stringPtr("User-agent: *\nDisallow: /internal"),
+		SpecRenderer: &kkComps.PortalCustomizationSpecRenderer{
+			TryItUI:               boolPtr(false),
+			TryItInsomnia:         boolPtr(false),
+			InfiniteScroll:        boolPtr(false),
+			ShowSchemas:           boolPtr(false),
+			HideInternal:          boolPtr(true),
+			HideDeprecated:        boolPtr(true),
+			AllowCustomServerUrls: boolPtr(false),
 		},
+		Robots: stringPtr("User-agent: *\nDisallow: /internal"),
 	}
 
 	needsUpdate, updates, changedFields := planner.shouldUpdatePortalCustomization(current, desired)
@@ -490,18 +478,16 @@ func TestShouldUpdatePortalCustomizationIgnoresMatchingSpecRendererAndRobots(t *
 		Robots: stringPtr("User-agent: *"),
 	}
 	desired := resources.PortalCustomizationResource{
-		PortalCustomization: kkComps.PortalCustomization{
-			SpecRenderer: &kkComps.PortalCustomizationSpecRenderer{
-				TryItUI:               boolPtr(true),
-				TryItInsomnia:         boolPtr(false),
-				InfiniteScroll:        boolPtr(true),
-				ShowSchemas:           boolPtr(false),
-				HideInternal:          boolPtr(true),
-				HideDeprecated:        boolPtr(false),
-				AllowCustomServerUrls: boolPtr(true),
-			},
-			Robots: stringPtr("User-agent: *"),
+		SpecRenderer: &kkComps.PortalCustomizationSpecRenderer{
+			TryItUI:               boolPtr(true),
+			TryItInsomnia:         boolPtr(false),
+			InfiniteScroll:        boolPtr(true),
+			ShowSchemas:           boolPtr(false),
+			HideInternal:          boolPtr(true),
+			HideDeprecated:        boolPtr(false),
+			AllowCustomServerUrls: boolPtr(true),
 		},
+		Robots: stringPtr("User-agent: *"),
 	}
 
 	needsUpdate, updates, changedFields := planner.shouldUpdatePortalCustomization(current, desired)
@@ -517,18 +503,16 @@ func TestBuildAllCustomizationFieldsIncludesSpecRendererAndRobots(t *testing.T) 
 	stringPtr := func(v string) *string { return &v }
 
 	fields := planner.buildAllCustomizationFields(resources.PortalCustomizationResource{
-		PortalCustomization: kkComps.PortalCustomization{
-			SpecRenderer: &kkComps.PortalCustomizationSpecRenderer{
-				TryItUI:               boolPtr(false),
-				TryItInsomnia:         boolPtr(true),
-				InfiniteScroll:        boolPtr(false),
-				ShowSchemas:           boolPtr(true),
-				HideInternal:          boolPtr(false),
-				HideDeprecated:        boolPtr(true),
-				AllowCustomServerUrls: boolPtr(false),
-			},
-			Robots: stringPtr("User-agent: *"),
+		SpecRenderer: &kkComps.PortalCustomizationSpecRenderer{
+			TryItUI:               boolPtr(false),
+			TryItInsomnia:         boolPtr(true),
+			InfiniteScroll:        boolPtr(false),
+			ShowSchemas:           boolPtr(true),
+			HideInternal:          boolPtr(false),
+			HideDeprecated:        boolPtr(true),
+			AllowCustomServerUrls: boolPtr(false),
 		},
+		Robots: stringPtr("User-agent: *"),
 	})
 
 	specRenderer, ok := fields[FieldSpecRenderer].(map[string]any)
@@ -547,12 +531,10 @@ func TestBuildAllCustomizationFieldsPreservesEmptyMenuArrays(t *testing.T) {
 	planner := NewPlanner(nil, slog.Default())
 
 	fields := planner.buildAllCustomizationFields(resources.PortalCustomizationResource{
-		PortalCustomization: kkComps.PortalCustomization{
-			Menu: &kkComps.Menu{
-				Main:           []kkComps.PortalMenuItem{},
-				FooterSections: []kkComps.PortalFooterMenuSection{},
-				FooterBottom:   []kkComps.PortalMenuItem{},
-			},
+		Menu: &kkComps.Menu{
+			Main:           []kkComps.PortalMenuItem{},
+			FooterSections: []kkComps.PortalFooterMenuSection{},
+			FooterBottom:   []kkComps.PortalMenuItem{},
 		},
 	})
 
@@ -579,9 +561,7 @@ func TestShouldUpdatePortalCustomizationDetectsFooterBottomDrift(t *testing.T) {
 		},
 	}
 	desired := resources.PortalCustomizationResource{
-		PortalCustomization: kkComps.PortalCustomization{
-			Menu: &kkComps.Menu{FooterBottom: []kkComps.PortalMenuItem{}},
-		},
+		Menu: &kkComps.Menu{FooterBottom: []kkComps.PortalMenuItem{}},
 	}
 
 	needsUpdate, updates, changedFields := planner.shouldUpdatePortalCustomization(current, desired)
@@ -663,10 +643,8 @@ func TestPlanPortalCustomDomain_NoChangeWhenStateMatches(t *testing.T) {
 		logger: slog.Default(),
 		desiredPortals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{Name: "portal"},
-				BaseResource: resources.BaseResource{
-					Ref: "portal-1",
-				},
+				Name: "portal",
+				Ref:  "portal-1",
 			},
 		},
 	}
@@ -674,13 +652,11 @@ func TestPlanPortalCustomDomain_NoChangeWhenStateMatches(t *testing.T) {
 	plan := NewPlan("1.0", "test", PlanModeApply)
 	desired := []resources.PortalCustomDomainResource{
 		{
-			Ref:    "domain-1",
-			Portal: "portal-1",
-			CreatePortalCustomDomainRequest: kkComps.CreatePortalCustomDomainRequest{
-				Hostname: "developer.example.com",
-				Enabled:  true,
-				Ssl:      kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{}),
-			},
+			Ref:      "domain-1",
+			Portal:   "portal-1",
+			Hostname: "developer.example.com",
+			Enabled:  true,
+			Ssl:      kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{}),
 		},
 	}
 
@@ -722,10 +698,8 @@ func TestPlanPortalCustomDomain_UpdateEnabled(t *testing.T) {
 		logger: slog.Default(),
 		desiredPortals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{Name: "portal"},
-				BaseResource: resources.BaseResource{
-					Ref: "portal-1",
-				},
+				Name: "portal",
+				Ref:  "portal-1",
 			},
 		},
 	}
@@ -733,13 +707,11 @@ func TestPlanPortalCustomDomain_UpdateEnabled(t *testing.T) {
 	plan := NewPlan("1.0", "test", PlanModeApply)
 	desired := []resources.PortalCustomDomainResource{
 		{
-			Ref:    "domain-1",
-			Portal: "portal-1",
-			CreatePortalCustomDomainRequest: kkComps.CreatePortalCustomDomainRequest{
-				Hostname: "developer.example.com",
-				Enabled:  true,
-				Ssl:      kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{}),
-			},
+			Ref:      "domain-1",
+			Portal:   "portal-1",
+			Hostname: "developer.example.com",
+			Enabled:  true,
+			Ssl:      kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{}),
 		},
 	}
 
@@ -795,10 +767,8 @@ func TestPlanPortalCustomDomain_ReplaceOnHostnameChange(t *testing.T) {
 		logger: slog.Default(),
 		desiredPortals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{Name: "portal"},
-				BaseResource: resources.BaseResource{
-					Ref: "portal-1",
-				},
+				Name: "portal",
+				Ref:  "portal-1",
 			},
 		},
 	}
@@ -806,13 +776,11 @@ func TestPlanPortalCustomDomain_ReplaceOnHostnameChange(t *testing.T) {
 	plan := NewPlan("1.0", "test", PlanModeApply)
 	desired := []resources.PortalCustomDomainResource{
 		{
-			Ref:    "domain-1",
-			Portal: "portal-1",
-			CreatePortalCustomDomainRequest: kkComps.CreatePortalCustomDomainRequest{
-				Hostname: "developer.example.com",
-				Enabled:  true,
-				Ssl:      kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{}),
-			},
+			Ref:      "domain-1",
+			Portal:   "portal-1",
+			Hostname: "developer.example.com",
+			Enabled:  true,
+			Ssl:      kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{}),
 		},
 	}
 
@@ -901,10 +869,8 @@ func TestPlanPortalCustomDomain_CreateWhenAbsent(t *testing.T) {
 		logger: slog.Default(),
 		desiredPortals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{Name: "portal"},
-				BaseResource: resources.BaseResource{
-					Ref: "portal-1",
-				},
+				Name: "portal",
+				Ref:  "portal-1",
 			},
 		},
 	}
@@ -912,13 +878,11 @@ func TestPlanPortalCustomDomain_CreateWhenAbsent(t *testing.T) {
 	plan := NewPlan("1.0", "test", PlanModeApply)
 	desired := []resources.PortalCustomDomainResource{
 		{
-			Ref:    "domain-1",
-			Portal: "portal-1",
-			CreatePortalCustomDomainRequest: kkComps.CreatePortalCustomDomainRequest{
-				Hostname: "developer.example.com",
-				Enabled:  true,
-				Ssl:      kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{}),
-			},
+			Ref:      "domain-1",
+			Portal:   "portal-1",
+			Hostname: "developer.example.com",
+			Enabled:  true,
+			Ssl:      kkComps.CreateCreatePortalCustomDomainSSLHTTP(kkComps.HTTP{}),
 		},
 	}
 
@@ -998,24 +962,23 @@ func TestPlanPortalIdentityProviders_CreateWhenAbsent(t *testing.T) {
 		client: state.NewClient(state.ClientConfig{PortalIdentityProviderAPI: stub}),
 		logger: slog.Default(),
 		desiredPortals: []resources.PortalResource{{
-			CreatePortal: kkComps.CreatePortal{Name: "portal"},
-			BaseResource: resources.BaseResource{Ref: "portal-1"},
+			Name: "portal",
+			Ref:  "portal-1",
 		}},
 	}
 
-	config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(kkComps.OIDCIdentityProviderConfig{
-		IssuerURL: "https://accounts.google.com",
-		ClientID:  "client-id-1",
-		Scopes:    []string{"openid"},
-	})
+	config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://accounts.google.com"),
+			ClientID:  new("client-id-1"),
+			Scopes:    []string{"openid"},
+		},
+	)
 	desired := []resources.PortalIdentityProviderResource{{
 		Ref:    "portal-oidc",
 		Portal: "portal-1",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:      kkComps.IdentityProviderTypeOidc.ToPointer(),
-			LoginPath: new("oidc-login"),
-			Config:    &config,
-		},
+		Type:   kkComps.IdentityProviderTypeOidc.ToPointer(), LoginPath: new("oidc-login"),
+		Config: &config,
 	}}
 
 	plan := NewPlan("1.0", "test", PlanModeApply)
@@ -1072,27 +1035,24 @@ func TestPlanPortalIdentityProviders_UpdateWhenStateDiffers(t *testing.T) {
 		client: state.NewClient(state.ClientConfig{PortalIdentityProviderAPI: stub}),
 		logger: slog.Default(),
 		desiredPortals: []resources.PortalResource{{
-			CreatePortal: kkComps.CreatePortal{Name: "portal"},
-			BaseResource: resources.BaseResource{Ref: "portal-1"},
+			Name: "portal",
+			Ref:  "portal-1",
 		}},
 	}
 
-	desiredConfig := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-		kkComps.OIDCIdentityProviderConfig{
-			IssuerURL: "https://accounts.google.com",
-			ClientID:  "client-id-new",
+	desiredConfig := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://accounts.google.com"),
+			ClientID:  new("client-id-new"),
 			Scopes:    []string{"openid", "profile"},
 		},
 	)
 	desired := []resources.PortalIdentityProviderResource{{
 		Ref:    "portal-oidc",
 		Portal: "portal-1",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:      kkComps.IdentityProviderTypeOidc.ToPointer(),
-			Enabled:   new(true),
-			LoginPath: new("oidc-login-updated"),
-			Config:    &desiredConfig,
-		},
+		Type:   kkComps.IdentityProviderTypeOidc.ToPointer(), LoginPath: new("oidc-login-updated"),
+		Enabled: new(true),
+		Config:  &desiredConfig,
 	}}
 
 	plan := NewPlan("1.0", "test", PlanModeApply)
@@ -1151,18 +1111,18 @@ func TestPlanPortalIdentityProviders_IgnoresWriteOnlyClientSecret(t *testing.T) 
 		client: state.NewClient(state.ClientConfig{PortalIdentityProviderAPI: stub}),
 		logger: slog.Default(),
 		desiredPortals: []resources.PortalResource{{
-			CreatePortal: kkComps.CreatePortal{Name: "portal"},
-			BaseResource: resources.BaseResource{Ref: "portal-1"},
+			Name: "portal",
+			Ref:  "portal-1",
 		}},
 	}
 
-	desiredConfig := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-		kkComps.OIDCIdentityProviderConfig{
-			IssuerURL:    "https://accounts.google.com",
-			ClientID:     "client-id-1",
+	desiredConfig := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL:    new("https://accounts.google.com"),
+			ClientID:     new("client-id-1"),
 			ClientSecret: new("placeholder"),
 			Scopes:       []string{"openid", "profile"},
-			ClaimMappings: &kkComps.OIDCIdentityProviderClaimMappings{
+			ClaimMappings: &kkComps.UpdateOIDCIdentityProviderClaimMappings{
 				Name:   new("name"),
 				Email:  new("email"),
 				Groups: new("groups"),
@@ -1170,13 +1130,11 @@ func TestPlanPortalIdentityProviders_IgnoresWriteOnlyClientSecret(t *testing.T) 
 		},
 	)
 	desired := []resources.PortalIdentityProviderResource{{
-		Ref:    "portal-oidc",
-		Portal: "portal-1",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:    kkComps.IdentityProviderTypeOidc.ToPointer(),
-			Enabled: new(true),
-			Config:  &desiredConfig,
-		},
+		Ref:     "portal-oidc",
+		Portal:  "portal-1",
+		Type:    kkComps.IdentityProviderTypeOidc.ToPointer(),
+		Enabled: new(true),
+		Config:  &desiredConfig,
 	}}
 
 	plan := NewPlan("1.0", "test", PlanModeApply)
@@ -1222,26 +1180,24 @@ func TestPlanPortalIdentityProviders_IgnoresOIDCScopeOrderChanges(t *testing.T) 
 		client: state.NewClient(state.ClientConfig{PortalIdentityProviderAPI: stub}),
 		logger: slog.Default(),
 		desiredPortals: []resources.PortalResource{{
-			CreatePortal: kkComps.CreatePortal{Name: "portal"},
-			BaseResource: resources.BaseResource{Ref: "portal-1"},
+			Name: "portal",
+			Ref:  "portal-1",
 		}},
 	}
 
-	desiredConfig := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-		kkComps.OIDCIdentityProviderConfig{
-			IssuerURL: "https://accounts.google.com",
-			ClientID:  "client-id-1",
+	desiredConfig := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://accounts.google.com"),
+			ClientID:  new("client-id-1"),
 			Scopes:    []string{"openid", "profile"},
 		},
 	)
 	desired := []resources.PortalIdentityProviderResource{{
-		Ref:    "portal-oidc",
-		Portal: "portal-1",
-		CreateIdentityProvider: kkComps.CreateIdentityProvider{
-			Type:    kkComps.IdentityProviderTypeOidc.ToPointer(),
-			Enabled: new(true),
-			Config:  &desiredConfig,
-		},
+		Ref:     "portal-oidc",
+		Portal:  "portal-1",
+		Type:    kkComps.IdentityProviderTypeOidc.ToPointer(),
+		Enabled: new(true),
+		Config:  &desiredConfig,
 	}}
 
 	plan := NewPlan("1.0", "test", PlanModeApply)
@@ -1260,10 +1216,10 @@ func TestPlanPortalIdentityProviders_IgnoresOIDCScopeOrderChanges(t *testing.T) 
 func TestPortalIdentityProviderConfigDiffValueFromCreate_OmitsAbsentClientSecret(t *testing.T) {
 	t.Parallel()
 
-	config := kkComps.CreateCreateIdentityProviderConfigOIDCIdentityProviderConfig(
-		kkComps.OIDCIdentityProviderConfig{
-			IssuerURL: "https://accounts.google.com",
-			ClientID:  "client-id-1",
+	config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://accounts.google.com"),
+			ClientID:  new("client-id-1"),
 			Scopes:    []string{"openid", "profile"},
 		},
 	)
@@ -1271,4 +1227,126 @@ func TestPortalIdentityProviderConfigDiffValueFromCreate_OmitsAbsentClientSecret
 	diffValue, ok := portalIdentityProviderConfigDiffValueFromCreate(&config).(map[string]any)
 	require.True(t, ok)
 	assert.NotContains(t, diffValue, "client_secret")
+}
+
+func TestPortalIdentityProviderBackchannelLogoutDiff(t *testing.T) {
+	for _, tc := range []struct {
+		name             string
+		current, desired *bool
+		wantUpdate       bool
+	}{
+		{"omitted", new(true), nil, false},
+		{"enable", new(false), new(true), true},
+		{"disable", new(true), new(false), true},
+		{"unchanged true", new(true), new(true), false},
+		{"unchanged false", new(false), new(false), false},
+		{"unset to false", nil, new(false), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			current := kkComps.CreatePortalIdentityProviderConfigPortalOIDCIdentityProviderConfig(
+				kkComps.PortalOIDCIdentityProviderConfig{
+					IssuerURL: "https://issuer.test", ClientID: "client",
+				},
+			)
+			desired := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+				kkComps.UpdateOIDCIdentityProviderConfig{
+					IssuerURL: new("https://issuer.test"), ClientID: new("client"),
+				},
+			)
+			if tc.current != nil {
+				current.PortalOIDCIdentityProviderConfig.BackchannelLogout = &kkComps.OIDCIdentityProviderBackChannelLogout{
+					Enabled: tc.current,
+				}
+			}
+			if tc.desired != nil {
+				desired.UpdateOIDCIdentityProviderConfig.BackchannelLogout = &kkComps.UpdateOIDCIdentityProviderBackChannelLogout{
+					Enabled: tc.desired,
+				}
+			}
+			p := &Planner{}
+			changed, fields, diffs := p.shouldUpdatePortalIdentityProvider(
+				state.PortalIdentityProvider{Config: &current},
+				resources.PortalIdentityProviderResource{
+					Config: &desired,
+				},
+			)
+			require.Equal(t, tc.wantUpdate, changed)
+			if changed {
+				require.Equal(
+					t,
+					*tc.desired,
+					fields[FieldConfig].(map[string]any)[FieldBackchannelLogout].(map[string]any)[FieldEnabled],
+				)
+				require.Equal(
+					t,
+					*tc.desired,
+					diffs[FieldConfig].New.(map[string]any)[FieldBackchannelLogout].(map[string]any)[FieldEnabled],
+				)
+			}
+			// A sibling change must still omit the unselected setting from the PATCH.
+			desired.UpdateOIDCIdentityProviderConfig.ClientID = new("changed")
+			_, fields, diffs = p.shouldUpdatePortalIdentityProvider(
+				state.PortalIdentityProvider{Config: &current},
+				resources.PortalIdentityProviderResource{
+					Config: &desired,
+				},
+			)
+			_, present := fields[FieldConfig].(map[string]any)[FieldBackchannelLogout]
+			require.Equal(t, tc.desired != nil, present)
+			if tc.desired == nil {
+				require.NotContains(t, diffs[FieldConfig].Old, FieldBackchannelLogout)
+				require.NotContains(t, diffs[FieldConfig].New, FieldBackchannelLogout)
+			}
+		})
+	}
+}
+
+func TestPlanPortalIdentityProviderRejectsBackchannelLogoutOnCreate(t *testing.T) {
+	for _, value := range []bool{true, false} {
+		config := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+			kkComps.UpdateOIDCIdentityProviderConfig{
+				BackchannelLogout: &kkComps.UpdateOIDCIdentityProviderBackChannelLogout{Enabled: &value},
+			},
+		)
+		p := &Planner{}
+		plan := &Plan{}
+		err := p.planPortalIdentityProvidersChanges(
+			t.Context(),
+			"default",
+			"",
+			"portal",
+			[]resources.PortalIdentityProviderResource{
+				{
+					Ref:    "oidc",
+					Type:   kkComps.IdentityProviderTypeOidc.ToPointer(),
+					Config: &config,
+				},
+			},
+			plan,
+		)
+		require.ErrorContains(t, err, "backchannel_logout is update-only")
+		require.Empty(t, plan.Changes)
+	}
+}
+
+func TestPortalIdentityProviderNativePatchPreservesUnselectedClaimMappings(t *testing.T) {
+	current := kkComps.CreatePortalIdentityProviderConfigPortalOIDCIdentityProviderConfig(
+		kkComps.PortalOIDCIdentityProviderConfig{
+			IssuerURL: "https://issuer.test", ClientID: "client",
+			ClaimMappings: &kkComps.OIDCIdentityProviderClaimMappings{
+				Name:   new("name"),
+				Email:  new("email"),
+				Groups: new("teams"),
+			},
+		},
+	)
+	desired := kkComps.CreatePortalUpdateIdentityProviderConfigUpdateOIDCIdentityProviderConfig(
+		kkComps.UpdateOIDCIdentityProviderConfig{
+			IssuerURL: new("https://issuer.test"), ClientID: new("client"),
+			ClaimMappings: &kkComps.UpdateOIDCIdentityProviderClaimMappings{Groups: new("teams")},
+		},
+	)
+	require.False(t, portalIdentityProviderConfigNeedsUpdate(&current, &desired))
+	desired.UpdateOIDCIdentityProviderConfig.ClaimMappings.Groups = new("changed")
+	require.True(t, portalIdentityProviderConfigNeedsUpdate(&current, &desired))
 }

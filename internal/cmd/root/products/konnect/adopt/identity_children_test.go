@@ -134,8 +134,9 @@ func TestIdentityClientAndUsernameBulkAdoption(t *testing.T) {
 		} else {
 			require.Len(t, clients.ClientUpdates, 2)
 			require.Len(t, basic.Writes, 2)
+			updateMethod := kkComps.UpdateTokenEndpointAuthMethod(method)
 			for _, request := range clients.ClientUpdates {
-				require.Equal(t, &method, request.UpdateClient.TokenEndpointAuthMethod)
+				require.Equal(t, &updateMethod, request.UpdateClient.TokenEndpointAuthMethod)
 				require.Nil(t, request.UpdateClient.ClientSecret)
 			}
 		}

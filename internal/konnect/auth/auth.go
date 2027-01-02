@@ -13,6 +13,7 @@ import (
 	"net/http/cookiejar"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -97,12 +98,12 @@ type AccessTokenResponse struct {
 }
 
 type AccessToken struct {
-	Token      *AccessTokenResponse `json:"token"`
-	ReceivedAt time.Time            `json:"received_at"`
-}
-
-func (t *AccessToken) IsExpired() bool {
-	return t.expiresWithin(0)
+	AuthMode           string               `json:"auth_mode,omitempty"`
+	ClientID           string               `json:"client_id,omitempty"`
+	TokenEndpoint      string               `json:"token_endpoint,omitempty"`
+	RevocationEndpoint string               `json:"revocation_endpoint,omitempty"`
+	Token              *AccessTokenResponse `json:"token"`
+	ReceivedAt         time.Time            `json:"received_at"`
 }
 
 // trustedKonnectDomains is the allow list of Kong-owned domains accepted as
@@ -344,48 +345,6 @@ func PollForToken(ctx context.Context, httpClient *http.Client,
 	return &rv, nil
 }
 
-// For a given profile, load a saved token from disk in the same path as the config path.
-// * If there is no file, return error.
-// * If it's not expired, return it.
-// * If it's expired, refresh it, then store it, then return it
-func LoadAccessToken(
-	cfg config.Hook,
-	refreshURL string,
-	timeout time.Duration,
-	transportOptions httpclient.TransportOptions,
-	logger *slog.Logger,
-) (*AccessToken, error) {
-	logger = loggerOrDiscard(logger)
-	credsPath := credentialFilePath(cfg)
-
-	creds, err := loadAccessTokenFromDisk(credsPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if creds.IsExpired() {
-		logger.Info("Token expired, refreshing", "refresh_url", refreshURL)
-		creds, err = RefreshAccessToken(refreshURL, creds.Token.RefreshToken, timeout, transportOptions, logger)
-		if err != nil {
-			return nil, err
-		}
-		logger.Info("Token refreshed. Saving to disk",
-			"received_at", creds.ReceivedAt,
-			"expires_after", creds.Token.ExpiresAfter,
-			"creds_path", credsPath)
-		err = saveAccessTokenToDisk(credsPath, creds)
-		if err != nil {
-			return nil, err
-		}
-	} else {
-		logger.Info("Token loaded from disk",
-			"expires_after", creds.Token.ExpiresAfter,
-			"received_at", creds.ReceivedAt,
-			"creds_path", credsPath)
-	}
-	return creds, nil
-}
-
 func loadAccessTokenFromDisk(path string) (*AccessToken, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -418,17 +377,27 @@ func DeleteAccessToken(cfg config.Hook) (bool, error) {
 }
 
 func saveAccessTokenToDisk(path string, token *AccessToken) error {
-	data, err := json.Marshal(token)
+	return atomicJSON(path, token)
+}
+
+func atomicJSON(path string, value any) error {
+	data, err := json.Marshal(value)
 	if err != nil {
 		return err
 	}
-
-	err = os.WriteFile(path, data, 0o600)
+	file, err := os.CreateTemp(filepath.Dir(path), ".konnect-credential-*")
 	if err != nil {
 		return err
 	}
-
-	return nil
+	defer os.Remove(file.Name())
+	if _, err := file.Write(data); err != nil {
+		_ = file.Close()
+		return err
+	}
+	if err := file.Close(); err != nil {
+		return err
+	}
+	return os.Rename(file.Name(), path)
 }
 
 func GetAuthenticatedClient(

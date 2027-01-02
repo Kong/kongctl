@@ -4,7 +4,6 @@ import (
 	cmdpkg "github.com/kong/kongctl/internal/cmd"
 	_ "github.com/kong/kongctl/internal/cmd/root/products/konnect/gateway/consumergroup" // register consumer-group child loaders
 	"github.com/kong/kongctl/internal/cmd/root/products/konnect/gateway/controlplane"
-	_ "github.com/kong/kongctl/internal/cmd/root/products/konnect/gateway/plugin"   // register plugin child loaders
 	_ "github.com/kong/kongctl/internal/cmd/root/products/konnect/gateway/upstream" // register upstream child loaders
 	"github.com/kong/kongctl/internal/cmd/root/verbs"
 	"github.com/kong/kongctl/internal/util/i18n"

@@ -31,11 +31,16 @@ func TestAIGatewayPolicyPlannerIgnoresRedisDatastoreConnection(t *testing.T) {
 	current := testAIGatewayDatastorePolicy("shared-redis", map[string]any{
 		"strategy":  "redis",
 		"sync_rate": float64(0),
-		"policies":  []any{map[string]any{"limits": []any{map[string]any{"limit": float64(20), "window_size": float64(60)}}}},
-		"redis":     observedRedisDatastoreConnection,
+		"policies": []any{
+			map[string]any{"limits": []any{map[string]any{"limit": float64(20), "window_size": float64(60)}}},
+		},
+		"redis": observedRedisDatastoreConnection,
 	})
 
-	needsUpdate, _, changed, err := shouldUpdateAIGatewayPolicy(state.AIGatewayPolicy{AIGatewayPolicy: current}, desired)
+	needsUpdate, _, changed, err := shouldUpdateAIGatewayPolicy(
+		state.AIGatewayPolicy{AIGatewayPolicy: current},
+		desired,
+	)
 
 	require.NoError(t, err)
 	require.Falsef(t, needsUpdate, "changed fields: %#v", changed)
@@ -51,7 +56,10 @@ func TestAIGatewayPolicyPlannerIgnoresInlineRedisReplacedByDatastore(t *testing.
 		"redis":    observedRedisDatastoreConnection,
 	})
 
-	needsUpdate, _, changed, err := shouldUpdateAIGatewayPolicy(state.AIGatewayPolicy{AIGatewayPolicy: current}, desired)
+	needsUpdate, _, changed, err := shouldUpdateAIGatewayPolicy(
+		state.AIGatewayPolicy{AIGatewayPolicy: current},
+		desired,
+	)
 
 	require.NoError(t, err)
 	require.Falsef(t, needsUpdate, "changed fields: %#v", changed)
@@ -77,7 +85,10 @@ func TestAIGatewayPolicyPlannerIgnoresVectorDBDatastoreConnection(t *testing.T) 
 	})
 	current.Type = "ai-semantic-cache"
 
-	needsUpdate, _, changed, err := shouldUpdateAIGatewayPolicy(state.AIGatewayPolicy{AIGatewayPolicy: current}, desired)
+	needsUpdate, _, changed, err := shouldUpdateAIGatewayPolicy(
+		state.AIGatewayPolicy{AIGatewayPolicy: current},
+		desired,
+	)
 
 	require.NoError(t, err)
 	require.Falsef(t, needsUpdate, "changed fields: %#v", changed)
@@ -111,7 +122,10 @@ func TestAIGatewayPolicyPlannerComparesInlineRedisWithoutDatastore(t *testing.T)
 		"redis":    map[string]any{"host": "redis-a.example.test", "port": float64(6379)},
 	})
 
-	needsUpdate, _, changed, err := shouldUpdateAIGatewayPolicy(state.AIGatewayPolicy{AIGatewayPolicy: current}, desired)
+	needsUpdate, _, changed, err := shouldUpdateAIGatewayPolicy(
+		state.AIGatewayPolicy{AIGatewayPolicy: current},
+		desired,
+	)
 
 	require.NoError(t, err)
 	require.True(t, needsUpdate)
@@ -201,12 +215,18 @@ func TestAIGatewayPolicyPlannerIgnoresScrubbedSemanticConnections(t *testing.T) 
 				},
 			})
 			current.Type = desired.Type
-			needsUpdate, _, changed, err := shouldUpdateAIGatewayPolicy(state.AIGatewayPolicy{AIGatewayPolicy: current}, desired)
+			needsUpdate, _, changed, err := shouldUpdateAIGatewayPolicy(
+				state.AIGatewayPolicy{AIGatewayPolicy: current},
+				desired,
+			)
 			require.NoError(t, err)
 			require.Falsef(t, needsUpdate, "changed fields: %#v", changed)
 
 			desired.Config["vectordb"].(map[string]any)["threshold"] = 0.4
-			needsUpdate, _, changed, err = shouldUpdateAIGatewayPolicy(state.AIGatewayPolicy{AIGatewayPolicy: current}, desired)
+			needsUpdate, _, changed, err = shouldUpdateAIGatewayPolicy(
+				state.AIGatewayPolicy{AIGatewayPolicy: current},
+				desired,
+			)
 			require.NoError(t, err)
 			require.True(t, needsUpdate)
 			require.Contains(t, changed, FieldConfig)
@@ -227,7 +247,10 @@ func TestAIGatewayPolicyPlannerPrunesContainersEmptiedByDatastoreOmission(t *tes
 			desired.Type = tt.policyType
 			current := testAIGatewayDatastorePolicy("shared-redis", map[string]any{})
 			current.Type = tt.policyType
-			needsUpdate, _, changed, err := shouldUpdateAIGatewayPolicy(state.AIGatewayPolicy{AIGatewayPolicy: current}, desired)
+			needsUpdate, _, changed, err := shouldUpdateAIGatewayPolicy(
+				state.AIGatewayPolicy{AIGatewayPolicy: current},
+				desired,
+			)
 			require.NoError(t, err)
 			require.Falsef(t, needsUpdate, "changed fields: %#v", changed)
 		})

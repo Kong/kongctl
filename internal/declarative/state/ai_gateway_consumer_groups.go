@@ -158,11 +158,14 @@ func (c *Client) UpdateAIGatewayConsumerGroup(
 		return "", err
 	}
 
-	resp, err := c.aiGatewayConsumerGroupsAPI.UpdateAiGatewayConsumerGroup(ctx, kkOps.UpdateAiGatewayConsumerGroupRequest{
-		GatewayID:                           gatewayID,
-		ConsumerGroupIDOrName:               consumerGroupID,
-		UpdateAIGatewayConsumerGroupRequest: req,
-	})
+	resp, err := c.aiGatewayConsumerGroupsAPI.UpdateAiGatewayConsumerGroup(
+		ctx,
+		kkOps.UpdateAiGatewayConsumerGroupRequest{
+			GatewayID:                           gatewayID,
+			ConsumerGroupIDOrName:               consumerGroupID,
+			UpdateAIGatewayConsumerGroupRequest: req,
+		},
+	)
 	if err != nil {
 		return "", WrapAPIError(err, "update AI Gateway Consumer Group", &ErrorWrapperOptions{
 			ResourceType: string(resources.ResourceTypeAIGatewayConsumerGroup),

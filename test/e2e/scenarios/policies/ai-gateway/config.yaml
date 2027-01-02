@@ -1,0 +1,32 @@
+_defaults:
+  kongctl:
+    namespace: policy-gateway-e2e
+
+identity:
+  directories:
+    - ref: people
+      _external:
+        selector:
+          matchFields:
+            name: default
+      principals:
+        - ref: test-agent
+          display_name: Kongctl ACL test agent
+          type: agent
+          active: false
+
+policies:
+  acls:
+    - ref: agent-model
+      display_name: Kongctl ACL agent model
+      type: definition
+      # The test agent is inactive and has no API keys.
+      effect: allow
+      anchor:
+        type: agent
+        directory_id: !ref people#id
+        id: !ref test-agent#id
+      resources:
+        - type: Model
+          model_id: !ref test-model#name
+          provider: !ref test-provider#name

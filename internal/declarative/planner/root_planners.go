@@ -55,6 +55,11 @@ func (p *Planner) rootPlanners() []rootPlanner {
 			planner:      NewControlPlanePlanner(base),
 		},
 		{
+			resourceType: resources.ResourceTypeMeshControlPlane,
+			displayName:  "Mesh control plane",
+			planner:      &meshControlPlanePlanner{BasePlanner: base},
+		},
+		{
 			resourceType: resources.ResourceTypePortal,
 			displayName:  ResourceTypePortal,
 			planner:      NewPortalPlanner(base),
@@ -96,11 +101,18 @@ func (p *Planner) rootPlanners() []rootPlanner {
 			displayName:  "Kong Identity directory",
 			planner:      &identityDirectoryPlanner{BasePlanner: base},
 		},
+		{
+			resourceType: resources.ResourceTypePolicyACL,
+			displayName:  "policy ACL",
+			planner:      &policyACLPlanner{BasePlanner: base},
+		},
 	}
 	kinds := make([]resources.ResourceType, 0, len(roots))
 	for _, root := range roots {
 		kinds = append(kinds, root.resourceType)
 	}
+	// Cloud Gateway configurations are planned after all namespaces for cross-namespace references.
+	kinds = append(kinds, resources.ResourceTypeCloudGateway)
 	if err := resources.ValidateManagedRootCoverage("root planners", kinds); err != nil {
 		panic(err)
 	}

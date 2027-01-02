@@ -1,0 +1,11 @@
+_format_version: "3.0"
+_workspace: finance
+services:
+  - name: payments
+    url: https://finance.example.com
+    routes:
+      - name: payments-route
+        paths: [/workspace-finance]
+consumers:
+  - username: payments
+    custom_id: finance-consumer

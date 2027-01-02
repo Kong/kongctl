@@ -76,9 +76,9 @@ func TestAIGatewayMCPSameRoute(t *testing.T) {
 func TestMCPReplacementLifecyclePersistsOrdering(t *testing.T) {
 	old := mcpLifecycleObserved(t, "old-id", "old", true, false)
 	next := mcpLifecycleDesired(t, mcpLifecycleObserved(t, "new-id", "new", true, false))
-	api := &mcpLifecycleAPI{testAIGatewayMCPServerAPI: testAIGatewayMCPServerAPI{
+	api := &mcpLifecycleAPI{
 		servers: []kkComps.AIGatewayMCPServer{old},
-	}}
+	}
 	plan, err := runMCPLifecycle(t, api, []resources.AIGatewayMCPServerResource{next})
 	require.NoError(t, err)
 	require.Len(t, plan.Changes, 2)

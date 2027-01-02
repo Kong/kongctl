@@ -75,11 +75,14 @@ func (c *Client) GetAIGatewayConsumerCredential(
 		return nil, err
 	}
 
-	resp, err := c.aiGatewayConsumersAPI.GetAiGatewayConsumerCredential(ctx, kkOps.GetAiGatewayConsumerCredentialRequest{
-		GatewayID:    gatewayID,
-		ConsumerID:   consumerID,
-		CredentialID: credentialID,
-	})
+	resp, err := c.aiGatewayConsumersAPI.GetAiGatewayConsumerCredential(
+		ctx,
+		kkOps.GetAiGatewayConsumerCredentialRequest{
+			GatewayID:    gatewayID,
+			ConsumerID:   consumerID,
+			CredentialID: credentialID,
+		},
+	)
 	if err != nil {
 		return nil, WrapAPIError(err, "get AI Gateway Consumer Credential by ID", &ErrorWrapperOptions{
 			ResourceType: string(resources.ResourceTypeAIGatewayConsumerCredential),

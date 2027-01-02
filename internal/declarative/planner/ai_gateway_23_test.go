@@ -115,7 +115,7 @@ func TestAIGateway23DependenciesAcrossNamespacesAndGatewayAliases(t *testing.T) 
 
 func TestAIGatewayTokenVaultReferenceDoesNotCauseDrift(t *testing.T) {
 	store := resources.AIGatewayDatastoreResource{
-		BaseResource: resources.BaseResource{Ref: "local-store"}, AIGateway: "gateway",
+		Ref: "local-store", AIGateway: "gateway",
 		CreateAIGatewayDatastoreRequest: kkComps.CreateCreateAIGatewayDatastoreRequestTokenVault(
 			kkComps.TokenVaultDatastore{Name: "api-store"},
 		),
@@ -149,12 +149,12 @@ func TestAIGatewayTokenVaultReferenceDoesNotCauseDrift(t *testing.T) {
 func TestAIGateway23ReferenceNormalizationAcrossAliases(t *testing.T) {
 	for _, consumerID := range []string{"shared-id", "different-id", ""} {
 		t.Run("consumer-id="+consumerID, func(t *testing.T) {
-			platform := resources.AIGatewayResource{BaseResource: resources.BaseResource{Ref: "platform"}}
+			platform := resources.AIGatewayResource{Ref: "platform"}
 			platform.SetKonnectID("shared-id")
-			consumer := resources.AIGatewayResource{BaseResource: resources.BaseResource{Ref: "consumer"}}
+			consumer := resources.AIGatewayResource{Ref: "consumer"}
 			consumer.SetKonnectID(consumerID)
 			store := resources.AIGatewayDatastoreResource{
-				BaseResource: resources.BaseResource{Ref: "store"}, AIGateway: "platform",
+				Ref: "store", AIGateway: "platform",
 				CreateAIGatewayDatastoreRequest: kkComps.CreateCreateAIGatewayDatastoreRequestTokenVault(
 					kkComps.TokenVaultDatastore{Name: "api-store"},
 				),
@@ -176,12 +176,12 @@ func TestAIGateway23ReferenceNormalizationAcrossAliases(t *testing.T) {
 }
 
 func TestAIGatewayDatastoreDeleteRejectsPlannedAliasedReference(t *testing.T) {
-	platform := resources.AIGatewayResource{BaseResource: resources.BaseResource{Ref: "platform"}}
+	platform := resources.AIGatewayResource{Ref: "platform"}
 	platform.SetKonnectID("shared-id")
-	consumer := resources.AIGatewayResource{BaseResource: resources.BaseResource{Ref: "consumer"}}
+	consumer := resources.AIGatewayResource{Ref: "consumer"}
 	consumer.SetKonnectID("shared-id")
 	store := resources.AIGatewayDatastoreResource{
-		BaseResource: resources.BaseResource{Ref: "store"}, AIGateway: "platform",
+		Ref: "store", AIGateway: "platform",
 		CreateAIGatewayDatastoreRequest: kkComps.CreateCreateAIGatewayDatastoreRequestTokenVault(
 			kkComps.TokenVaultDatastore{Name: "api-store"},
 		),

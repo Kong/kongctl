@@ -17,6 +17,8 @@ portals:
           issuer_url: !env KONGCTL_E2E_PORTAL_IDP_ISSUER_URL
           client_id: !env KONGCTL_E2E_PORTAL_IDP_CLIENT_ID
           client_secret: !secret {source: !env KONGCTL_E2E_PORTAL_IDP_CLIENT_SECRET}
+          backchannel_logout:
+            enabled: true
           scopes:
             - openid
             - profile

@@ -1,0 +1,55 @@
+baseInputsPath: testdata
+
+vars:
+  gateway_name: "AI Gateway Policy Guardrails E2E"
+
+steps:
+  - name: 001-create-guardrails
+    commands:
+      - name: apply-policies
+        run: [apply, -f, "{{ .workdir }}/config.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                applied: 3
+                failed: 0
+      - name: get-policies
+        run: [get, ai-gateway, policies, --gateway-name, "{{ .vars.gateway_name }}", -o, json]
+        assertions:
+          - select: "[?name=='mcp-sanitizer'] | [0]"
+            expect:
+              fields:
+                type: ai-mcp-sanitizer
+                config.anonymize: [money, occupation]
+                config.sanitize_targets: [tool_arguments, tool_results]
+                config.recover_redacted: false
+          - select: "[?name=='custom-guardrail'] | [0]"
+            expect:
+              fields:
+                config.chunking.enabled: true
+                config.chunking.max_chunk_size: 5000
+                config.chunking.min_chunk_size: 4000
+                config.message_selection.user.scope: history
+                config.message_selection.user.message_countback: 3
+                config.message_selection.tool_result.scope: round
+                config.message_selection.tool_result.message_countback: 1
+      - name: plan-policies-converges
+        outputFormat: disable
+        run: [plan, -f, "{{ .workdir }}/config.yaml", --mode, apply]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                total_changes: 0
+
+  - name: 002-delete-guardrails
+    commands:
+      - name: sync-delete-gateway
+        run: [sync, -f, "{{ .workdir }}/empty.yaml", --auto-approve]
+        assertions:
+          - select: summary
+            expect:
+              fields:
+                failed: 0
+                status: success

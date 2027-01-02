@@ -200,7 +200,7 @@ func TestReferenceValidationDispatchGuards(t *testing.T) {
 
 func TestReferenceValidationReturnsVisitorError(t *testing.T) {
 	rs := &ResourceSet{
-		Portals: []PortalResource{{BaseResource: BaseResource{Ref: "portal"}}},
+		Portals: []PortalResource{{Ref: "portal"}},
 		APIs: []APIResource{
 			{
 				Publications:    []APIPublicationResource{{Ref: "a-pub-1"}, {Ref: "a-pub-2"}},

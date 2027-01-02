@@ -1,0 +1,26 @@
+_defaults:
+  kongctl:
+    namespace: oas-example
+
+ai_gateways:
+  - ref: oas-example
+    name: oas-example
+    display_name: OpenAPI example
+    description: !oas ./openapi.yaml#info.description
+    mcp_servers:
+      - ref: widget-tools
+        name: widget-tools
+        display_name: Widget tools
+        type: conversion-only
+        config:
+          url: https://widgets.example.com
+        tools:
+          - name: create-widget
+            description: !oas ./openapi.yaml#paths./widgets.post.summary
+            method: POST
+            path: /widgets
+            parameters: !oas ./openapi.yaml#paths./widgets.post.parameters
+            request_body: !oas
+              path: ./openapi.yaml
+              extract: paths./widgets.post.requestBody
+            responses: !oas ./openapi.yaml#paths./widgets.post.responses

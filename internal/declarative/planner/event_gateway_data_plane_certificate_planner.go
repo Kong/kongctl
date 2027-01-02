@@ -81,7 +81,9 @@ func (p *Planner) planDataPlaneCertificateChangesForExistingGateway(
 		}
 	}
 
-	return reconcileIndexedChildren(desired, currentByName,
+	return reconcileIndexedChildren(
+		desired,
+		currentByName,
 		indexedChildOperations[resources.EventGatewayDataPlaneCertificateResource, state.EventGatewayDataPlaneCertificate]{
 			key: func(cert resources.EventGatewayDataPlaneCertificateResource) (string, bool) {
 				return cert.GetMoniker(), true
@@ -132,7 +134,9 @@ func (p *Planner) planDataPlaneCertificateChangesForExistingGateway(
 				)
 				p.planDataPlaneCertificateDelete(namespace, gatewayRef, gatewayName, gatewayID, current.ID, name, plan)
 			},
-		}, plan.Metadata.Mode == PlanModeSync)
+		},
+		plan.Metadata.Mode == PlanModeSync,
+	)
 }
 
 // planDataPlaneCertificateCreatesForNewGateway plans creates for certificates when the gateway

@@ -47,10 +47,14 @@ func AddFlags(flags *pflag.FlagSet) {
 		return
 	}
 	if flags.Lookup(NoTruncFlagName) == nil {
-		flags.Bool(NoTruncFlagName, false, fmt.Sprintf(`Preserve full cell widths in static text tables beyond terminal width.
+		flags.Bool(
+			NoTruncFlagName,
+			false,
+			fmt.Sprintf(`Preserve full cell widths in static text tables beyond terminal width.
 Does not change column selection, UUID formatting, or explicit string slices.
 - Config path: [ %s ]
-- Default    : [ false ]`, NoTruncConfigPath))
+- Default    : [ false ]`, NoTruncConfigPath),
+		)
 	}
 	if flags.Lookup(LayoutFlagName) == nil {
 		flags.String(LayoutFlagName, "", fmt.Sprintf(`Configure static text-table column selection.

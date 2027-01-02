@@ -161,10 +161,10 @@ func TestAIGatewayCustomPolicyReferencesRejectInvalidTargets(t *testing.T) {
 		{"handler", "missing#name", "resource not found: missing"},
 	} {
 		t.Run(tc.field+"/"+tc.expression, func(t *testing.T) {
-			gateway := resources.AIGatewayResource{BaseResource: resources.BaseResource{Ref: "gateway"}}
+			gateway := resources.AIGatewayResource{Ref: "gateway"}
 			policy := resources.AIGatewayCustomPolicyResource{
-				BaseResource: resources.BaseResource{Ref: "policy"},
-				AIGateway:    "gateway",
+				Ref:       "policy",
+				AIGateway: "gateway",
 			}
 			placeholder := "__REF__:" + tc.expression
 			switch tc.field {

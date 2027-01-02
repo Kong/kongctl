@@ -48,7 +48,10 @@ func TestListOrganizationTeamRolesPaginates(t *testing.T) {
 				for i := (page - 1) * scenario.pageSize; i < min(page*scenario.pageSize, scenario.total); i++ {
 					data = append(data, map[string]string{
 						"id": fmt.Sprintf("role-%d", i), "role_name": "Viewer",
-						"entity_id": fmt.Sprintf("cp-%d", i), "entity_type_name": "Control Planes", "entity_region": "eu",
+						"entity_id": fmt.Sprintf(
+							"cp-%d",
+							i,
+						), "entity_type_name": "Control Planes", "entity_region": "eu",
 					})
 				}
 				w.Header().Set("Content-Type", "application/json")
@@ -58,7 +61,8 @@ func TestListOrganizationTeamRolesPaginates(t *testing.T) {
 			}))
 			defer server.Close()
 			client := NewClient(ClientConfig{OrganizationTeamRolesAPI: &helpers.OrganizationTeamRolesAPIImpl{
-				BaseURL: server.URL, HTTPClient: server.Client(),
+				BaseURL:    server.URL,
+				HTTPClient: server.Client(),
 			}})
 			roles, err := client.ListOrganizationTeamRoles(t.Context(), "team-1")
 			require.NoError(t, err)
@@ -99,7 +103,8 @@ func TestListOrganizationTeamRolesRejectsPartialResults(t *testing.T) {
 			}))
 			defer server.Close()
 			client := NewClient(ClientConfig{OrganizationTeamRolesAPI: &helpers.OrganizationTeamRolesAPIImpl{
-				BaseURL: server.URL, HTTPClient: server.Client(),
+				BaseURL:    server.URL,
+				HTTPClient: server.Client(),
 			}})
 			roles, err := client.ListOrganizationTeamRoles(t.Context(), "team-1")
 			require.Error(t, err)

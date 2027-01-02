@@ -58,12 +58,10 @@ func adoptIdentityDirectory(ctx context.Context, api helpers.IdentityDirectories
 	request.ManagedBy = metadata
 
 	if result, dryRun, err := adoptCommon.PrepareRootAdoption(ctx, adoptCommon.AdoptionChange{
-		AdoptResult: adoptCommon.AdoptResult{
-			ResourceType: string(resources.ResourceTypeIdentityDirectory),
-			ID:           directory.ID,
-			Name:         directory.Name,
-			Namespace:    namespace,
-		},
+		ResourceType:     string(resources.ResourceTypeIdentityDirectory),
+		ID:               directory.ID,
+		Name:             directory.Name,
+		Namespace:        namespace,
 		MetadataLocation: resources.SchemaFieldManagedBy,
 		Before:           directory.ManagedBy,
 		After:            request.ManagedBy,

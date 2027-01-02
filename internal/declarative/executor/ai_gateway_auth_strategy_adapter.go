@@ -104,6 +104,13 @@ func (a *AIGatewayAuthStrategyAdapter) Update(
 	if current == nil {
 		return "", fmt.Errorf("AI Gateway auth strategy no longer exists")
 	}
+	change := execCtx.PlannedChange
+	if len(change.SecretWrites) != 0 && len(change.ChangedFields) == 0 {
+		// A secret-only plan contains only the manifest's config. Preserve public settings
+		// from the live strategy when sending the replacement payload.
+		desired, _ := payload[planner.FieldConfig].(map[string]any)
+		payload[planner.FieldConfig] = planner.MergeAIGatewayAuthStrategyConfig(current.Type, current.Config, desired)
+	}
 	payload, err = prepareOwnedMappedChildUpdate(
 		"AI Gateway auth strategy",
 		planner.AIGatewayAuthStrategyObservedFields(*current),

@@ -45,7 +45,12 @@ func TestHTTPPhaseTrace(t *testing.T) {
 			underlying := server.Client()
 			underlying.Timeout = 500 * time.Millisecond
 			client := NewLoggingHTTPClientWithClient(underlying, logger)
-			req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.URL+"/resource?token=query-secret", nil)
+			req, err := http.NewRequestWithContext(
+				t.Context(),
+				http.MethodGet,
+				server.URL+"/resource?token=query-secret",
+				nil,
+			)
 			require.NoError(t, err)
 			req.Header.Set("Authorization", "Bearer header-secret")
 			resp, err := client.Do(req)
@@ -133,7 +138,9 @@ func TestHTTPPhaseTraceProcess(t *testing.T) {
 }
 
 func TestHTTPPhaseTraceSurvivesProcessKill(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { <-r.Context().Done() }))
+	server := httptest.NewServer(
+		http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { <-r.Context().Done() }),
+	)
 	defer server.Close()
 	path := filepath.Join(t.TempDir(), "trace.log")
 	bin, err := os.Executable()

@@ -36,26 +36,22 @@ func membershipPlanFixture() (*Planner, *resources.ResourceSet, *fixture.GroupAP
 		Identity: &resources.IdentityResource{
 			Directories: []resources.IdentityDirectoryResource{
 				{
-					BaseResource: resources.BaseResource{Ref: "people"},
-					External:     &resources.ExternalBlock{ID: directory.ID},
+					Ref:      "people",
+					External: &resources.ExternalBlock{ID: directory.ID},
 				},
 			},
 			Groups: []resources.IdentityGroupResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref:     "operators",
-						Kongctl: &resources.KongctlMeta{Namespace: new("group-team")},
-					},
+					Ref:       "operators",
+					Kongctl:   &resources.KongctlMeta{Namespace: new("group-team")},
 					Directory: "people",
 					Name:      "Operators",
 				},
 			},
 			Principals: []resources.IdentityPrincipalResource{
 				{
-					BaseResource: resources.BaseResource{
-						Ref:     "alice",
-						Kongctl: &resources.KongctlMeta{Namespace: new("principal-team")},
-					},
+					Ref:       "alice",
+					Kongctl:   &resources.KongctlMeta{Namespace: new("principal-team")},
 					Directory: "people",
 				},
 			},
@@ -85,9 +81,9 @@ func TestMembershipLogicalIdentityAndSyncScope(t *testing.T) {
 	groupID := change.Parent.ID
 	entry := kkComps.KongGroupMembershipEntry{
 		ID: "6078f559-063b-4f10-9098-9e6553b21d9b",
-		Member: kkComps.KongGroupMember{
+		Member: kkComps.CreateKongGroupMemberPrincipal(kkComps.KongPrincipalEntityGroupMember{
 			Type: kkComps.KongGroupMembershipTypePrincipal, ID: "5078f559-063b-4f10-9098-9e6553b21d9b",
-		},
+		}),
 	}
 	api.Memberships = map[string][]kkComps.KongGroupMembershipEntry{groupID: {entry}}
 	plan, err = p.GeneratePlan(t.Context(), rs, Options{Mode: PlanModeApply})
@@ -114,9 +110,9 @@ func TestMembershipDetachBeforeGroupAndPrincipalDeletion(t *testing.T) {
 	group := api.Directories[rs.Identity.Directories[0].External.ID][0]
 	api.Memberships = map[string][]kkComps.KongGroupMembershipEntry{group.ID: {{
 		ID: "6078f559-063b-4f10-9098-9e6553b21d9b",
-		Member: kkComps.KongGroupMember{
+		Member: kkComps.CreateKongGroupMemberPrincipal(kkComps.KongPrincipalEntityGroupMember{
 			Type: kkComps.KongGroupMembershipTypePrincipal, ID: "5078f559-063b-4f10-9098-9e6553b21d9b",
-		},
+		}),
 	}}}
 	plan, err := p.GeneratePlan(t.Context(), rs, Options{Mode: PlanModeDelete})
 	require.NoError(t, err)
@@ -156,10 +152,10 @@ func TestMembershipRejectsForeignProtectedAndCrossDirectoryTargets(t *testing.T)
 					current.ID: {
 						{
 							ID: "6078f559-063b-4f10-9098-9e6553b21d9b",
-							Member: kkComps.KongGroupMember{
+							Member: kkComps.CreateKongGroupMemberPrincipal(kkComps.KongPrincipalEntityGroupMember{
 								Type: kkComps.KongGroupMembershipTypePrincipal,
 								ID:   "5078f559-063b-4f10-9098-9e6553b21d9b",
-							},
+							}),
 						},
 					},
 				}

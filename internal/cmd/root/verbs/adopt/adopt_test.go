@@ -52,9 +52,30 @@ func TestAdoptPersistentFlagsAreInheritedByLeafCommands(t *testing.T) {
 			args: []string{"--namespace", "team-alpha", "ai-gateway", "ai-gateway-id"},
 		},
 		{
-			name:      "explicit konnect AI Gateway overwrite",
-			path:      []string{"konnect", "ai-gateway"},
-			args:      []string{"konnect", "ai-gateway", "ai-gateway-id", "--namespace", "team-alpha", "--overwrite-namespace"},
+			name: "explicit konnect AI Gateway overwrite",
+			path: []string{"konnect", "ai-gateway"},
+			args: []string{
+				"konnect",
+				"ai-gateway",
+				"ai-gateway-id",
+				"--namespace",
+				"team-alpha",
+				"--overwrite-namespace",
+			},
+			overwrite: true,
+		},
+		{
+			name: "nested AI Cost Management budget",
+			path: []string{"ai", "cost-management", "budget"},
+			args: []string{"--namespace", "team-alpha", "ai", "cost-management", "budget", "monthly"},
+		},
+		{
+			name: "explicit konnect AI Cost Management channel overwrite",
+			path: []string{"konnect", "ai", "cost-management", "notification-channel"},
+			args: []string{
+				"konnect", "ai", "cost-management", "notification-channel", "alerts",
+				"--namespace", "team-alpha", "--overwrite-namespace",
+			},
 			overwrite: true,
 		},
 		{

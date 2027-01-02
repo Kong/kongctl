@@ -32,15 +32,13 @@ func TestAdjustControlPlaneAPIImplementationDeleteDependencies(t *testing.T) {
 		}
 		rs := &resources.ResourceSet{
 			APIImplementations: []resources.APIImplementationResource{{
-				Ref: "implementation",
-				API: "api",
-				APIImplementation: kkComps.APIImplementation{
-					Type: kkComps.APIImplementationTypeServiceReference,
-					ServiceReference: &kkComps.ServiceReference{
-						Service: &kkComps.APIImplementationService{
-							ID:             "service-id",
-							ControlPlaneID: controlPlaneID,
-						},
+				Ref:  "implementation",
+				API:  "api",
+				Type: kkComps.APIImplementationTypeServiceReference,
+				ServiceReference: &kkComps.ServiceReference{
+					Service: &kkComps.APIImplementationService{
+						ID:             "service-id",
+						ControlPlaneID: controlPlaneID,
 					},
 				},
 			}},
@@ -139,12 +137,12 @@ func TestControlPlaneDeleteDependenciesWithDifferentDeclarationRefs(t *testing.T
 			}
 			rs := &resources.ResourceSet{
 				ControlPlanes: []resources.ControlPlaneResource{{
-					BaseResource:              resources.BaseResource{Ref: "code-breakers-cp"},
-					CreateControlPlaneRequest: kkComps.CreateControlPlaneRequest{Name: "code-breakers"},
+					Ref:  "code-breakers-cp",
+					Name: "code-breakers",
 				}},
 				APIs: []resources.APIResource{{
-					BaseResource:     resources.BaseResource{Ref: "code-breakers-api"},
-					CreateAPIRequest: kkComps.CreateAPIRequest{Name: "code-breakers"},
+					Ref:  "code-breakers-api",
+					Name: "code-breakers",
 				}},
 				APIImplementations: []resources.APIImplementationResource{{
 					Ref: "implementation", API: "code-breakers-api", APIImplementation: implementation,

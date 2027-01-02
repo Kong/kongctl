@@ -39,7 +39,8 @@ func registerResourceCleanup(t *testing.T, cli *harness.CLI, specs []CleanupReso
 	seenVars, seenEnv := map[string]bool{}, map[string]bool{}
 	sharedDefault := false
 	for _, spec := range specs {
-		if spec.UseDefaultDirectory && resources.ResourceType(spec.Resource) != resources.ResourceTypeIdentityDirectory {
+		if spec.UseDefaultDirectory &&
+			resources.ResourceType(spec.Resource) != resources.ResourceTypeIdentityDirectory {
 			return fmt.Errorf("useDefaultDirectory cleanup requires an identity directory")
 		}
 		if spec.DefaultDirectoryNamespace != "" && !spec.UseDefaultDirectory {
@@ -80,8 +81,11 @@ func registerResourceCleanup(t *testing.T, cli *harness.CLI, specs []CleanupReso
 		// Only families with complete list commands and safe raw deletion participate.
 		//nolint:exhaustive
 		switch resources.ResourceType(spec.Resource) {
-		case resources.ResourceTypeIdentityDirectory, resources.ResourceTypeControlPlane,
-			resources.ResourceTypeIdentityAuthServer:
+		case resources.ResourceTypeIdentityDirectory,
+			resources.ResourceTypeControlPlane,
+			resources.ResourceTypeMeshControlPlane,
+			resources.ResourceTypeIdentityAuthServer,
+			resources.ResourceTypeAPI:
 		default:
 			return fmt.Errorf("unsupported cleanup resource %q", spec.Resource)
 		}
@@ -98,7 +102,12 @@ func registerResourceCleanup(t *testing.T, cli *harness.CLI, specs []CleanupReso
 	}
 	targets := make([]cleanupTarget, 0, len(specs))
 	for _, spec := range specs {
-		name := "kongctl-e2e-" + strings.ReplaceAll(spec.Resource, "_", "-") + "-" + uuid.NewString()
+		slug := strings.ReplaceAll(spec.Resource, "_", "-")
+		if resources.ResourceType(spec.Resource) == resources.ResourceTypeMeshControlPlane {
+			// Keep the generated name usable as the isolated namespace too.
+			slug = "mesh-cp"
+		}
+		name := "kongctl-e2e-" + slug + "-" + uuid.NewString()
 		useDefault := spec.UseDefaultDirectory && !harness.IdentityAdditionalDirectoryCapacity()
 		if useDefault {
 			name = "default"
@@ -179,12 +188,16 @@ func cleanupResource(ctx context.Context, cli *harness.CLI, target cleanupTarget
 	// Only explicitly supported, independently named resources participate.
 	//nolint:exhaustive
 	switch target.kind {
+	case resources.ResourceTypeAPI:
+		args, endpoint = []string{"get", "apis"}, "/v3/apis/"
 	case resources.ResourceTypeIdentityAuthServer:
 		args, endpoint = []string{"get", "identity", "auth-servers"}, "/v1/auth-servers/"
 	case resources.ResourceTypeIdentityDirectory:
 		args, endpoint = []string{"get", "identity", "directories"}, "/v2/directories/"
 	case resources.ResourceTypeControlPlane:
 		args, endpoint = []string{"get", "gateway", "control-planes"}, "/v2/control-planes/"
+	case resources.ResourceTypeMeshControlPlane:
+		args, endpoint = []string{"get", "mesh", "control-planes"}, "/v1/mesh/control-planes/"
 	default:
 		return fmt.Errorf("unsupported cleanup resource %q", target.kind)
 	}

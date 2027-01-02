@@ -1,13 +1,66 @@
 # Kong Mesh
 
-Kong Mesh commands require a Kong Mesh 3.0 or later control plane. Resource
-types, aliases, scope, and write permissions come from the control plane's
-discovery API. Kong Mesh resources use their native document format, separate
-from kongctl's Konnect declarative manifests.
+Native Mesh commands require a Kong Mesh 3.0 or later control plane. The
+control plane's discovery API supplies resource types, aliases, scope, and
+write permissions. Use a Konnect declarative manifest to manage the hosted
+global control plane and native Mesh documents to configure resources inside
+it.
 
-The [Mesh examples](examples/mesh/README.md) include runnable Mesh
-and MeshTimeout documents with an apply/read/delete, dump, inspection, and
-token walkthrough.
+The [Mesh examples](examples/declarative/mesh/README.md) cover hosted
+control plane provisioning and include native Mesh and MeshTimeout documents.
+
+## Manage hosted control planes
+
+Use `kongctl explain mesh_control_plane` and
+`kongctl scaffold mesh_control_plane` for manifest fields. The
+`mesh_control_planes` collection supports plan, diff, apply, sync, and
+declarative delete. Use `get mesh control-planes [id-or-name]` for hosted
+details. A name must identify a single plane in the selected region.
+
+Use `version: v3` for a control plane that will run the native Mesh examples.
+Declare `v2` explicitly when managing a plane that the management API reports
+as v2. The native list's API line and the exact running software version are
+separate values. kongctl rejects a change to an existing plane's provisioning
+version or create-time features. To migrate, provision a separately named
+plane, migrate native configuration and zones, then retire the old plane.
+
+An optional `id` pins an existing plane, including for a rename.
+A reference to a plane managed elsewhere can use `_external.id` or the unique
+`_external.selector.matchFields.name`. A manifest `ref` identifies the
+declaration locally.
+
+Adopt an existing plane before applying a manifest to it. Use
+`--dry-run` to review the adoption and `--overwrite-namespace` when you
+intend to transfer its existing ownership.
+
+```shell
+kongctl adopt mesh-control-plane <id-or-name> --namespace mesh-demo --dry-run
+kongctl adopt mesh-control-plane <id-or-name> --namespace mesh-demo
+kongctl dump declarative --resources mesh_control_planes --filter-id <id>
+```
+
+The export includes hosted management fields, namespace, and protection.
+Use `dump mesh` separately to export native policies and configuration.
+Omit `labels` to leave user labels as they are. Use `labels: {}` to remove
+them. Kongctl reserves label keys for ownership and protection. These count
+toward the 10-label limit.
+
+Use `sync` to prune owned planes in scope. Omit the collection to preserve
+it. Declare `mesh_control_planes: []` with the intended namespace to prune
+its planes. If one sync would create and prune Mesh planes in the same
+namespace, apply the creations first and then review the pruning plan.
+
+```shell
+kongctl plan --mode delete -f hosted-control-plane.yaml \
+  --output-file delete.json
+kongctl diff --plan delete.json
+kongctl delete --plan delete.json
+```
+
+Deleting a hosted control plane also deletes its native Mesh configuration.
+Clear protection and remove any zone registrations before deletion. A plan
+contains the observed ID and timestamp so that changed ownership, protection,
+or metadata can stop a stale write.
 
 ## Quickstart
 
@@ -21,18 +74,21 @@ Use a Kong Mesh 3.0 or later control plane and a kongctl build with Mesh
 commands. Your Konnect account needs access to Service Mesh and permission
 to read and configure the selected control plane.
 
-For a new hosted control plane, open **Service Mesh** in Konnect, choose
-**Create a service mesh**, enter a name such as `kongctl-quickstart`, and
-save. See Kong's [control plane setup guide][mesh-setup] for provisioning
-and zone deployment instructions. Control-plane creation is performed
-outside kongctl in this branch, including outside its declarative engine.
-Confirm that the selected control plane supports Kong Mesh 3.0 or later;
-older targets do not serve the discovery API these commands require.
-
-Log in, then list control planes with their full IDs:
+For a new hosted control plane, apply the [hosted control plane
+example](examples/declarative/mesh/hosted-control-plane.yaml) with the
+Konnect profile and region you will use for the rest of the walkthrough.
 
 ```shell
 kongctl login
+kongctl diff --mode apply \
+  -f docs/examples/declarative/mesh/hosted-control-plane.yaml
+kongctl apply -f docs/examples/declarative/mesh/hosted-control-plane.yaml
+```
+
+See Kong's [control plane setup guide][mesh-setup] to connect a zone.
+List control planes with their full IDs:
+
+```shell
 kongctl get mesh control-planes --text-id-format full
 export MESH_CP_ID="<your-control-plane-id>"
 kongctl get mesh resource-types --control-plane-id "$MESH_CP_ID"
@@ -49,8 +105,8 @@ the target.
 From the repository root, apply the two supplied native Mesh documents:
 
 ```shell
-kongctl apply mesh -f docs/examples/mesh/mesh.yaml \
-  -f docs/examples/mesh/timeout-policy.yaml \
+kongctl apply mesh -f docs/examples/declarative/mesh/mesh.yaml \
+  -f docs/examples/declarative/mesh/timeout-policy.yaml \
   --control-plane-id "$MESH_CP_ID"
 ```
 
@@ -64,7 +120,7 @@ To change configuration, edit the timeout values in the policy document
 and apply that file again:
 
 ```shell
-kongctl apply mesh -f docs/examples/mesh/timeout-policy.yaml \
+kongctl apply mesh -f docs/examples/declarative/mesh/timeout-policy.yaml \
   --control-plane-id "$MESH_CP_ID"
 ```
 
@@ -134,7 +190,7 @@ kongctl delete mesh meshes kongctl-example-mesh \
 If you provisioned a control plane solely for this walkthrough, remove it
 through Konnect after removing any connected workloads and zone deployments.
 For export, migration, and token examples, continue with the sections below
-or the [Mesh examples walkthrough](examples/mesh/README.md).
+or the [Mesh examples walkthrough](examples/declarative/mesh/README.md).
 
 [mesh-setup]: https://developer.konghq.com/mesh/configure-mesh-global-control-plane-on-kubernetes-with-konnect-ui/
 
@@ -266,6 +322,5 @@ Tokens are written as bare text without a trailing newline, including when
 The direct forms above work for hosted and self-managed targets. Explicit
 `get konnect mesh`, `inspect konnect mesh`, and `create konnect mesh` forms
 are also supported.
-Resource apply/delete use the direct form because their `konnect` subtree is
-owned by the existing declarative commands. Mesh has no plan, diff, sync,
-interactive view, or control-plane creation command.
+Native resource apply and delete use the direct form. Hosted control plane
+management uses the Konnect declarative workflow described above.

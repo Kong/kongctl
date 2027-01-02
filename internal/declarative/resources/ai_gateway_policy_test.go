@@ -42,12 +42,10 @@ func TestAIGatewayPolicyResourceUnmarshal(t *testing.T) {
 
 func TestAIGatewayPolicyResourceDefaults(t *testing.T) {
 	policy := AIGatewayPolicyResource{
-		BaseResource: BaseResource{Ref: "mask-sensitive-data"},
-		AIGateway:    "support-gateway",
-		CreateAIGatewayPolicyRequest: kkComps.CreateAIGatewayPolicyRequest{
-			Type:   "ai-sanitizer",
-			Config: map[string]any{},
-		},
+		Ref:       "mask-sensitive-data",
+		AIGateway: "support-gateway",
+		Type:      "ai-sanitizer",
+		Config:    map[string]any{},
 	}
 
 	policy.SetDefaults()

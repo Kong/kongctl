@@ -84,6 +84,7 @@ type Planner struct {
 	desiredPortalAuthSettings      []resources.PortalAuthSettingsResource
 	desiredPortalIPAllowLists      []resources.PortalIPAllowListResource
 	desiredPortalIntegrations      []resources.PortalIntegrationResource
+	desiredPortalNavigations       []resources.PortalNavigationResource
 	desiredPortalIdentityProviders []resources.PortalIdentityProviderResource
 	desiredPortalTeamGroupMappings []resources.PortalTeamGroupMappingResource
 	desiredPortalCustomDomains     []resources.PortalCustomDomainResource
@@ -175,7 +176,7 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 			}
 		} else {
 			for _, ns := range defaultNamespaces {
-				if ns != "" && !containsString(namespaces, ns) {
+				if ns != "" && !slices.Contains(namespaces, ns) {
 					namespaces = append(namespaces, ns)
 				}
 			}
@@ -226,6 +227,7 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 		namespacePlanner.desiredPortalIPAllowLists = rs.PortalIPAllowLists
 		namespacePlanner.desiredPortalIntegrations = rs.PortalIntegrations
 		namespacePlanner.desiredPortalIdentityProviders = rs.PortalIdentityProviders
+		namespacePlanner.desiredPortalNavigations = rs.PortalNavigations
 		namespacePlanner.desiredPortalTeamGroupMappings = rs.PortalTeamGroupMappings
 		namespacePlanner.desiredPortalCustomDomains = rs.PortalCustomDomains
 		namespacePlanner.desiredPortalAssetLogos = rs.PortalAssetLogos
@@ -234,19 +236,10 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 		namespacePlanner.desiredPortalEmailTemplates = rs.PortalEmailTemplates
 		namespacePlanner.desiredPortalAuditLogWebhooks = rs.PortalAuditLogWebhooks
 
-		// Create a plan for this namespace
+		// Calculate statistics once the namespace plans have been merged.
 		namespacePlan := NewPlan(CurrentPlanVersion, generator, opts.Mode)
-
-		// Generate changes using interface-based planners
-		// Pass the specific namespace to planners instead of wildcard
-		actualNamespace := namespace
-		if namespace == "*" {
-			// For sync mode with empty config, we still need to query all namespaces
-			actualNamespace = "*"
-		}
-
-		// Create planner context with namespace
-		plannerCtx := NewConfig(actualNamespace)
+		namespacePlan.skipSummary = true
+		plannerCtx := NewConfig(namespace)
 
 		if err := namespacePlanner.planRootChanges(namespaceCtx, opts, plannerCtx, namespacePlan); err != nil {
 			return nil, err
@@ -263,11 +256,17 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 		// Merge namespace plan into base plan
 		basePlan.Changes = append(basePlan.Changes, namespacePlan.Changes...)
 		basePlan.Warnings = append(basePlan.Warnings, namespacePlan.Warnings...)
+		basePlan.providerVaultReferences = append(
+			basePlan.providerVaultReferences,
+			namespacePlan.providerVaultReferences...)
 
 		// Update change count
 		p.changeCount = namespacePlanner.changeCount
 	}
 
+	if err := p.planCloudGateways(ctx, basePlan); err != nil {
+		return nil, err
+	}
 	if err := p.planAICostRules(ctx, basePlan); err != nil {
 		return nil, err
 	}
@@ -376,6 +375,9 @@ func (p *Planner) GeneratePlan(ctx context.Context, rs *resources.ResourceSet, o
 	adjustAPIVersionTransitionDependencies(basePlan.Changes)
 
 	adjustIdentityDirectoryDeleteDependencies(basePlan.Changes)
+	if err := p.orderPolicyACLDetachments(ctx, basePlan); err != nil {
+		return nil, err
+	}
 	if err := p.resolveIdentityVaultProviderDeletes(ctx, basePlan); err != nil {
 		return nil, err
 	}
@@ -789,19 +791,15 @@ func publicationReferencesAuthStrategy(publication, authDelete *PlannedChange) b
 		return false
 	}
 
-	if authDelete.ResourceID != "" && containsString(ids, authDelete.ResourceID) {
+	if authDelete.ResourceID != "" && slices.Contains(ids, authDelete.ResourceID) {
 		return true
 	}
 
-	if authDelete.ResourceRef != "" && containsString(ids, authDelete.ResourceRef) {
+	if authDelete.ResourceRef != "" && slices.Contains(ids, authDelete.ResourceRef) {
 		return true
 	}
 
 	return false
-}
-
-func containsString(values []string, target string) bool {
-	return slices.Contains(values, target)
 }
 
 // nextChangeID generates temporary change IDs during planning phase
@@ -825,7 +823,7 @@ func (p *Planner) nextChangeID(action ActionType, resourceType string, ref strin
 // reassignChangeIDs updates change IDs to match execution order
 func (p *Planner) reassignChangeIDs(plan *Plan, executionOrder []string) {
 	// Create mapping from old IDs to new IDs based on execution order
-	idMapping := make(map[string]string)
+	idMapping := make(map[string]string, len(executionOrder))
 	for newPos, oldID := range executionOrder {
 		// Extract components from old ID (format: "temp-N:action:type:ref")
 		// We need to parse out the action, type, and ref parts
@@ -837,41 +835,26 @@ func (p *Planner) reassignChangeIDs(plan *Plan, executionOrder []string) {
 		}
 	}
 
-	// Update change IDs
+	remap := func(id *string) {
+		if newID, ok := idMapping[*id]; ok {
+			*id = newID
+		}
+	}
+	remapIDs := func(ids []string) {
+		for i := range ids {
+			remap(&ids[i])
+		}
+	}
 	for i := range plan.Changes {
-		if newID, ok := idMapping[plan.Changes[i].ID]; ok {
-			plan.Changes[i].ID = newID
-		}
-
-		// Update DependsOn references
-		for j := range plan.Changes[i].DependsOn {
-			if newID, ok := idMapping[plan.Changes[i].DependsOn[j]]; ok {
-				plan.Changes[i].DependsOn[j] = newID
-			}
-		}
+		remap(&plan.Changes[i].ID)
+		remapIDs(plan.Changes[i].DependsOn)
 	}
-
-	// Update execution order with new IDs
-	for i := range plan.ExecutionOrder {
-		if newID, ok := idMapping[plan.ExecutionOrder[i]]; ok {
-			plan.ExecutionOrder[i] = newID
-		}
-	}
-
-	// Update warnings
+	remapIDs(plan.ExecutionOrder)
 	for i := range plan.Warnings {
-		if newID, ok := idMapping[plan.Warnings[i].ChangeID]; ok {
-			plan.Warnings[i].ChangeID = newID
-		}
+		remap(&plan.Warnings[i].ChangeID)
 	}
-
-	// Update execution groups with new IDs
-	for i := range plan.ExecutionGroups {
-		for j := range plan.ExecutionGroups[i] {
-			if newID, ok := idMapping[plan.ExecutionGroups[i][j]]; ok {
-				plan.ExecutionGroups[i][j] = newID
-			}
-		}
+	for _, group := range plan.ExecutionGroups {
+		remapIDs(group)
 	}
 }
 
@@ -992,6 +975,10 @@ func (p *Planner) resolveResourceIdentities(ctx context.Context, rs *resources.R
 	// Resolve Control Plane identities
 	if err := p.resolveControlPlaneIdentities(ctx, rs.ControlPlanes); err != nil {
 		return fmt.Errorf("failed to resolve control plane identities: %w", err)
+	}
+
+	if err := p.resolveMeshControlPlaneIdentities(ctx, rs.MeshControlPlanes); err != nil {
+		return fmt.Errorf("failed to resolve Mesh control plane identities: %w", err)
 	}
 
 	if err := p.resolveEventGatewayControlPlaneIdentities(ctx, rs.EventGatewayControlPlanes); err != nil {
@@ -1277,39 +1264,25 @@ func singleExternalAIGatewayMatch(
 	return matches[0], nil
 }
 
+// Keep the first match if Konnect returns duplicate names.
+func (p *Planner) managedAPIsByName(ctx context.Context) (map[string]*state.API, error) {
+	apis, err := p.listManagedAPIs(ctx, []string{"*"})
+	if err != nil {
+		return nil, err
+	}
+	byName := make(map[string]*state.API, len(apis))
+	for i := range apis {
+		name := apis[i].Name
+		if name != "" && byName[name] == nil {
+			byName[name] = &apis[i]
+		}
+	}
+	return byName, nil
+}
+
 // resolveAPIIdentities resolves Konnect IDs for API resources
 func (p *Planner) resolveAPIIdentities(ctx context.Context, apis []resources.APIResource) error {
-	var (
-		managedByName map[string]*state.API
-		managedLoaded bool
-	)
-
-	loadManagedAPIs := func() error {
-		if managedLoaded {
-			return nil
-		}
-
-		managedAPIs, err := p.listManagedAPIs(ctx, []string{"*"})
-		if err != nil {
-			return err
-		}
-
-		managedByName = make(map[string]*state.API, len(managedAPIs))
-		for i := range managedAPIs {
-			current := &managedAPIs[i]
-			if current.Name == "" {
-				continue
-			}
-			// Keep first match to preserve stable behavior in case of unexpected duplicates.
-			if _, exists := managedByName[current.Name]; !exists {
-				managedByName[current.Name] = current
-			}
-		}
-
-		managedLoaded = true
-		return nil
-	}
-
+	var managedByName map[string]*state.API
 	for i := range apis {
 		api := &apis[i]
 
@@ -1324,12 +1297,14 @@ func (p *Planner) resolveAPIIdentities(ctx context.Context, apis []resources.API
 			continue
 		}
 
-		if strings.HasPrefix(filter, "name[eq]=") {
-			if err := loadManagedAPIs(); err != nil {
-				return fmt.Errorf("failed to list managed APIs: %w", err)
+		if name, ok := strings.CutPrefix(filter, "name[eq]="); ok {
+			if managedByName == nil {
+				var err error
+				managedByName, err = p.managedAPIsByName(ctx)
+				if err != nil {
+					return fmt.Errorf("failed to list managed APIs: %w", err)
+				}
 			}
-
-			name := strings.TrimPrefix(filter, "name[eq]=")
 			if konnectAPI, ok := managedByName[name]; ok {
 				api.TryMatchKonnectResource(konnectAPI)
 			}
@@ -1601,6 +1576,11 @@ func matchExternalEventGatewayControlPlane(
 	return match, nil
 }
 
+type gatewayServiceScope struct {
+	controlPlaneID string
+	workspace      string
+}
+
 func (p *Planner) resolveGatewayServiceIdentities(
 	ctx context.Context,
 	services []resources.GatewayServiceResource,
@@ -1623,7 +1603,7 @@ func (p *Planner) resolveGatewayServiceIdentities(
 		}
 	}
 
-	serviceCache := make(map[string][]state.GatewayService)
+	serviceCache := make(map[gatewayServiceScope][]state.GatewayService)
 
 	for i := range services {
 		service := &services[i]
@@ -1652,14 +1632,15 @@ func (p *Planner) resolveGatewayServiceIdentities(
 				continue
 			}
 
-			available, ok := serviceCache[cpID]
+			cacheKey := gatewayServiceScope{controlPlaneID: cpID, workspace: service.WorkspaceName()}
+			available, ok := serviceCache[cacheKey]
 			if !ok {
-				list, err := p.client.ListGatewayServices(ctx, cpID)
+				list, err := p.client.ListGatewayServices(ctx, cpID, service.WorkspaceName())
 				if err != nil {
 					return fmt.Errorf("failed to list gateway services for control plane %s: %w", cpID, err)
 				}
 				available = list
-				serviceCache[cpID] = available
+				serviceCache[cacheKey] = available
 			}
 
 			match, err := p.matchGatewayService(service, available)
@@ -1690,14 +1671,15 @@ func (p *Planner) resolveGatewayServiceIdentities(
 			continue
 		}
 
-		available, ok := serviceCache[cpID]
+		cacheKey := gatewayServiceScope{controlPlaneID: cpID, workspace: service.WorkspaceName()}
+		available, ok := serviceCache[cacheKey]
 		if !ok {
-			list, err := p.client.ListGatewayServices(ctx, cpID)
+			list, err := p.client.ListGatewayServices(ctx, cpID, service.WorkspaceName())
 			if err != nil {
 				return fmt.Errorf("failed to list gateway services for control plane %s: %w", cpID, err)
 			}
 			available = list
-			serviceCache[cpID] = available
+			serviceCache[cacheKey] = available
 		}
 
 		match, err := p.matchGatewayService(service, available)

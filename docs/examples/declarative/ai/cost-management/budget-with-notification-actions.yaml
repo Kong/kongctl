@@ -1,0 +1,40 @@
+---
+_defaults:
+  kongctl:
+    namespace: ai-cost-personal-example
+
+ai:
+  cost_management:
+    budgets:
+      - ref: monthly-per-person
+        name: Example monthly AI budget per person
+        effect: limit
+        scope: {each: subject, filters: []}
+        limit: {value: "400", currency: USD}
+        window:
+          type: fixed
+          interval: P1M
+          anchored_at: "2026-11-01T00:00:00+00:00[UTC]"
+        notification_rule:
+          actions:
+            - thresholds:
+                - percent: 50
+                - percent: 80
+                - percent: 100
+              recipients:
+                subject: true
+            - thresholds:
+                - percent: 80
+                - percent: 100
+              channels:
+                - id: !ref finance-email#id
+              recipients:
+                team_manager:
+                  levels: 0
+
+    notification_channels:
+      - ref: finance-email
+        name: Example per-person AI budget alerts
+        type: email
+        email:
+          recipients: [finance@example.com]

@@ -21,27 +21,32 @@ The same rule preserves explicit empty claim `include_in_scopes` arrays in
 PATCH requests. Both patches are optional on SDKs without those APIs.
 
 OAuth client PATCH has the same nil-versus-empty requirement for grant types,
-response types, redirect URIs and allowed scopes. A targeted request patch
-also removes the automatic endpoint-authentication-method default. An omitted
-method must stay omitted in the serialized request; explicit methods remain
-supported. Writers explicitly preserve the fresh current method; this remains valid
-against the corrected development API. Actual SDK wire tests cover empty, omitted and
-populated fields. These patches skip SDKs without auth-server clients.
+response types, redirect URIs and allowed scopes. Actual SDK wire tests cover
+empty, omitted and populated fields. These patches skip SDKs without
+auth-server clients.
+
+SDK v0.90.0 gave `UpdateClient.token_endpoint_auth_method` its own
+`UpdateTokenEndpointAuthMethod` schema, without the `client_secret_post`
+default the shared `TokenEndpointAuthMethod` schema still carries elsewhere.
+Upstream now omits the field natively instead of injecting a default, so the
+request patch that used to strip that default was dropped as obsolete.
+Writers still explicitly preserve the fresh current method; this remains
+valid against the corrected API.
 
 Directory, principal, principal-group, principal-identity, principal API-key,
 basic-auth, password, group, group key, group membership, Trusted IdP,
 associated-principal, Vault key, Vault provider, provider credential,
-principal Vault credential and
-credential-provider template lists use bracketed
-`page[size]` and `page[after]` query names. The shared API parameter omits
+principal Vault credential, credential-provider template and Konnect
+Policies ACL lists use bracketed `page[size]` and `page[after]` query names.
+The shared API parameter omits
 `style: deepObject`, so generated form/explode encoding sends flat keys that
 the deployed API ignores (Q22). Targeted request-tag replacements correct
-these seventeen operations without changing unrelated SDK resources. Provider
-credential, principal Vault-credential and group-key lists use the same
-correction; an unfiltered empty-dependency guard does not require page arguments.
-A wire regression verifies the bracketed names and cursor encoding; it fails
-before the patches. Skip SDKs without these operations. Remove replacements
-when upstream generation preserves the documented/deployed cursor shape.
+these operations without changing unrelated SDK resources. Policies uses
+`PoliciesAcls.ListIdentityAcls` in the public SDK from v0.96.0. Gateway
+consumer ACLs use the separate `ACLs` client.
+A wire regression verifies the bracketed names and cursor encoding. It skips
+operations absent from older SDKs. Remove the replacements when upstream
+generation preserves the documented cursor shape.
 
 SDK 0.83 includes a dedicated writable nullable expiration schema for the six
 Identity credential requests. No preview-spec correction is needed for that
@@ -92,6 +97,28 @@ SDK defaults must not turn omitted fields into explicit model overrides.
 Explicit values, including values equal to API defaults, remain supported.
 The planner separately accounts for datastore-expanded response fields and
 inline API defaults.
+
+AI Gateway model requests preserve omitted `config.listed` for gateways
+that predate the field. The API supplies the default of `true` when supported.
+The SDK sends explicit `false` and `true`, and the planner treats `true` as
+equivalent to omission for comparison.
+
+The public AI Gateway model response union accepts the `intelligent` balancer
+algorithm and preserves its full JSON object for structured output. SDK
+generation stops when the generated decoder has a native `intelligent` case.
+Remove the intelligent balancer patch entries from `manifest.json` and run
+`TestAIGatewayListModelsWithIntelligentRouting` against the native SDK to check
+that the model page and balancer configuration survive in JSON and YAML.
+
+AI Gateway Settings PATCH requests use `optionalnullable.OptionalNullable`
+for `access_policy_engine`, `budget_status` and `observability`. Omission
+preserves the stored record. An explicit null clears it. An object replaces
+the entire record, including any nested fields. The SDK getters retain
+their pointer types. Check the field's `IsSet` and `IsNull` methods when
+the distinction matters. The PATCH request uses `omitzero` on `labels` to
+send an explicit empty map when clearing labels. The server rejects null
+for labels. The GET response and PUT request are unchanged.
+Remove these replacements when upstream passes the Settings wire test.
 
 AI Gateway OpenID Connect auth strategies patch only
 `upstream_access_token_header` in the generated request and response config
@@ -158,6 +185,24 @@ backs it. If a future upstream regression reintroduces hardcoded identity
 servers, this test fails and a targeted overlay removing `servers` for the
 affected tags (as previously prototyped) should be reinstated.
 
+Key-auth PATCH (`PartialAppAuthStrategyConfigKeyAuth`, introduced in SDK
+v0.90.0) preserves omitted `allow_key_import`. Updating only `key_names` or
+`ttl` must not reset an existing strategy's import setting to `false`.
+Explicit `true` and `false` remain supported. The overlay only changes the
+partial-update schema; the create schema keeps its `false` default.
+
+`konggroupmember.go`'s generated discriminator (SDK v0.90.0) requires the new
+`entity_type` field and rejects legacy group-membership responses that only
+send the deprecated `type`. A targeted replacement falls back to `type` when
+`entity_type` is absent, so both response shapes keep decoding. The selected
+variant's own generated `UnmarshalJSON`
+(`kongprincipalentitygroupmember.go`/`konggroupentitygroupmember.go`) also
+hardcodes `entity_type` and `kind` as required fields; a second targeted
+replacement drops both from that list, keeping only `id` required, since
+legacy responses have neither. Remove these replacements once upstream
+guarantees `entity_type`/`kind` are always present, or once this repo no
+longer needs to read data from before their rollout.
+
 ## Prepare and generate a patched SDK
 
 Use a separate, clean SDK checkout based on the release being upgraded. Install
@@ -195,6 +240,12 @@ version rather than whichever executable happens to be on the shell's PATH.
 In a linked SDK worktree, Speakeasy may require fetching the baseline generation
 snapshot recorded in the release's workflow lockfile before generation.
 
+For a public AI Gateway prerelease preview, pin a Platform API revision and
+set `info.x-latest-public-runtime-version` in the local AI Gateway spec to the
+target runtime. Run Platform API's public `tools/gen_go_sdk.sh`, then apply
+this patch bundle in an `sdk-konnect-go` checkout. Push the result to a preview
+branch and require its pseudo-version directly in kongctl.
+
 Commit the snapshot, workflow changes, generated SDK code, and regression tests
 to `patch/v<VERSION>/targeted-patch-defaults`, then push the SDK branch. Update
 kongctl's `go.mod` requirement to that commit's Go pseudo-version, refresh
@@ -216,7 +267,16 @@ profile and scope cleanup to the scenario's resources.
 
 Development Identity APIs accept `managed_by` when importing principal/group
 keys, and support explicit null for key names on PATCH. Targeted model patches
-add the imported-key map and use `optionalnullable.OptionalNullable[string]`
-for update names. Wire tests verify imported metadata, null-key removal, and
-omitted/null/scalar names. The client retains its existing ownership convention;
-API mutability alone does not authorize adoption or ownership transfer.
+use `optionalnullable.OptionalNullable[string]` for update names on both the
+principal and (since SDK v0.90.0, which split group key updates into their own
+`UpdateGroupKeyBody` schema) group key update bodies. Wire tests verify
+imported metadata, null-key removal, and omitted/null/scalar names. The client
+retains its existing ownership convention; API mutability alone does not
+authorize adoption or ownership transfer.
+
+SDK v0.90.0 added a `managed_by` ownership field natively across most
+Create/Update identity, portal, and cloud-gateway request and response
+bodies (an additive, zero-value-omits field kongctl does not yet set). The
+imported-key `managed_by` request patch this previously required on
+`CreatePrincipalKeyBodyImported` was dropped as obsolete now that upstream
+generates the identical field itself.

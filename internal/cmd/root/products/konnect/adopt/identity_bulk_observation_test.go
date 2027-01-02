@@ -53,14 +53,19 @@ func (a *countedBasicAuthAPI) GetPrincipalBasicAuth(ctx context.Context, req kkO
 
 func TestIdentityBulkAdoptionListsEachParentOnce(t *testing.T) {
 	groups := &countedGroupAPI{GroupAPI: &fixture.GroupAPI{Directories: map[string][]helpers.IdentityGroup{}}}
-	basic := &countedBasicAuthAPI{BasicAuthAPI: &fixture.BasicAuthAPI{Parents: map[string][]helpers.IdentityBasicAuth{}}}
+	basic := &countedBasicAuthAPI{
+		BasicAuthAPI: &fixture.BasicAuthAPI{Parents: map[string][]helpers.IdentityBasicAuth{}},
+	}
 	parent := adoptionGatewayID + "/" + adoptionChildID
 	const count = 4
 	for i := range count {
 		groups.Directories[adoptionGatewayID] = append(
 			groups.Directories[adoptionGatewayID], fixture.Group(fmt.Sprintf("group-%d", i), "", false),
 		)
-		basic.Parents[parent] = append(basic.Parents[parent], fixture.BasicAuth(fmt.Sprintf("domain/user-%d", i), "", false))
+		basic.Parents[parent] = append(
+			basic.Parents[parent],
+			fixture.BasicAuth(fmt.Sprintf("domain/user-%d", i), "", false),
+		)
 	}
 	setup, _ := childTestSetup(t, false, cmdCommon.JSON)
 	setup.SDK = identityAdoptionSDK{groups: groups, basic: basic}

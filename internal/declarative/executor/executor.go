@@ -40,8 +40,9 @@ type Executor struct {
 	// Unified state cache
 	stateCache *state.Cache
 
-	mu          sync.Mutex
-	concurrency int
+	proxyHostnames map[string][]string
+	mu             sync.Mutex
+	concurrency    int
 
 	deckRunner         deck.Runner
 	konnectToken       string
@@ -121,6 +122,7 @@ func NewWithOptions(client *state.Client, reporter ProgressReporter, dryRun bool
 	// Initialize resource executors
 	e.registerPortalExecutor()
 	e.registerControlPlaneExecutor()
+	e.registerMeshControlPlaneExecutor()
 	e.registerAPIExecutor()
 	e.registerAuthStrategyExecutor()
 	e.registerDCRProviderExecutor()
@@ -129,6 +131,7 @@ func NewWithOptions(client *state.Client, reporter ProgressReporter, dryRun bool
 	e.registerIdentityAuthServerClientExecutor()
 	e.registerIdentityDirectoryExecutor()
 	e.registerAICostExecutors()
+	e.registerPolicyACLExecutor()
 	e.registerIdentityVaultKeyExecutor()
 	e.registerIdentityVaultProviderExecutor()
 	e.registerIdentityVaultProviderCredentialExecutor()
@@ -141,6 +144,7 @@ func NewWithOptions(client *state.Client, reporter ProgressReporter, dryRun bool
 	e.registerIdentityPrincipalIdentityExecutor()
 	e.registerCatalogServiceExecutor()
 	e.registerAIGatewayExecutors()
+	e.registerCloudGatewayExecutor()
 	e.registerDashboardExecutor()
 	e.registerEventGatewayControlPlaneExecutor()
 	e.registerOrganizationExecutors()
@@ -203,6 +207,7 @@ func (e *Executor) Execute(ctx context.Context, plan *planner.Plan) *ExecutionRe
 	ctx = withExecutorHTTPLogContext(ctx, e.executionMode)
 	e.mu.Lock()
 	clear(e.initiallyProtectedConsumers)
+	clear(e.proxyHostnames)
 	e.mu.Unlock()
 
 	result := &ExecutionResult{
@@ -211,7 +216,7 @@ func (e *Executor) Execute(ctx context.Context, plan *planner.Plan) *ExecutionRe
 	if e.reporter != nil && plan != nil {
 		e.reporter.StartExecution(plan)
 	}
-	if err := e.validatePlanPayloads(ctx, plan); err != nil {
+	fail := func(err error) *ExecutionResult {
 		result.Errors = append(result.Errors, ExecutionError{Error: err.Error()})
 		result.FailureCount = 1
 		if e.reporter != nil {
@@ -219,42 +224,27 @@ func (e *Executor) Execute(ctx context.Context, plan *planner.Plan) *ExecutionRe
 		}
 		return result
 	}
+	if err := e.validatePlanPayloads(ctx, plan); err != nil {
+		return fail(err)
+	}
 	if err := e.preflightSecretWrites(plan); err != nil {
-		result.Errors = append(result.Errors, ExecutionError{Error: err.Error()})
-		result.FailureCount = 1
-		if e.reporter != nil {
-			e.reporter.FinishExecution(result)
-		}
-		return result
+		return fail(err)
 	}
 	defer e.clearResolvedSecrets()
 	if err := e.prepareClientSecretOutputs(plan); err != nil {
-		result.Errors = append(result.Errors, ExecutionError{Error: err.Error()})
-		result.FailureCount = 1
-		if e.reporter != nil {
-			e.reporter.FinishExecution(result)
-		}
-		return result
+		return fail(err)
 	}
 
-	// Choose execution strategy.
-	// Planner is the source of truth for dependency ordering and concurrency groups.
-	// If groups are present, execute by groups; otherwise execute sequentially in
-	// the provided ExecutionOrder (legacy plans).
-	// Sequential execution is retained for backwards compatibility for existing plans.
 	if len(plan.ExecutionGroups) > 0 {
 		e.executeGroupsConcurrent(ctx, plan, result)
 	} else {
+		// Legacy plans run sequentially. Keep the first match for each ID.
+		byID := make(map[string]*planner.PlannedChange, len(plan.Changes))
+		for i := len(plan.Changes) - 1; i >= 0; i-- {
+			byID[plan.Changes[i].ID] = &plan.Changes[i]
+		}
 		for _, changeID := range plan.ExecutionOrder {
-			// Find the change by ID
-			var change *planner.PlannedChange
-			for j := range plan.Changes {
-				if plan.Changes[j].ID == changeID {
-					change = &plan.Changes[j]
-					break
-				}
-			}
-
+			change := byID[changeID]
 			if change == nil {
 				// This shouldn't happen, but handle gracefully
 				err := fmt.Errorf("change with ID %s not found in plan", changeID)
@@ -335,39 +325,25 @@ func (e *Executor) executeGroupsConcurrent(
 			continue
 		}
 
-		// Track which changes in THIS group fail so they can be added to blockedOrFailed
-		// after the group completes (preventing data races on the shared map).
-		var groupMu sync.Mutex
-		groupFailed := make(map[string]bool)
-
+		// Each worker owns one slot. Publish failures only after all workers
+		// finish so changes in the same group cannot block each other.
+		failed := make([]bool, len(runnableIDs))
 		var g errgroup.Group
 		g.SetLimit(e.concurrency)
-
-		for _, changeID := range runnableIDs {
-			ch := changeByID[changeID]
-
+		for i, changeID := range runnableIDs {
+			change := changeByID[changeID]
 			g.Go(func() error {
-				changeCtx := withExecutorChangeHTTPLogContext(ctx, ch)
-				err := e.executeChange(changeCtx, result, ch, plan)
-				if err != nil {
-					groupMu.Lock()
-					groupFailed[ch.ID] = true
-					groupMu.Unlock()
-				}
-
-				// Never return an error to errgroup — errors are already stored in result.
+				changeCtx := withExecutorChangeHTTPLogContext(ctx, change)
+				failed[i] = e.executeChange(changeCtx, result, change, plan) != nil
 				return nil
 			})
 		}
-
 		_ = g.Wait()
-
-		// Promote this group's failures into the shared blockedOrFailed set.
-		groupMu.Lock()
-		for id := range groupFailed {
-			blockedOrFailed[id] = true
+		for i, id := range runnableIDs {
+			if failed[i] {
+				blockedOrFailed[id] = true
+			}
 		}
-		groupMu.Unlock()
 	}
 }
 
@@ -441,25 +417,31 @@ func (e *Executor) executeChange(ctx context.Context, result *ExecutionResult, c
 
 	resourceName := executionResourceName(*change)
 
-	if err := e.resolveDeferredEnvPlaceholders(change); err != nil {
-		execError := ExecutionError{
+	// Record failures under the result lock. Report only the original change,
+	// which excludes resolved environment values and secrets.
+	recordFailure := func(err error) {
+		result.Errors = append(result.Errors, ExecutionError{
 			ChangeID:     change.ID,
 			ResourceType: change.ResourceType,
 			ResourceName: resourceName,
 			ResourceRef:  change.ResourceRef,
 			Action:       string(change.Action),
 			Error:        err.Error(),
-		}
-		e.mu.Lock()
-		result.Errors = append(result.Errors, execError)
+		})
 		result.FailureCount++
+	}
+	failPreparation := func(err error) error {
+		e.mu.Lock()
+		recordFailure(err)
 		e.mu.Unlock()
-
 		if e.reporter != nil {
 			e.reporter.CompleteChange(*reportChange, err)
 		}
-
 		return err
+	}
+
+	if err := e.resolveDeferredEnvPlaceholders(change); err != nil {
+		return failPreparation(err)
 	}
 	// Hydrate unresolved refs and parent IDs before capturing the resolved
 	// non-secret fields that later dependency references may need.
@@ -474,40 +456,15 @@ func (e *Executor) executeChange(ctx context.Context, result *ExecutionResult, c
 		err = e.injectResolvedSecretWrites(change)
 	}
 	if err != nil {
-		execError := ExecutionError{
-			ChangeID:     change.ID,
-			ResourceType: change.ResourceType,
-			ResourceName: resourceName,
-			ResourceRef:  change.ResourceRef,
-			Action:       string(change.Action),
-			Error:        err.Error(),
-		}
-		e.mu.Lock()
-		result.Errors = append(result.Errors, execError)
-		result.FailureCount++
-		e.mu.Unlock()
-		if e.reporter != nil {
-			e.reporter.CompleteChange(*reportChange, err)
-		}
-		return err
+		return failPreparation(err)
 	}
 
 	resourceName = executionResourceName(*change)
 
 	// Pre-execution validation (always performed, even in dry-run)
 	if err := e.validateChangePreExecution(ctx, *change); err != nil {
-		// Record error
-		execError := ExecutionError{
-			ChangeID:     change.ID,
-			ResourceType: change.ResourceType,
-			ResourceName: resourceName,
-			ResourceRef:  change.ResourceRef,
-			Action:       string(change.Action),
-			Error:        err.Error(),
-		}
 		e.mu.Lock()
-		result.Errors = append(result.Errors, execError)
-		result.FailureCount++
+		recordFailure(err)
 		// In dry-run, also record validation result
 		if e.dryRun {
 			result.ValidationResults = append(result.ValidationResults, ValidationResult{
@@ -585,25 +542,17 @@ func (e *Executor) executeChange(ctx context.Context, result *ExecutionResult, c
 	// Record result
 	e.mu.Lock()
 	if executionErr != nil {
-		execError := ExecutionError{
-			ChangeID:     change.ID,
-			ResourceType: change.ResourceType,
-			ResourceName: resourceName,
-			ResourceRef:  change.ResourceRef,
-			Action:       string(change.Action),
-			Error:        executionErr.Error(),
-		}
-		result.Errors = append(result.Errors, execError)
-		result.FailureCount++
+		recordFailure(executionErr)
 	} else {
 		result.SuccessCount++
 		result.ChangesApplied = append(result.ChangesApplied, AppliedChange{
-			ChangeID:     change.ID,
-			ResourceType: change.ResourceType,
-			ResourceName: resourceName,
-			ResourceRef:  change.ResourceRef,
-			Action:       string(change.Action),
-			ResourceID:   resourceID,
+			ChangeID:       change.ID,
+			ResourceType:   change.ResourceType,
+			ResourceName:   resourceName,
+			ResourceRef:    change.ResourceRef,
+			Action:         string(change.Action),
+			ResourceID:     resourceID,
+			ProxyHostnames: e.proxyHostnames[change.ID],
 		})
 
 		// Track created resources for dependencies
@@ -831,8 +780,9 @@ func (e *Executor) validateChangePreExecution(ctx context.Context, change planne
 		return nil
 	case planner.ActionUpdate, planner.ActionDelete:
 		// For update/delete, verify resource still exists and check protection
-		// Special case: singleton portal children without their own ID
+		// Singleton children use the parent's ID.
 		if change.ResourceID == "" &&
+			change.ResourceType != planner.ResourceTypeAIGatewaySettings &&
 			change.ResourceType != planner.ResourceTypePortalCustomization &&
 			change.ResourceType != planner.ResourceTypePortalAuthSettings &&
 			change.ResourceType != planner.ResourceTypePortalIntegration &&
@@ -1404,6 +1354,12 @@ func (e *Executor) resolveRoleEntityRef(ctx context.Context, change *planner.Pla
 		entityID, err = e.resolvePortalRef(ctx, entityRef)
 	case resources.ResourceTypeControlPlane:
 		entityID, err = e.resolveControlPlaneRef(ctx, entityRef)
+	case resources.ResourceTypeMeshControlPlane:
+		if id, found := e.getRef(planner.ResourceTypeMeshControlPlane, entityRef.Ref); found {
+			entityID = id
+		} else {
+			err = fmt.Errorf("mesh control plane ref %q does not have a resolved ID; regenerate the plan", entityRef.Ref)
+		}
 	default:
 		return fmt.Errorf(
 			"failed to resolve entity reference: unsupported entity resource type %s",

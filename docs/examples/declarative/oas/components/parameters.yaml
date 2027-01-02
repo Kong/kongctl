@@ -1,0 +1,7 @@
+TraceId:
+  name: X-Trace-Id
+  in: header
+  description: Request trace identifier
+  required: false
+  schema:
+    $ref: ./schemas.json#/String

@@ -336,7 +336,7 @@ func AIGatewayConsumerResourceFromResponse(
 		ref = AIGatewayConsumerName(consumer)
 	}
 	return AIGatewayConsumerResource{
-		BaseResource:                   BaseResource{Ref: ref},
+		Ref:                            ref,
 		AIGateway:                      gatewayRef,
 		CreateAIGatewayConsumerRequest: req,
 	}, nil

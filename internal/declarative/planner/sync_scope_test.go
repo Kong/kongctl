@@ -48,8 +48,8 @@ func TestExcludeExternalOnlyControlPlaneSyncScope(t *testing.T) {
 		scope.AddRoot(resources.ResourceTypeControlPlane)
 		rs := &resources.ResourceSet{
 			ControlPlanes: []resources.ControlPlaneResource{{
-				BaseResource: resources.BaseResource{Ref: "external"},
-				External:     &resources.ExternalBlock{ID: "control-plane-123"},
+				Ref:      "external",
+				External: &resources.ExternalBlock{ID: "control-plane-123"},
 			}},
 			SyncScope: scope,
 		}
@@ -65,10 +65,10 @@ func TestExcludeExternalOnlyControlPlaneSyncScope(t *testing.T) {
 		scope.AddRoot(resources.ResourceTypeControlPlane)
 		rs := &resources.ResourceSet{
 			ControlPlanes: []resources.ControlPlaneResource{
-				{BaseResource: resources.BaseResource{Ref: "managed"}},
+				{Ref: "managed"},
 				{
-					BaseResource: resources.BaseResource{Ref: "external"},
-					External:     &resources.ExternalBlock{ID: "control-plane-123"},
+					Ref:      "external",
+					External: &resources.ExternalBlock{ID: "control-plane-123"},
 				},
 			},
 			SyncScope: scope,
@@ -154,8 +154,8 @@ func TestGeneratePlan_SyncPortalScopeDoesNotListUnscopedRoots(t *testing.T) {
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				CreatePortal: kkComps.CreatePortal{Name: "docs"},
-				BaseResource: resources.BaseResource{Ref: "docs"},
+				Name: "docs",
+				Ref:  "docs",
 			},
 		},
 		SyncScope: scope,
@@ -259,14 +259,14 @@ func TestEnsurePlanningSyncScopeInfersPortalTeamRolesWithTeams(t *testing.T) {
 func TestEnsurePlanningSyncScopeInfersAIGatewayConfigStoreSecrets(t *testing.T) {
 	rs := &resources.ResourceSet{
 		AIGateways: []resources.AIGatewayResource{{
-			BaseResource: resources.BaseResource{Ref: "support-gateway"},
+			Ref: "support-gateway",
 		}},
 		AIGatewayConfigStores: []resources.AIGatewayConfigStoreResource{{
-			BaseResource: resources.BaseResource{Ref: "support-store"},
-			AIGateway:    "support-gateway",
+			Ref:       "support-store",
+			AIGateway: "support-gateway",
 		}},
 		AIGatewayConfigStoreSecrets: []resources.AIGatewayConfigStoreSecretResource{{
-			BaseResource:         resources.BaseResource{Ref: "support-api-key"},
+			Ref:                  "support-api-key",
 			AIGatewayConfigStore: "support-store",
 			Key:                  "api-key",
 		}},

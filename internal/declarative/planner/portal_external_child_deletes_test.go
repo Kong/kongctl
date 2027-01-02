@@ -298,9 +298,9 @@ func TestPlanPortalTeams_ExternalPortalSyncDeletesWhenOmitted(t *testing.T) {
 		"ext-portal-ref",
 		[]resources.PortalTeamResource{
 			{
-				PortalCreateTeamRequest: kkComps.PortalCreateTeamRequest{Name: "team-a"},
-				Ref:                     "team-a-ref",
-				Portal:                  "ext-portal-ref",
+				Name:   "team-a",
+				Ref:    "team-a-ref",
+				Portal: "ext-portal-ref",
 			},
 		},
 		plan,
@@ -356,14 +356,14 @@ func TestPlanPortalTeamRoles_ExternalPortalSyncDeletesWhenOmitted(t *testing.T) 
 		desiredPortals: []resources.PortalResource{externalPortalResource()},
 		desiredPortalTeams: []resources.PortalTeamResource{
 			{
-				PortalCreateTeamRequest: kkComps.PortalCreateTeamRequest{Name: "team-a"},
-				Ref:                     "team-a-ref",
-				Portal:                  "ext-portal-ref",
+				Name:   "team-a",
+				Ref:    "team-a-ref",
+				Portal: "ext-portal-ref",
 			},
 			{
-				PortalCreateTeamRequest: kkComps.PortalCreateTeamRequest{Name: "team-b"},
-				Ref:                     "team-b-ref",
-				Portal:                  "ext-portal-ref",
+				Name:   "team-b",
+				Ref:    "team-b-ref",
+				Portal: "ext-portal-ref",
 			},
 		},
 		desiredPortalTeamRoles: []resources.PortalTeamRoleResource{
@@ -395,9 +395,9 @@ func TestPlanPortalTeamRoles_ExternalPortalSyncDeletesWhenOmitted(t *testing.T) 
 
 func externalPortalResource() resources.PortalResource {
 	return resources.PortalResource{
-		CreatePortal: kkComps.CreatePortal{Name: "ext-portal"},
-		BaseResource: resources.BaseResource{Ref: "ext-portal-ref"},
-		External:     &resources.ExternalBlock{ID: "portal-123"},
+		Name:     "ext-portal",
+		Ref:      "ext-portal-ref",
+		External: &resources.ExternalBlock{ID: "portal-123"},
 	}
 }
 

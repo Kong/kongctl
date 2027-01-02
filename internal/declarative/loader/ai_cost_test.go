@@ -83,6 +83,22 @@ func TestAICostCollectionsValidateDeclarations(t *testing.T) {
         notification_rule:
           thresholds: [{percent: 80}, {percent: 80}]
 `, "thresholds must be distinct"},
+		{"mixed rule forms", `    notification_rules:
+      - budget: budget
+        channels: []
+        actions:
+          - thresholds: [{percent: 80}]
+`, "actions cannot be combined"},
+		{"empty actions", `    notification_rules:
+      - budget: budget
+        actions: []
+`, "requires 1–10 actions"},
+		{"missing manager levels", `    notification_rules:
+      - budget: budget
+        actions:
+          - thresholds: [{percent: 80}]
+            recipients: {team_manager: {}}
+`, "team_manager.levels"},
 		{"repeated names", `    notification_channels:
       - ref: finance
         name: Alerts

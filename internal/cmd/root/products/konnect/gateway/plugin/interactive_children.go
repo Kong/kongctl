@@ -20,6 +20,7 @@ import (
 
 func init() {
 	tableview.RegisterChildLoader(kkCommon.ViewParentControlPlane, kkCommon.ViewFieldPlugins, loadControlPlanePlugins)
+	tableview.RegisterChildLoader(kkCommon.ViewParentWorkspace, kkCommon.ViewFieldPlugins, loadControlPlanePlugins)
 	tableview.RegisterChildLoader(kkCommon.ViewParentGatewayService, kkCommon.ViewFieldPlugins, loadServicePlugins)
 	tableview.RegisterChildLoader(kkCommon.ViewParentGatewayRoute, kkCommon.ViewFieldPlugins, loadRoutePlugins)
 	tableview.RegisterChildLoader(kkCommon.ViewParentGatewayConsumer, kkCommon.ViewFieldPlugins, loadConsumerPlugins)
@@ -27,10 +28,12 @@ func init() {
 }
 
 func loadControlPlanePlugins(_ context.Context, helper cmd.Helper, parent any) (tableview.ChildView, error) {
-	controlPlaneID, err := controlPlaneIDFromParent(parent)
+	scope, err := gatewaycommon.ControlPlaneScopeFromParent(parent)
 	if err != nil {
 		return tableview.ChildView{}, err
 	}
+
+	controlPlaneID := scope.ControlPlaneID
 
 	cfg, err := helper.GetConfig()
 	if err != nil {
@@ -53,7 +56,13 @@ func loadControlPlanePlugins(_ context.Context, helper cmd.Helper, parent any) (
 	}
 
 	requestPageSize := int64(cfg.GetInt(kkCommon.RequestPageSizeConfigPath))
-	plugins, err := helpers.GetAllGatewayPlugins(helper.GetContext(), requestPageSize, controlPlaneID, konnectSDK.SDK)
+	plugins, err := helpers.GetAllGatewayPlugins(
+		helper.GetContext(),
+		requestPageSize,
+		controlPlaneID,
+		konnectSDK.SDK,
+		scope.Workspace,
+	)
 	if err != nil {
 		attrs := cmd.TryConvertErrorToAttrs(err)
 		return tableview.ChildView{}, cmd.PrepareExecutionError(
@@ -83,6 +92,7 @@ func loadServicePlugins(_ context.Context, helper cmd.Helper, parent any) (table
 			ctx.ControlPlaneID,
 			ctx.ServiceID,
 			sdk.SDK,
+			ctx.Workspace,
 		)
 	})
 	if err != nil {
@@ -108,6 +118,7 @@ func loadRoutePlugins(_ context.Context, helper cmd.Helper, parent any) (tablevi
 			ctx.ControlPlaneID,
 			ctx.RouteID,
 			sdk.SDK,
+			ctx.Workspace,
 		)
 	})
 	if err != nil {
@@ -133,6 +144,7 @@ func loadConsumerPlugins(_ context.Context, helper cmd.Helper, parent any) (tabl
 			ctx.ControlPlaneID,
 			ctx.ConsumerID,
 			sdk.SDK,
+			ctx.Workspace,
 		)
 	})
 	if err != nil {
@@ -158,6 +170,7 @@ func loadConsumerGroupPlugins(_ context.Context, helper cmd.Helper, parent any) 
 			ctx.ControlPlaneID,
 			ctx.ConsumerGroupID,
 			sdk.SDK,
+			ctx.Workspace,
 		)
 	})
 	if err != nil {
@@ -173,8 +186,6 @@ type pluginDisplayRecord struct {
 }
 
 func pluginToDisplayRecord(p *kkComps.Plugin) pluginDisplayRecord {
-	const missing = "n/a"
-
 	id := missing
 	if p.GetID() != nil && *p.GetID() != "" {
 		id = util.AbbreviateUUID(*p.GetID())
@@ -195,8 +206,6 @@ func pluginDetailView(p *kkComps.Plugin) string {
 	if p == nil {
 		return ""
 	}
-
-	const missing = "n/a"
 
 	id := missing
 	if p.GetID() != nil && *p.GetID() != "" {
@@ -273,34 +282,10 @@ func pluginDetailView(p *kkComps.Plugin) string {
 }
 
 func nestedID(value interface{ GetID() *string }) string {
-	const missing = "n/a"
 	if value == nil || value.GetID() == nil || strings.TrimSpace(*value.GetID()) == "" {
 		return missing
 	}
 	return strings.TrimSpace(*value.GetID())
-}
-
-func controlPlaneIDFromParent(parent any) (string, error) {
-	if parent == nil {
-		return "", fmt.Errorf("control plane parent is nil")
-	}
-
-	switch cp := parent.(type) {
-	case *kkComps.ControlPlane:
-		id := strings.TrimSpace(cp.ID)
-		if id == "" {
-			return "", fmt.Errorf("control plane identifier is missing")
-		}
-		return id, nil
-	case kkComps.ControlPlane:
-		id := strings.TrimSpace(cp.ID)
-		if id == "" {
-			return "", fmt.Errorf("control plane identifier is missing")
-		}
-		return id, nil
-	default:
-		return "", fmt.Errorf("unexpected parent type %T", parent)
-	}
 }
 
 func buildPluginChildView(plugins []kkComps.Plugin) tableview.ChildView {

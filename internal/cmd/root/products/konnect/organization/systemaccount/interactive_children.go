@@ -100,7 +100,7 @@ func loadSystemAccountRolesForSystemAccount(
 		return tableview.ChildView{}, err
 	}
 
-	roles, err := fetchSystemAccountRoles(helper, sdk.GetSystemAccountRolesAPI(), *account.ID)
+	roles, err := fetchSystemAccountRoles(helper, sdk.GetSystemAccountRolesAPI(), *account.ID, cfg)
 	if err != nil {
 		return tableview.ChildView{}, err
 	}

@@ -67,7 +67,8 @@ func (p *Planner) resolveFinalAIGatewayDependencies(ctx context.Context, plan *P
 			if !aiGatewayChangeMatchesGateway(target, ref, id) {
 				continue
 			}
-			if user.Action == ActionCreate && target.Action == ActionDelete && target.ResourceType == user.ResourceType {
+			if user.Action == ActionCreate && target.Action == ActionDelete &&
+				target.ResourceType == user.ResourceType {
 				name, named := user.Fields[FieldName].(string)
 				if named && name != "" && target.Fields[FieldName] == name {
 					user.DependsOn = appendDependsOn(user.DependsOn, target.ID)
@@ -79,7 +80,8 @@ func (p *Planner) resolveFinalAIGatewayDependencies(ctx context.Context, plan *P
 			name, _ := target.Fields[FieldName].(string)
 			references := func(values []string) bool {
 				for _, value := range values {
-					if ref, selector, ok := tags.ParseRefPlaceholder(value); ok && ref == target.ResourceRef && selector == FieldName {
+					if ref, selector, ok := tags.ParseRefPlaceholder(value); ok && ref == target.ResourceRef &&
+						selector == FieldName {
 						return true
 					}
 					if canonicalAIGatewayReference(value, nil) == name {
@@ -103,13 +105,15 @@ func (p *Planner) resolveFinalAIGatewayDependencies(ctx context.Context, plan *P
 						)
 				}
 			case ResourceTypeAIGatewayProvider:
-				uses = user.ResourceType == ResourceTypeAIGatewayModel && references(aiGatewayModelProviderNames(user.Fields))
+				uses = user.ResourceType == ResourceTypeAIGatewayModel &&
+					references(aiGatewayModelProviderNames(user.Fields))
 			case ResourceTypeAIGatewayPolicy:
 				uses = aiGatewayResourceUsesPolicies(user.ResourceType) &&
 					references(stringSliceFromField(user.Fields,
 						FieldPolicies))
 			case ResourceTypeAIGatewayAuthStrategy:
-				uses = aiGatewayResourceUsesAuthStrategies(user.ResourceType) && references(aiGatewayAuthStrategies(user.Fields))
+				uses = aiGatewayResourceUsesAuthStrategies(user.ResourceType) &&
+					references(aiGatewayAuthStrategies(user.Fields))
 			case ResourceTypeAIGatewayCertificate:
 				value, _ := user.Fields[FieldCertificate].(string)
 				uses = user.ResourceType == ResourceTypeAIGatewaySNI && references([]string{value})
@@ -117,7 +121,8 @@ func (p *Planner) resolveFinalAIGatewayDependencies(ctx context.Context, plan *P
 				uses = user.ResourceType == ResourceTypeAIGatewayConsumerGroup &&
 					references(stringSliceFromField(user.Fields, FieldConsumers))
 			case ResourceTypeAIGatewayMCPServer:
-				uses = user.ResourceType == ResourceTypeAIGatewayMCPServer && references(aiGatewayMCPServerSources(user.Fields))
+				uses = user.ResourceType == ResourceTypeAIGatewayMCPServer &&
+					references(aiGatewayMCPServerSources(user.Fields))
 			}
 			if uses && target.ID != user.ID {
 				user.DependsOn = appendDependsOn(user.DependsOn, target.ID)

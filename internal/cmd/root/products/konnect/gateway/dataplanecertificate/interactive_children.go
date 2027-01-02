@@ -10,9 +10,15 @@ import (
 	"github.com/kong/kongctl/internal/cmd"
 	"github.com/kong/kongctl/internal/cmd/output/tableview"
 	kkCommon "github.com/kong/kongctl/internal/cmd/root/products/konnect/common"
+	gatewaycommon "github.com/kong/kongctl/internal/cmd/root/products/konnect/gateway/common"
 )
 
 func init() {
+	tableview.RegisterChildLoader(
+		kkCommon.ViewParentWorkspaceControlPlane,
+		kkCommon.ViewFieldDataPlaneCertificates,
+		loadControlPlaneDataPlaneCertificates,
+	)
 	tableview.RegisterChildLoader(
 		kkCommon.ViewParentControlPlane,
 		kkCommon.ViewFieldDataPlaneCertificates,
@@ -100,6 +106,12 @@ func dataPlaneCertificateControlPlaneIDFromParent(parent any) (string, error) {
 	}
 
 	switch cp := parent.(type) {
+	case *gatewaycommon.ControlPlaneScope:
+		scope, err := gatewaycommon.ControlPlaneScopeFromParent(cp)
+		if err != nil {
+			return "", err
+		}
+		return scope.ControlPlaneID, nil
 	case *kkComps.ControlPlane:
 		id := strings.TrimSpace(cp.ID)
 		if id == "" {

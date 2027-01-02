@@ -26,17 +26,15 @@ func TestAIGatewayResourceMarshalPreservesCreateFields(t *testing.T) {
 	description := "AI Gateway description"
 	deploymentType := kkComps.CreateAIGatewayRequestDeploymentTypeManaged
 	resource := AIGatewayResource{
-		BaseResource: BaseResource{Ref: "ai-gateway"},
-		CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-			DeploymentType: &deploymentType,
-			DisplayName:    "AI Gateway",
-			Name:           "ai-gateway-name",
-			Description:    &description,
-			ProxyUrls: []kkComps.AIGatewayProxyURL{
-				{Host: "proxy.example.com", Port: 443, Protocol: "https"},
-			},
-			Labels: map[string]string{"owner": "platform"},
+		Ref:            "ai-gateway",
+		DeploymentType: &deploymentType,
+		DisplayName:    "AI Gateway",
+		Name:           "ai-gateway-name",
+		Description:    &description,
+		ProxyUrls: []kkComps.AIGatewayProxyURL{
+			{Host: "proxy.example.com", Port: 443, Protocol: "https"},
 		},
+		Labels: map[string]string{"owner": "platform"},
 	}
 
 	jsonBytes, err := json.Marshal(resource)
@@ -96,10 +94,8 @@ func TestAIGatewayResourceRequiresExplicitName(t *testing.T) {
 	t.Parallel()
 
 	resource := AIGatewayResource{
-		BaseResource: BaseResource{Ref: "local-ref"},
-		CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-			Name: "api-name",
-		},
+		Ref:  "local-ref",
+		Name: "api-name",
 	}
 
 	resource.SetDefaults()
@@ -107,7 +103,7 @@ func TestAIGatewayResourceRequiresExplicitName(t *testing.T) {
 	require.Equal(t, "api-name", resource.Name)
 	require.Equal(t, "api-name", resource.DisplayName)
 
-	resource = AIGatewayResource{BaseResource: BaseResource{Ref: "local-ref"}}
+	resource = AIGatewayResource{Ref: "local-ref"}
 	resource.SetDefaults()
 
 	require.Empty(t, resource.Name)
@@ -118,7 +114,7 @@ func TestAIGatewayResourceAllowsExternalWithoutDisplayName(t *testing.T) {
 	t.Parallel()
 
 	resource := AIGatewayResource{
-		BaseResource: BaseResource{Ref: "external-ai-gateway"},
+		Ref: "external-ai-gateway",
 		External: &ExternalBlock{
 			Selector: &ExternalSelector{
 				MatchFields: map[string]string{"display_name": "Shared AI Gateway"},

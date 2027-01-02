@@ -378,7 +378,7 @@ func AIGatewayVaultResourceFromResponse(
 		ref = AIGatewayVaultName(vault)
 	}
 	return AIGatewayVaultResource{
-		BaseResource:                BaseResource{Ref: ref},
+		Ref:                         ref,
 		AIGateway:                   gatewayRef,
 		CreateAIGatewayVaultRequest: req,
 	}, nil

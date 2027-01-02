@@ -9,6 +9,26 @@ import (
 	"github.com/kong/kongctl/internal/declarative/state"
 )
 
+// ValidateAIGatewaySettingsParent checks the gateway targeted by the PATCH.
+// External references can have only an ID. A managed gateway must still
+// belong to the namespace that produced the plan.
+func ValidateAIGatewaySettingsParent(ctx context.Context, client *state.Client, id, namespace string) error {
+	gateway, err := client.GetAIGatewayByID(ctx, id)
+	if err != nil {
+		return fmt.Errorf("check AI Gateway %q before changing settings: %w", id, err)
+	}
+	if gateway == nil {
+		return fmt.Errorf("AI Gateway %q no longer exists", id)
+	}
+	if labels.IsProtectedResource(gateway.NormalizedLabels) {
+		return fmt.Errorf("AI Gateway %q is protected and its settings cannot be changed", id)
+	}
+	if namespace != resources.NamespaceExternal && gateway.NormalizedLabels[labels.NamespaceKey] != namespace {
+		return fmt.Errorf("AI Gateway %q no longer belongs to namespace %q", id, namespace)
+	}
+	return nil
+}
+
 // fetchProtection calls fetch to retrieve normalized labels for the named
 // resource and returns whether the resource is protected.
 func fetchProtection(
@@ -70,6 +90,23 @@ func IsManagedResourceProtected(
 			}
 			return r.NormalizedLabels, err
 		})
+	case resources.ResourceTypeMeshControlPlane:
+		return fetchProtection(resourceName, "mesh control plane", func() (map[string]string, error) {
+			api := client.MeshControlPlaneAPI()
+			planes, err := api.List(ctx)
+			if err != nil {
+				return nil, err
+			}
+			match, err := state.ResolveMeshControlPlane(planes, resourceName)
+			if err != nil || match == nil {
+				return nil, err
+			}
+			plane, err := api.Get(ctx, match.ID)
+			if err != nil || plane == nil {
+				return nil, err
+			}
+			return plane.Labels, nil
+		})
 	case resources.ResourceTypeControlPlane:
 		return fetchProtection(resourceName, "control plane", func() (map[string]string, error) {
 			r, err := client.GetControlPlaneByName(ctx, resourceName)
@@ -126,8 +163,10 @@ func IsManagedResourceProtected(
 			}
 			return r.NormalizedLabels, err
 		})
-	// AI cost resources check ownership and protection on their own writes.
-	case resources.ResourceTypeAICostBudget, resources.ResourceTypeAICostChannel,
+	case resources.ResourceTypeCloudGateway, resources.ResourceTypeCloudGatewayNetwork:
+		return false, nil
+	// These resources check ownership and protection on their own writes.
+	case resources.ResourceTypePolicyACL, resources.ResourceTypeAICostBudget, resources.ResourceTypeAICostChannel,
 		resources.ResourceTypeAICostSchedule, resources.ResourceTypeAICostRule,
 		resources.ResourceTypeIdentityPrincipal, resources.ResourceTypeIdentityPrincipalIdentity,
 		resources.ResourceTypeIdentityPrincipalAPIKey, resources.ResourceTypeIdentityGroupAPIKey,
@@ -151,6 +190,7 @@ func IsManagedResourceProtected(
 		resources.ResourceTypePortalIPAllowList,
 		resources.ResourceTypePortalIntegration,
 		resources.ResourceTypePortalIdentityProvider,
+		resources.ResourceTypePortalNavigation,
 		resources.ResourceTypePortalTeamGroupMapping,
 		resources.ResourceTypePortalPage,
 		resources.ResourceTypePortalSnippet,
@@ -194,6 +234,7 @@ func IsManagedResourceProtected(
 		resources.ResourceTypeAIGatewayConfigStore,
 		resources.ResourceTypeAIGatewayConfigStoreSecret,
 		resources.ResourceTypeAIGatewayVault,
+		resources.ResourceTypeAIGatewaySettings,
 		resources.ResourceTypeAIGatewayDatastore,
 		resources.ResourceTypeAIGatewayDataPlaneCertificate,
 		resources.ResourceTypeAIGatewayCertificate,

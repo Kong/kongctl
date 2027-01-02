@@ -129,7 +129,7 @@ Set to 0 for unlimited.`)
 }
 
 // ConfigureTailPullCommand configures a command as a continuous audit-log pull.
-func ConfigureTailPullCommand(command *cobra.Command, addListener bool) *cobra.Command {
+func ConfigureTailPullCommand(command *cobra.Command) *cobra.Command {
 	options := pullAuditLogsOptions{
 		Follow:       true,
 		PollInterval: defaultPollInterval,
@@ -149,9 +149,7 @@ events until interrupted. Use the listener child for the webhook-based flow.`
 		return executePullAuditLogs(cmdObj, args, options)
 	}
 	addPullAuditLogsFlags(command, &options)
-	if addListener {
-		command.AddCommand(newTailListenerAuditLogsCmd())
-	}
+	command.AddCommand(newTailListenerAuditLogsCmd())
 	return command
 }
 
@@ -232,7 +230,10 @@ func validatePullAuditLogsOptions(
 	}
 	if options.EventType != "" && !slices.Contains([]string{"authentication", "authorization", "gateway_access"},
 		options.EventType) {
-		return fmt.Errorf("invalid --type %q: must be authentication, authorization, or gateway_access", options.EventType)
+		return fmt.Errorf(
+			"invalid --type %q: must be authentication, authorization, or gateway_access",
+			options.EventType,
+		)
 	}
 	if options.Follow {
 		if strings.TrimSpace(options.EndTime) != "" {
@@ -431,6 +432,8 @@ func normalizeAuditLogCursor(next string) (string, error) {
 		return "", fmt.Errorf("invalid next-page cursor: %w", err)
 	}
 	if parsed.IsAbs() || strings.HasPrefix(next, "/") {
+		// Preserve literal '+' in opaque cursors before URL query decoding.
+		parsed.RawQuery = strings.ReplaceAll(parsed.RawQuery, "+", "%2B")
 		if cursor := strings.TrimSpace(parsed.Query().Get("page[after]")); cursor != "" {
 			return cursor, nil
 		}
@@ -740,7 +743,12 @@ func runAuditLogFollow(
 			if !isRetryableAuditLogError(err) {
 				return cmd.PrepareExecutionError("failed to follow audit logs", err, helper.GetCmd())
 			}
-			_, _ = fmt.Fprintf(helper.GetStreams().ErrOut, "audit-log polling failed; retrying in %s: %v\n", backoff, err)
+			_, _ = fmt.Fprintf(
+				helper.GetStreams().ErrOut,
+				"audit-log polling failed; retrying in %s: %v\n",
+				backoff,
+				err,
+			)
 			if !waitForAuditLogPoll(helper.GetContext(), backoff) {
 				return nil
 			}

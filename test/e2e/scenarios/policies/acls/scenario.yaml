@@ -1,0 +1,261 @@
+defaults:
+  retry:
+    attempts: 1
+test:
+  info: Access Policies ACLs with a referenced Identity group in the default directory.
+steps:
+- name: policy-acls
+  skipInputs: true
+  commands:
+  - name: directory
+    run: [get, identity, directory, default]
+    recordVars:
+    - name: directory_id
+      responsePath: id
+  - name: plan
+    run: [plan, --mode, apply, -f, '{{ .scenario_dir }}/initial.yaml']
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/create.json'
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 4
+          by_resource.policy_acl: 3
+          by_resource.identity_group: 1
+    - select: "changes[?resource_ref=='review-models'] | [0]"
+      expect:
+        fields:
+          'payload_references[0].path': /anchor/id
+          'payload_references[0].ref': reviewers
+          fields.anchor.directory_id: '{{ .vars.directory_id }}'
+          length(depends_on): 1
+  - name: apply
+    run: [apply, --plan, '{{ .workdir }}/create.json', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 4
+          failed: 0
+  - name: group
+    run: [get, identity, group, KongctlPolicyACLReviewers]
+    recordVars:
+    - name: group_id
+      responsePath: id
+  - name: paginated-list
+    run: [list, konnect, policies, acls, --page-size, '1', --label, suite=policy-acl-e2e]
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          length(@): 3
+          "length([?type=='raw'])": 1
+    - select: "[?display_name=='Kongctl ACL restricted access'] | [0]"
+      expect:
+        fields:
+          anchor.type: agent
+          'resources[0].type': McpServer
+          'resources[0].tools[0]': kongctl-acl-e2e-tool
+  - name: filter-by-group
+    run: [get, policies, acls, --anchor-type, group, --anchor-id, '{{ .vars.group_id }}', --effect, deny]
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          length(@): 1
+    recordVars:
+    - name: acl_id
+      responsePath: '[0].id'
+  - name: read-by-id
+    run: [get, policies, acl, '{{ .vars.acl_id }}']
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          display_name: Kongctl ACL review models
+          anchor.type: group
+          anchor.directory_id: '{{ .vars.directory_id }}'
+          anchor.id: '{{ .vars.group_id }}'
+          'resources[0].model_id': kongctl-acl-e2e-model
+          'resources[0].provider': openai
+          'managed_by."kongctl-namespace"': policy-acl-e2e
+          'managed_by."kongctl-ref"': review-models
+          type(cedar_policy): string
+  - name: no-drift
+    run: [plan, --mode, sync, -f, '{{ .scenario_dir }}/initial.yaml']
+    outputFormat: disable
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 0
+  - name: dump
+    run: [dump, declarative, --resources, policies.acls, --output-file, '{{ .workdir }}/dump.yaml']
+    outputFormat: disable
+    parseAs: raw
+  - name: dump-no-drift
+    run: [plan, --mode, apply, -f, '{{ .workdir }}/dump.yaml']
+    outputFormat: disable
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 0
+  - name: rename-and-remove-anchor
+    run: [plan, --mode, apply, -f, '{{ .scenario_dir }}/updated.yaml']
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/update.json'
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          summary.total_changes: 1
+          'changes[0].action': UPDATE
+          'changes[0].resource_id': '{{ .vars.acl_id }}'
+          'changes[0].changed_fields.anchor.old.id': '{{ .vars.group_id }}'
+          'warnings[0].message': Removing the anchor makes this ACL apply to the entire organization.
+  - name: replace
+    run: [apply, --plan, '{{ .workdir }}/update.json', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 1
+          failed: 0
+  - name: check-replacement-and-duplicate-names
+    run: [get, policies, acls, --display-name, Kongctl ACL restricted access, --page-size, '1']
+    assertions:
+    - select: '@'
+      expect:
+        fields:
+          length(@): 2
+    - select: "[?resources[0].type=='Model'] | [0]"
+      expect:
+        fields:
+          id: '{{ .vars.acl_id }}'
+          type(anchor): 'null'
+          length(keys(labels)): 0
+  - name: save-restore-before-intervening-edits
+    run: [plan, --mode, sync, -f, '{{ .scenario_dir }}/initial.yaml']
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/restore.json'
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 1
+          by_action.UPDATE: 1
+  - name: restore-anchor
+    run: [apply, -f, '{{ .scenario_dir }}/initial.yaml', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 1
+          failed: 0
+  - name: plan-field-updates
+    run: [plan, --mode, sync, -f, '{{ .scenario_dir }}/fields.yaml']
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/fields.json'
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 3
+          by_action.UPDATE: 3
+    - select: "changes[?resource_ref=='review-models'] | [0].changed_fields"
+      expect:
+        fields:
+          effect.old: deny
+          effect.new: allow
+          labels.new.stage: reviewed
+          'resources.new[0].provider': kongctl-acl-e2e-provider
+          'resources.new[1].model_id': kongctl-acl-e2e-preview-*
+    - select: "changes[?resource_ref=='restrict-tools'] | [0].changed_fields"
+      expect:
+        fields:
+          anchor.new.type: user
+          'resources.new[0].name': kongctl-acl-e2e-reports
+          'resources.new[0].tools[1]': kongctl-acl-e2e-delete-*
+    - select: "changes[?resource_ref=='raw-deny'] | [0].changed_fields"
+      expect:
+        fields:
+          "contains(cedar_policy.new, 'kongctl-acl-e2e-raw-updated')": true
+  - name: sync-field-updates
+    run: [sync, --plan, '{{ .workdir }}/fields.json', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 3
+          failed: 0
+  - name: reject-stale-apply
+    run: [apply, --plan, '{{ .workdir }}/update.json', --auto-approve]
+    expectFailure:
+      exitCode: 1
+      contains: changed since planning
+  - name: reject-stale-sync
+    run: [sync, --plan, '{{ .workdir }}/restore.json', --auto-approve]
+    expectFailure:
+      exitCode: 1
+      contains: changed since planning
+  - name: field-updates-preserved
+    run: [plan, --mode, sync, -f, '{{ .scenario_dir }}/fields.yaml']
+    outputFormat: disable
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 0
+  - name: plan-delete
+    run: [plan, --mode, delete, -f, '{{ .scenario_dir }}/initial.yaml']
+    outputFormat: disable
+    stdoutFile: '{{ .workdir }}/delete.json'
+    assertions:
+    - select: "changes[?resource_type=='identity_group'] | [0]"
+      expect:
+        fields:
+          length(depends_on): 1
+  - name: delete-before-group
+    run: [delete, --plan, '{{ .workdir }}/delete.json', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 4
+          failed: 0
+  - name: apply-without-directory
+    run: [apply, -f, '{{ .scenario_dir }}/updated.yaml', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 1
+          failed: 0
+  - name: preview-prune
+    run: [diff, --mode, sync, -f, '{{ .scenario_dir }}/empty.yaml', --color, never]
+    outputFormat: text
+    parseAs: raw
+    assertions:
+    - select: stdout
+      expect:
+        fields:
+          "contains(@, '1 to destroy')": true
+          "contains(@, 'policy_acl \"review-models\" will be deleted')": true
+  - name: prune
+    run: [sync, -f, '{{ .scenario_dir }}/empty.yaml', --auto-approve]
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          applied: 1
+          failed: 0
+  - name: verify-clean
+    run: [plan, --mode, delete, -f, '{{ .scenario_dir }}/initial.yaml']
+    outputFormat: disable
+    assertions:
+    - select: summary
+      expect:
+        fields:
+          total_changes: 0

@@ -104,7 +104,9 @@ func (h aiGatewayProvidersHandler) run(args []string) error {
 	helper := cmd.BuildHelper(h.cmd, args)
 	if len(args) > 1 {
 		return &cmd.ConfigurationError{
-			Err: fmt.Errorf("too many arguments. Listing AI Gateway Model Providers requires 0 or 1 arguments (ID or name)"),
+			Err: fmt.Errorf(
+				"too many arguments. Listing AI Gateway Model Providers requires 0 or 1 arguments (ID or name)",
+			),
 		}
 	}
 
@@ -335,7 +337,11 @@ func fetchAIGatewayProviders(
 		res, err := providerAPI.ListAiGatewayProviders(helper.GetContext(), req)
 		if err != nil {
 			attrs := cmd.TryConvertErrorToAttrs(err)
-			return nil, cmd.PrepareExecutionError("Failed to list AI Gateway Model Providers", err, helper.GetCmd(), attrs...)
+			return nil, cmd.PrepareExecutionError(
+				"Failed to list AI Gateway Model Providers",
+				err,
+				helper.GetCmd(),
+				attrs...)
 		}
 		if res.GetListAIGatewayModelProvidersResponse() == nil {
 			break

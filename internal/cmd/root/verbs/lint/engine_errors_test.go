@@ -32,31 +32,34 @@ func TestLintEngineFailure(t *testing.T) {
 		for _, format := range []string{"json", "yaml", "text"} {
 			for _, severity := range []string{"hint", "info", "warn", "error"} {
 				for _, failuresOnly := range []bool{false, true} {
-					t.Run(fmt.Sprintf("%s/%s/%s/filter=%t", source, format, severity, failuresOnly), func(t *testing.T) {
-						root := newTestRootWithLint(t)
-						root.SetContext(t.Context())
-						var stdout, stderr bytes.Buffer
-						root.SetOut(&stdout)
-						root.SetErr(&stderr)
-						root.SetIn(strings.NewReader(input))
-						path, diagnosticSource := file, file
-						switch source {
-						case "directory":
-							path = inputs
-						case "stdin":
-							path, diagnosticSource = "-", "<stdin>"
-						}
-						root.SetArgs([]string{
-							"lint", "-f", path, "-r", rules, "-o", format,
-							"--fail-severity", severity, fmt.Sprintf("--display-only-failures=%t", failuresOnly),
-						})
-						err := root.Execute()
-						require.Error(t, err)
-						require.Contains(t, err.Error(), diagnosticSource)
-						require.Contains(t, err.Error(), "require-force-delete")
-						require.Contains(t, err.Error(), "$.apis[")
-						require.Empty(t, stdout.String(), "engine failures must not emit successful lint output")
-					})
+					t.Run(
+						fmt.Sprintf("%s/%s/%s/filter=%t", source, format, severity, failuresOnly),
+						func(t *testing.T) {
+							root := newTestRootWithLint(t)
+							root.SetContext(t.Context())
+							var stdout, stderr bytes.Buffer
+							root.SetOut(&stdout)
+							root.SetErr(&stderr)
+							root.SetIn(strings.NewReader(input))
+							path, diagnosticSource := file, file
+							switch source {
+							case "directory":
+								path = inputs
+							case "stdin":
+								path, diagnosticSource = "-", "<stdin>"
+							}
+							root.SetArgs([]string{
+								"lint", "-f", path, "-r", rules, "-o", format,
+								"--fail-severity", severity, fmt.Sprintf("--display-only-failures=%t", failuresOnly),
+							})
+							err := root.Execute()
+							require.Error(t, err)
+							require.Contains(t, err.Error(), diagnosticSource)
+							require.Contains(t, err.Error(), "require-force-delete")
+							require.Contains(t, err.Error(), "$.apis[")
+							require.Empty(t, stdout.String(), "engine failures must not emit successful lint output")
+						},
+					)
 				}
 			}
 		}

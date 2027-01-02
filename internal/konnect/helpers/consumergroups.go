@@ -8,7 +8,12 @@ import (
 	kkOps "github.com/Kong/sdk-konnect-go/models/operations"
 )
 
-func GetAllGatewayConsumerGroups(ctx context.Context, requestPageSize int64, cpID string, kkClient *kk.SDK,
+func GetAllGatewayConsumerGroups(
+	ctx context.Context,
+	requestPageSize int64,
+	cpID string,
+	kkClient *kk.SDK,
+	workspace string,
 ) ([]kkComps.ConsumerGroup, error) {
 	var allData []kkComps.ConsumerGroup
 
@@ -17,6 +22,7 @@ func GetAllGatewayConsumerGroups(ctx context.Context, requestPageSize int64, cpI
 		req := kkOps.ListConsumerGroupRequest{
 			Size:           new(requestPageSize),
 			ControlPlaneID: cpID,
+			Workspace:      workspace,
 			Offset:         new(offset),
 		}
 
@@ -46,7 +52,7 @@ func GetAllGatewayConsumerGroupConsumers(
 	requestPageSize int64,
 	cpID string,
 	groupID string,
-	kkClient *kk.SDK,
+	kkClient *kk.SDK, workspace string,
 ) ([]kkComps.Consumer, error) {
 	var allData []kkComps.Consumer
 
@@ -54,6 +60,7 @@ func GetAllGatewayConsumerGroupConsumers(
 	for {
 		req := kkOps.ListConsumersForConsumerGroupRequest{
 			ControlPlaneID:  cpID,
+			Workspace:       workspace,
 			ConsumerGroupID: groupID,
 			Size:            new(requestPageSize),
 		}

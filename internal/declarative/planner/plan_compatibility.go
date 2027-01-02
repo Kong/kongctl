@@ -2,6 +2,7 @@ package planner
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/kong/kongctl/internal/declarative/resources"
@@ -41,7 +42,16 @@ func ValidatePlanCompatibility(plan *Plan) error {
 				CurrentPlanVersion,
 			)
 		}
-		if err := validateChangeCompatibility(&plan.Changes[i]); err != nil {
+		change := &plan.Changes[i]
+		if change.ResourceType == ResourceTypeMeshControlPlane && change.Action == ActionDelete &&
+			plan.Metadata.Mode == PlanModeSync && (plan.Metadata.SyncScope == nil ||
+			!slices.Contains(plan.Metadata.SyncScope.MeshControlPlaneNamespaces, change.Namespace)) {
+			return fmt.Errorf(
+				"mesh control plane sync delete %q is outside the recorded namespace scope; regenerate the plan",
+				change.ID,
+			)
+		}
+		if err := validateChangeCompatibility(change); err != nil {
 			return fmt.Errorf("incompatible plan change %d (%q): %w; regenerate the plan", i, plan.Changes[i].ID, err)
 		}
 	}

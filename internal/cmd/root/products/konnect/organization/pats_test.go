@@ -69,7 +69,10 @@ func TestOrganizationPATsOutput(t *testing.T) {
 					return
 				}
 				require.Equal(t, "/v3/organizations/current-org/personal-access-tokens", r.URL.Path)
-				_, _ = fmt.Fprint(w, `{"data":[{"id":"token-id","name":"audit-token","user_id":"owner-id","state":"ACTIVE"}]}`)
+				_, _ = fmt.Fprint(
+					w,
+					`{"data":[{"id":"token-id","name":"audit-token","user_id":"owner-id","state":"ACTIVE"}]}`,
+				)
 			}))
 			defer server.Close()
 			cfg := &configtest.MockConfigHook{
@@ -123,8 +126,11 @@ func TestFetchOrganizationPATs(t *testing.T) {
 				pages++
 				if pages == 1 {
 					require.Empty(t, r.URL.Query().Get("page[after]"))
-					_, _ = fmt.Fprint(w, `{"data":[{"id":"token-1","name":"first","user_id":"user-1","state":"ACTIVE"}],`+
-						paginationMeta(shape))
+					_, _ = fmt.Fprint(
+						w,
+						`{"data":[{"id":"token-1","name":"first","user_id":"user-1","state":"ACTIVE"}],`+
+							paginationMeta(shape),
+					)
 				} else {
 					require.Equal(t, "cursor", r.URL.Query().Get("page[after]"))
 					_, _ = fmt.Fprint(w, `{"data":[{"id":"token-2","name":"second","user_id":"user-2","state":"REVOKED"}],`+

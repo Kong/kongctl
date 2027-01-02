@@ -9,7 +9,7 @@ https://get.konghq.com/kongctl
 
 The hosted file in `Kong/get.konghq.com` is a reviewed copy, not the source of
 truth. Update `scripts/install.sh` in this repository first. After changes land
-on `main`, the `Sync get.konghq.com installer` workflow opens or updates a pull
+on `main`, the `Release / Installer Sync` workflow opens or updates a pull
 request in `Kong/get.konghq.com` that copies the script to the root-level
 `kongctl` path.
 

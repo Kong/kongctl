@@ -1,0 +1,10 @@
+_defaults:
+  kongctl:
+    namespace: example-raw-access
+
+policies:
+  acls:
+    - ref: restrict-experimental-model
+      display_name: Restrict an experimental model with Cedar
+      type: raw
+      cedar_policy: !file ./restrict-model.cedar

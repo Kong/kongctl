@@ -36,9 +36,12 @@ portals:
 `), 0o600))
 	rs, err := loader.New().LoadFromSources([]loader.Source{{Type: loader.SourceTypeFile, Path: file}}, false)
 	require.NoError(t, err)
-	require.NoError(t, validator.NewNamespaceValidator().ValidateNamespaceRequirement(rs, validator.NamespaceRequirement{
-		Mode: validator.NamespaceRequirementSpecific, AllowedNamespaces: []string{"platform"},
-	}))
+	require.NoError(
+		t,
+		validator.NewNamespaceValidator().ValidateNamespaceRequirement(rs, validator.NamespaceRequirement{
+			Mode: validator.NamespaceRequirementSpecific, AllowedNamespaces: []string{"platform"},
+		}),
+	)
 
 	portalAPI := new(MockPortalAPI)
 	portalAPI.On("ListPortals", mock.Anything, mock.Anything).Return(&kkOps.ListPortalsResponse{
@@ -61,8 +64,10 @@ portals:
 
 func TestGetResourceNamespacesExternalAIGatewayMapsToExternal(t *testing.T) {
 	planner := &Planner{}
-	gateway := resources.AIGatewayResource{External: &resources.ExternalBlock{ID: "ext-gateway"}}
-	gateway.Ref = "gateway-1"
+	gateway := resources.AIGatewayResource{
+		External: &resources.ExternalBlock{ID: "ext-gateway"},
+		Ref:      "gateway-1",
+	}
 
 	rs := &resources.ResourceSet{AIGateways: []resources.AIGatewayResource{gateway}}
 

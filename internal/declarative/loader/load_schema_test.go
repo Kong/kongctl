@@ -368,11 +368,36 @@ func TestDeclarativeLoadSchemaRejectsUnknownAIGatewayProperties(t *testing.T) {
 		path  string
 	}{
 		{"gateway", "future_gateway_field: value", "future_gateway_field", "ai_gateways[0].future_gateway_field"},
-		{"agent", "agents:\n      - ref: agent\n        name: agent\n        type: a2a\n        display_name: Agent\n        config:\n          url: https://agent.example.com\n        future_agent_field: value", "future_agent_field", "ai_gateways[0].agents[0].future_agent_field"},                                                                                                                    //nolint:lll
-		{"consumer", "consumers:\n      - ref: consumer\n        name: consumer\n        type: api-key\n        display_name: Consumer\n        future_consumer_field: value", "future_consumer_field", "ai_gateways[0].consumers[0].future_consumer_field"},                                                                                                                                                //nolint:lll
-		{"consumer group", "consumer_groups:\n      - ref: group\n        name: group\n        display_name: Group\n        future_group_field: value", "future_group_field", "ai_gateways[0].consumer_groups[0].future_group_field"},                                                                                                                                                                       //nolint:lll
-		{"MCP server", "mcp_servers:\n      - ref: tools\n        type: conversion-only\n        name: tools\n        display_name: Tools\n        config:\n          url: https://tools.example.com\n        tools:\n          - name: search\n            method: GET\n            path: /search\n        future_mcp_field: value", "future_mcp_field", "ai_gateways[0].mcp_servers[0].future_mcp_field"}, //nolint:lll
-		{"listener tools", "mcp_servers:\n      - ref: listener\n        type: listener\n        name: listener\n        display_name: Listener\n        config: {}\n        sources: [tools]\n        tools: []", "tools", "ai_gateways[0].mcp_servers[0].tools"},                                                                                                                                          //nolint:lll
+		{
+			"agent",
+			"agents:\n      - ref: agent\n        name: agent\n        type: a2a\n        display_name: Agent\n        config:\n          url: https://agent.example.com\n        future_agent_field: value", //nolint:lll
+			"future_agent_field",
+			"ai_gateways[0].agents[0].future_agent_field",
+		},
+		{
+			"consumer",
+			"consumers:\n      - ref: consumer\n        name: consumer\n        type: api-key\n        display_name: Consumer\n        future_consumer_field: value", //nolint:lll
+			"future_consumer_field",
+			"ai_gateways[0].consumers[0].future_consumer_field",
+		},
+		{
+			"consumer group",
+			"consumer_groups:\n      - ref: group\n        name: group\n        display_name: Group\n        future_group_field: value", //nolint:lll
+			"future_group_field",
+			"ai_gateways[0].consumer_groups[0].future_group_field",
+		},
+		{
+			"MCP server",
+			"mcp_servers:\n      - ref: tools\n        type: conversion-only\n        name: tools\n        display_name: Tools\n        config:\n          url: https://tools.example.com\n        tools:\n          - name: search\n            method: GET\n            path: /search\n        future_mcp_field: value", //nolint:lll
+			"future_mcp_field",
+			"ai_gateways[0].mcp_servers[0].future_mcp_field",
+		},
+		{
+			"listener tools",
+			"mcp_servers:\n      - ref: listener\n        type: listener\n        name: listener\n        display_name: Listener\n        config: {}\n        sources: [tools]\n        tools: []", //nolint:lll
+			"tools",
+			"ai_gateways[0].mcp_servers[0].tools",
+		},
 	}
 
 	for _, tt := range tests {

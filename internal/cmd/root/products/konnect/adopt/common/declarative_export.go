@@ -2,6 +2,7 @@ package common
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"fmt"
 	"os"
@@ -33,6 +34,9 @@ type AdoptionParent struct {
 	Kind        resources.ResourceType
 	ID          string
 	DirectoryID string
+	// Ref names a parent declared in the same export, such as a budget
+	// adopted together with its notification rule.
+	Ref string
 }
 
 type exportedDeclaration struct {
@@ -90,7 +94,9 @@ func OpenAdoptionExport(cmd *cobra.Command, dryRun bool) (*AdoptionExport, error
 		return nil, nil
 	}
 	if strings.TrimSpace(output) == "" || output == "-" {
-		return nil, fmt.Errorf("--declarative-output requires a file path; stdout remains reserved for adoption results")
+		return nil, fmt.Errorf(
+			"--declarative-output requires a file path; stdout remains reserved for adoption results",
+		)
 	}
 	absolute, err := filepath.Abs(output)
 	if err != nil {
@@ -110,7 +116,9 @@ func OpenAdoptionExport(cmd *cobra.Command, dryRun bool) (*AdoptionExport, error
 	}
 	export := &AdoptionExport{
 		File: file, identity: identity, Path: absolute, parentRef: parentRef, dryRun: dryRun,
-		prepared: make(map[string]exportedDeclaration), parentIDs: make(map[string]string), refs: make(map[string]string),
+		prepared: make(
+			map[string]exportedDeclaration,
+		), parentIDs: make(map[string]string), refs: make(map[string]string),
 	}
 	if parentRef != "" {
 		export.refs[parentRef] = "existing-parent"
@@ -135,6 +143,8 @@ func AdoptionExportFromContext(ctx context.Context) *AdoptionExport {
 	return export
 }
 
+// PrepareDeclarativeChild validates and stages one declaration. id keys the
+// staged declaration and is passed to FinishAdoption or FinishAdoptionKey.
 func PrepareDeclarativeChild(ctx context.Context, kind resources.ResourceType, id, ref, namespace string,
 	protected bool, payload any, parent AdoptionParent,
 ) error {
@@ -161,7 +171,7 @@ func PrepareDeclarativeChild(ctx context.Context, kind resources.ResourceType, i
 	}
 	fields[resources.SchemaFieldRef] = ref
 	if parent.Kind != "" {
-		parentRef := export.parentRef
+		parentRef := cmp.Or(parent.Ref, export.parentRef)
 		if parentRef == "" {
 			parentRef, err = export.externalParent(parent)
 			if err != nil {
@@ -210,11 +220,17 @@ func PrepareDeclarativeChild(ctx context.Context, kind resources.ResourceType, i
 }
 
 func FinishAdoption(ctx context.Context, result *AdoptResult) (*AdoptResult, error) {
+	return FinishAdoptionKey(ctx, result.ID, result)
+}
+
+// FinishAdoptionKey completes a declaration prepared under a key other than
+// the result ID, for resources that share an ID with their parent.
+func FinishAdoptionKey(ctx context.Context, key string, result *AdoptResult) (*AdoptResult, error) {
 	export := AdoptionExportFromContext(ctx)
 	if export == nil {
 		return result, nil
 	}
-	declaration, ok := export.prepared[result.ID]
+	declaration, ok := export.prepared[key]
 	if !ok {
 		return result, fmt.Errorf("resource %s was adopted but no declarative snapshot was prepared", result.ID)
 	}
@@ -325,7 +341,10 @@ func (e *AdoptionExport) externalParent(parent AdoptionParent) (string, error) {
 	if _, exists := e.refs[ref]; exists {
 		return "", fmt.Errorf("generated parent ref %q collides with selected resource", ref)
 	}
-	fields := map[string]any{resources.SchemaFieldRef: ref, resources.SchemaFieldExternal: map[string]any{"id": parent.ID}}
+	fields := map[string]any{
+		resources.SchemaFieldRef:      ref,
+		resources.SchemaFieldExternal: map[string]any{"id": parent.ID},
+	}
 	if parentField != "" {
 		fields[parentField] = tags.RefPlaceholderPrefix + directoryRef + "#id"
 	}
@@ -372,7 +391,11 @@ func (e *AdoptionExport) render(selected []exportedDeclaration) ([]byte, error) 
 					next.Kind = yamlv3.SequenceNode
 					next.Tag = "!!seq"
 				}
-				container.Content = append(container.Content, &yamlv3.Node{Kind: yamlv3.ScalarNode, Tag: "!!str", Value: key}, next)
+				container.Content = append(
+					container.Content,
+					&yamlv3.Node{Kind: yamlv3.ScalarNode, Tag: "!!str", Value: key},
+					next,
+				)
 			}
 			container = next
 		}

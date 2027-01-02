@@ -1,6 +1,7 @@
 package planner
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -316,7 +317,7 @@ func TestResolveDependencies_NoDependencies(t *testing.T) {
 
 	// Check all IDs are present
 	for _, change := range changes {
-		if !contains(order, change.ID) {
+		if !slices.Contains(order, change.ID) {
 			t.Errorf("Change %s missing from execution order", change.ID)
 		}
 	}
@@ -384,6 +385,14 @@ func TestGetParentType(t *testing.T) {
 }
 
 // ── findImplicitDependencies ──────────────────────────────────────────────────
+
+func (d *DependencyResolver) findImplicitDependencies(change PlannedChange, allChanges []PlannedChange) []string {
+	var deps []string
+	indexCreates(allChanges).visitReferences(&change, func(id string) {
+		deps = append(deps, id)
+	})
+	return deps
+}
 
 func TestFindImplicitDependencies_NoReferences(t *testing.T) {
 	d := NewDependencyResolver()
@@ -610,10 +619,10 @@ func TestFindImplicitDependencies_MultipleReferences(t *testing.T) {
 	if len(deps) != 2 {
 		t.Errorf("expected 2 implicit deps, got %d: %v", len(deps), deps)
 	}
-	if !contains(deps, "1-c-auth") {
+	if !slices.Contains(deps, "1-c-auth") {
 		t.Errorf("expected dep on 1-c-auth, got %v", deps)
 	}
-	if !contains(deps, "2-c-dcr") {
+	if !slices.Contains(deps, "2-c-dcr") {
 		t.Errorf("expected dep on 2-c-dcr, got %v", deps)
 	}
 }
@@ -645,7 +654,7 @@ func TestFindImplicitDependencies_ArrayReference(t *testing.T) {
 	if len(deps) != 2 {
 		t.Errorf("expected 2 array-ref deps, got %d: %v", len(deps), deps)
 	}
-	if !contains(deps, "1-c-auth1") || !contains(deps, "2-c-auth2") {
+	if !slices.Contains(deps, "1-c-auth1") || !slices.Contains(deps, "2-c-auth2") {
 		t.Errorf("expected deps on auth creates, got %v", deps)
 	}
 }
@@ -823,8 +832,8 @@ func TestResolveDependenciesWithGroups_Diamond(t *testing.T) {
 		t.Errorf("group 0 should be [A], got %v", res.ExecutionGroups[0])
 	}
 	if len(res.ExecutionGroups[1]) != 2 ||
-		!contains(res.ExecutionGroups[1], "B") ||
-		!contains(res.ExecutionGroups[1], "C") {
+		!slices.Contains(res.ExecutionGroups[1], "B") ||
+		!slices.Contains(res.ExecutionGroups[1], "C") {
 		t.Errorf("group 1 should be [B,C], got %v", res.ExecutionGroups[1])
 	}
 	if res.ExecutionGroups[2][0] != "D" {
@@ -869,7 +878,7 @@ func TestResolveDependenciesWithGroups_ImplicitRef_SameGroup(t *testing.T) {
 		t.Fatalf("expected 2 groups, got %d: %v", len(res.ExecutionGroups), res.ExecutionGroups)
 	}
 	g0 := res.ExecutionGroups[0]
-	if !contains(g0, "1-c-api") || !contains(g0, "2-c-portal") {
+	if !slices.Contains(g0, "1-c-api") || !slices.Contains(g0, "2-c-portal") {
 		t.Errorf("expected api and portal in group 0, got %v", g0)
 	}
 	if res.ExecutionGroups[1][0] != "3-c-version" {
@@ -1003,7 +1012,7 @@ func TestResolveDependenciesWithGroups_FullDepsMap_ImplicitEdges(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	deps, ok := res.FullDepsMap["2-c-portal"]
-	if !ok || !contains(deps, "1-c-auth") {
+	if !ok || !slices.Contains(deps, "1-c-auth") {
 		t.Errorf("expected FullDepsMap to contain implicit dep 1-c-auth for 2-c-portal, got %v", res.FullDepsMap)
 	}
 	// Auth has no deps; should not appear in FullDepsMap.
@@ -1027,7 +1036,7 @@ func TestResolveDependenciesWithGroups_FullDepsMap_ParentEdge(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	deps, ok := res.FullDepsMap["2-c-version"]
-	if !ok || !contains(deps, "1-c-api") {
+	if !ok || !slices.Contains(deps, "1-c-api") {
 		t.Errorf("expected FullDepsMap to contain parent dep 1-c-api for 2-c-version, got %v", res.FullDepsMap)
 	}
 }
@@ -1193,10 +1202,10 @@ func TestResolveDependenciesWithGroups_AIGatewayChildrenSameParentSerialized(t *
 	if !equalNestedSlices(res.ExecutionGroups, expectedGroups) {
 		t.Fatalf("expected serialized AI Gateway child groups %v, got %v", expectedGroups, res.ExecutionGroups)
 	}
-	if !contains(res.FullDepsMap["3-c-anthropic"], "2-c-openai") {
+	if !slices.Contains(res.FullDepsMap["3-c-anthropic"], "2-c-openai") {
 		t.Errorf("expected second provider to depend on first provider, got %v", res.FullDepsMap["3-c-anthropic"])
 	}
-	if !contains(res.FullDepsMap["4-c-model"], "3-c-anthropic") {
+	if !slices.Contains(res.FullDepsMap["4-c-model"], "3-c-anthropic") {
 		t.Errorf("expected model to depend on previous gateway child, got %v", res.FullDepsMap["4-c-model"])
 	}
 }
@@ -1238,7 +1247,7 @@ func TestResolveDependenciesWithGroups_AIGatewayConsumerCredentialsSerializeByGa
 	if !equalNestedSlices(res.ExecutionGroups, expectedGroups) {
 		t.Fatalf("expected AI Gateway credential groups %v, got %v", expectedGroups, res.ExecutionGroups)
 	}
-	if !contains(res.FullDepsMap["2-c-user-b-key"], "1-c-user-a-key") {
+	if !slices.Contains(res.FullDepsMap["2-c-user-b-key"], "1-c-user-a-key") {
 		t.Errorf("expected second credential to depend on first credential, got %v", res.FullDepsMap["2-c-user-b-key"])
 	}
 }
@@ -1270,7 +1279,8 @@ func TestResolveDependenciesWithGroups_AIGatewayChildrenDifferentParentsConcurre
 	if len(res.ExecutionGroups) != 1 {
 		t.Fatalf("expected children with different parents in one group, got %v", res.ExecutionGroups)
 	}
-	if !contains(res.ExecutionGroups[0], "1-c-openai") || !contains(res.ExecutionGroups[0], "2-c-anthropic") {
+	if !slices.Contains(res.ExecutionGroups[0], "1-c-openai") ||
+		!slices.Contains(res.ExecutionGroups[0], "2-c-anthropic") {
 		t.Fatalf("expected both provider creates in the same group, got %v", res.ExecutionGroups)
 	}
 	if len(res.FullDepsMap) != 0 {

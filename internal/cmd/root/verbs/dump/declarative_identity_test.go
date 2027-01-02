@@ -260,8 +260,10 @@ func TestGroupDumpUsesSafeRefsAndKeepsUnsupportedGroupsExternal(t *testing.T) {
 	api := &fixture.GroupAPI{Directories: map[string][]helpers.IdentityGroup{directory.ID: {owned, team}}}
 	const principalID = "1248f559-063b-4f10-9098-9e6553b21d9b"
 	api.Memberships = map[string][]kkComps.KongGroupMembershipEntry{owned.ID: {{
-		ID:     "2248f559-063b-4f10-9098-9e6553b21d9b",
-		Member: kkComps.KongGroupMember{Type: kkComps.KongGroupMembershipTypePrincipal, ID: principalID},
+		ID: "2248f559-063b-4f10-9098-9e6553b21d9b",
+		Member: kkComps.CreateKongGroupMemberPrincipal(kkComps.KongPrincipalEntityGroupMember{
+			Type: kkComps.KongGroupMembershipTypePrincipal, ID: principalID,
+		}),
 	}}}
 	client := state.NewClient(state.ClientConfig{
 		IdentityDirectoriesAPI: &fixture.DirectoryAPI{Directories: []kkComps.KongDirectory{directory}},

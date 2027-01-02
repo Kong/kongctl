@@ -76,7 +76,8 @@ func TestWeightedScopeAndInvalidConfiguration(t *testing.T) {
 			}
 			selected, allocation, err := selectScenariosForExecution(paths, cfg)
 			legacy, legacyErr := selectScenariosWithConfig(paths, cfg)
-			if err != nil || legacyErr != nil || !slices.Equal(selected, legacy) || allocation.ID != allocationModuloID {
+			if err != nil || legacyErr != nil || !slices.Equal(selected, legacy) ||
+				allocation.ID != allocationModuloID {
 				t.Fatalf("out-of-scope selection changed: %+v, %v", allocation, err)
 			}
 		})

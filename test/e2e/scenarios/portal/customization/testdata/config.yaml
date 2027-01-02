@@ -1,7 +1,6 @@
 _defaults:
   kongctl:
     namespace: portal-customization
-
 portals:
   - ref: portal-customization
     name: portal-customization
@@ -12,10 +11,12 @@ portals:
     customization:
       ref: portal-customization-settings
       theme:
-        mode: "light"
+        mode: light
         colors:
-          primary: "#8250FF"
-      layout: "topnav"
+          primary: '#8250FF'
+        name: grove
+        border_radius: soft
+      layout: topnav
       spec_renderer:
         try_it_ui: true
         try_it_insomnia: true
@@ -24,29 +25,65 @@ portals:
         hide_internal: false
         hide_deprecated: false
         allow_custom_server_urls: true
-      robots: "User-agent: *"
+        try_it_ui_audience: authenticated
+      robots: 'User-agent: *'
       menu:
         main:
-          - path: "/getting-started"
-            title: "Getting Started"
+          - path: /getting-started
+            title: Getting Started
             external: false
-            visibility: "public"
-          - path: "/guides"
-            title: "Guides"
+            visibility: public
+          - path: /guides
+            title: Guides
             external: false
-            visibility: "public"
-          - path: "/apis"
-            title: "APIs"
+            visibility: public
+          - path: /apis
+            title: APIs
             external: false
-            visibility: "public"
+            visibility: public
         footer_sections:
-          - title: "Resources"
+          - title: Resources
             items:
-              - path: "#"
-                title: "Documentation"
+              - path: '#'
+                title: Documentation
                 external: false
-                visibility: "public"
-              - path: "#"
-                title: "Support"
+                visibility: public
+              - path: '#'
+                title: Support
                 external: false
-                visibility: "public"
+                visibility: public
+    ai:
+      enabled: true
+      features:
+        ai_search:
+          enabled: true
+    navigations:
+      - ref: portal-customization-guides
+        name: Guides
+        show_on_path_prefixes:
+          - /guides
+        groups:
+          - header: Getting started
+            links:
+              - text: Overview
+                href: /guides/overview
+                visibility: public
+                external: false
+                expanded: true
+                children:
+                  - text: Authentication
+                    href: /guides/authentication
+                    visibility: private
+                    external: false
+                    expanded: true
+                    children:
+                      - text: API keys
+                        href: /guides/authentication/api-keys
+                        visibility: private
+                        external: false
+                        expanded: false
+              - text: Support
+                href: https://support.example.com
+                visibility: private
+                external: true
+                expanded: false

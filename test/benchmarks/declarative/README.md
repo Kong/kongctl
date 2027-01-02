@@ -147,7 +147,7 @@ fail the run.
 
 ## GitHub Actions
 
-The `Declarative Benchmark` workflow can be run manually and also runs on a
+The `Benchmark / Declarative` workflow can be run manually and also runs on a
 schedule:
 
 - Sunday through Friday at 06:00 UTC: `small,medium`
@@ -203,8 +203,9 @@ close the issue; that remains a human decision while the benchmark signal is
 being tuned.
 
 When regressions are reported, the workflow also calls the
-`Benchmark Regression Analysis` agentic workflow. The agent reads the generated
-`analysis-context.json`, `history-report.json`, and `results.json` files from
+`Benchmark / Regression Analysis` agentic workflow. The agent reads
+the generated `analysis-context.json`, `history-report.json`, and
+`results.json` files from
 the `benchmark-results` branch, then adds a single human-readable analysis
 comment to the rolling issue. Older analyzer comments are hidden so the latest
 interpretation stays prominent.

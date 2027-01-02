@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"slices"
 	"strings"
 
-	kkComps "github.com/Kong/sdk-konnect-go/models/components"
 	"github.com/kong/kongctl/internal/declarative/fieldcontracts"
 	"github.com/kong/kongctl/internal/declarative/labels"
 	"github.com/kong/kongctl/internal/declarative/resources"
@@ -89,7 +89,7 @@ func (p *Planner) planAPIChanges(
 	}
 	if err != nil {
 		// If API client is not configured, skip API planning
-		if err.Error() == "API client not configured" {
+		if state.IsAPIClientError(err) {
 			return nil
 		}
 		return fmt.Errorf("failed to list current APIs: %w", err)
@@ -133,7 +133,7 @@ func (p *Planner) planAPIChanges(
 			if desiredAPI.GetKonnectID() == "" {
 				return fmt.Errorf("external API %q does not have a resolved Konnect ID", desiredAPI.GetRef())
 			}
-			current := state.API{APIResponseSchema: kkComps.APIResponseSchema{ID: desiredAPI.GetKonnectID()}}
+			current := state.API{ID: desiredAPI.GetKonnectID()}
 			if err := p.planAPIChildResourceChanges(ctx, plannerCtx, current, desiredAPI, plan); err != nil {
 				return err
 			}
@@ -517,88 +517,48 @@ func (p *Planner) planAPIChildResourcesCreate(
 	}
 }
 
-func (p *Planner) getAPIVersionsForAPI(api resources.APIResource) []resources.APIVersionResource {
-	result := make([]resources.APIVersionResource, 0)
-	seen := make(map[string]struct{})
-	for _, version := range api.Versions {
-		result = append(result, version)
-		seen[version.GetRef()] = struct{}{}
+// Keep nested children in declaration order. Append only the first extracted
+// child with each new ref that belongs to this API.
+func mergeAPIChildren[T interface{ GetRef() string }](
+	api resources.APIResource, nested, extracted []T, parent func(T) string,
+) []T {
+	result := append(make([]T, 0, len(nested)), nested...)
+	if len(extracted) == 0 {
+		return result
 	}
-	for _, version := range p.resources.APIVersions {
-		if !apiChildParentMatches(api, version.API) {
+	seen := make(map[string]bool, len(nested))
+	for _, child := range nested {
+		seen[child.GetRef()] = true
+	}
+	ref, id := api.GetRef(), api.GetKonnectID()
+	for _, child := range extracted {
+		if !apiChildParentValueMatches(ref, id, parent(child)) || seen[child.GetRef()] {
 			continue
 		}
-		if _, ok := seen[version.GetRef()]; ok {
-			continue
-		}
-		result = append(result, version)
-		seen[version.GetRef()] = struct{}{}
+		result = append(result, child)
+		seen[child.GetRef()] = true
 	}
 	return result
+}
+
+func (p *Planner) getAPIVersionsForAPI(api resources.APIResource) []resources.APIVersionResource {
+	return mergeAPIChildren(api, api.Versions, p.resources.APIVersions,
+		func(child resources.APIVersionResource) string { return child.API })
 }
 
 func (p *Planner) getAPIPublicationsForAPI(api resources.APIResource) []resources.APIPublicationResource {
-	result := make([]resources.APIPublicationResource, 0)
-	seen := make(map[string]struct{})
-	for _, pub := range api.Publications {
-		result = append(result, pub)
-		seen[pub.GetRef()] = struct{}{}
-	}
-	for _, pub := range p.resources.APIPublications {
-		if !apiChildParentMatches(api, pub.API) {
-			continue
-		}
-		if _, ok := seen[pub.GetRef()]; ok {
-			continue
-		}
-		result = append(result, pub)
-		seen[pub.GetRef()] = struct{}{}
-	}
-	return result
+	return mergeAPIChildren(api, api.Publications, p.resources.APIPublications,
+		func(child resources.APIPublicationResource) string { return child.API })
 }
 
 func (p *Planner) getAPIImplementationsForAPI(api resources.APIResource) []resources.APIImplementationResource {
-	result := make([]resources.APIImplementationResource, 0)
-	seen := make(map[string]struct{})
-	for _, impl := range api.Implementations {
-		result = append(result, impl)
-		seen[impl.GetRef()] = struct{}{}
-	}
-	for _, impl := range p.resources.APIImplementations {
-		if !apiChildParentMatches(api, impl.API) {
-			continue
-		}
-		if _, ok := seen[impl.GetRef()]; ok {
-			continue
-		}
-		result = append(result, impl)
-		seen[impl.GetRef()] = struct{}{}
-	}
-	return result
+	return mergeAPIChildren(api, api.Implementations, p.resources.APIImplementations,
+		func(child resources.APIImplementationResource) string { return child.API })
 }
 
 func (p *Planner) getAPIDocumentsForAPI(api resources.APIResource) []resources.APIDocumentResource {
-	result := make([]resources.APIDocumentResource, 0)
-	seen := make(map[string]struct{})
-	for _, doc := range api.Documents {
-		result = append(result, doc)
-		seen[doc.GetRef()] = struct{}{}
-	}
-	for _, doc := range p.resources.APIDocuments {
-		if !apiChildParentMatches(api, doc.API) {
-			continue
-		}
-		if _, ok := seen[doc.GetRef()]; ok {
-			continue
-		}
-		result = append(result, doc)
-		seen[doc.GetRef()] = struct{}{}
-	}
-	return result
-}
-
-func apiChildParentMatches(api resources.APIResource, parent string) bool {
-	return apiChildParentValueMatches(api.GetRef(), api.GetKonnectID(), parent)
+	return mergeAPIChildren(api, api.Documents, p.resources.APIDocuments,
+		func(child resources.APIDocumentResource) string { return child.API })
 }
 
 func apiChildParentValueMatches(apiRef, apiID, parent string) bool {
@@ -1266,7 +1226,7 @@ func (p *Planner) shouldUpdateAPIPublication(
 	// Compare auth strategy IDs (order-independent comparison)
 	if desired.AuthStrategyIds != nil {
 		resolvedDesired := p.resolveAuthStrategyIDsForComparison(desired.AuthStrategyIds)
-		if !p.compareStringSlices(current.AuthStrategyIDs, resolvedDesired) {
+		if !compareStringSlices(current.AuthStrategyIDs, resolvedDesired) {
 			updates[FieldAuthStrategyIDs] = desired.AuthStrategyIds
 			changedFields[FieldAuthStrategyIDs] = FieldChange{
 				Old: current.AuthStrategyIDs,
@@ -1331,7 +1291,7 @@ func (p *Planner) resolveAuthStrategyIDsForComparison(desired []string) []string
 }
 
 // compareStringSlices compares two string slices for equality (order-independent)
-func (p *Planner) compareStringSlices(a, b []string) bool {
+func compareStringSlices(a, b []string) bool {
 	if len(a) != len(b) {
 		return false
 	}
@@ -2069,6 +2029,25 @@ func (p *Planner) planAPIDocumentDelete(
 		}
 	}
 
+	// Paths include the remote document ancestry. Link deletes in either
+	// insertion order because inventory traversal does not guarantee an order.
+	for i := range plan.Changes {
+		existing := &plan.Changes[i]
+		if existing.ResourceType != ResourceTypeAPIDocument || existing.Action != ActionDelete ||
+			existing.Parent == nil || existing.Parent.ID != apiID {
+			continue
+		}
+		existingPath, ok := existing.Fields[FieldSlug].(string)
+		if !ok || existingPath == "" || path == "" {
+			continue
+		}
+		if strings.HasPrefix(path, existingPath+"/") && !slices.Contains(existing.DependsOn, change.ID) {
+			existing.DependsOn = append(existing.DependsOn, change.ID)
+		}
+		if strings.HasPrefix(existingPath, path+"/") {
+			change.DependsOn = append(change.DependsOn, existing.ID)
+		}
+	}
 	plan.AddChange(change)
 }
 

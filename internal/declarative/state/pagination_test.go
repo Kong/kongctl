@@ -225,13 +225,13 @@ func TestPaginateAll_ReturnsExplicitErrorWhenPageLimitExceeded(t *testing.T) {
 	}
 }
 
-func TestPaginateAllFiltered_Success(t *testing.T) {
+func TestPaginateAll_CollectsFilteredPageResults(t *testing.T) {
 	mockData := [][]string{
 		{"apple", "banana", "cherry"},
 		{"apricot", "blueberry"},
 	}
 
-	lister := func(_ context.Context, _, pageNumber int64, filter func(string) bool) ([]string, *PageMeta, error) {
+	lister := func(_ context.Context, _, pageNumber int64) ([]string, *PageMeta, error) {
 		pageIndex := int(pageNumber - 1)
 		if pageIndex >= len(mockData) {
 			return nil, nil, fmt.Errorf("unexpected page %d", pageNumber)
@@ -242,7 +242,7 @@ func TestPaginateAllFiltered_Success(t *testing.T) {
 		// Apply filter
 		var filtered []string
 		for _, item := range page {
-			if filter(item) {
+			if len(item) > 0 && item[0] == 'a' {
 				filtered = append(filtered, item)
 			}
 		}
@@ -251,12 +251,7 @@ func TestPaginateAllFiltered_Success(t *testing.T) {
 		return filtered, meta, nil
 	}
 
-	// Filter for items starting with 'a'
-	filter := func(item string) bool {
-		return len(item) > 0 && item[0] == 'a'
-	}
-
-	result, err := PaginateAllFiltered(context.Background(), lister, filter)
+	result, err := PaginateAll(t.Context(), lister)
 	if err != nil {
 		t.Fatalf("Expected no error, got: %v", err)
 	}
@@ -273,29 +268,20 @@ func TestPaginateAllFiltered_Success(t *testing.T) {
 	}
 }
 
-func TestPaginateAllFiltered_DoesNotSilentlyTruncateAfter10Pages(t *testing.T) {
+func TestPaginateAll_DoesNotSilentlyTruncateAfter10Pages(t *testing.T) {
 	var requestedPages []int64
 
-	lister := func(
-		_ context.Context, _, pageNumber int64, filter func(string) bool,
-	) ([]string, *PageMeta, error) {
+	lister := func(_ context.Context, _, pageNumber int64) ([]string, *PageMeta, error) {
 		requestedPages = append(requestedPages, pageNumber)
 
 		if pageNumber > 11 {
 			return nil, nil, fmt.Errorf("unexpected page request: %d", pageNumber)
 		}
 
-		candidate := fmt.Sprintf("item%d", pageNumber)
-		if !filter(candidate) {
-			return nil, &PageMeta{Total: 11, RawCount: 1}, nil
-		}
-
-		return []string{candidate}, &PageMeta{Total: 11, RawCount: 1}, nil
+		return []string{fmt.Sprintf("item%d", pageNumber)}, &PageMeta{Total: 11, RawCount: 1}, nil
 	}
 
-	result, err := PaginateAllFiltered(t.Context(), lister, func(string) bool {
-		return true
-	})
+	result, err := PaginateAll(t.Context(), lister)
 	if err != nil {
 		t.Fatalf("Expected no error, got: %v", err)
 	}
@@ -310,71 +296,6 @@ func TestPaginateAllFiltered_DoesNotSilentlyTruncateAfter10Pages(t *testing.T) {
 
 	if result[10] != "item11" {
 		t.Fatalf("Expected to collect page 11 data, got: %v", result)
-	}
-}
-
-func TestPaginateAllFiltered_ReturnsExplicitErrorWhenPageLimitExceeded(t *testing.T) {
-	sentinel := errors.New("requested page beyond test sentinel")
-
-	lister := func(
-		_ context.Context, _, pageNumber int64, filter func(string) bool,
-	) ([]string, *PageMeta, error) {
-		if pageNumber > 10000 {
-			return nil, nil, sentinel
-		}
-
-		candidate := fmt.Sprintf("item-%d", pageNumber)
-		if !filter(candidate) {
-			return nil, &PageMeta{Total: 1_000_000_000, RawCount: 100}, nil
-		}
-
-		return nil, &PageMeta{Total: 1_000_000_000, RawCount: 100}, nil
-	}
-
-	result, err := PaginateAllFiltered(t.Context(), lister, func(string) bool { return true })
-	if err == nil {
-		t.Fatal("Expected pagination limit error, got nil")
-	}
-
-	if errors.Is(err, sentinel) {
-		t.Fatalf("Expected explicit pagination limit error before sentinel, got: %v", err)
-	}
-
-	if !strings.Contains(err.Error(), "pagination") {
-		t.Fatalf("Expected pagination-related error, got: %v", err)
-	}
-
-	if result != nil {
-		t.Fatalf("Expected nil result on pagination limit error, got: %v", result)
-	}
-}
-
-func TestValidatePaginationParams(t *testing.T) {
-	tests := []struct {
-		name       string
-		pageSize   int64
-		pageNumber int64
-		expectErr  bool
-	}{
-		{"valid params", 100, 1, false},
-		{"valid large page", 1000, 5, false},
-		{"zero pageSize", 0, 1, true},
-		{"negative pageSize", -1, 1, true},
-		{"zero pageNumber", 100, 0, true},
-		{"negative pageNumber", 100, -1, true},
-		{"pageSize too large", 1001, 1, true},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := validatePaginationParams(tt.pageSize, tt.pageNumber)
-			if tt.expectErr && err == nil {
-				t.Errorf("Expected error for pageSize=%d, pageNumber=%d", tt.pageSize, tt.pageNumber)
-			}
-			if !tt.expectErr && err != nil {
-				t.Errorf("Unexpected error for pageSize=%d, pageNumber=%d: %v", tt.pageSize, tt.pageNumber, err)
-			}
-		})
 	}
 }
 
@@ -415,21 +336,21 @@ func BenchmarkPaginateAll_LargeDataset(b *testing.B) {
 	}
 }
 
-func TestPaginateAllFilteredCountsCappedRawPages(t *testing.T) {
+func TestPaginateAll_CountsCappedRawPages(t *testing.T) {
 	var pages []int64
-	lister := func(_ context.Context, _, page int64, filter func(int) bool) ([]int, *PageMeta, error) {
+	lister := func(_ context.Context, _, page int64) ([]int, *PageMeta, error) {
 		pages = append(pages, page)
 		var values []int
 		start := int(page-1) * 10
 		end := min(start+10, 25)
 		for i := start; i < end; i++ {
-			if filter(i) {
+			if i == 24 {
 				values = append(values, i)
 			}
 		}
 		return values, &PageMeta{Total: 25, RawCount: end - start}, nil
 	}
-	values, err := PaginateAllFiltered(t.Context(), lister, func(i int) bool { return i == 24 })
+	values, err := PaginateAll(t.Context(), lister)
 	if err != nil || len(values) != 1 || values[0] != 24 || len(pages) != 3 {
 		t.Fatalf("values=%v pages=%v err=%v", values, pages, err)
 	}

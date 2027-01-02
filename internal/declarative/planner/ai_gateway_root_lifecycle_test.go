@@ -32,8 +32,18 @@ func TestAIGatewayRootLifecycleRuntimeIsolation(t *testing.T) {
 				for _, change := range plan.Changes {
 					refs = append(refs, change.ResourceRef)
 				}
-				require.Equal(t,
-					[]string{"first-ref", "first-store", "blocked-store", "external-store", "new-ref", "new-store"}, refs)
+				require.Equal(
+					t,
+					[]string{
+						"first-ref",
+						"first-store",
+						"blocked-store",
+						"external-store",
+						"new-ref",
+						"new-store",
+					},
+					refs,
+				)
 				update, child := plan.Changes[0], plan.Changes[1]
 				require.Equal(t, ActionUpdate, update.Action)
 				require.Equal(t, ProtectionChange{Old: false, New: protect}, update.Protection)
@@ -46,7 +56,11 @@ func TestAIGatewayRootLifecycleRuntimeIsolation(t *testing.T) {
 					require.Equal(t, []string{update.ID}, child.DependsOn)
 				}
 				require.Equal(t, "blocked-id", plan.Changes[2].Parent.ID)
-				require.Empty(t, plan.Changes[2].DependsOn, "blocked updates must not reuse a prior gateway's update ID")
+				require.Empty(
+					t,
+					plan.Changes[2].DependsOn,
+					"blocked updates must not reuse a prior gateway's update ID",
+				)
 				require.Equal(t, "external-id", plan.Changes[3].Parent.ID)
 				require.Empty(t, plan.Changes[3].DependsOn)
 				require.Equal(t, ActionCreate, plan.Changes[4].Action)
@@ -84,8 +98,8 @@ func TestAIGatewayRootLifecyclePrunesObservedIdentities(t *testing.T) {
 		current[i].Labels = map[string]string{labels.NamespaceKey: "default"}
 	}
 	desired := resources.AIGatewayResource{
-		BaseResource:           resources.BaseResource{Ref: "local-ref"},
-		CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{Name: "same"},
+		Ref:  "local-ref",
+		Name: "same",
 	}
 	desired.SetKonnectID("old-id")
 	p := NewPlanner(state.NewClient(state.ClientConfig{
@@ -111,7 +125,7 @@ func aiRootLifecycleFixture(direction string, protect bool) (*Planner, *aiRootLi
 	if direction == "downgrade" {
 		oldVersion, newVersion = newVersion, oldVersion
 	}
-	api := &aiRootLifecycleAPI{testAIGatewayAPI: testAIGatewayAPI{gateways: []kkComps.AIGateway{
+	api := &aiRootLifecycleAPI{gateways: []kkComps.AIGateway{
 		{
 			ID: "first-id", Name: "first", DisplayName: "first", MinRuntimeVersion: new(oldVersion),
 			Labels: map[string]string{labels.NamespaceKey: "default"},
@@ -120,16 +134,14 @@ func aiRootLifecycleFixture(direction string, protect bool) (*Planner, *aiRootLi
 			ID: "blocked-id", Name: "blocked", DisplayName: "blocked", MinRuntimeVersion: new(oldVersion),
 			Labels: map[string]string{labels.NamespaceKey: "default", labels.ProtectedKey: "true"},
 		},
-	}}}
+	}}
 	rs := &resources.ResourceSet{}
 	for _, name := range []string{"first", "blocked", "external", "new"} {
 		gateway := resources.AIGatewayResource{
-			BaseResource: resources.BaseResource{Ref: name + "-ref", Kongctl: &resources.KongctlMeta{
+			Ref: name + "-ref", Kongctl: &resources.KongctlMeta{
 				Protected: new(name == "blocked" || name == "first" && protect),
-			}},
-			CreateAIGatewayRequest: kkComps.CreateAIGatewayRequest{
-				Name: name, DisplayName: name, MinRuntimeVersion: new(newVersion),
 			},
+			Name: name, DisplayName: name, MinRuntimeVersion: new(newVersion),
 		}
 		if name == "external" {
 			gateway.External = &resources.ExternalBlock{ID: "external-id"}
@@ -137,13 +149,16 @@ func aiRootLifecycleFixture(direction string, protect bool) (*Planner, *aiRootLi
 		}
 		rs.AIGateways = append(rs.AIGateways, gateway)
 		rs.AIGatewayConfigStores = append(rs.AIGatewayConfigStores, resources.AIGatewayConfigStoreResource{
-			BaseResource: resources.BaseResource{Ref: name + "-store"}, AIGateway: gateway.Ref, Name: name + "-store",
+			Ref: name + "-store", AIGateway: gateway.Ref, Name: name + "-store",
 		})
 		rs.EnsureSyncScope().AddChild(
 			resources.ResourceTypeAIGateway, gateway.Ref, resources.ResourceTypeAIGatewayConfigStore,
 		)
 	}
-	p := NewPlanner(state.NewClient(state.ClientConfig{AIGatewayAPI: api, AIGatewayConfigStoresAPI: api}), slog.Default())
+	p := NewPlanner(
+		state.NewClient(state.ClientConfig{AIGatewayAPI: api, AIGatewayConfigStoresAPI: api}),
+		slog.Default(),
+	)
 	p.resources = rs
 	return p, api
 }

@@ -63,8 +63,10 @@ func resolveObservedReferenceDeletes(
 		replacement := false
 		name, named := deletion.Fields[FieldName].(string)
 		for _, candidate := range plan.Changes {
-			if named && name != "" && candidate.Action == ActionCreate && candidate.ResourceType == deletion.ResourceType &&
-				candidate.Fields[FieldName] == name && aiGatewayChangeMatchesGateway(candidate, gatewayRef, policy.gatewayID) {
+			if named && name != "" && candidate.Action == ActionCreate &&
+				candidate.ResourceType == deletion.ResourceType &&
+				candidate.Fields[FieldName] == name &&
+				aiGatewayChangeMatchesGateway(candidate, gatewayRef, policy.gatewayID) {
 				replacement = true
 			}
 		}

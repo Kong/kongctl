@@ -60,7 +60,12 @@ func pruneAIGatewayVaultDefaultsMissingFromPeer(payload, peer map[string]any) {
 	case "hcv":
 		emptyStringDefaults = []string{"namespace"}
 		if config["auth_method"] == "aws_iam" {
-			emptyStringDefaults = append(emptyStringDefaults, "assume_role_arn", "sts_endpoint_url", "role_session_name")
+			emptyStringDefaults = append(
+				emptyStringDefaults,
+				"assume_role_arn",
+				"sts_endpoint_url",
+				"role_session_name",
+			)
 		}
 	}
 	for _, key := range emptyStringDefaults {
@@ -78,7 +83,12 @@ func normalizeAIGatewayPolicyPayloadsForComparison(
 	desiredPolicyPayload := normalizeAIGatewayJSONMap(desiredPayload)
 	currentCompare, desiredCompare := normalizeAIGatewayPayloadsForComparison(currentPayload, desiredPayload)
 
-	projectAIGatewayPolicyConfigForComparison(currentCompare, desiredCompare, currentPolicyPayload, desiredPolicyPayload)
+	projectAIGatewayPolicyConfigForComparison(
+		currentCompare,
+		desiredCompare,
+		currentPolicyPayload,
+		desiredPolicyPayload,
+	)
 	pruneEmptyContainersMissingFromPeer(currentCompare, desiredCompare)
 	pruneEmptyContainersMissingFromPeer(desiredCompare, currentCompare)
 
@@ -262,7 +272,7 @@ func normalizeAIGatewayUnorderedCollectionValue(key string, value any) any {
 	normalized := normalizeAIGatewayUnorderedCollections(value)
 	switch key {
 	case FieldTargets:
-		return sortAIGatewayObjectSlice(normalized, FieldName, FieldProvider, FieldType)
+		return sortAIGatewayObjectSlice(normalized, FieldName, FieldProvider, FieldType, FieldAddress)
 	case FieldFormats:
 		return sortAIGatewayObjectSlice(normalized, FieldType)
 	case "capabilities", "failover_criteria", "protocols":
@@ -486,7 +496,7 @@ func projectAIGatewayPolicyConfigValue(current any, desired any) any {
 
 func isAIGatewayDefaultValue(key string, value any) bool {
 	switch key {
-	case "allow_auth_override", "audits", "payloads", "preserve_host":
+	case "allow_auth_override", "audits", "payloads", "preserve_host", "failover":
 		return boolValueEqual(value, false)
 	case "name_header", "request_buffering", "response_buffering", "statistics", "strip_path":
 		return boolValueEqual(value, true)

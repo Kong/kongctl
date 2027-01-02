@@ -41,6 +41,10 @@ Use `kongctl explain portal` to inspect accepted fields and
 For field definitions and supported resource types, see the
 [Declarative Resource Reference](declarative-resource-reference.md).
 
+For Konnect-hosted Mesh global control planes, use the
+[`mesh_control_planes` workflow](mesh.md#manage-hosted-control-planes).
+Native Mesh resources use the selected control plane's separate resource API.
+
 ## Choose a Workflow
 
 | Goal | Command | Deletion behavior |
@@ -166,7 +170,8 @@ Reuse configuration and understand inheritance and merge rules.
 
 ### [File values and path boundaries](declarative/files.md)
 
-Load file content, extract values, and choose path boundaries.
+Load file content, extract OpenAPI sections with `!oas`, and choose path
+boundaries.
 
 <a id="loading-values-from-environment-variables"></a>
 <a id="env-behavior"></a>
@@ -241,6 +246,8 @@ this guide to load the detailed behavior needed for the current task.
 ## Examples and Troubleshooting
 
 Browse [example configurations](examples/declarative/) for complete manifests.
+See [Access policies](examples/declarative/policies/) for examples that
+use Identity groups, AI models, MCP tools, and raw Cedar.
 Use the [GitHub Actions quickstart][cicd] to automate diffs on pull requests and
 apply merged configuration. See [Troubleshooting](troubleshooting.md) for
 authentication, planning, and file-loading failures.

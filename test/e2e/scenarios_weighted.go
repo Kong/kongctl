@@ -146,7 +146,10 @@ func planWeightedScenarios(
 	}
 	for i := range report.Organizations {
 		org := &report.Organizations[i]
-		slices.SortFunc(org.Weighted, func(a, b weightedScenario) int { return strings.Compare(a.Scenario, b.Scenario) })
+		slices.SortFunc(
+			org.Weighted,
+			func(a, b weightedScenario) int { return strings.Compare(a.Scenario, b.Scenario) },
+		)
 		current, err := selectScenariosWithConfig(scenarios, scenarioSelectionConfig{
 			Shard:      scenarioShard{Enabled: true, Index: i, Total: len(environments)},
 			CurrentEnv: org.Environment, AllowedEnvs: environments, Assignments: assignments,

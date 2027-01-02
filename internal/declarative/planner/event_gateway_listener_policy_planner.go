@@ -579,10 +579,10 @@ func (p *Planner) tlsPolicyConfigNeedsUpdate(
 		}
 	}
 
-	// Compare allow_plaintext if specified
-	if desiredTLS.Config.AllowPlaintext != nil {
+	// Preserve comparisons for existing manifests while the SDK still exposes allow_plaintext.
+	if allowPlaintext := desiredTLS.Config.GetAllowPlaintext(); allowPlaintext != nil {
 		currentAllowPlaintext := getNestedBool(currentConfig, "allow_plaintext")
-		if *desiredTLS.Config.AllowPlaintext != currentAllowPlaintext {
+		if *allowPlaintext != currentAllowPlaintext {
 			return true
 		}
 	}

@@ -47,7 +47,8 @@ func AddAdoptFlags(cmd *cobra.Command) error {
 	cmd.PersistentFlags().Bool("dry-run",
 		false,
 		"Validate adoption and show ownership metadata changes without writing resources")
-	cmd.PersistentFlags().String(NamespaceFlagName, "", "Namespace ownership metadata to apply to the resource (required)")
+	cmd.PersistentFlags().
+		String(NamespaceFlagName, "", "Namespace ownership metadata to apply to the resource (required)")
 	cmd.PersistentFlags().Bool(
 		OverwriteNamespaceFlagName,
 		false,

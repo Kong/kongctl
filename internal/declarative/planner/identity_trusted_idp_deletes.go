@@ -48,7 +48,8 @@ func (p *Planner) resolveIdentityTrustedIDPDeletes(ctx context.Context, plan *Pl
 				found = true
 				detached := false
 				for _, change := range plan.Changes {
-					if change.ResourceType != ResourceTypeIdentityPrincipalIdentity || change.ResourceID != identity.ID ||
+					if change.ResourceType != ResourceTypeIdentityPrincipalIdentity ||
+						change.ResourceID != identity.ID ||
 						change.Parent == nil ||
 						change.Parent.ID != principal.ID ||
 						change.References[FieldDirectoryID].ID != trust.Parent.ID {

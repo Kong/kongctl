@@ -50,8 +50,8 @@ func (t *OrganizationTeamPlannerImpl) PlanChanges(ctx context.Context, plannerCt
 		var err error
 		currentTeams, err = t.planner.listManagedOrganizationTeams(ctx, namespaceFilter)
 		if err != nil {
-			// If team client is not configured, skip team planning
-			if err.Error() == "organization team API client not configured" {
+			// Skip an unconfigured client only when no teams are declared.
+			if state.IsAPIClientError(err) && len(desired) == 0 {
 				return nil
 			}
 			return fmt.Errorf("failed to list current organization teams in namespace %s: %w", namespace, err)
@@ -531,6 +531,10 @@ func (t *OrganizationTeamPlannerImpl) resolveRoleEntityResourceID(
 	case resources.ResourceTypePortal:
 		if portal := t.planner.resources.GetPortalByRef(ref); portal != nil {
 			return portal.GetKonnectID()
+		}
+	case resources.ResourceTypeMeshControlPlane:
+		if plane, ok := t.planner.resources.GetResourceByRef(ref); ok && plane.GetType() == resourceType {
+			return plane.GetKonnectID()
 		}
 	case resources.ResourceTypeControlPlane:
 		if controlPlane := t.planner.resources.GetControlPlaneByRef(ref); controlPlane != nil {

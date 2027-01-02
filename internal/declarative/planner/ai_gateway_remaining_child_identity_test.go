@@ -62,13 +62,13 @@ func TestAIGatewayConfigStoreNameIdentity(t *testing.T) {
 					},
 				}}
 				desired := resources.AIGatewayConfigStoreResource{
-					BaseResource: resources.BaseResource{Ref: tt.ref}, Name: tt.desiredName,
+					Ref: tt.ref, Name: tt.desiredName,
 					AIGateway: "support-gateway", DisplayName: new("Updated store"),
 				}
 				desired.SetKonnectID(tt.cachedID)
 				rs := testAIGatewayConfigStoreResourceSet(desired)
 				rs.AIGatewayConfigStoreSecrets = []resources.AIGatewayConfigStoreSecretResource{{
-					BaseResource:         resources.BaseResource{Ref: "support-openai-header"},
+					Ref:                  "support-openai-header",
 					AIGatewayConfigStore: tt.ref, Key: "openai-auth-header", Value: testSecretPlaceholder(t),
 				}}
 				addTestConfigStoreSecretSource(rs)
@@ -244,7 +244,7 @@ func TestAIGatewayRemainingChildResourceNameIdentity(t *testing.T) {
 	for _, tt := range remainingChildIdentityCases() {
 		t.Run(tt.name, func(t *testing.T) {
 			store := resources.AIGatewayConfigStoreResource{
-				BaseResource: resources.BaseResource{Ref: tt.ref}, Name: tt.desiredName,
+				Ref: tt.ref, Name: tt.desiredName,
 			}
 			group := testAIGatewayConsumerGroupResource(t, nil)
 			group.Ref, group.Name = tt.ref, tt.desiredName

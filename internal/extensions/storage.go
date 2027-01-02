@@ -520,7 +520,10 @@ func (s Store) Get(id string) (Extension, error) {
 			ExtensionHealthConflict,
 			"duplicate_install_state",
 			"both installed and linked state exist for this extension id",
-			fmt.Sprintf("run `kongctl uninstall extension %s` to remove both records, then install or link it again", id),
+			fmt.Sprintf(
+				"run `kongctl uninstall extension %s` to remove both records, then install or link it again",
+				id,
+			),
 		)
 		return linked, nil
 	}
@@ -764,10 +767,19 @@ func (s Store) loadLinked(id string) (Extension, error) {
 		return ext, nil
 	}
 	if ExtensionID(manifest.Publisher, manifest.Name) != id {
-		ext := degradedExtension(id, InstallTypeLinked, cache, ExtensionHealthInvalid,
+		ext := degradedExtension(
+			id,
+			InstallTypeLinked,
+			cache,
+			ExtensionHealthInvalid,
 			"linked_identity_mismatch",
-			fmt.Sprintf("linked manifest declares %q instead of %q", ExtensionID(manifest.Publisher, manifest.Name), id),
-			fmt.Sprintf("restore the original identity, re-link it, or run `kongctl uninstall extension %s`", id))
+			fmt.Sprintf(
+				"linked manifest declares %q instead of %q",
+				ExtensionID(manifest.Publisher, manifest.Name),
+				id,
+			),
+			fmt.Sprintf("restore the original identity, re-link it, or run `kongctl uninstall extension %s`", id),
+		)
 		ext.LinkedDir = state.Path
 		ext.Link = &state
 		return ext, nil

@@ -20,6 +20,13 @@ var portalChildCollectors = buildPortalChildCollectors()
 
 func buildPortalChildCollectors() []portalChildCollector {
 	collectors := []portalChildCollector{
+		{childCollector: childCollection(
+			"failed to load portal navigations",
+			func(ctx context.Context, d *childDumpContext) ([]declresources.PortalNavigationResource, error) {
+				return buildPortalNavigations(ctx, d.client, d.parentID)
+			},
+			func(p *declresources.PortalResource) *[]declresources.PortalNavigationResource { return &p.Navigations },
+		), fatal: true},
 		{
 			childCollector: childCollection(
 				"failed to load portal pages",
@@ -145,17 +152,15 @@ func buildPortalChildCollectors() []portalChildCollector {
 			),
 		},
 		{
-			childCollector: childCollector[declresources.PortalResource]{
-				kind:     declresources.ResourceTypePortalAssetLogo,
-				coScoped: []declresources.ResourceType{declresources.ResourceTypePortalAssetFavicon},
-				warning:  "failed to load portal assets",
-				collect: func(ctx context.Context, d *childDumpContext, p *declresources.PortalResource) error {
-					// The builder logs each failed asset read and preserves the other asset.
-					if assets := buildPortalAssets(ctx, d.logger, d.client, d.parentID, d.parentName); assets != nil {
-						p.Assets = assets
-					}
-					return nil
-				},
+			kind:     declresources.ResourceTypePortalAssetLogo,
+			coScoped: []declresources.ResourceType{declresources.ResourceTypePortalAssetFavicon},
+			warning:  "failed to load portal assets",
+			collect: func(ctx context.Context, d *childDumpContext, p *declresources.PortalResource) error {
+				// The builder logs each failed asset read and preserves the other asset.
+				if assets := buildPortalAssets(ctx, d.logger, d.client, d.parentID, d.parentName); assets != nil {
+					p.Assets = assets
+				}
+				return nil
 			},
 		},
 	}

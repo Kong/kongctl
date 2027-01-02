@@ -1,0 +1,12 @@
+_defaults:
+  kongctl:
+    namespace: workspace-tests
+control_planes:
+  - ref: workspace-cp
+    _external:
+      selector:
+        matchFields:
+          name: !env KONGCTL_E2E_WORKSPACE_CP_NAME
+    _deck:
+      files: [finance-deck.yaml]
+      flags: ["--workspace=finance", "--analytics=false"]

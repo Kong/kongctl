@@ -1,4 +1,4 @@
-name: Ad-hoc prerelease cleanup
+name: Release / Ad Hoc Prerelease Cleanup
 
 on:
   schedule:
@@ -11,8 +11,7 @@ on:
         default: false
         type: boolean
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: adhoc-prerelease-cleanup
@@ -22,10 +21,16 @@ jobs:
   cleanup:
     name: Delete expired prereleases
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
       - name: Configure GH_HOST for enterprise compatibility
         shell: bash
         run: |

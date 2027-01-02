@@ -291,9 +291,15 @@ func runListByName(name string, strategyType string, kkClient helpers.AppAuthStr
 	cfg config.Hook,
 ) (*kkComps.AppAuthStrategy, error) {
 	// Filter by name since SDK doesn't support name filtering directly
-	matched, err := fetchAuthStrategies(strategyType, kkClient, helper, cfg, func(strategy kkComps.AppAuthStrategy) bool {
-		return extractAuthStrategyVariant(strategy).name == name
-	})
+	matched, err := fetchAuthStrategies(
+		strategyType,
+		kkClient,
+		helper,
+		cfg,
+		func(strategy kkComps.AppAuthStrategy) bool {
+			return extractAuthStrategyVariant(strategy).name == name
+		},
+	)
 	if err != nil {
 		return nil, err
 	}

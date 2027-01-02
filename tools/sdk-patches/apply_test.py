@@ -15,6 +15,9 @@ class PatchTests(unittest.TestCase):
     def setUp(self):
         self.manifest = json.loads((ROOT / "manifest.json").read_text())
 
+    def patch_for(self, filename):
+        return next(patch for patch in self.manifest["post_generation"] if patch["file"] == filename)
+
     def test_preserves_upstream_overlays_and_is_idempotent(self):
         workflow = (
             "speakeasyVersion: latest\nsources:\n    konnect:\n"
@@ -53,7 +56,7 @@ class PatchTests(unittest.TestCase):
         self.assertIn("            registry:\n                location: samples\n", result)
 
     def test_rejects_tag_drift_and_duplicate_fields(self):
-        patch = self.manifest["post_generation"][0]
+        patch = self.patch_for("models/components/aigatewayauthstrategykeyauthresponse.go")
         with self.assertRaises(ValueError):
             patches.replace_tag("IdentityRealms has changed", patch)
         with self.assertRaises(ValueError):
@@ -68,6 +71,32 @@ class PatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             patches.replace_tag("field\nadditional\nfield", patch)
 
+    def test_intelligent_balancer_patch_requires_removal_when_sdk_supports_it(self):
+        filename = "models/components/aigatewaymodelbalancerconfigoutput.go"
+        entries = [patch for patch in self.manifest["post_generation"] if patch["file"] == filename]
+        decoder_patch = next(patch for patch in entries if "upstream_pattern" in patch)
+        unpatched = "\n".join(patch["before"] for patch in entries)
+        native_case = '\tcase "intelligent":\n\t\treturn decodeIntelligent(data)\n'
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = Path(directory)
+            target = sdk / filename
+            target.parent.mkdir(parents=True)
+            manifest = {"post_generation": entries}
+            target.write_text(unpatched)
+            patches.post_generate(sdk, manifest)
+            patched = target.read_text()
+            self.assertIn(decoder_patch["after"], patched)
+            patches.post_generate(sdk, manifest)
+            self.assertEqual(target.read_text(), patched)
+
+            for source in (unpatched, patched):
+                with self.subTest(already_patched=source == patched):
+                    native = source.replace(decoder_patch["before"], decoder_patch["before"] + native_case)
+                    target.write_text(native)
+                    with self.assertRaisesRegex(ValueError, "native SDK support detected; remove the compatibility patch"):
+                        patches.post_generate(sdk, manifest)
+                    self.assertEqual(target.read_text(), native)
+
     def test_replacement_checks_an_explicit_match_count(self):
         patch = {"file": "model.go", "before": "field", "after": "patched", "count": 2}
         self.assertEqual(patches.replace_tag("field\nfield\nother", patch), "patched\npatched\nother")
@@ -77,7 +106,7 @@ class PatchTests(unittest.TestCase):
                 patches.replace_tag(source, patch)
 
     def test_optional_internal_field_preserves_absence_but_rejects_drift(self):
-        patch = self.manifest["post_generation"][1]
+        patch = self.patch_for("models/components/createportal.go")
         public = 'type CreatePortal struct {\nName string `json:"name"`\n}\n'
         self.assertEqual(patches.replace_tag(public, patch), public)
         self.assertEqual(patches.replace_tag(patch["before"], patch), patch["after"])
@@ -88,7 +117,7 @@ class PatchTests(unittest.TestCase):
             patches.replace_tag(patch["before"] * 2, patch)
 
     def test_legacy_config_file_is_optional_but_present_files_are_checked(self):
-        patch = self.manifest["post_generation"][0]
+        patch = self.patch_for("models/components/aigatewayauthstrategykeyauthresponse.go")
         with tempfile.TemporaryDirectory() as directory:
             sdk = Path(directory)
             patches.post_generate(sdk, {"post_generation": [patch]})
@@ -109,7 +138,9 @@ class PatchTests(unittest.TestCase):
         result = patches.configure_makefile(original, self.manifest)
         self.assertLess(result.index(patches.POST_GENERATE), result.index("\t$(MAKE) test.kongctl-patches"))
         self.assertLess(result.index("\t$(MAKE) test.kongctl-patches"), result.index("\tgo mod tidy"))
-        self.assertIn("go test -count=1 -tags=kongctl_sdk_patched .", result)
+        self.assertIn("go test -count=1 -tags=kongctl_sdk_patched . ./models/components", result)
+        previous = result.replace(" . ./models/components", " .")
+        self.assertEqual(patches.configure_makefile(previous, self.manifest), result)
         self.assertEqual(patches.configure_makefile(result, self.manifest), result)
 
     def test_multiple_replacements_in_one_file_accumulate_and_fail_atomically(self):

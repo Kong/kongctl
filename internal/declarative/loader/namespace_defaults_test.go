@@ -654,10 +654,8 @@ func TestApplyNamespaceDefaultsExternalWithKongctlFails(t *testing.T) {
 	rs := &resources.ResourceSet{
 		Portals: []resources.PortalResource{
 			{
-				BaseResource: resources.BaseResource{
-					Ref:     "external-portal",
-					Kongctl: &resources.KongctlMeta{Namespace: &ns},
-				},
+				Ref:     "external-portal",
+				Kongctl: &resources.KongctlMeta{Namespace: &ns},
 				External: &resources.ExternalBlock{
 					Selector: &resources.ExternalSelector{
 						MatchFields: map[string]string{"name": "portal"},

@@ -204,7 +204,9 @@ func ValidatePrincipalActiveUpdate(value IdentityPrincipal, desired *bool) error
 		return nil
 	}
 	if value.Active == nil {
-		return fmt.Errorf("API does not expose principal active state; explicit active management requires support (Q10)")
+		return fmt.Errorf(
+			"API does not expose principal active state; explicit active management requires support (Q10)",
+		)
 	}
 	if !*desired && value.ProvisionedBy != nil && *value.ProvisionedBy == kkComps.ProvisionedByDeveloperPortal {
 		return fmt.Errorf("developer-portal principals cannot be deactivated")

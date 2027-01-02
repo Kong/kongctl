@@ -88,6 +88,7 @@ func (p *Planner) reconcileOwnedAIGatewayProviders(
 			p.planAIGatewayProviderDelete(namespace, gatewayRef, gatewayID, full.ID, full.Name, plan)
 			continue
 		}
+		plan.recordProviderVaultReferences(provider, full)
 		provider.ManagedBy = resources.BuildChildManagedBy(
 			namespace,
 			provider.Protected(),

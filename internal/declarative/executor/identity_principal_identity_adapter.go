@@ -304,7 +304,5 @@ func (a *IdentityPrincipalIdentityAdapter) Delete(ctx context.Context, id string
 }
 
 func (e *Executor) registerIdentityPrincipalIdentityExecutor() {
-	e.registerResourceExecutor(
-		crudResourceExecutor(NewBaseExecutor(&IdentityPrincipalIdentityAdapter{client: e.client}, e.client, e.dryRun)),
-	)
+	e.registerResourceExecutor(e.crudResource(&IdentityPrincipalIdentityAdapter{client: e.client}))
 }

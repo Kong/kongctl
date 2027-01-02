@@ -39,12 +39,10 @@ func TestPlanPortalIntegrations_UpdateWhenStateDiffers(t *testing.T) {
 		GoogleAnalytics4: new(googleAnalytics4Integration("G-OLD", true)),
 	}
 	desired := resources.PortalIntegrationResource{
-		Ref:    "portal-integrations",
-		Portal: "portal",
-		PortalIntegrations: kkComps.PortalIntegrations{
-			GoogleTagManager: new(googleTagManagerIntegration("GTM-ABC123", true)),
-			GoogleAnalytics4: new(googleAnalytics4Integration("G-NEW123", false)),
-		},
+		Ref:              "portal-integrations",
+		Portal:           "portal",
+		GoogleTagManager: new(googleTagManagerIntegration("GTM-ABC123", true)),
+		GoogleAnalytics4: new(googleAnalytics4Integration("G-NEW123", false)),
 	}
 
 	planner := NewPlanner(
@@ -52,8 +50,8 @@ func TestPlanPortalIntegrations_UpdateWhenStateDiffers(t *testing.T) {
 		slog.Default(),
 	)
 	planner.desiredPortals = []resources.PortalResource{{
-		BaseResource: resources.BaseResource{Ref: "portal"},
-		CreatePortal: kkComps.CreatePortal{Name: "Portal"},
+		Ref:  "portal",
+		Name: "Portal",
 	}}
 	plan := NewPlan("1.0", "test", PlanModeApply)
 
